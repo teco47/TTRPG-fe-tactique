@@ -2,7 +2,7 @@
  * FE Tactique – installation du contenu dans le monde : modèles CSB, catalogue d'objets, macros.
  */
 import {
-  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, isUnitActor
+  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor
 } from "./config.js";
 import { ensureConvoy } from "./convoi.js";
 import { buildTemplates } from "./csb-templates.js";
@@ -509,12 +509,12 @@ export async function newChapter() {
 /*  Apparence du jeton selon le type d'unité                           */
 /* ------------------------------------------------------------------ */
 
-/** Données de jeton : camp, anneau dynamique coloré et échelle 1.1. disposition : force le camp (sinon celui du rôle). */
+/** Données de jeton : camp, anneau dynamique coloré, échelle 1 et Subject Scale Correction 0.85. disposition : force le camp (sinon celui du rôle). */
 export function tokenLook(role, { disposition = null } = {}) {
   const r = UNIT_ROLES[role] ?? UNIT_ROLES.secondaire;
   return {
     disposition: disposition ?? r.disposition,
-    ring: { enabled: true, colors: { ring: r.ring } },
+    ring: { enabled: true, colors: { ring: r.ring }, subject: { scale: RING_SUBJECT_SCALE } },
     texture: { scaleX: TOKEN_SCALE, scaleY: TOKEN_SCALE }
   };
 }
@@ -529,7 +529,7 @@ export async function applyTokenLook(actor, { keepDisposition = false } = {}) {
   }
 }
 
-/** Macro : applique couleurs d'anneau et échelle à toutes les unités FE (ou aux jetons sélectionnés). */
+/** Macro : applique couleurs d'anneau, échelle et correction du portrait à toutes les unités FE (ou aux jetons sélectionnés). */
 export async function tokenLookMacro() {
   if (!game.user.isGM) return ui.notifications.warn("Réservé au MJ.");
   const selected = canvas.tokens?.controlled?.map(t => t.actor).filter(Boolean) ?? [];
