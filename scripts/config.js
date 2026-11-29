@@ -381,7 +381,9 @@ export const UNIT_ROLES = {
   neutre:     { label: "Neutre ou allié (secondaire)",   disposition: 0,  ring: "#73ff00" },
   ennemi:     { label: "Ennemi (secondaire)",            disposition: -1, ring: "#ff0000" }
 };
-export const TOKEN_SCALE = 1.1;
+/** Jeton à taille normale ; c'est le portrait qui rétrécit dans l'anneau (Subject Scale Correction). */
+export const TOKEN_SCALE = 1;
+export const RING_SUBJECT_SCALE = 0.85;
 
 /* ------------------------------------------------------------------ */
 /*  Animations JB2A (premier chemin trouvé dans la base Sequencer)     */

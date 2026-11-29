@@ -184,7 +184,7 @@ console.log("rangs OK");
   await S.createUnit({ name: "Bandit", classe: "Brute", props: { role: "ennemi" } });
   assert.equal(created.prototypeToken.disposition, -1);
   assert.equal(created.prototypeToken.ring.colors.ring, "#ff0000"); assert.equal(created.prototypeToken.ring.enabled, true);
-  assert.equal(created.prototypeToken.texture.scaleX, 1.1);
+  assert.equal(created.prototypeToken.texture.scaleX, 1); assert.equal(created.prototypeToken.ring.subject.scale, 0.85);
   await S.createUnit({ name: "PJ", classe: "Soldat", props: { role: "principal" } });
   assert.equal(created.prototypeToken.ring.colors.ring, "#1fdaff"); assert.equal(created.prototypeToken.disposition, 1);
   // Allié non joueur : vert, camp amical conservé

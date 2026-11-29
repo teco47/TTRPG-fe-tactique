@@ -147,7 +147,7 @@ export function randomDrop(rng = Math.random, chance = 0.35, level = 1) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Étiquette de comportement, visible du MJ seulement                 */
+/*  Étiquette de comportement (bas du jeton), visible du MJ seulement  */
 /* ------------------------------------------------------------------ */
 
 export function registerEnemyHooks() {
@@ -163,12 +163,12 @@ export function registerEnemyHooks() {
       let label = old;
       if (!label || label.destroyed) {
         label = new PIXI.Text(text, { fontFamily: "Signika, sans-serif", fontSize: 13, fontWeight: "bold", fill: "#ffe08a", stroke: "#000000", strokeThickness: 3 });
-        label.anchor.set(0.5, 0);
+        label.anchor.set(0.5, 1);
         token.addChild(label);
         token.feBehaviorLabel = label;
       }
       if (label.text !== text) label.text = text;
-      label.position.set(token.w / 2, 2);
+      label.position.set(token.w / 2, token.h - 2); // en bas du jeton, pour ne pas cacher la tête
       label.zIndex = 50;
     } catch (e) { /* ignore */ }
   };
