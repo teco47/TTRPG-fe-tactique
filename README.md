@@ -1,4 +1,4 @@
-# FE Tactique 0.15.5 – guide d'installation et de test
+# FE Tactique 0.16.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.15.5.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.16.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -35,6 +35,9 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 | FE – Utiliser un sceptre | Soin, Recouvrement ou Silence sur l'unité ciblée. |
 | FE – Classe et promotion | Choix de la classe de départ, promotion (niveau 10 / 20, Magister) ou Magister d'équivalence, appliqués automatiquement. |
 | FE – Montée de niveau | Lance les réserves de d6 de l'unité sélectionnée, applique les gains, l'EXP et les PM. |
+| FE – Gain d'EXP | Jetons sélectionnés : action générique (parler, coffre, porte, village, +10), objectif secondaire (+20), belle action ou montant libre. |
+| FE – Fin de carte (EXP) | (MJ) +50 EXP à chaque unité de joueur présente sur la scène et, si l'objectif principal est accompli, pool de 30 × taille de l'armée versé au convoi. |
+| FE – Pool d'EXP | Dépense le pool du convoi pour une unité de l'armée, au prix relatif au niveau moyen de l'armée (coût affiché avant de valider). |
 | FE – Acheter un dé de stat | 3 PM le dé, dans la limite du niveau. |
 | FE – Fin de phase | Expire Silence et bonus temporaires du camp qui finit, soigne 10 % sur fort/trône/porte pour le camp qui commence. |
 | FE – Bonus temporaire | Bonus ou malus chiffré sur les unités sélectionnées, avec expiration. |
@@ -160,6 +163,14 @@ Réglages : « Cadre de bataille sur les Tiles » (MJ), taille du texte en fract
 
 Restent manuels : les autres traits (Mur de boucliers, Interposition, Vétéran…), les soutiens (via les bonus manuels), Booster et Magister (le Booster est appliqué, le Magister est seulement annoncé).
 
+### Expérience (règle du 29/11/2026)
+100 EXP font un niveau ; la macro *FE – Montée de niveau* retire 100 EXP. L'**écart** est le niveau de l'adversaire moins celui de l'unité.
+- **Combat** (réglage « EXP automatique », activé par défaut) : à la fin de chaque combat, en phase joueur comme en phase ennemie, chaque unité de joueur encore debout gagne 10 + écart (entre 1 et 20), ou 20 + 2 × écart pour un kill (entre 5 et 40). Les lignes d'EXP s'ajoutent au message de combat.
+- **Sceptre** : 15 + écart (entre 5 et 25), avec comme adversaire le niveau moyen des ennemis de la scène.
+- **Action générique, objectif secondaire, belle action** : macro *FE – Gain d'EXP*.
+- **Fin de carte** : macro *FE – Fin de carte (EXP)*, +50 par unité déployée, et le pool d'objectif principal (30 × nombre d'unités de rôle principal ou secondaire) dans la case « Pool d'EXP » du convoi.
+- **Pool** : macro *FE – Pool d'EXP*. Prix d'1 EXP selon l'écart avec le niveau moyen de l'armée : 1 sous la moyenne, 2 de la moyenne à +1, 4 de +2 à +3, 8 de +4 à +5, 16 au-delà. Un achat qui fait passer un niveau paie chaque tranche au prix de son niveau.
+
 ## 5. Terrain et déplacement
 
 **Choisir le terrain d'une Région** : ouvre la configuration de la Région ; sous son nom, la liste **Terrain FE** propose tous les terrains (Automatique = d'après le nom). La liste des noms reconnus, bonus et coûts est aussi dans *Paramètres > FE Tactique > Voir la liste des terrains*.
@@ -199,6 +210,7 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 12. **Joueur** : connecte-toi en joueur et attaque un ennemi : les PV de l'ennemi changent (le MJ doit être connecté).
 13. **Fiche de l'unité** : sélectionne le Mercenaire : le panneau à droite montre Att 11, Préc 109, Crit 3 et l'Épée de bronze dans l'onglet Inventaire. Attaque : les PV du panneau baissent. Survole le Bandit : sa fiche s'affiche, puis revient au Mercenaire. Alt+U le masque.
 14. **Cadre de bataille** : pose quatre Tiles dans la marge et choisis leur Zone FE. Le cadre apparaît dessus et suit la caméra. Clique sur une unité de la liste : elle est sélectionnée et la caméra la centre. Attaque : l'unité est grisée. *FE – Fin de phase* deux fois : tour 2, phase joueur, l'unité redevient normale.
+15. **Expérience** : Mercenaire (niveau 1) attaque un Bandit de niveau 1 sans le tuer : le message de combat ajoute « +10 EXP ». Un kill donne +20. *FE – Fin de carte (EXP)* : +50 aux unités de joueur de la scène et le pool apparaît dans le convoi ; *FE – Pool d'EXP* le dépense et affiche le coût.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 
