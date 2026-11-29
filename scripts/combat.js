@@ -1,6 +1,7 @@
 /**
  * FE Tactique – fenêtre de prévision façon tactical RPG, résolution du combat, sceptres et objets.
  */
+import { combatExpAfter, staffExpAfter } from "./experience.js";
 import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, isUnitActor } from "./config.js";
 import {
   readUnit, buildForecast, resolveCombat, weaponRestriction, weaponRange, equippedWeapon, effectiveStats,
@@ -301,14 +302,15 @@ async function executeCombat(attTok, defTok, f) {
   // Prime : l'or va au convoi
   if (result.fallen.D && hasTrait(f.A.unit, "Prime") && camp(defTok) === "ennemis") await addGold(25, { reason: "Prime" });
 
-  await postCombatMessage(attTok, defTok, f, result, roll);
+  const expHtml = await combatExpAfter(tok, f, result.fallen);
+  await postCombatMessage(attTok, defTok, f, result, roll, expHtml);
 }
 
 /* ================================================================== */
 /*  Message de chat                                                    */
 /* ================================================================== */
 
-async function postCombatMessage(attTok, defTok, f, result, roll) {
+async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") {
   const rows = result.log.map(s => {
     const rate = s.rate >= 100 ? "auto" : `${s.rate} %`;
     const dice = s.rolls.length ? ` <small>(${s.rolls.join(" + ")}) / 2 = ${s.value}</small>` : "";
@@ -334,7 +336,7 @@ async function postCombatMessage(attTok, defTok, f, result, roll) {
     <p class="fe-sub">${esc(f.A.weapon?.name ?? "")} contre ${esc(f.D.weapon?.name ?? "aucune arme")} · ${f.distance} case(s)${f.D.can ? "" : ` · pas de riposte (${esc(f.D.restriction ?? "")})`}</p>
     <table class="fe-log"><tr><th>Attaquant</th><th>Toucher (2RN)</th><th>Résultat</th></tr>${rows}</table>
     <p class="fe-final">${esc(f.A.unit.name)} : ${result.state.A.hp}/${f.A.pvMax} PV · ${esc(f.D.unit.name)} : ${result.state.D.hp}/${f.D.pvMax} PV</p>
-    ${fallLine("A", attTok)}${fallLine("D", defTok)}${prime}
+    ${fallLine("A", attTok)}${fallLine("D", defTok)}${prime}${expHtml ? `<ul class="fe-exp">${expHtml}</ul>` : ""}
   </div>`;
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token: attTok.document }),
@@ -552,9 +554,10 @@ export async function staffMacro(srcTok, tgtTok) {
   const acted = actedOperation(srcTok);
   if (acted) ops.push(acted);
   await applyOperations(ops);
+  const expHtml = await staffExpAfter(srcTok);
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token: srcTok.document }),
-    content: `<div class="fe-chat"><h3>${esc(S.name)} utilise ${esc(w.name)}</h3><p>${text}</p><p class="fe-sub">Durabilité ${dur}/${w.durMax}${dur === 0 ? " : le sceptre se brise !" : ""}</p></div>`
+    content: `<div class="fe-chat"><h3>${esc(S.name)} utilise ${esc(w.name)}</h3><p>${text}</p><p class="fe-sub">Durabilité ${dur}/${w.durMax}${dur === 0 ? " : le sceptre se brise !" : ""}</p>${expHtml ? `<ul class="fe-exp">${expHtml}</ul>` : ""}</div>`
   });
 }
 

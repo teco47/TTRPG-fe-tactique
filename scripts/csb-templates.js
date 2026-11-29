@@ -83,7 +83,7 @@ function uniteTemplate() {
       [
         val("classe_nom", "classe", { tooltip: "Glisse un objet Classe sur la fiche pour la changer" }),
         number("niveau", "", { def: 1, min: 1, max: 40 }),
-        number("exp", "", { def: 0, min: 0, max: 99 }),
+        number("exp", "", { def: 0, min: 0 }),
         number("pm", "", { def: 5, min: 0 }),
         panel("fe_head_pv", [
           number("pv", "", { def: 10, min: 0, max: "${pv_max}$", controls: true }),
@@ -240,12 +240,13 @@ function convoiTemplate() {
 
   const header = panel("custom_header", [
     table("fe_cv_head", [
-      [th("💰 Or"), th("Chapitre"), th("Renommée"), th("Objets")],
+      [th("💰 Or"), th("⭐ Pool d'EXP"), th("Chapitre"), th("Renommée"), th("Objets")],
       [number("or", "", { def: 0, min: 0, size: "medium", controls: true }),
+       number("pool_exp", "", { def: 0, min: 0, size: "medium", controls: true }),
        number("chapitre", "", { def: 1, min: 0, controls: true }),
        number("renommee", "", { def: 0, controls: true }),
        label("nb_objets", `%{return ${API}?.convoyCount(entity) ?? ''}%`, { cssClass: "fe-val" })]
-    ], { layout: "cccc", cssClass: "fe-table fe-head" })
+    ], { layout: "ccccc", cssClass: "fe-table fe-head" })
   ]);
 
   const suivi = panel("fe_cv_suivi", [

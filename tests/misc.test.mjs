@@ -27,3 +27,15 @@ for (const tpl of [...pack.actors, ...pack.items]) {
 }
 fs.writeFileSync(new URL("../data/fe-tactique-csb-templates.json", import.meta.url), JSON.stringify(pack, null, "\t"));
 console.log("misc OK");
+
+// Expérience (règle du 29/11/2026)
+const X = await import(M + "experience.js");
+assert.equal(X.combatExp(0, false), 10); assert.equal(X.combatExp(3, false), 13); assert.equal(X.combatExp(-15, false), 1); assert.equal(X.combatExp(15, false), 20);
+assert.equal(X.combatExp(0, true), 20); assert.equal(X.combatExp(5, true), 30); assert.equal(X.combatExp(-10, true), 5); assert.equal(X.combatExp(20, true), 40);
+assert.equal(X.staffExp(0), 15); assert.equal(X.staffExp(-20), 5); assert.equal(X.staffExp(20), 25);
+assert.equal(X.poolForArmy(12), 360); assert.equal(X.poolForArmy(30), 900);
+assert.deepEqual([4, 5, 6, 7, 8, 9, 10, 11, 12, 20].map(l => X.poolPrice(l, 5)), [1, 2, 2, 4, 4, 8, 8, 16, 16, 16]);
+assert.equal(X.poolCost(4, 50, 50, 5), 50);            // niveau 4 sous la moyenne 5 : prix 1
+assert.equal(X.poolCost(4, 50, 100, 5), 50 + 50 * 2);  // passe au niveau 5 : prix 2
+assert.equal(X.maxAffordable(4, 50, 150, 5), 100);
+console.log("expérience OK");
