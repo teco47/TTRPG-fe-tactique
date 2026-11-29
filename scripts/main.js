@@ -20,7 +20,7 @@ import { setupChapter1 } from "./chapter1.js";
 import { exportSceneMacro, buildSceneExport } from "./export.js";
 import { playSound } from "./sounds.js";
 import { lootMacro, registerLootHooks } from "./loot.js";
-import { enemyMacro, createEnemy, registerEnemyHooks } from "./enemies.js";
+import { enemyMacro, createEnemy, registerEnemyHooks, behaviorMacro, setBehavior } from "./enemies.js";
 import { convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy } from "./convoi.js";
 import { registerUnitPanelSettings, registerUnitPanelHooks, toggleUnitPanel } from "./unit-panel.js";
 import { registerBattleHudSettings, registerBattleHudHooks, advanceBattle, resetBattle } from "./battle-hud.js";
@@ -160,7 +160,7 @@ Hooks.once("init", () => {
   registerBattleHudHooks();
   game.modules.get(MODULE_ID).api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, unitPanel: toggleUnitPanel, advanceBattle, resetBattle,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, unitPanel: toggleUnitPanel, advanceBattle, resetBattle,
     // Installation
     install: installAll, templates: buildTemplates,
     // Fiche CSB
