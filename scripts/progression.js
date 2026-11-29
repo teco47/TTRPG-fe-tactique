@@ -7,6 +7,7 @@ import { readUnit, effectiveStats } from "./engine.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 import { advanceBattle } from "./battle-hud.js";
+import { levelAnimData, broadcastLevelAnim, frameOf, portraitImg } from "./levelup-anim.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -54,12 +55,16 @@ export async function levelUp(actor) {
     } else dice[s] = [];
   }
   const res = computeLevelUp(level, dice);
+  const unit = readUnit(actor);
+  const frame = frameOf(actor);
+  const anim = levelAnimData({ name: actor.name, className: unit.className, level, before: unit.base, res, dice, img: portraitImg(actor, frame), frame });
   const upd = { niveau: res.newLevel, exp: Math.max(0, Number(p.exp ?? 0) - 100), pm: Number(p.pm ?? 0) + res.pm };
   for (const s of STATS) if (res.gains[s]) upd[`niv_${s}`] = Number(p[`niv_${s}`] ?? 0) + res.gains[s];
   if (res.gains.pv) upd.pv = Number(p.pv ?? 0) + res.gains.pv;
   const data = Object.fromEntries(Object.entries(upd).map(([k, v]) => [`system.props.${k}`, v]));
   await applyOperations([{ op: "update", uuid: actor.uuid, data }]);
   playSound("niveau");
+  broadcastLevelAnim(anim);
 
   const rows = STATS.map(s => {
     const faces = dice[s].map(v => `<span class="fe-die ${v === 6 ? "six" : ""}">${v}</span>`).join("");

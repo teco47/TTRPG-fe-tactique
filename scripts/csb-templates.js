@@ -96,6 +96,7 @@ function uniteTemplate() {
       ]
     ], { layout: "cccccc", cssClass: "fe-table fe-head" }),
     meter("", "${pv}$", "${pv_max}$"),
+    label("fe_lvl_portrait", "🖼 Cadrer le portrait de montée de niveau", { rollMessage: `%{${API}?.levelPortrait(entity); return '';}%`, tooltip: "Taille, zoom et position du portrait dans l'animation de montée de niveau", cssClass: "fe-link" }),
     label("a_attribuer", sheetValue("a_attribuer"), { cssClass: "fe-todo" })
   ], { flow: "vertical" });
 

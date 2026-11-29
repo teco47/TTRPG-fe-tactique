@@ -24,6 +24,7 @@ import { enemyMacro, createEnemy, registerEnemyHooks, behaviorMacro, setBehavior
 import { convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy } from "./convoi.js";
 import { registerUnitPanelSettings, registerUnitPanelHooks, toggleUnitPanel } from "./unit-panel.js";
 import { expMacro, endOfMapMacro, poolMacro, combatExp, staffExp, poolPrice, poolCost } from "./experience.js";
+import { portraitDialog, registerLevelHooks, playLevelAnim, levelAnimData, levelUpReady } from "./levelup-anim.js";
 import { registerBattleHudSettings, registerBattleHudHooks, advanceBattle, resetBattle } from "./battle-hud.js";
 
 /* ------------------------------------------------------------------ */
@@ -126,6 +127,8 @@ function registerSettings() {
   reg("freeDice", { name: "Dés libres au niveau 1", hint: "Nombre de dés de stats que le joueur place librement à la création (en plus d'1 dé par stat et des 2 dés de classe).", type: Number, default: config.FREE_DICE });
   reg("traitCost", { name: "Déduire le prix des traits", hint: "Ajouter un trait à une unité retire son prix en PM ; le retirer les rembourse.", type: Boolean, default: true });
   reg("dieCost", { name: "Prix d'un dé de stat (PM)", type: Number, default: 3 });
+  reg("levelAnim", { name: "Animation de montée de niveau", hint: "Après la macro FE – Montée de niveau (ou le bouton du chat à 100 EXP) : écran animé avec le portrait, les dés qui roulent et les gains, chez tous les joueurs. Cadrage du portrait : lien sous la barre de PV de la fiche, ou macro FE – Cadrer le portrait.", type: Boolean, default: true });
+  reg("levelAnimHold", { name: "Durée d'affichage après l'animation (s)", hint: "Temps pendant lequel le résultat reste à l'écran une fois tous les dés tombés. 0 : jusqu'au clic.", type: Number, default: 4, range: { min: 0, max: 20, step: 1 } });
   reg("autoExp", { name: "EXP automatique des combats et sceptres", hint: "Après chaque combat et chaque sceptre, les unités des joueurs gagnent l'EXP de la règle : 10 + écart sans kill, 20 + 2 × écart pour un kill, 15 + écart pour un sceptre (écart avec le niveau moyen des ennemis de la scène).", type: Boolean, default: true });
   registerUnitPanelSettings();
   registerBattleHudSettings();
@@ -160,15 +163,16 @@ Hooks.once("init", () => {
   registerDefaultHooks();
   registerUnitPanelHooks();
   registerBattleHudHooks();
+  registerLevelHooks(levelUp);
   game.modules.get(MODULE_ID).api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, unitPanel: toggleUnitPanel, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, unitPanel: toggleUnitPanel, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim,
     // Installation
     install: installAll, templates: buildTemplates,
     // Fiche CSB
     sheet, itemLabel, toggleEquip, useObject, classTraits: (item) => csbSafe(classTraitsHTML(item)),
     // Outils
-    createUnit, catalogItemData, ensureDefaults, regionTerrain, applyClassChange, readUnit, terrainUnderToken, terrainAtPoint, syncCounters, computeLevelUp, combatExp, staffExp, poolPrice, poolCost,
+    createUnit, catalogItemData, ensureDefaults, regionTerrain, applyClassChange, readUnit, terrainUnderToken, terrainAtPoint, syncCounters, computeLevelUp, levelAnimData, levelUpReady, combatExp, staffExp, poolPrice, poolCost,
     engine, config
   };
 });

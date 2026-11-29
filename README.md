@@ -1,4 +1,4 @@
-# FE Tactique 0.16.0 – guide d'installation et de test
+# FE Tactique 0.17.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.16.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.17.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -34,7 +34,8 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 | FE – Attaquer | Sélectionne ton unité, cible l'adversaire (touche **T**), lance la macro : prévision, puis Attaquer/Annuler. Avec un sceptre équipé, ouvre l'action de sceptre. |
 | FE – Utiliser un sceptre | Soin, Recouvrement ou Silence sur l'unité ciblée. |
 | FE – Classe et promotion | Choix de la classe de départ, promotion (niveau 10 / 20, Magister) ou Magister d'équivalence, appliqués automatiquement. |
-| FE – Montée de niveau | Lance les réserves de d6 de l'unité sélectionnée, applique les gains, l'EXP et les PM. |
+| FE – Montée de niveau | Lance les réserves de d6 de l'unité sélectionnée, applique les gains, l'EXP et les PM, et joue l'animation de montée de niveau chez tous. |
+| FE – Cadrer le portrait | Unité sélectionnée : cadrage du portrait de l'animation de montée de niveau (aussi depuis la fiche). |
 | FE – Gain d'EXP | Jetons sélectionnés : action générique (parler, coffre, porte, village, +10), objectif secondaire (+20), belle action ou montant libre. |
 | FE – Fin de carte (EXP) | (MJ) +50 EXP à chaque unité de joueur présente sur la scène et, si l'objectif principal est accompli, pool de 30 × taille de l'armée versé au convoi. |
 | FE – Pool d'EXP | Dépense le pool du convoi pour une unité de l'armée, au prix relatif au niveau moyen de l'armée (coût affiché avant de valider). |
@@ -54,7 +55,7 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 
 | Zone | Contenu |
 |---|---|
-| En-tête | Tableau Classe · Niveau · EXP · PM · PV / max · Blessures (et malus), puis la barre de PV. |
+| En-tête | Tableau Classe · Niveau · EXP · PM · PV / max · Blessures (et malus), puis la barre de PV et le lien « 🖼 Cadrer le portrait de montée de niveau ». |
 | Combat | Tableau de prévision (Arme, Portée, Atq, Préc, Crit, Esq, Vit. att., Esq. crit) avec l'arme équipée, jetons Bouclier/Ailé/Esprit, **inventaire unique** (armes, tomes, sceptres et objets : ☆ pour équiper une arme, ▶ pour utiliser un objet ; dernière colonne = durabilité ou utilisations), bonus manuels dans un bloc repliable. |
 | Stats | Reste à attribuer, puis tableau Stat · Base (10 PV / 5 + points libres + Boosters, modifiable) · Classe (modificateurs des classes, calculé) · Niveau (gains de niveau, modifiable) · Total · En combat (Total + traits Boost + bonus temporaires − blessures) · Dés ; rangs d'arme sur une ligne. |
 | Traits | Emplacements équipés et liste des traits (☆ pour équiper ; 4 emplacements, +2 tous les 10 niveaux). |
@@ -169,7 +170,14 @@ Restent manuels : les autres traits (Mur de boucliers, Interposition, Vétéran�
 - **Sceptre** : 15 + écart (entre 5 et 25), avec comme adversaire le niveau moyen des ennemis de la scène.
 - **Action générique, objectif secondaire, belle action** : macro *FE – Gain d'EXP*.
 - **Fin de carte** : macro *FE – Fin de carte (EXP)*, +50 par unité déployée, et le pool d'objectif principal (30 × nombre d'unités de rôle principal ou secondaire) dans la case « Pool d'EXP » du convoi.
+- **100 EXP** : dès qu'une unité atteint 100 EXP (ou en a encore 100 après une montée), un message apparaît dans le chat avec le bouton **Monter de niveau**. Seuls le MJ et le joueur de l'unité peuvent le cliquer ; il lance la même chose que la macro.
 - **Pool** : macro *FE – Pool d'EXP*. Prix d'1 EXP selon l'écart avec le niveau moyen de l'armée : 1 sous la moyenne, 2 de la moyenne à +1, 4 de +2 à +3, 8 de +4 à +5, 16 au-delà. Un achat qui fait passer un niveau paie chaque tranche au prix de son niveau.
+
+### Animation de montée de niveau
+Après la macro *FE – Montée de niveau* ou le bouton du chat, tous les joueurs voient l'écran : bandeau « Niveau supérieur », portrait en biais à droite, puis les réserves de d6 de chaque stat qui roulent ligne par ligne. Chaque 6 s'allume dès qu'il tombe et fait aussitôt gagner sa ligne (+1, +2 en PV) : la valeur monte, la jauge s'allonge en or et le compteur ▲ +X augmente. À la fin : nombre de six, points gagnés et PM (malchance + palier). Un clic ferme l'écran.
+- **Cadrage du portrait** : lien « 🖼 Cadrer le portrait de montée de niveau » sous la barre de PV de la fiche, ou macro *FE – Cadrer le portrait*. Image (par défaut celle de l'acteur), zoom, position horizontale et verticale, miroir ; glisser le portrait dans l'aperçu le déplace, la molette zoome, « Voir l'animation » la joue avec un lancer d'essai. Enregistré dans l'acteur.
+- Réglages « Animation de montée de niveau » (activée par défaut) et « Durée d'affichage après l'animation » (4 s, 0 = jusqu'au clic).
+- Le haut des jauges vaut 60 en PV et 30 pour les autres stats, agrandi si la valeur s'en approche.
 
 ## 5. Terrain et déplacement
 
@@ -206,7 +214,7 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 8. **Déplacement** : glisse l'Écuyer (Monté) vers une forêt : la règle compte 3 par case de forêt ; vers la rivière, 5 ; un chemin vers une montagne est refusé.
 9. **Jetons** : crée un Soldat avec *FE – Nouvelle unité* (il reçoit le trait Bouclier), fais-le frapper par un ennemi : son jeton Bouclier monte, le compteur s'affiche sur le jeton (Status Icon Counters).
 10. **Chute** : mets un personnage à 1 PV et fais-le attaquer : il reçoit une blessure, le malus s'affiche.
-11. **Montée de niveau** : sélectionne un jeton, lance la macro : dés dans le chat, stats et PM mis à jour.
+11. **Montée de niveau** : sélectionne un jeton, lance la macro : l'animation se joue (aussi chez un joueur connecté), dés dans le chat, stats et PM mis à jour. Clique sur « Cadrer le portrait » dans la fiche, déplace et zoome, « Voir l'animation », Enregistrer. Donne +100 EXP avec *FE – Gain d'EXP* : le message avec le bouton Monter de niveau apparaît.
 12. **Joueur** : connecte-toi en joueur et attaque un ennemi : les PV de l'ennemi changent (le MJ doit être connecté).
 13. **Fiche de l'unité** : sélectionne le Mercenaire : le panneau à droite montre Att 11, Préc 109, Crit 3 et l'Épée de bronze dans l'onglet Inventaire. Attaque : les PV du panneau baissent. Survole le Bandit : sa fiche s'affiche, puis revient au Mercenaire. Alt+U le masque.
 14. **Cadre de bataille** : pose quatre Tiles dans la marge et choisis leur Zone FE. Le cadre apparaît dessus et suit la caméra. Clique sur une unité de la liste : elle est sélectionnée et la caméra la centre. Attaque : l'unité est grisée. *FE – Fin de phase* deux fois : tour 2, phase joueur, l'unité redevient normale.
