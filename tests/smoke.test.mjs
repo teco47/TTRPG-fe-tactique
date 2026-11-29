@@ -274,6 +274,23 @@ console.log("flottants OK");
   const limited = UP.panelHTML(UP.panelData(unit, { full: false }), "stats");
   assert.doesNotMatch(limited, /fe-up-tabs/);
   assert.match(UP.panelHTML({ ...d, name: "<b>x</b>" }), /&lt;b&gt;x/);
+  // Objets lootables : nom en vert dans l'inventaire
+  assert.equal(d.inventory[0].loot, false);
+  const lootInv = UP.panelHTML({ ...d, inventory: [{ ...d.inventory[0], loot: true }] }, "inv");
+  assert.match(lootInv, /class="loot"/);
+  assert.equal(UP.isLootable({ system: { props: { lootable: true } } }), true);
+  assert.equal(UP.isLootable({ id: "i1", system: { props: {} }, parent: { getFlag: () => "i1" } }), true);
+  assert.equal(UP.isLootable({ id: "i2", system: { props: {} }, parent: { getFlag: () => "i1" } }), false);
+  const G2 = await import("../scripts/enemies.js");
+  const loots = G2.lootableItems({ getFlag: () => "old", items: [{ id: "a", system: { props: { lootable: true } } }, { id: "b", system: { props: {} } }, { id: "old", system: { props: {} } }] });
+  assert.deepEqual(loots.map(i => i.id), ["a", "old"]);
+  // Case Lootable dans les fiches d'objets, visible du MJ seulement
+  const TT = await import("../scripts/csb-templates.js");
+  const findKey = (node, key) => { if (!node || typeof node !== "object") return null; if (node.key === key) return node; for (const v of Object.values(node)) { const f = findKey(v, key); if (f) return f; } return null; };
+  for (const t of TT.buildTemplates().items.filter(t => ["arme", "tome", "sceptre", "objet"].some(c => t.id === C.TEMPLATE_IDS[c]))) {
+    const f = findKey(t.data, "lootable");
+    assert.ok(f, t.name); assert.equal(f.type, "checkbox"); assert.equal(f.role, 4);
+  }
 }
 
 // Cadre de bataille (parties pures)

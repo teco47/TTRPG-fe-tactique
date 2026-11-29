@@ -293,10 +293,10 @@ const form = (key, pairs, perRow = 2) => {
   for (const [text, field, wide] of pairs) {
     if (wide) {
       if (row.length) { rows.push(row); row = []; }
-      rows.push([th(text), { ...field, colSpan: perRow * 2 - 1 }]);
+      rows.push([{ ...th(text), role: field.role ?? 0 }, { ...field, colSpan: perRow * 2 - 1 }]);
       continue;
     }
-    row.push(th(text), field);
+    row.push({ ...th(text), role: field.role ?? 0 }, field);
     if (row.length === perRow * 2) { rows.push(row); row = []; }
   }
   if (row.length) rows.push(row);
@@ -306,6 +306,10 @@ const n = (key, def = 0, extra = {}) => number(key, "", { def, ...extra });
 const sel = (key, options, def) => select(key, "", options, { def, size: "full-size" });
 const txt = (key) => text(key, "", { def: "" });
 const chk = (key, def = false) => checkbox(key, "", def);
+/** Champ visible du MJ seulement (rôle minimum : MJ). */
+const gmOnly = (field) => ({ ...field, role: 4 });
+/** Case « Lootable » : lâché par un ennemi vaincu, nom en vert dans l'inventaire. */
+const lootPair = () => ["Lootable (MJ)", gmOnly(chk("lootable"))];
 
 function itemTemplate(cat, headerContents, bodyContents) {
   return {
@@ -337,7 +341,7 @@ function weaponBody(magic) {
       ["Effet spécial", sel("special", specialOptions, "aucun")], ["Empêche la riposte", chk("sans_riposte")],
       ["Bonus Esquive", n("bonus_esq")], ["Bonus Rés", n("bonus_res")],
       ["Efficace contre (mots-clés)", txt("efficace"), true],
-      ["Équipée", chk("equipee")],
+      ["Équipée", chk("equipee")], lootPair(),
       ["Description", txt("effet"), true]
     ])
   ];
@@ -365,7 +369,7 @@ function sceptreTemplate() {
       ["Soin de base", n("soin_base", 10, { min: 0 })], ["Prix (or)", n("prix", 0, { min: 0 })],
       ["Portée min", n("por_min", 1, { min: 0 })], ["Portée max", n("por_max", 1, { min: 0 })],
       ["Durabilité", n("dur", 20, { min: 0, controls: true })], ["Durabilité max", n("dur_max", 20, { min: 0 })],
-      ["Équipé", chk("equipee")],
+      ["Équipé", chk("equipee")], lootPair(),
       ["Description", txt("effet"), true]
     ])
   ]);
@@ -377,7 +381,7 @@ function objetTemplate() {
   ], [
     form("fe_o_stats", [
       ["Utilisations", n("uses", 1, { min: 0, controls: true })], ["Utilisations max", n("uses_max", 1, { min: 0 })],
-      ["Prix (or)", n("prix", 0, { min: 0 })],
+      ["Prix (or)", n("prix", 0, { min: 0 })], lootPair(),
       ["Description", txt("effet"), true]
     ])
   ]);
