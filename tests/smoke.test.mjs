@@ -228,6 +228,19 @@ console.log("flottants OK");
   assert.equal(G.defaultWeapon("Moine", 1, "D"), "Soin");
   assert.equal(G.randomDrop(() => 0.9), null);
   assert.ok(G.randomDrop(() => 0.1));
+  // Comportement : posé, changé puis retiré, propre à chaque jeton
+  {
+    const prevGame = globalThis.game; globalThis.game = { user: { isGM: false } };
+    const mk = () => { const flags = {}; return { actor: { getFlag: (m, k) => flags[k], setFlag: async (m, k, v) => { flags[k] = v; }, unsetFlag: async (m, k) => { delete flags[k]; } } }; };
+    const t1 = mk(), t2 = mk();
+    assert.equal(await G.setBehavior([t1], "attend"), 1);
+    assert.equal(t1.actor.getFlag("x", "behavior"), "attend"); assert.equal(t2.actor.getFlag("x", "behavior"), undefined);
+    await G.setBehavior([t1, t2], "garde");
+    assert.equal(t2.actor.getFlag("x", "behavior"), "garde");
+    await G.setBehavior([t1], "");
+    assert.equal(t1.actor.getFlag("x", "behavior"), undefined);
+    globalThis.game = prevGame;
+  }
   console.log("ennemis OK");
   // Personnage principal : +3 PV max, +2 dés libres, +3 PV actuels à la création
   const P = await import("../scripts/progression.js");

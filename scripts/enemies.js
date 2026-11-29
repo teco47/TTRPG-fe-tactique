@@ -150,34 +150,85 @@ export function randomDrop(rng = Math.random, chance = 0.35, level = 1) {
 /*  Étiquette de comportement (bas du jeton), visible du MJ seulement  */
 /* ------------------------------------------------------------------ */
 
+/** Dessine (ou retire) l'étiquette de comportement d'un jeton. */
+export function drawBehaviorLabel(token) {
+  try {
+    const old = token.feBehaviorLabel;
+    const key = token.actor?.getFlag?.(MODULE_ID, "behavior");
+    if (!game.user.isGM || !key || !BEHAVIORS[key]) {
+      if (old) { old.destroy(); token.feBehaviorLabel = null; }
+      return;
+    }
+    const text = `${BEHAVIORS[key].label}${token.actor.getFlag(MODULE_ID, "boss") ? " · Boss" : ""}`;
+    let label = old;
+    if (!label || label.destroyed) {
+      label = new PIXI.Text(text, { fontFamily: "Signika, sans-serif", fontSize: 13, fontWeight: "bold", fill: "#ffe08a", stroke: "#000000", strokeThickness: 3 });
+      label.anchor.set(0.5, 1);
+      token.addChild(label);
+      token.feBehaviorLabel = label;
+    }
+    if (label.text !== text) label.text = text;
+    label.position.set(token.w / 2, token.h - 2); // en bas du jeton, pour ne pas cacher la tête
+    label.zIndex = 50;
+  } catch (e) { /* ignore */ }
+}
+
 export function registerEnemyHooks() {
-  const draw = (token) => {
-    try {
-      const old = token.feBehaviorLabel;
-      const key = token.actor?.getFlag?.(MODULE_ID, "behavior");
-      if (!game.user.isGM || !key || !BEHAVIORS[key]) {
-        if (old) { old.destroy(); token.feBehaviorLabel = null; }
-        return;
-      }
-      const text = `${BEHAVIORS[key].label}${token.actor.getFlag(MODULE_ID, "boss") ? " · Boss" : ""}`;
-      let label = old;
-      if (!label || label.destroyed) {
-        label = new PIXI.Text(text, { fontFamily: "Signika, sans-serif", fontSize: 13, fontWeight: "bold", fill: "#ffe08a", stroke: "#000000", strokeThickness: 3 });
-        label.anchor.set(0.5, 1);
-        token.addChild(label);
-        token.feBehaviorLabel = label;
-      }
-      if (label.text !== text) label.text = text;
-      label.position.set(token.w / 2, token.h - 2); // en bas du jeton, pour ne pas cacher la tête
-      label.zIndex = 50;
-    } catch (e) { /* ignore */ }
-  };
+  const draw = drawBehaviorLabel;
   Hooks.on("refreshToken", draw);
   Hooks.on("drawToken", draw);
   Hooks.on("updateActor", (actor, change) => {
     if (!change?.flags?.[MODULE_ID]) return;
     for (const t of actor.getActiveTokens?.() ?? []) draw(t);
   });
+  // Jetons non liés : le changement passe par le delta du jeton.
+  Hooks.on("updateToken", (doc, change) => {
+    if (!change?.delta?.flags?.[MODULE_ID] && !change?.actorData?.flags?.[MODULE_ID]) return;
+    if (doc.object) draw(doc.object);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/*  Macro « FE – Comportement » : change l'ordre des jetons choisis     */
+/* ------------------------------------------------------------------ */
+
+/** Applique un comportement (clé de BEHAVIORS, ou "" pour l'enlever) aux jetons donnés. Jeton non lié : propre à ce jeton. */
+export async function setBehavior(tokens, behavior) {
+  let n = 0;
+  for (const t of tokens) {
+    const actor = t.actor;
+    if (!actor) continue;
+    if (behavior && BEHAVIORS[behavior]) await actor.setFlag(MODULE_ID, "behavior", behavior);
+    else await actor.unsetFlag(MODULE_ID, "behavior");
+    drawBehaviorLabel(t.object ?? t);
+    n++;
+  }
+  return n;
+}
+
+/** Macro : choisit le comportement des jetons sélectionnés. */
+export async function behaviorMacro() {
+  if (!game.user.isGM) return ui.notifications.warn("Réservé au MJ.");
+  const tokens = canvas.tokens?.controlled ?? [];
+  if (!tokens.length) return ui.notifications.warn("Sélectionne un ou plusieurs jetons d'ennemis.");
+  const current = tokens[0].actor?.getFlag?.(MODULE_ID, "behavior") ?? "";
+  const names = [...new Set(tokens.map(t => t.name))].join(", ");
+  const options = [["", "Aucun (pas d'étiquette)"], ...Object.entries(BEHAVIORS).map(([k, b]) => [k, `${b.label} – ${b.tip}`])];
+  const res = await DialogV2().wait({
+    window: { title: "Comportement", icon: "fa-solid fa-chess-knight" },
+    position: { width: 460 },
+    content: `<p>${esc(tokens.length)} jeton(s) : ${esc(names)}</p>
+      <div class="form-group"><label>Comportement</label><select name="behavior">${optionList(options, current)}</select></div>`,
+    buttons: [
+      { action: "ok", label: "Appliquer", icon: "fa-solid fa-check", default: true, callback: (event, button) => ({ behavior: button.form.elements.behavior.value }) },
+      { action: "cancel", label: "Annuler", icon: "fa-solid fa-xmark" }
+    ],
+    rejectClose: false
+  }).catch(() => null);
+  if (!res || typeof res !== "object") return;
+  const n = await setBehavior(tokens, res.behavior);
+  const label = BEHAVIORS[res.behavior]?.label ?? "aucun";
+  ui.notifications.info(`Comportement « ${label} » appliqué à ${n} jeton(s).`);
 }
 
 /* ------------------------------------------------------------------ */
