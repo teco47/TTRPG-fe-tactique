@@ -6,7 +6,7 @@
  * Message de chat avec bouton quand une unité atteint 100 EXP.
  */
 import { MODULE_ID, STATS, STAT_LABELS, isUnitActor } from "./config.js";
-import { playSound } from "./sounds.js";
+import { playSound, preloadSounds } from "./sounds.js";
 
 const CHANNEL = `module.${MODULE_ID}`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -103,9 +103,16 @@ export function rollStart(jingle) {
   return Math.max(1.8, (Number.isFinite(d) && d > 0 ? d : 0) + 0.15);
 }
 
-/** Joue l'animation sur ce poste. Renvoie une promesse résolue à la fermeture. */
-export function playLevelAnim(data) {
-  if (!globalThis.document) return Promise.resolve();
+/** Joue l'animation sur ce poste, une fois le jingle et le son de point chargés (2,5 s au plus). Renvoie une promesse résolue à la fermeture. */
+export async function playLevelAnim(data) {
+  if (!globalThis.document) return;
+  let on = true;
+  try { on = game.settings.get(MODULE_ID, "sounds_on"); } catch (e) { /* hors Foundry */ }
+  if (on) await Promise.race([Promise.all([preloadSounds("niveau"), preloadSounds("point")]), new Promise(r => setTimeout(r, 2500))]);
+  return startLevelAnim(data);
+}
+
+function startLevelAnim(data) {
   current?.close();
   const root = document.createElement("div");
   root.className = "fe-lva-overlay";

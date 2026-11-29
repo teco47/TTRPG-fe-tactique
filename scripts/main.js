@@ -18,7 +18,7 @@ import { buildTemplates } from "./csb-templates.js";
 import { classMacro, classTraitsHTML, registerClassHooks, applyClassChange } from "./classes.js";
 import { setupChapter1 } from "./chapter1.js";
 import { exportSceneMacro, buildSceneExport } from "./export.js";
-import { playSound } from "./sounds.js";
+import { playSound, preloadSounds } from "./sounds.js";
 import { lootMacro, registerLootHooks } from "./loot.js";
 import { enemyMacro, createEnemy, registerEnemyHooks, behaviorMacro, setBehavior } from "./enemies.js";
 import { convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy } from "./convoi.js";
@@ -117,7 +117,7 @@ function registerSettings() {
   reg("critMacro", { name: "Macro de critique", hint: "Nom (ou UUID) d'une macro lancée à chaque critique, au moment de l'impact, par le joueur qui attaque. Elle reçoit attacker et target (jetons), actor, token, weapon et strike. Sert à brancher un module de cut-in (Cinematic Cut-ins…). Vide : rien.", type: String, default: "" });
   reg("sounds_on", { name: "Sons de combat", hint: "Touché, critique, raté, arme brisée, unité vaincue, montée de niveau. Entendus par tous les joueurs (volume « Interface » de Foundry).", type: Boolean, default: true });
   reg("soundVolume", { name: "Volume des sons FE", hint: "De 0 à 1, multiplié par le volume Interface de chaque joueur.", type: Number, default: 0.7, range: { min: 0, max: 1, step: 0.05 } });
-  reg("sounds", { name: "Sons personnalisés (JSON)", hint: 'Exemple : {"critique": ["sounds/mon-crit.ogg"]}. Clés : touche, critique, rate, arme_brisee, mort, niveau, point, coffre.', type: String, default: "" });
+  reg("sounds", { name: "Sons personnalisés (JSON)", hint: 'Exemple : {"critique": ["sounds/mon-crit.ogg"]}. Clés : touche, critique, rate, arme_brisee, mort, niveau, point, coffre.', type: String, default: "", onChange: () => preloadSounds() });
   game.settings.register(MODULE_ID, "damageNumbers", { name: "Nombres de dégâts sur les jetons", hint: "Affiche au-dessus des jetons les dégâts, les critiques, les coups ratés et les soins (effet texte Sequencer, ou texte natif de Foundry sans Sequencer ; visible par tous). Réglage propre à chaque joueur.", scope: "client", config: true, type: Boolean, default: true });
   reg("durabilityOnMiss", { name: "Un coup raté use l'arme", hint: "Décoché : seule une attaque qui touche coûte 1 point de durabilité.", type: Boolean, default: true });
   reg("fortHeal", { name: "Soin des forts et trônes", hint: "La macro de fin de phase soigne 10 % des PV max des unités du camp qui commence sa phase sur un fort, un trône ou une porte.", type: Boolean, default: true });
@@ -182,6 +182,7 @@ Hooks.once("setup", () => registerStatusEffects());
 Hooks.once("ready", async () => {
   registerStatusEffects(); // CSB peut remplacer CONFIG.statusEffects à l'initialisation
   registerSocket();
+  preloadSounds(); // chaque poste charge les sons du module (et les sons personnalisés) dès l'ouverture du monde
   if (game.system.id !== "custom-system-builder") {
     ui.notifications.error("FE Tactique fonctionne avec le système Custom System Builder.");
     return;
