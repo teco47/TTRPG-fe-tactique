@@ -49,3 +49,23 @@ export function playSound(kind, { volume, local = false } = {}) {
     console.warn(`${MODULE_ID} | son ${kind}`, err);
   }
 }
+
+const AHelper = () => foundry.audio?.AudioHelper ?? globalThis.AudioHelper;
+const loading = new Map();
+
+/** Liste des fichiers d'un son (ou de tous les sons). */
+export function soundFiles(kind) {
+  const table = soundTable();
+  const kinds = kind ? [kind] : Object.keys(table);
+  return [...new Set(kinds.flatMap(k => [].concat(table[k] ?? (String(k).includes("/") ? k : []))))].filter(Boolean);
+}
+
+/** Précharge les fichiers sur ce poste (cache audio de Foundry) ; une seule fois par fichier. */
+export function preloadSounds(kind) {
+  const AH = AHelper();
+  if (!AH?.preloadSound) return Promise.resolve();
+  return Promise.all(soundFiles(kind).map(src => {
+    if (!loading.has(src)) loading.set(src, Promise.resolve(AH.preloadSound(src)).catch(err => { loading.delete(src); console.warn(`${MODULE_ID} | préchargement ${src}`, err); }));
+    return loading.get(src);
+  }));
+}
