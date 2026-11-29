@@ -132,7 +132,7 @@ const setting = (k, d) => { try { return game.settings.get(MODULE_ID, k); } catc
 export function registerUnitPanelSettings() {
   const client = (key, data) => game.settings.register(MODULE_ID, key, { scope: "client", config: true, onChange: () => refresh(), ...data });
   client("unitPanel", { name: "Fiche de l'unité sélectionnée", hint: "Panneau fixe avec le portrait, les PV, les stats, les traits et l'inventaire de l'unité sélectionnée. Alt+U l'affiche ou le masque.", type: Boolean, default: true });
-  client("unitPanelHover", { name: "Fiche : unité survolée", hint: "Survoler un jeton affiche sa fiche tant que la souris reste dessus, puis la fiche revient à l'unité sélectionnée.", type: Boolean, default: true });
+  client("unitPanelHover", { name: "Fiche : unité survolée", hint: "Survoler un jeton affiche sa fiche tant que la souris reste dessus, puis la fiche revient à l'unité ciblée, sinon à l'unité sélectionnée.", type: Boolean, default: true });
   client("unitPanelSide", { name: "Fiche : côté de l'écran", type: String, choices: { right: "Droite", left: "Gauche" }, default: "right" });
   client("unitPanelX", { name: "Fiche : écart au bord (px)", hint: "Distance entre le bord de l'écran et le panneau. Règle-le pour le poser dans la colonne de ton cadre.", type: Number, default: 320, range: { min: 0, max: 1200, step: 5 } });
   client("unitPanelY", { name: "Fiche : écart au haut (px)", type: Number, default: 90, range: { min: 0, max: 1200, step: 5 } });
@@ -148,6 +148,12 @@ export function registerUnitPanelHooks() {
     onDown: () => { panelState.hidden = !panelState.hidden; refresh(); return true; }
   });
   Hooks.on("controlToken", () => refresh());
+  // Ciblage (T ou clic droit > cibler) : les joueurs ne peuvent pas sélectionner un ennemi, mais peuvent le cibler.
+  Hooks.on("targetToken", (user, token, targeted) => {
+    if (user !== game.user) return;
+    panelState.pinned = null;
+    refresh();
+  });
   Hooks.on("hoverToken", (token, isHover) => {
     if (!setting("unitPanelHover", true)) return;
     if (isHover) panelState.hovered = token;
@@ -159,13 +165,23 @@ export function registerUnitPanelHooks() {
   for (const h of ["updateActor", "updateToken", "createItem", "updateItem", "deleteItem", "createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, () => refresh());
 }
 
-/** Jeton affiché : survolé (unité FE), sinon le dernier sélectionné. */
+/**
+ * Choix du jeton affiché, par priorité : survolé > choisi dans le cadre de bataille > ciblé (le dernier) > sélectionné (le dernier).
+ * Pur : testable hors Foundry.
+ */
+export function pickPanelToken({ hovered = null, pinned = null, targets = [], controlled = [] } = {}, isUnit = (t) => !!t) {
+  const ok = (t) => t && !t.destroyed && isUnit(t);
+  if (ok(hovered)) return hovered;
+  if (ok(pinned)) return pinned;
+  return [...targets].reverse().find(ok) ?? [...controlled].reverse().find(ok) ?? null;
+}
+
+/** Jeton affiché : survolé, sinon ciblé, sinon sélectionné. */
 export function currentToken() {
-  const isUnit = (t) => t?.actor && isUnitActor(t.actor);
-  if (isUnit(panelState.hovered)) return panelState.hovered;
-  if (isUnit(panelState.pinned) && !panelState.pinned.destroyed) return panelState.pinned;
-  const controlled = canvas?.tokens?.controlled ?? [];
-  return [...controlled].reverse().find(isUnit) ?? null;
+  return pickPanelToken({
+    hovered: panelState.hovered, pinned: panelState.pinned,
+    targets: game.user?.targets ?? [], controlled: canvas?.tokens?.controlled ?? []
+  }, (t) => t?.actor && isUnitActor(t.actor));
 }
 
 /** Regroupe les rafraîchissements (plusieurs hooks d'affilée pendant un combat). */
