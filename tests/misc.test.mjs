@@ -39,3 +39,19 @@ assert.equal(X.poolCost(4, 50, 50, 5), 50);            // niveau 4 sous la moyen
 assert.equal(X.poolCost(4, 50, 100, 5), 50 + 50 * 2);  // passe au niveau 5 : prix 2
 assert.equal(X.maxAffordable(4, 50, 150, 5), 100);
 console.log("expérience OK");
+
+// Animation de montée de niveau
+const LA = await import(M + "levelup-anim.js");
+assert.equal(LA.gaugeMax("pv", 26), 60); assert.equal(LA.gaugeMax("for", 13), 30); assert.equal(LA.gaugeMax("for", 29), 40);
+assert.equal(LA.levelUpReady(90, 100), true); assert.equal(LA.levelUpReady(100, 120), false); assert.equal(LA.levelUpReady(230, 130, true), true); assert.equal(LA.levelUpReady(150, 50, true), false);
+{
+  const dice = { pv: [6, 2, 4], for: [3, 6, 1, 5, 6], mag: [4], def: [2, 5, 3, 1], res: [6, 3], tech: [5, 2, 4], vit: [1, 6, 3, 2, 5] };
+  const res = P.computeLevelUp(24, dice);
+  const d = LA.levelAnimData({ name: "Maëlle", className: "Élite", level: 24, before: { pv: 52, for: 27, mag: 6, def: 22, res: 12, tech: 19, vit: 25 }, res, dice, img: "a.webp" });
+  assert.equal(d.diceCount, 23); assert.equal(d.sixes, 5); assert.equal(d.to, 25); assert.equal(d.pm, 5);
+  assert.equal(d.rows[0].gain, 2); assert.equal(d.rows[1].gain, 2); assert.equal(d.points, 6);
+  const tl = LA.diceTimeline(d.rows);
+  assert.equal(tl.dice.flat().length, 23); assert.ok(tl.end < 5);
+  assert.match(LA.stageHTML(d, { final: true }), /▲ \+2/);
+}
+console.log("animation OK");

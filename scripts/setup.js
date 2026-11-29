@@ -405,6 +405,7 @@ export const MACROS = [
   ["FE – Utiliser un sceptre", "icons/svg/heal.svg", `${API}.staff();`],
   ["FE – Classe et promotion", "icons/svg/statue.svg", `${API}.classe();`],
   ["FE – Montée de niveau", "icons/svg/upgrade.svg", `${API}.levelUp();`],
+  ["FE – Cadrer le portrait", "icons/svg/mystery-man.svg", `${API}.levelPortrait();`],
   ["FE – Gain d'EXP", "icons/svg/upgrade.svg", `${API}.gainExp();`],
   ["FE – Fin de carte (EXP)", "icons/svg/combat.svg", `${API}.endOfMap();`],
   ["FE – Pool d'EXP", "icons/svg/item-bag.svg", `${API}.expPool();`],
