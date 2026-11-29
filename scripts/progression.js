@@ -63,8 +63,8 @@ export async function levelUp(actor) {
   if (res.gains.pv) upd.pv = Number(p.pv ?? 0) + res.gains.pv;
   const data = Object.fromEntries(Object.entries(upd).map(([k, v]) => [`system.props.${k}`, v]));
   await applyOperations([{ op: "update", uuid: actor.uuid, data }]);
-  playSound("niveau");
-  broadcastLevelAnim(anim);
+  // L'animation joue le jingle sur chaque poste ; sans animation, le jingle est diffusé seul.
+  if (!broadcastLevelAnim(anim)) playSound("niveau");
 
   const rows = STATS.map(s => {
     const faces = dice[s].map(v => `<span class="fe-die ${v === 6 ? "six" : ""}">${v}</span>`).join("");
