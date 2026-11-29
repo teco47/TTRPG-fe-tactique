@@ -19,13 +19,21 @@ const on = (v) => v === true || v === "true";
 /*  Données (pur, testable hors Foundry)                               */
 /* ------------------------------------------------------------------ */
 
+/** Objet marqué « Lootable » (case MJ de la fiche), ou retenu comme objet lâché par le générateur. */
+export function isLootable(item) {
+  const v = item?.system?.props?.lootable;
+  if (v === true || v === "true") return true;
+  const dropId = item?.parent?.getFlag?.(MODULE_ID, "drop");
+  return !!dropId && dropId === item.id;
+}
+
 /** Ligne d'inventaire d'un objet CSB (arme, tome, sceptre, objet), ou null. */
 export function inventoryRow(item) {
   const cat = itemCategory(item);
   if (!INVENTORY_CATS.includes(cat)) return null;
   const p = item.system?.props ?? {};
   if (cat === "objet") {
-    return { name: item.name, cat, icon: null, equipped: false, count: `${p.uses ?? 0}/${p.uses_max ?? p.uses ?? 0}`, broken: false };
+    return { name: item.name, cat, icon: null, equipped: false, count: `${p.uses ?? 0}/${p.uses_max ?? p.uses ?? 0}`, broken: false, loot: isLootable(item) };
   }
   const w = readWeapon(item);
   const file = WEAPON_TYPES[w?.type]?.icon;
@@ -34,7 +42,8 @@ export function inventoryRow(item) {
     icon: file ? `${MODULE_PATH}/assets/icons/${file}` : null,
     equipped: !!w?.equipped,
     count: `${w?.dur ?? 0}/${w?.durMax ?? 0}`,
-    broken: (w?.dur ?? 1) <= 0
+    broken: (w?.dur ?? 1) <= 0,
+    loot: isLootable(item)
   };
 }
 
@@ -93,7 +102,7 @@ export function panelHTML(d, tab = "stats") {
       : `<div class="fe-up-empty">Aucun trait</div>`);
   } else if (tab === "inv") {
     body = d.inventory.length
-      ? `<ul class="fe-up-list fe-up-inv">${d.inventory.map(i => `<li class="${i.broken ? "broken" : ""}">
+      ? `<ul class="fe-up-list fe-up-inv">${d.inventory.map(i => `<li class="${[i.broken ? "broken" : "", i.loot ? "loot" : ""].join(" ").trim()}"${i.loot ? ' title="Lâché à sa mort"' : ""}>
           ${i.icon ? `<img src="${esc(i.icon)}" alt="">` : `<span class="fe-up-dot"></span>`}
           <span class="fe-up-iname">${i.equipped ? "<b>★</b> " : ""}${esc(i.name)}</span>
           <span class="fe-up-count">${esc(i.count)}</span></li>`).join("")}</ul>`

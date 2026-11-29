@@ -123,6 +123,7 @@ table.fe-terrain-table td:nth-child(2) { text-align: left; }
 #fe-unit-panel .fe-up-list li.off { opacity: 0.55; }
 #fe-unit-panel .fe-up-inv li { display: flex; align-items: center; gap: 6px; }
 #fe-unit-panel .fe-up-inv li.broken { opacity: 0.5; text-decoration: line-through; }
+#fe-unit-panel .fe-up-inv li.loot .fe-up-iname { color: #5be35b; font-weight: bold; }
 #fe-unit-panel .fe-up-inv img { width: 18px; height: 18px; border: none; image-rendering: pixelated; }
 #fe-unit-panel .fe-up-dot { width: 18px; text-align: center; }
 #fe-unit-panel .fe-up-dot::before { content: "◆"; color: #e8cf86; }
@@ -195,6 +196,7 @@ table.fe-terrain-table td:nth-child(2) { text-align: left; }
 #fe-battle-hud .fe-up-list li.off { opacity: 0.55; }
 #fe-battle-hud .fe-up-inv li { display: flex; align-items: center; gap: 0.4em; }
 #fe-battle-hud .fe-up-inv li.broken { opacity: 0.5; text-decoration: line-through; }
+#fe-battle-hud .fe-up-inv li.loot .fe-up-iname { color: #5be35b; font-weight: bold; }
 #fe-battle-hud .fe-up-inv img { width: 1.1em; height: 1.1em; border: none; image-rendering: pixelated; }
 #fe-battle-hud .fe-up-dot::before { content: "◆"; color: #e8cf86; }
 #fe-battle-hud .fe-up-iname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

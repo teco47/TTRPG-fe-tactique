@@ -320,11 +320,11 @@ export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "
   const actor = await createUnit({ name, classe, props, items, equip: weapon, folder, link: false, defaultTrait: true });
   if (!actor) return null;
   const flags = { behavior, boss, generated: { classe, niveau: gen.level, difficulte, croissance } };
+  await actor.update({ [`flags.${MODULE_ID}`]: flags, "prototypeToken.name": name });
   if (carried && drop) {
     const it = actor.items.find(i => i.name === carried);
-    if (it) flags.drop = it.id;
+    if (it) await it.update({ "system.props.lootable": true });
   }
-  await actor.update({ [`flags.${MODULE_ID}`]: flags, "prototypeToken.name": name });
 
   if (place && canvas?.scene) {
     try {
@@ -342,15 +342,31 @@ export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "
   return actor;
 }
 
-/** Ennemi vaincu qui portait un objet à lâcher : message Loot automatique. */
+/** Objets qu'un ennemi vaincu lâche : case « Lootable » de la fiche, plus l'ancien flag drop (ennemis d'avant 0.15.4). */
+export function lootableItems(actor) {
+  const dropId = actor?.getFlag?.(MODULE_ID, "drop");
+  return [...(actor?.items ?? [])].filter(i => {
+    const v = i.system?.props?.lootable;
+    return v === true || v === "true" || (dropId && i.id === dropId);
+  });
+}
+
+/** Ennemi vaincu qui porte des objets lootables : message Loot automatique, une seule fois. */
 export async function dropOnDeath(actor) {
   try {
-    const id = actor?.getFlag?.(MODULE_ID, "drop");
-    const item = id ? actor.items.get(id) : null;
-    if (!item) return;
+    const items = lootableItems(actor);
+    if (!items.length) return;
     const { postLootMessage } = await import("./loot.js");
-    await postLootMessage({ title: `${actor.name} lâche un objet`, text: `${actor.name} est vaincu et laisse tomber :`, gold: 0, items: [{ uuid: item.uuid, name: item.name, img: item.img, qty: 1 }] });
-    await actor.unsetFlag(MODULE_ID, "drop");
+    const one = items.length === 1;
+    await postLootMessage({
+      title: `${actor.name} lâche ${one ? "un objet" : "des objets"}`,
+      text: `${actor.name} est vaincu et laisse tomber :`, gold: 0,
+      items: items.map(i => ({ uuid: i.uuid, name: i.name, img: i.img, qty: 1 }))
+    });
+    // L'objet n'est plus lootable : pas de second loot si l'unité retombe.
+    const { applyOperations } = await import("./socket.js");
+    await applyOperations(items.map(i => ({ op: "update", uuid: i.uuid, data: { "system.props.lootable": false } })));
+    if (actor.getFlag(MODULE_ID, "drop")) await actor.unsetFlag(MODULE_ID, "drop").catch(() => {});
   } catch (err) {
     console.warn(`${MODULE_ID} | objet lâché`, err);
   }
