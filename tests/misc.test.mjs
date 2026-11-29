@@ -54,4 +54,5 @@ assert.equal(LA.levelUpReady(90, 100), true); assert.equal(LA.levelUpReady(100, 
   assert.equal(tl.dice.flat().length, 23); assert.ok(tl.end < 5);
   assert.match(LA.stageHTML(d, { final: true }), /▲ \+2/);
 }
+assert.ok(Math.abs(LA.rollStart(2.26) - 2.41) < 1e-9); assert.equal(LA.rollStart(0), 1.8); assert.equal(LA.rollStart(undefined), 1.8);
 console.log("animation OK");

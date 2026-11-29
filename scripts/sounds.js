@@ -15,6 +15,7 @@ export const DEFAULT_SOUNDS = {
   arme_brisee: [S("arme-brisee.ogg")],
   mort: [S("mort.ogg")],
   niveau: [S("niveau.ogg")],
+  point: [S("point.ogg")],
   coffre: [S("coffre.ogg")]
 };
 
@@ -30,8 +31,12 @@ function soundTable() {
   return { ...DEFAULT_SOUNDS, ...custom };
 }
 
-/** Joue un son chez tout le monde. kind : touche, critique, rate, arme_brisee, mort, niveau, coffre (ou un chemin). */
-export function playSound(kind, { volume } = {}) {
+/**
+ * Joue un son chez tout le monde (ou sur ce poste seulement avec local: true).
+ * kind : touche, critique, rate, arme_brisee, mort, niveau, point, coffre (ou un chemin).
+ * Renvoie la promesse du Sound de Foundry (undefined si les sons sont coupés).
+ */
+export function playSound(kind, { volume, local = false } = {}) {
   try {
     if (!game.settings.get(MODULE_ID, "sounds_on")) return;
     const list = [].concat(soundTable()[kind] ?? (String(kind).includes("/") ? kind : []));
@@ -39,7 +44,7 @@ export function playSound(kind, { volume } = {}) {
     const src = list[Math.floor(Math.random() * list.length)];
     const vol = volume ?? Number(game.settings.get(MODULE_ID, "soundVolume") ?? 0.7);
     const AH = foundry.audio?.AudioHelper ?? globalThis.AudioHelper;
-    AH.play({ src, volume: vol, autoplay: true, loop: false, channel: "interface" }, true);
+    return AH.play({ src, volume: vol, autoplay: true, loop: false, channel: "interface" }, !local);
   } catch (err) {
     console.warn(`${MODULE_ID} | son ${kind}`, err);
   }

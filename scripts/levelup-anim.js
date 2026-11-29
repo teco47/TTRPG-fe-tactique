@@ -6,6 +6,7 @@
  * Message de chat avec bouton quand une unité atteint 100 EXP.
  */
 import { MODULE_ID, STATS, STAT_LABELS, isUnitActor } from "./config.js";
+import { playSound } from "./sounds.js";
 
 const CHANNEL = `module.${MODULE_ID}`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -25,10 +26,10 @@ export function gaugeMax(stat, value) {
 }
 
 /**
- * Chronologie des dés (secondes depuis le début) : chaque dé part un peu après le précédent,
+ * Chronologie des dés (secondes depuis le début du lancer) : chaque dé part un peu après le précédent,
  * il atterrit 0,5 s plus tard. Au-delà d'une vingtaine de dés, l'écart se resserre.
  */
-export function diceTimeline(rows, { start = 1.8, roll = 0.5 } = {}) {
+export function diceTimeline(rows, { start = 0.1, roll = 0.5 } = {}) {
   const total = rows.reduce((a, r) => a + r.dice.length, 0);
   const step = total > 0 ? Math.min(0.075, 1.8 / total) : 0.075;
   let d = start;
@@ -94,6 +95,14 @@ function noteHTML(d) {
 
 let current = null;
 
+/** Durée du jingle par défaut (assets/sounds/niveau.ogg), si celle du son n'est pas connue à temps. */
+export const JINGLE_DURATION = 2.26;
+/** Pure : moment (s depuis le début de l'animation) où les dés commencent à rouler : après le jingle et l'arrivée du panneau. */
+export function rollStart(jingle) {
+  const d = Number(jingle);
+  return Math.max(1.8, (Number.isFinite(d) && d > 0 ? d : 0) + 0.15);
+}
+
 /** Joue l'animation sur ce poste. Renvoie une promesse résolue à la fermeture. */
 export function playLevelAnim(data) {
   if (!globalThis.document) return Promise.resolve();
@@ -110,7 +119,9 @@ export function playLevelAnim(data) {
   fit();
   window.addEventListener("resize", fit);
   const timers = [];
-  const later = (s, f) => timers.push(setTimeout(f, s * 1000));
+  const later = (s, f) => timers.push(setTimeout(f, Math.max(0, s) * 1000));
+  const t0 = performance.now();
+  const sound = (kind) => { try { return playSound(kind, { local: true }); } catch (e) { return undefined; } };
   let resolve;
   const done = new Promise(r => { resolve = r; });
   const close = () => {
@@ -127,6 +138,23 @@ export function playLevelAnim(data) {
   void stage.offsetWidth;
   stage.classList.add("on");
 
+  // Jingle dès le début ; les dés roulent une fois le jingle terminé.
+  const jingle = sound("niveau");
+  const known = jingle ? Promise.race([
+    Promise.resolve(jingle).then(s => (Number.isFinite(s?.duration) && s.duration > 0 ? s.duration : JINGLE_DURATION)).catch(() => JINGLE_DURATION),
+    new Promise(r => setTimeout(() => r(JINGLE_DURATION), 1200))
+  ]) : Promise.resolve(0);
+  known.then(d => {
+    if (!root.isConnected) return;
+    const at = rollStart(d) - (performance.now() - t0) / 1000;
+    later(at, () => roll(stage, data, later, sound, close));
+  });
+  return done;
+}
+
+/** Lance les dés et les gains (temps relatifs au début du lancer). */
+function roll(stage, data, later, sound, close) {
+  stage.classList.add("roll");
   const tl = diceTimeline(data.rows);
   const rowEls = [...stage.querySelectorAll(".fe-lva-row")];
   data.rows.forEach((r, i) => {
@@ -139,6 +167,7 @@ export function playLevelAnim(data) {
         const num = el.querySelector(".fe-lva-num"), gain = el.querySelector(".fe-lva-gain");
         const bump = (n, c) => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
         bump(el, "hit");
+        sound("point");
         num.textContent = r.o + cum; num.classList.add("up"); bump(num, "tick");
         gain.textContent = `▲ +${cum}`; bump(gain, "tick");
         el.querySelector(".b1").style.width = pct(cum / r.max);
@@ -149,7 +178,6 @@ export function playLevelAnim(data) {
   let hold = 4;
   try { hold = Number(game.settings.get(MODULE_ID, "levelAnimHold") ?? 4); } catch (e) { /* hors Foundry */ }
   if (hold > 0) later(tl.end + 0.4 + hold, close);
-  return done;
 }
 
 /** Joue l'animation chez tous les joueurs connectés. */
