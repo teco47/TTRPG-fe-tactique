@@ -274,6 +274,18 @@ console.log("flottants OK");
   const limited = UP.panelHTML(UP.panelData(unit, { full: false }), "stats");
   assert.doesNotMatch(limited, /fe-up-tabs/);
   assert.match(UP.panelHTML({ ...d, name: "<b>x</b>" }), /&lt;b&gt;x/);
+  // Priorité de la fiche : survolé > choisi dans le cadre > ciblé > sélectionné
+  {
+    const [h, p, t1, t2, c] = ["h", "p", "t1", "t2", "c"].map(id => ({ id }));
+    const pick = (o) => UP.pickPanelToken(o)?.id ?? null;
+    assert.equal(pick({ hovered: h, pinned: p, targets: [t1], controlled: [c] }), "h");
+    assert.equal(pick({ pinned: p, targets: [t1], controlled: [c] }), "p");
+    assert.equal(pick({ targets: new Set([t1, t2]), controlled: [c] }), "t2");
+    assert.equal(pick({ controlled: [c] }), "c");
+    assert.equal(pick({ hovered: { id: "x", destroyed: true }, controlled: [c] }), "c");
+    assert.equal(UP.pickPanelToken({ targets: [t1], controlled: [c] }, (tk) => tk.id === "c").id, "c");
+    assert.equal(pick({}), null);
+  }
   // Objets lootables : nom en vert dans l'inventaire
   assert.equal(d.inventory[0].loot, false);
   const lootInv = UP.panelHTML({ ...d, inventory: [{ ...d.inventory[0], loot: true }] }, "inv");
