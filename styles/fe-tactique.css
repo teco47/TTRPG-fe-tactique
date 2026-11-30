@@ -219,6 +219,7 @@ table.fe-terrain-table td:nth-child(2) { text-align: left; }
 /* ------------------------------------------------------------------ */
 .custom-system .fe-link { cursor: pointer; text-decoration: underline dotted; opacity: 0.85; font-size: 0.9em; }
 .custom-system .fe-link:hover { opacity: 1; }
+body:not(.fe-vnm) .custom-system .fe-vn-link { display: none; }
 .fe-levelup-ready .fe-levelup-btn { margin-top: 4px; background: #1d4fa8; color: #fff; border: 2px solid #ffcf3d; font-weight: bold; }
 .fe-levelup-ready .fe-levelup-btn:hover { background: #2a63c9; }
 .fe-lva-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(4, 8, 20, 0.55); cursor: pointer; animation: fe-lva-fade 0.3s ease both; }
