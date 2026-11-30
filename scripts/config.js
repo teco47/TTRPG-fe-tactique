@@ -26,6 +26,22 @@ export const isConvoi = (actor) => actor?.system?.template === TEMPLATE_IDS.conv
 /** Vrai pour une unité FE (fiche CSB qui n'est pas un convoi). */
 export const isUnitActor = (actor) => !!actor?.system?.props && !isConvoi(actor);
 
+/** Images par défaut de Foundry : un acteur qui en porte une n'a pas de vrai portrait. */
+const DEFAULT_IMGS = new Set(["icons/svg/mystery-man.svg", "icons/svg/mystery-man-black.svg", "icons/svg/cowled.svg", "icons/svg/item-bag.svg"]);
+/** Vrai si l'image est vide ou une image par défaut de Foundry. */
+export const isDefaultImg = (src) => {
+  if (!src) return true;
+  const def = globalThis.CONST?.DEFAULT_TOKEN;
+  return DEFAULT_IMGS.has(src) || (!!def && src === def);
+};
+/** Portrait d'une unité : image de l'acteur, sinon celle du jeton (anneau dynamique ignoré). */
+export function unitPortrait(actor, tokenDoc) {
+  const portrait = actor?.img;
+  if (!isDefaultImg(portrait)) return portrait;
+  const tok = tokenDoc?.texture?.src || actor?.prototypeToken?.texture?.src;
+  return !isDefaultImg(tok) ? tok : (portrait || tok || "");
+}
+
 export const TEMPLATE_NAMES = {
   unite: "FE – Unité",
   convoi: "FE – Convoi",

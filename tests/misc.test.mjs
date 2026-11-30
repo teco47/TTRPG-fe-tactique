@@ -56,3 +56,13 @@ assert.equal(LA.levelUpReady(90, 100), true); assert.equal(LA.levelUpReady(100, 
 }
 assert.ok(Math.abs(LA.rollStart(2.26) - 2.41) < 1e-9); assert.equal(LA.rollStart(0), 1.8); assert.equal(LA.rollStart(undefined), 1.8);
 console.log("animation OK");
+{
+  const C = await import(M + "config.js");
+  const tok = { texture: { src: "tokens/eirika-token.webp" } };
+  assert.equal(C.unitPortrait({ img: "portraits/eirika.webp" }, tok), "portraits/eirika.webp");
+  assert.equal(C.unitPortrait({ img: "icons/svg/mystery-man.svg" }, tok), "tokens/eirika-token.webp");
+  assert.equal(C.unitPortrait({ img: "" }, tok), "tokens/eirika-token.webp");
+  assert.equal(C.unitPortrait({ img: "", prototypeToken: tok }, null), "tokens/eirika-token.webp");
+  assert.equal(C.unitPortrait({ img: "icons/svg/mystery-man.svg" }, { texture: { src: "icons/svg/mystery-man.svg" } }), "icons/svg/mystery-man.svg");
+  console.log("portrait OK");
+}
