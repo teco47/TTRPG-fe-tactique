@@ -4,7 +4,7 @@
  * portrait, PV, stats, stats de combat, traits et inventaire de l'unité sélectionnée (ou survolée).
  * Chaque joueur voit sa propre sélection ; rien n'est écrit dans le monde.
  */
-import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, isUnitActor } from "./config.js";
+import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, isUnitActor, unitPortrait } from "./config.js";
 import { readUnit, sheetSummary, itemCategory, readWeapon, woundMalus } from "./engine.js";
 
 const TABS = [["stats", "Stats"], ["traits", "Traits"], ["inv", "Inventaire"]];
@@ -198,7 +198,7 @@ export function tokenPanelHTML(token) {
   const actor = token.actor;
   const unit = readUnit(actor, { token: token.document });
   const full = game.user.isGM || actor.isOwner || setting("unitPanelFoes", true);
-  const img = token.document?.texture?.src || actor.img || "";
+  const img = unitPortrait(actor, token.document);
   return panelHTML(panelData(unit, { img, full }), panelState.tab);
 }
 

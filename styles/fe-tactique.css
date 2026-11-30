@@ -100,7 +100,7 @@ table.fe-terrain-table td:nth-child(2) { text-align: left; }
 #fe-unit-panel .fe-up-head { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid rgba(201,167,74,0.6); }
 #fe-unit-panel .fe-up-head.fe-up-foe { background: rgba(168,39,39,0.45); }
 #fe-unit-panel .fe-up-head.fe-up-neutral { background: rgba(60,140,40,0.4); }
-#fe-unit-panel .fe-up-img { width: 64px; height: 64px; flex: none; object-fit: cover; border: 1px solid #c9a74a; border-radius: 4px; background: rgba(0,0,0,0.3); }
+#fe-unit-panel .fe-up-img { width: 64px; height: 64px; flex: none; object-fit: cover; object-position: 50% 0; border: 1px solid #c9a74a; border-radius: 4px; background: rgba(0,0,0,0.3); }
 #fe-unit-panel .fe-up-id { flex: 1; min-width: 0; }
 #fe-unit-panel .fe-up-name { font-size: 1.25em; font-weight: bold; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #fe-unit-panel .fe-up-class { opacity: 0.85; font-size: 0.92em; }
@@ -154,7 +154,7 @@ table.fe-terrain-table td:nth-child(2) { text-align: left; }
 #fe-battle-hud .fe-bh-unit:hover { background: rgba(255,255,255,0.14); }
 #fe-battle-hud .fe-bh-unit.sel { border-color: #ffd84d; background: rgba(255,216,77,0.16); }
 #fe-battle-hud .fe-bh-unit.done { opacity: 0.45; filter: grayscale(1); }
-#fe-battle-hud .fe-bh-unit img, #fe-battle-hud .fe-bh-noimg { width: 2.4em; height: 2.4em; object-fit: cover; border: 0.1em solid #3f7fe0; border-radius: 0.25em; display: block; margin: 0 auto 0.15em; background: rgba(0,0,0,0.3); }
+#fe-battle-hud .fe-bh-unit img, #fe-battle-hud .fe-bh-noimg { width: 2.4em; height: 2.4em; object-fit: cover; object-position: 50% 0; border: 0.1em solid #3f7fe0; border-radius: 0.25em; display: block; margin: 0 auto 0.15em; background: rgba(0,0,0,0.3); }
 #fe-battle-hud .fe-bh-unit img.lord { border-color: #ffd84d; }
 #fe-battle-hud .fe-bh-uname { font-size: 0.8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #fe-battle-hud .fe-bh-bar { height: 0.3em; background: rgba(0,0,0,0.5); border-radius: 0.15em; overflow: hidden; margin-top: 0.15em; }
@@ -173,7 +173,7 @@ table.fe-terrain-table td:nth-child(2) { text-align: left; }
 #fe-battle-hud .fe-up-head { display: flex; gap: 0.5em; padding: 0.5em; border-bottom: 1px solid rgba(201,167,74,0.6); }
 #fe-battle-hud .fe-up-head.fe-up-foe { background: rgba(168,39,39,0.45); }
 #fe-battle-hud .fe-up-head.fe-up-neutral { background: rgba(60,140,40,0.4); }
-#fe-battle-hud .fe-up-img { width: 4em; height: 4em; flex: none; object-fit: cover; border: 1px solid #c9a74a; border-radius: 0.25em; background: rgba(0,0,0,0.3); }
+#fe-battle-hud .fe-up-img { width: 4em; height: 4em; flex: none; object-fit: cover; object-position: 50% 0; border: 1px solid #c9a74a; border-radius: 0.25em; background: rgba(0,0,0,0.3); }
 #fe-battle-hud .fe-up-id { flex: 1; min-width: 0; }
 #fe-battle-hud .fe-up-name { font-size: 1.25em; font-weight: bold; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #fe-battle-hud .fe-up-class { opacity: 0.85; font-size: 0.92em; }

@@ -4,7 +4,7 @@
  * Le module affiche l'interface pile sur chaque Tile : elle bouge et zoome avec la carte.
  * Tour et phase sont enregistrés sur la scène ; une unité qui a attaqué (ou utilisé un sceptre) est grisée jusqu'à la phase suivante de son camp.
  */
-import { MODULE_ID, isUnitActor } from "./config.js";
+import { MODULE_ID, isUnitActor, unitPortrait } from "./config.js";
 import { readUnit, effectiveStats } from "./engine.js";
 import { panelState, onPanelRefresh, refresh, currentToken, tokenPanelHTML, handleTabClick } from "./unit-panel.js";
 
@@ -274,7 +274,7 @@ function rosterEntries(scene) {
     const unit = readUnit(actor, { token: t.document });
     const pvMax = effectiveStats(unit).pvMax;
     out.push({
-      id: t.id, name: t.name || actor.name, img: t.document.texture?.src || actor.img, role: unit.role,
+      id: t.id, name: t.name || actor.name, img: unitPortrait(actor, t.document), role: unit.role,
       hp: unit.hp, pvMax, acted: !!t.document.getFlag(MODULE_ID, "acted"), selected: t.id === selected, hidden: !!t.document.hidden
     });
   }
