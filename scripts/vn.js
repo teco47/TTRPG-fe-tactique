@@ -4,7 +4,7 @@
  * (addCharacterToStage(actor), isActive(), openDirector()…).
  * Les expressions, la boîte de dialogue et le Director restent réglés dans VNM.
  */
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, MODULE_PATH } from "./config.js";
 
 export const VNM_ID = "visual-novel-maker";
 
@@ -49,8 +49,20 @@ export async function vnStage(actor) {
   }
 }
 
+/** Pure : police Alegreya (thème Parchemin), ajoutée aux polices de Foundry. */
+export function alegreyaFont(path = MODULE_PATH) {
+  return {
+    editor: true,
+    fonts: [
+      { urls: [`${path}/assets/fonts/Alegreya-VF.ttf`], weight: "400 900" },
+      { urls: [`${path}/assets/fonts/Alegreya-Italic-VF.ttf`], weight: "400 900", style: "italic" }
+    ]
+  };
+}
+
 /** Le lien « Mettre en scène » de la fiche n'est visible que si VNM est actif (classe sur <body>). */
 export function registerVnHooks() {
+  if (globalThis.CONFIG?.fontDefinitions && !CONFIG.fontDefinitions.Alegreya) CONFIG.fontDefinitions.Alegreya = alegreyaFont();
   Hooks.once("ready", () => {
     globalThis.document?.body?.classList?.toggle("fe-vnm", !!vnmApi());
   });

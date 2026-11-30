@@ -186,6 +186,20 @@ Le module payant [Visual Novel Maker](https://foundryvtt.com/packages/visual-nov
 - Le MJ lance d'abord une session dans le **Director** (clap dans les contrôles de jetons). En impro, chacun choisit son personnage comme orateur dans le chat et ses messages s'affichent dans la boîte de dialogue.
 - Les expressions se règlent dans VNM, sur chaque acteur (*GlitchSmith > VN Portrait Config*). Convention conseillée pour les noms d'expression : `neutre`, `joie`, `colere`, `tristesse`, `surprise`, `blesse`.
 
+#### Thème « Parchemin » de la boîte de dialogue
+Les images sont fournies dans `modules/fe-tactique/assets/vn/` (PNG transparents, en double résolution). La police **Alegreya** est ajoutée aux polices de Foundry par le module.
+Dans VNM : *Réglages > Dialogue Theme : Custom*, puis *Outils > Advanced Overlay Editor*. Pour chaque élément :
+
+| Élément VNM | Image (normal / survol / clic) | Texte |
+|---|---|---|
+| Dialogue Box | `boite.png` | Alegreya 24, couleur `#2a2116`, marge intérieure 40 px à gauche et à droite, 30 px en haut |
+| Nameplate | `nom.png` | Alegreya gras 22, couleur `#ffe9a6`, centré |
+| Advance Cursor | `curseur.png` | — |
+| Choice Panel (boutons) | `choix.png` / `choix-survol.png` / `choix-clic.png` | Alegreya gras 20, couleur `#2a2116` (survol `#ffe9a6`, clic `#14305f`) |
+| Prompt Bubble | `bulle.png` | Alegreya gras 18, couleur `#2a2116` |
+
+La boîte fait 880 × 150 (cadre de 10 px autour pour l'ombre) : si VNM l'étire, garde à peu près ce rapport pour que les étoiles des coins restent rondes. Maquette : `maquettes/theme-visual-novel.html` (variante C) dans les fichiers du projet.
+
 ## 5. Terrain et déplacement
 
 **Choisir le terrain d'une Région** : ouvre la configuration de la Région ; sous son nom, la liste **Terrain FE** propose tous les terrains (Automatique = d'après le nom). La liste des noms reconnus, bonus et coûts est aussi dans *Paramètres > FE Tactique > Voir la liste des terrains*.

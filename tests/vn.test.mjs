@@ -33,4 +33,7 @@ vnmActive = false; notes.length = 0;
 assert.equal(V.vnmApi(), null);
 await V.vnStage(mine);
 assert.match(notes[0][1], /pas actif/);
+const f = V.alegreyaFont("modules/fe-tactique");
+assert.equal(f.fonts[0].urls[0], "modules/fe-tactique/assets/fonts/Alegreya-VF.ttf");
+assert.equal(f.fonts[1].style, "italic");
 console.log("vn ok");
