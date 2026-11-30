@@ -1,4 +1,4 @@
-# FE Tactique 0.17.3 – guide d'installation et de test
+# FE Tactique 0.18.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.17.3.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.18.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -49,6 +49,7 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 | FE – Nouveau chapitre | Remet les jetons Bouclier, Ailé et Esprit à zéro. |
 | FE – Préparer le chapitre 1 | Remplit la scène affichée : Régions de terrain et jetons. |
 | FE – Fiche de l'unité (afficher/masquer) | Affiche ou masque le panneau de l'unité sélectionnée (raccourci **Alt+U**). Pratique comme bouton dans un cadre Landing Page Maker. |
+| FE – Mettre en scène (visual novel) | Place les unités sélectionnées (ou ton personnage) sur la scène de Visual Novel Maker. Un joueur ne peut mettre en scène que ses unités. |
 | FE – Exporter la scène (JSON) | (MJ) Télécharge un fichier JSON de la scène affichée : grille, terrain case par case, Régions, murs et portes, jetons avec la fiche complète de chaque unité. Pour faire analyser une carte hors de Foundry. |
 
 ## 3. La fiche d'unité
@@ -179,6 +180,12 @@ Après la macro *FE – Montée de niveau* ou le bouton du chat, tous les joueur
 - Réglages « Animation de montée de niveau » (activée par défaut) et « Durée d'affichage après l'animation » (4 s, 0 = jusqu'au clic).
 - Le haut des jauges vaut 60 en PV et 30 pour les autres stats, agrandi si la valeur s'en approche.
 
+### Scènes RP (Visual Novel Maker)
+Le module payant [Visual Novel Maker](https://foundryvtt.com/packages/visual-novel-maker) de GlitchSmith gère la scène, la boîte de dialogue, les expressions et le Director. FE Tactique s'y branche par son API publique :
+- **Lien « 🎭 Mettre en scène (visual novel) »** sous la barre de PV de la fiche, visible seulement si VNM est actif : place l'unité sur la scène. Macro équivalente : *FE – Mettre en scène (visual novel)*, pour les jetons sélectionnés.
+- Le MJ lance d'abord une session dans le **Director** (clap dans les contrôles de jetons). En impro, chacun choisit son personnage comme orateur dans le chat et ses messages s'affichent dans la boîte de dialogue.
+- Les expressions se règlent dans VNM, sur chaque acteur (*GlitchSmith > VN Portrait Config*). Convention conseillée pour les noms d'expression : `neutre`, `joie`, `colere`, `tristesse`, `surprise`, `blesse`.
+
 ## 5. Terrain et déplacement
 
 **Choisir le terrain d'une Région** : ouvre la configuration de la Région ; sous son nom, la liste **Terrain FE** propose tous les terrains (Automatique = d'après le nom). La liste des noms reconnus, bonus et coûts est aussi dans *Paramètres > FE Tactique > Voir la liste des terrains*.
@@ -219,6 +226,8 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 13. **Fiche de l'unité** : sélectionne le Mercenaire : le panneau à droite montre Att 11, Préc 109, Crit 3 et l'Épée de bronze dans l'onglet Inventaire. Attaque : les PV du panneau baissent. Survole le Bandit : sa fiche s'affiche, puis revient au Mercenaire. Alt+U le masque.
 14. **Cadre de bataille** : pose quatre Tiles dans la marge et choisis leur Zone FE. Le cadre apparaît dessus et suit la caméra. Clique sur une unité de la liste : elle est sélectionnée et la caméra la centre. Attaque : l'unité est grisée. *FE – Fin de phase* deux fois : tour 2, phase joueur, l'unité redevient normale.
 15. **Expérience** : Mercenaire (niveau 1) attaque un Bandit de niveau 1 sans le tuer : le message de combat ajoute « +10 EXP ». Un kill donne +20. *FE – Fin de carte (EXP)* : +50 aux unités de joueur de la scène et le pool apparaît dans le convoi ; *FE – Pool d'EXP* le dépense et affiche le coût.
+
+16. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 

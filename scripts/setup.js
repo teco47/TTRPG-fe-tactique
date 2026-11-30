@@ -422,7 +422,8 @@ export const MACROS = [
   ["FE – Convoi", "icons/svg/item-bag.svg", `${API}.convoi();`],
   ["FE – Générer un ennemi", "icons/svg/skull.svg", `${API}.enemy();`],
   ["FE – Comportement", "icons/svg/combat.svg", `${API}.behavior();`],
-  ["FE – Fiche de l'unité (afficher/masquer)", "icons/svg/eye.svg", `${API}.unitPanel();`]
+  ["FE – Fiche de l'unité (afficher/masquer)", "icons/svg/eye.svg", `${API}.unitPanel();`],
+  ["FE – Mettre en scène (visual novel)", "icons/svg/mystery-man.svg", `${API}.vnStage();`]
 ];
 
 export async function installMacros() {
