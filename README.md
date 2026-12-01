@@ -1,4 +1,4 @@
-# FE Tactique 0.18.1 – guide d'installation et de test
+# FE Tactique 0.19.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.18.1.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.19.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -22,7 +22,7 @@ Dans la configuration du jeu, *Installer un module*, colle l'URL du manifeste :
 Une fenêtre propose **« Installer le contenu FE Tactique »**. Accepte. Le module crée :
 
 - les modèles CSB : `FE – Unité` (acteur), `FE – Arme`, `FE – Tome`, `FE – Sceptre`, `FE – Objet`, `FE – Trait` ;
-- le dossier d'objets **FE – Catalogue** : 16 armes, 21 tomes, 5 sceptres, 7 objets, 37 traits ;
+- le dossier d'objets **FE – Catalogue** : 56 armes, 21 tomes, 5 sceptres, 7 objets, 37 traits ;
 - le dossier de macros **FE Tactique**.
 
 Si la fenêtre n'apparaît pas : console (F12) > `game.modules.get("fe-tactique").api.install()`.
@@ -139,7 +139,13 @@ Réglages : « Cadre de bataille sur les Tiles » (MJ), taille du texte en fract
 - Chaque classe de base offre le rang D dans ses types d'arme (champ « Rang offert » de l'objet Classe) ; les fiches existantes sont mises à jour à l'installation.
 - Terrain sous chaque unité, lu depuis les Régions.
 - 2RN pour toucher (moyenne de deux d100), d100 simple pour le critique, ≥ 100 % touche toujours.
-- Multiplicateur max((3 si critique) + (3 si efficace), 1), minimum 1 dégât.
+- Efficacité (règle de Fire Emblem 7) : contre une cible visée par « Efficace contre » (ou un volant avec Tir au pigeon), la Puissance de l'arme est triplée. Critique : (Atq − Déf) × 3. Minimum 1 dégât.
+- Variantes d'armes physiques (noms de la version française de FE7) : 40 armes en plus des armes de base (bronze, fer, acier, argent), rangées par rang. Armes fines, de jet (portée 1-2), efficaces (Épée longue, Cuiracide, Dracocide, Épieu lourd, Caballucide, Hallebarde, Massue), létales (Crit +30), lames lourdes, Arc court, Arc long (portée 2-3), légendaires de rang S et balistes (portée 3-10 ou 3-15, pas de riposte, à poser par le MJ). Effets spéciaux :
+  - **Armes héros** (Épée, Lance, Hache, Arc héros) : deux coups d'affilée à chaque attaque, en attaque comme en riposte (quatre avec la double attaque), 1 durabilité par coup.
+  - **Brise-lance, Brise-hache, Brise-lame** : inversent le triangle et doublent son bonus ou malus ; si les deux armes inversent, rien ne change.
+  - **Épée-lumière** (magique à 2 cases) et **Épée runique** (toujours magique, rend les dégâts en PV) : Atq = For/2 + Pui + 2 × rang, contre la Rés, sans critique.
+  - **Hache noire** : quand elle touche, 30 % de chances (jet d100 affiché dans le chat) que le coup frappe son porteur, avec son Atq contre sa propre Déf.
+- Renommage 0.19.0 : les armes de base suivent les noms de FE7 (« Épée de fer » devient « Épée fer »). La mise à jour renomme les objets du catalogue, du compendium et des fiches.
 - Double attaque à +6 de Vitesse d'attaque, riposte seulement à portée, armes sans riposte (Fulguration, Purge, Éclipse).
 - Durabilité −1 par attaque (option : seulement si elle touche), arme cassée à 0.
 - PV, jetons Bouclier/Ailé/Esprit, blessure de l'allié qui tombe (mort au-delà de la limite), ennemi vaincu marqué.
@@ -226,7 +232,7 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 ## 7. Checklist de test (environ 20 minutes)
 
 1. **Installation** : la fenêtre d'installation apparaît, les 6 modèles, le catalogue et les macros existent.
-2. **Fiche** : ouvre `Mercenaire` (avant de placer ses 3 points libres). Onglet Combat : Attaque 11, Précision 109, Esquive 14 et Critique 3 avec l’Épée de bronze (rang D offert par la classe) (le Bronze a −5 au critique, plancher 0). Si une valeur affiche `?` ou `ERROR`, note-la.
+2. **Fiche** : ouvre `Mercenaire` (avant de placer ses 3 points libres). Onglet Combat : Attaque 11, Précision 109, Esquive 14 et Critique 3 avec l’Épée bronze (rang D offert par la classe) (le Bronze a −5 au critique, plancher 0). Si une valeur affiche `?` ou `ERROR`, note-la.
 3. **Équiper** : clique l'étoile d'une autre arme : une seule reste équipée, le badge du jeton change.
 4. **Prévision** : Mercenaire adjacent au Bandit (H9) : la fenêtre annonce 8 dégâts à 100 %, riposte 6 à 66 %, ▲ +2 Atq +4 Préc côté Mercenaire.
 5. **Combat** : clique Attaquer : animation, PV du Bandit −8, durabilité 49/50, message de chat avec les dés.
@@ -237,7 +243,7 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 10. **Chute** : mets un personnage à 1 PV et fais-le attaquer : il reçoit une blessure, le malus s'affiche.
 11. **Montée de niveau** : sélectionne un jeton, lance la macro : l'animation se joue (aussi chez un joueur connecté), dés dans le chat, stats et PM mis à jour. Clique sur « Cadrer le portrait » dans la fiche, déplace et zoome, « Voir l'animation », Enregistrer. Donne +100 EXP avec *FE – Gain d'EXP* : le message avec le bouton Monter de niveau apparaît.
 12. **Joueur** : connecte-toi en joueur et attaque un ennemi : les PV de l'ennemi changent (le MJ doit être connecté).
-13. **Fiche de l'unité** : sélectionne le Mercenaire : le panneau à droite montre Att 11, Préc 109, Crit 3 et l'Épée de bronze dans l'onglet Inventaire. Attaque : les PV du panneau baissent. Survole le Bandit : sa fiche s'affiche, puis revient au Mercenaire. Alt+U le masque.
+13. **Fiche de l'unité** : sélectionne le Mercenaire : le panneau à droite montre Att 11, Préc 109, Crit 3 et l'Épée bronze dans l'onglet Inventaire. Attaque : les PV du panneau baissent. Survole le Bandit : sa fiche s'affiche, puis revient au Mercenaire. Alt+U le masque.
 14. **Cadre de bataille** : pose quatre Tiles dans la marge et choisis leur Zone FE. Le cadre apparaît dessus et suit la caméra. Clique sur une unité de la liste : elle est sélectionnée et la caméra la centre. Attaque : l'unité est grisée. *FE – Fin de phase* deux fois : tour 2, phase joueur, l'unité redevient normale.
 15. **Expérience** : Mercenaire (niveau 1) attaque un Bandit de niveau 1 sans le tuer : le message de combat ajoute « +10 EXP ». Un kill donne +20. *FE – Fin de carte (EXP)* : +50 aux unités de joueur de la scène et le pool apparaît dans le convoi ; *FE – Pool d'EXP* le dépense et affiche le coût.
 

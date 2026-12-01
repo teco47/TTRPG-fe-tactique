@@ -8254,6 +8254,26 @@
 											{
 												"key": "eclipse",
 												"value": "Réduit les PV de moitié"
+											},
+											{
+												"key": "brave",
+												"value": "Deux coups d'affilée (arme héros)"
+											},
+											{
+												"key": "inverse",
+												"value": "Inverse le triangle ×2 (Brise-…)"
+											},
+											{
+												"key": "lumiere",
+												"value": "Magique à distance (Épée-lumière)"
+											},
+											{
+												"key": "runique",
+												"value": "Magique et rend les PV (Épée runique)"
+											},
+											{
+												"key": "diabolique",
+												"value": "30 % de se blesser (Hache noire)"
 											}
 										]
 									},
@@ -9411,6 +9431,26 @@
 											{
 												"key": "eclipse",
 												"value": "Réduit les PV de moitié"
+											},
+											{
+												"key": "brave",
+												"value": "Deux coups d'affilée (arme héros)"
+											},
+											{
+												"key": "inverse",
+												"value": "Inverse le triangle ×2 (Brise-…)"
+											},
+											{
+												"key": "lumiere",
+												"value": "Magique à distance (Épée-lumière)"
+											},
+											{
+												"key": "runique",
+												"value": "Magique et rend les PV (Épée runique)"
+											},
+											{
+												"key": "diabolique",
+												"value": "30 % de se blesser (Hache noire)"
 											}
 										]
 									},

@@ -65,9 +65,9 @@ export function defaultWeapon(className, level, rank) {
     return list.sort((a, b) => rankIndex(b.rang) - rankIndex(a.rang))[0]?.nom ?? c.depart;
   }
   const tier = weaponTier(level);
-  const word = { bronze: "bronze", fer: "fer", acier: "acier", argent: "argent" }[tier];
-  const list = WEAPONS.filter(w => w.type === type && rankIndex(w.rang) <= riWeapon);
-  return list.find(w => w.nom.toLowerCase().includes(word))?.nom
+  // Armes de base seulement (bronze, fer, acier, argent) : les variantes se donnent à la main
+  const list = WEAPONS.filter(w => w.base && w.type === type && rankIndex(w.rang) <= riWeapon);
+  return list.find(w => w.nom.toLowerCase().endsWith(` ${tier}`))?.nom
     ?? list.sort((a, b) => b.pui - a.pui)[0]?.nom ?? c.depart;
 }
 

@@ -5,7 +5,7 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
-  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS
+  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE
 } from "./config.js";
 
 /* ================================================================== */
@@ -271,6 +271,8 @@ export function combatStats(unit, w, ctx = {}) {
   const act = ctx.activations ?? {};
   const sit = ctx.situational ?? {};
   const isMagic = !!(w && WEAPON_TYPES[w.type]?.magic);
+  // Épée magique (0.19.0) : Épée runique toujours, Épée-lumière à distance ; For/2 + Pui contre la Rés, pas de critique
+  const magicSword = isMagicSword(w, ctx.distance ?? 1);
   const rank = w ? rankIndex(unit.ranks[w.type]) : 0;
   const fracas = act.Fracas && w?.type === "hache";
   const surcharge = act.Surcharge && w?.cat === "tome";
@@ -293,7 +295,7 @@ export function combatStats(unit, w, ctx = {}) {
     pvMax: st.pvMax,
     vitAtt,
     atq: w && w.cat !== "sceptre"
-      ? (isMagic ? magStat : forStat) + w.pui + rank * RANK_BONUS.pui + ab.atq + unit.manual.atq + (unit.temp.atq ?? 0) + (rage ? 3 : 0) + (sit.atq ?? 0)
+      ? (isMagic ? magStat : (magicSword ? Math.floor(forStat / 2) : forStat)) + w.pui + rank * RANK_BONUS.pui + ab.atq + unit.manual.atq + (unit.temp.atq ?? 0) + (rage ? 3 : 0) + (sit.atq ?? 0)
       : 0,
     prec: w && w.cat !== "sceptre"
       ? w.prec + 2 * st.tech + rank * RANK_BONUS.prec + unit.manual.prec + (unit.temp.prec ?? 0) + (boosts.prec ?? 0)
@@ -305,7 +307,8 @@ export function combatStats(unit, w, ctx = {}) {
       ? (w.crit ?? -BRONZE_CRIT_MALUS) + Math.floor(st.tech / 2) + rank * RANK_BONUS.crit + unit.manual.crit + (unit.temp.crit ?? 0)
         + (boosts.crit ?? 0) + (rage ? 15 : 0) + (act["Piqué"] ? 10 : 0) + (sit.crit ?? 0)
       : 0,
-    canCrit: !!(w && w.cat !== "sceptre"),
+    canCrit: !!(w && w.cat !== "sceptre") && !magicSword,
+    magicSword,
     esqCrit: Math.floor(st.vit / 4),
     def: st.def + terrain.def + unit.manual.def + (unit.temp.def ?? 0) + ab.def,
     res: st.res + terrain.def + unit.manual.def + (unit.temp.res ?? 0) + (w?.bonusRes ?? 0)
@@ -337,6 +340,28 @@ export function triangleMod(att, w, def, wDef, tr) {
   return { atq: 0, prec: 0 };
 }
 
+/** L'arme frappe-t-elle magiquement à cette distance ? (Épée runique : toujours ; Épée-lumière : à 2 cases et plus.) */
+export function isMagicSword(w, distance = 1) {
+  if (!w) return false;
+  return w.special === "runique" || (w.special === "lumiere" && distance >= 2);
+}
+
+/** Arme qui inverse le triangle (Brise-lance, Brise-hache, Brise-lame). */
+export const isReaver = (w) => w?.special === "inverse";
+
+/** Arme brave (Épée, Lance, Hache, Arc héros) : deux coups d'affilée à chaque attaque. */
+export const isBrave = (w) => w?.special === "brave";
+
+/**
+ * Triangle effectif (0.19.0) : si une seule des deux armes inverse le triangle, l'avantage s'inverse et son effet double.
+ * Renvoie { tri, factor } du point de vue de wA.
+ */
+export function effectiveTriangle(wA, wB) {
+  const t = triangle(wA, wB);
+  if (!t || isReaver(wA) === isReaver(wB)) return { tri: t, factor: 1 };
+  return { tri: -t, factor: 2 };
+}
+
 export function isEffective(attacker, w, defender) {
   if (!w) return false;
   const targetTags = [defender.profil, ...(defender.keywords ?? defender.tags.split(/[,; ]+/))].map(keywordKey).filter(Boolean);
@@ -354,8 +379,8 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   const distance = ctx.distance ?? 1;
   const actA = ctx.activationsA ?? {};
   const actD = ctx.activationsD ?? {};
-  const sA = combatStats(A, wA, { terrain: ctx.terrainA, activations: actA, situational: ctx.situationalA });
-  const sD = combatStats(D, wD, { terrain: ctx.terrainD, activations: actD, situational: ctx.situationalD });
+  const sA = combatStats(A, wA, { terrain: ctx.terrainA, activations: actA, situational: ctx.situationalA, distance });
+  const sD = combatStats(D, wD, { terrain: ctx.terrainD, activations: actD, situational: ctx.situationalD, distance });
 
   const [aMin, aMax] = weaponRange(A, wA, actA);
   const [dMin, dMax] = weaponRange(D, wD, actD);
@@ -370,20 +395,26 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   else if (distance < dMin || distance > dMax) counterReason = "hors de portée";
   const defenderCan = attackerCan && !counterReason;
 
-  const tri = triangle(wA, wD);
+  const { tri, factor: triFactor } = effectiveTriangle(wA, wD);
   const side = (att, def, s, sDef, w, tr, act, wOpp) => {
-    const triMod = triangleMod(att, w, def, wOpp, tr);
-    const atq = s.atq + triMod.atq;
+    const tm = triangleMod(att, w, def, wOpp, tr);
+    const triMod = { atq: tm.atq * triFactor, prec: tm.prec * triFactor };
+    // Efficacité (0.19.0, règle de Fire Emblem 7) : la Puissance de l'arme est triplée
+    const effective = isEffective(att, w, def);
+    const atq = s.atq + triMod.atq + (effective ? 2 * (w?.pui ?? 0) : 0);
     const prec = s.prec + triMod.prec;
     const hit = Math.max(0, prec - sDef.esq);
-    const defense = s.isMagic ? (w?.special === "luna" ? 0 : sDef.res) : sDef.def;
-    const effective = isEffective(att, w, def);
-    const base = Math.max(1, (atq - defense) * (effective ? 3 : 1));
+    const defense = (s.isMagic || s.magicSword) ? (w?.special === "luna" ? 0 : sDef.res) : sDef.def;
+    const base = Math.max(1, atq - defense);
     const crit = act.Spectre ? 100 : (s.canCrit ? Math.max(0, s.crit - sDef.esqCrit) : 0);
     return {
       atq, prec, hit, defense, effective, crit,
       dmg: w?.special === "eclipse" ? Math.max(1, Math.floor(def.hp / 2)) : base,
       eclipse: w?.special === "eclipse",
+      brave: isBrave(w), magicSword: s.magicSword, reaver: triFactor > 1 && !!tr,
+      drain: w?.special === "nosferatu" || w?.special === "runique",
+      devil: w?.special === "diabolique",
+      selfDmg: w?.special === "diabolique" ? Math.max(1, s.atq - s.def) : 0, // Hache noire : le porteur contre sa propre Déf
       triangle: tr, triMod
     };
   };
@@ -405,16 +436,23 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
 export function strikeOrder(f) {
   const order = [];
   if (!f.A.can) return order;
+  // Arme brave : chaque attaque porte deux coups d'affilée
+  const att = (k) => { order.push(k); if (f[k].brave) order.push(k); };
   if (f.desperation) {
-    order.push("A"); if (f.A.double) order.push("A");
-    if (f.D.can) { order.push("D"); if (f.D.double) order.push("D"); }
+    att("A"); if (f.A.double) att("A");
+    if (f.D.can) { att("D"); if (f.D.double) att("D"); }
     return order;
   }
-  order.push("A");
-  if (f.D.can) order.push("D");
-  if (f.A.double) order.push("A");
-  if (f.D.can && f.D.double) order.push("D");
+  att("A");
+  if (f.D.can) att("D");
+  if (f.A.double) att("A");
+  if (f.D.can && f.D.double) att("D");
   return order;
+}
+
+/** Nombre de coups portés par un camp (double attaque × arme brave). */
+export function strikeCount(side) {
+  return (side.double ? 2 : 1) * (side.brave ? 2 : 1);
 }
 
 /** 2RN : moyenne de deux d100, arrondie à l'inférieur. Au-delà de 100 %, touche toujours. */
@@ -457,7 +495,16 @@ export function resolveCombat(f, rng, options = {}) {
     const critRate = side.activations?.Spectre && !spectreUsed[who] ? 100 : side.crit;
     const h = rollHit(side.hit, rng);
     const entry = { who, attacker: side.unit.name, defender: f[other].unit.name, rate: side.hit, ...h, crit: false, critRoll: null, dmg: 0 };
-    if (h.hit) {
+    // Hache noire : quand elle touche, le coup peut frapper son porteur (dégâts contre sa propre Déf, sans critique)
+    if (h.hit && side.devil) {
+      entry.devilRoll = rng();
+      entry.selfHit = entry.devilRoll <= HACHE_NOIRE_CHANCE;
+    }
+    if (h.hit && entry.selfHit) {
+      const self = Math.min(st[who].hp, side.selfDmg);
+      st[who].hp -= self;
+      entry.dmg = self;
+    } else if (h.hit) {
       if (critRate > 0) {
         entry.critRoll = critRate >= 100 ? null : rng();
         entry.crit = critRate >= 100 || entry.critRoll <= critRate;
@@ -465,10 +512,7 @@ export function resolveCombat(f, rng, options = {}) {
       if (side.activations?.Spectre) spectreUsed[who] = true;
       let dmg;
       if (side.eclipse) dmg = Math.max(1, Math.floor(st[other].hp / 2));
-      else {
-        const mult = Math.max((entry.crit ? 3 : 0) + (side.effective ? 3 : 0), 1);
-        dmg = Math.max(1, (side.atq - side.defense) * mult);
-      }
+      else dmg = Math.max(1, (side.atq - side.defense) * (entry.crit ? 3 : 1)); // efficacité : déjà dans l'Atq (Pui × 3)
       // Miracle
       const target = f[other];
       if (dmg >= st[other].hp && hasTrait(target.unit, "Miracle") && st[other].hp >= target.pvMax / 2) {
@@ -479,7 +523,7 @@ export function resolveCombat(f, rng, options = {}) {
       st[other].hp -= dmg;
       st[who].dmgDealt += dmg;
       entry.dmg = dmg;
-      if (w?.special === "nosferatu" && dmg > 0) {
+      if (side.drain && dmg > 0) {
         const heal = Math.min(dmg, side.pvMax - st[who].hp);
         st[who].hp += heal; entry.drain = heal;
       }
