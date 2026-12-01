@@ -163,6 +163,7 @@ export const OBJECTS = [
   ["Potion", "soin", 10, 3, 200, "Soigne 10 PV"],
   ["Élixir", "soin", 20, 3, 400, "Soigne 20 PV"],
   ["Clé", "cle", 0, 1, 200, "Ouvre un coffre ou une porte"],
+  ["Fleur", "autre", 0, 1, 0, "Objet de quête : à offrir à quelqu'un (ex. Flogi au chapitre 1)"],
   ["Booster", "booster", 2, 1, 0, "+2 permanent à une stat (+5 pour les PV, +1 pour le Mouvement)"],
   ["Magister", "magister", 0, 1, 600, "Promotion d'une classe de base vers une classe avancée, à partir du niveau 10"],
   ["Magister supérieur", "magister", 0, 1, 1400, "Promotion d'une classe avancée vers une classe d'élite, à partir du niveau 20"],

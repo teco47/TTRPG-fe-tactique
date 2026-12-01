@@ -26,7 +26,8 @@ export const BEHAVIORS = {
   attend:   { label: "Attend",   tip: "N'agit que si une cible entre dans sa portée" },
   garde:    { label: "Garde",    tip: "Reste près de sa zone (porte, village, trésor)" },
   immobile: { label: "Immobile", tip: "Ne bouge pas, riposte seulement" },
-  fuit:     { label: "Fuit",     tip: "Cherche à s'échapper (voleur, messager)" }
+  fuit:     { label: "Fuit",     tip: "Cherche à s'échapper (voleur, messager)" },
+  pille:    { label: "Pille",    tip: "Va de village en village et rase ceux qui ne sont pas visités ; ne fait que riposter en chemin" }
 };
 
 /** Pure : rang d'arme d'un ennemi selon son niveau (D, puis C au 10, B au 20, A au 30), plus un bonus. */
