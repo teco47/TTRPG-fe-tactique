@@ -18,7 +18,7 @@ assert.equal(created.system.props.des_tech, 2);
 assert.equal(embedded.length, 3);
 assert.equal(embedded[0].name, "Soldat"); assert.equal(embedded[0].system.template, C.TEMPLATE_IDS.classe);
 assert.equal(embedded[0].system.props.cl_mod_def, 3); assert.equal(embedded[0].system.props.cl_trait, "Bouclier");
-assert.equal(embedded[1].name, "Lance de bronze"); assert.equal(embedded[1].system.props.equipee, true);
+assert.equal(embedded[1].name, "Lance bronze"); assert.equal(embedded[1].system.props.equipee, true);
 assert.equal(embedded[1].system.props.sans_crit, true);
 assert.equal(embedded[2].name, "Bouclier"); assert.equal(embedded[2].system.props.equipe, true);
 await S.createUnit({ name: "Moine", classe: "Moine" });
@@ -36,7 +36,7 @@ const u = E.readUnit(fakeActor([coursier, S.catalogItemData("Dragon")], { tags: 
 assert.equal(u.className, "Coursier");
 assert.deepEqual([...u.keywords].sort(), ["dragon", "monstre", "volant"]);
 assert.equal(E.sheetSummary(u).mots_cles, "Volant · Dragon · Monstre");
-const arc = { ...S.catalogItemData("Arc de fer") };
+const arc = { ...S.catalogItemData("Arc fer") };
 assert.equal(E.isEffective(E.readUnit(fakeActor([])), E.readWeapon(arc), u), false);
 const brasier = E.readWeapon(S.catalogItemData("Brasier"));
 assert.equal(E.isEffective(u, brasier, u), true);
@@ -111,7 +111,7 @@ assert.deepEqual(Object.keys(P.missingDefaults({ ...P.unitPropsFromClass("Soldat
 assert.equal(S.catalogItemData("Fulguration").system.props.sans_riposte, true);
 assert.equal(S.catalogItemData("Fulguration").system.props.por_max, 10);
 assert.equal(S.catalogItemData("Luna").system.props.special, "luna");
-assert.equal(S.catalogItemData("Arc de fer").system.props.por_max, 2);
+assert.equal(S.catalogItemData("Arc fer").system.props.por_max, 2);
 console.log("setup OK");
 // Reste à attribuer
 {

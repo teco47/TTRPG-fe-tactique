@@ -2,7 +2,7 @@
  * FE Tactique – installation du contenu dans le monde : modèles CSB, catalogue d'objets, macros.
  */
 import {
-  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor
+  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, WEAPON_RENAMES, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor
 } from "./config.js";
 import { ensureConvoy } from "./convoi.js";
 import { buildTemplates } from "./csb-templates.js";
@@ -53,6 +53,11 @@ export async function refreshSheets() {
     }
     // 0.10.1 : les arcs du catalogue frappent à 2 cases (portée 2, plus 1-2)
     if (u.system && bowRangeFix(i)) u.system.props = { ...(u.system.props ?? {}), por_min: 2 };
+    // 0.19.0 : noms de Fire Emblem 7 (« Épée de fer » -> « Épée fer »), arme de départ des classes comprise
+    const rn = renamedWeapon(i);
+    if (rn) u.name = rn;
+    const dep = WEAPON_RENAMES[p.cl_depart];
+    if (u.system && itemCategory(i) === "classe" && dep) u.system.props = { ...(u.system.props ?? {}), cl_depart: dep };
     return u;
   }).filter(u => u.system);
   const worldItems = itemUpdates(game.items.contents);
@@ -73,7 +78,16 @@ export async function refreshSheets() {
 export function bowRangeFix(item) {
   const p = item?.system?.props ?? {};
   if (p.type_arme !== "arc" || Number(p.por_min) !== 1 || Number(p.por_max) !== 2) return false;
-  return WEAPONS.some(w => w.type === "arc" && w.nom === item.name);
+  const name = WEAPON_RENAMES[item.name] ?? item.name;
+  return WEAPONS.some(w => w.type === "arc" && w.base && w.nom === name);
+}
+
+/** Pure : nouveau nom (0.19.0) d'une arme de base portant un nom d'avant (« Lance d'acier » -> « Lance acier »), sinon null. */
+export function renamedWeapon(item) {
+  const nouveau = WEAPON_RENAMES[item?.name];
+  if (!nouveau) return null;
+  const type = item?.system?.props?.type_arme;
+  return WEAPONS.some(w => w.nom === nouveau && w.type === type) ? nouveau : null;
 }
 
 /** Recopie sur la fiche les rangs d'arme offerts par les classes (rang D des classes de base). */
@@ -318,10 +332,11 @@ export async function installCompendium() {
     let folder = [...folders.values?.() ?? folders].find?.(f => f.name === name);
     folder ??= await Folder.create({ name, type: "Item", color: "#7a1f1f" }, { pack: pack.collection });
     const byName = new Map(docs.filter(d => d.getFlag(MODULE_ID, "catalog")).map(d => [d.name, d]));
+    const oldName = Object.fromEntries(Object.entries(WEAPON_RENAMES).map(([a, b]) => [b, a]));
     const toCreate = [], toUpdate = [];
     for (const d of list) {
-      const ex = byName.get(d.name);
-      if (ex) toUpdate.push({ _id: ex.id, system: d.system, img: d.img, folder: folder.id });
+      const ex = byName.get(d.name) ?? byName.get(oldName[d.name]); // 0.19.0 : ancien nom des armes de base
+      if (ex) toUpdate.push({ _id: ex.id, name: d.name, system: d.system, img: d.img, folder: folder.id });
       else toCreate.push({ ...d, folder: folder.id });
     }
     if (toCreate.length) await Item.createDocuments(toCreate, { pack: pack.collection });

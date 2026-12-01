@@ -5,7 +5,7 @@ import { combatExpAfter, staffExpAfter } from "./experience.js";
 import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, isUnitActor } from "./config.js";
 import {
   readUnit, buildForecast, resolveCombat, weaponRestriction, weaponRange, equippedWeapon, effectiveStats,
-  hasTrait, gridDistance, itemCategory
+  hasTrait, gridDistance, itemCategory, strikeCount
 } from "./engine.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -98,11 +98,16 @@ function sideHtml(side, f, key) {
   const terrain = TERRAINS[f.terrain[key]];
   const tTxt = terrain && (terrain.esq || terrain.def) ? `${terrain.label} (+${terrain.esq} Esq, +${terrain.def} Déf)` : (terrain?.label ?? "");
   const show = side.can;
-  const dmgTxt = show ? `${side.dmg}${side.double ? ` <b class="fe-x2">×2</b>` : ""}` : "—";
+  const n = strikeCount(side);
+  const dmgTxt = show ? `${side.dmg}${n > 1 ? ` <b class="fe-x2">×${n}</b>` : ""}` : "—";
   const tags = [];
-  if (side.effective) tags.push("Efficace ×3");
+  if (side.effective) tags.push("Efficace (Pui ×3)");
+  if (side.brave) tags.push("Deux coups");
+  if (side.reaver) tags.push("Triangle inversé ×2");
+  if (side.magicSword) tags.push("Magique (contre Rés)");
+  if (side.devil) tags.push("30 % de se blesser");
   if (w?.special === "luna") tags.push("Ignore la Rés");
-  if (w?.special === "nosferatu") tags.push("Drain");
+  if (side.drain) tags.push("Drain");
   if (side.eclipse) tags.push("PV ÷ 2");
   tags.push(...(f.notes[key] ?? []));
   return `
@@ -250,7 +255,7 @@ function propsUpdate(actor, data) {
 }
 
 async function executeCombat(attTok, defTok, f) {
-  const { roll, rng } = await rollPool(16);
+  const { roll, rng } = await rollPool(48); // jusqu'à 8 coups (double attaque et armes braves), 3 jets chacun
   const result = resolveCombat(f, rng, { durabilityOnMiss: game.settings.get(MODULE_ID, "durabilityOnMiss") });
   const ops = [];
 
@@ -267,7 +272,10 @@ async function executeCombat(attTok, defTok, f) {
   const lastHp = { A: f.A.hp, D: f.D.hp };
   for (const s of result.log) {
     const other = s.who === "A" ? "D" : "A";
-    await playStrike(tok[s.who], tok[other], f[s.who].weapon, s);
+    // Épée magique : animation de magie (lumière pour l'Épée-lumière, ténèbres pour l'Épée runique)
+    const sw = f[s.who].weapon;
+    const animWeapon = f[s.who].magicSword && sw ? { ...sw, type: sw.special === "runique" ? "tenebres" : "lumiere" } : sw;
+    await playStrike(tok[s.who], tok[other], animWeapon, s);
     const hpOps = [];
     for (const k of ["A", "D"]) {
       if (s.hpAfter[k] !== lastHp[k]) { hpOps.push(propsUpdate(tok[k].actor, { pv: s.hpAfter[k] })); lastHp[k] = s.hpAfter[k]; }
@@ -314,7 +322,9 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
   const rows = result.log.map(s => {
     const rate = s.rate >= 100 ? "auto" : `${s.rate} %`;
     const dice = s.rolls.length ? ` <small>(${s.rolls.join(" + ")}) / 2 = ${s.value}</small>` : "";
-    const res = s.hit
+    const res = s.selfHit
+      ? `<b class="fe-miss">Se retourne contre ${esc(s.attacker)} !</b> −${s.dmg} PV <small>(Hache noire, jet ${s.devilRoll})</small>`
+      : s.hit
       ? `<b class="fe-hit">${s.crit ? "CRITIQUE ! " : "Touché"}</b> −${s.dmg} PV${s.miracle ? " (Miracle !)" : ""}${s.drain ? `, +${s.drain} PV drainés` : ""}${s.siphon ? `, +${s.siphon} PV (Siphon)` : ""}`
       : `<span class="fe-miss">Raté</span>`;
     return `<tr><td>${esc(s.attacker)}</td><td>${rate}${dice}</td><td>${res}${s.broke ? `<br><i>${esc(s.broke)} se brise !</i>` : ""}</td></tr>`;
@@ -385,12 +395,13 @@ async function playStrike(src, tgt, weapon, strike) {
     if (impact.fired) return;
     impact.fired = true;
     if (strike.crit) triggerCritHook(src, tgt, weapon, strike);
-    playImpactEffects(src, tgt, strike);
+    const victim = strike.selfHit ? src : tgt; // Hache noire : le porteur se blesse
+    playImpactEffects(src, victim, strike);
     const fl = strikeFloat(strike);
     playSound(strikeSound(strike));
-    if (strike.hit) showShake(tgt, !!strike.crit);
+    if (strike.hit) showShake(victim, !!strike.crit);
     else showDodge(tgt, src);
-    showFloat(tgt, fl.text, fl.kind);
+    showFloat(victim, fl.text, fl.kind);
     if (strike.drain) showFloat(src, `+${strike.drain}`, "soin");
     if (strike.siphon) showFloat(src, `+${strike.siphon} Siphon`, "soin");
     if (strike.broke) { showFloat(src, `${strike.broke} se brise !`, "info"); setTimeout(() => playSound("arme_brisee"), 350); }

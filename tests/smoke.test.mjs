@@ -24,7 +24,7 @@ const C = api.config;
 const actor = {
   uuid: "A.1", id: "1", name: "Mercenaire", effects: [],
   system: { props: { ...(await import("../scripts/progression.js")).unitPropsFromClass("Mercenaire") } },
-  items: [mkItem("w", C.TEMPLATE_IDS.arme, { type_arme: "epee", rang_req: "E", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true }, "Épée de bronze"),
+  items: [mkItem("w", C.TEMPLATE_IDS.arme, { type_arme: "epee", rang_req: "E", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true }, "Épée bronze"),
           mkItem("t", C.TEMPLATE_IDS.trait, { type_trait: "boost", boost_stat: "esq", boost_val: 10, equipe: true }, "Boost [+10 Esquive]")]
 };
 assert.equal(api.sheet(actor, "atq"), 11); // rang D offert par la classe : +2 Pui
@@ -110,10 +110,16 @@ console.log("chapitre 1 OK");
 // 0.10.1 : l'arc frappe à 2 cases, pas au contact
 {
   const S = await import("../scripts/setup.js");
-  assert.ok(C.WEAPONS.filter(w => w.type === "arc").every(w => w.porMin === 2 && w.porMax === 2));
-  assert.equal(S.bowRangeFix({ name: "Arc de fer", system: { props: { type_arme: "arc", por_min: 1, por_max: 2 } } }), true);
+  assert.ok(C.WEAPONS.filter(w => w.type === "arc" && w.base).every(w => w.porMin === 2 && w.porMax === 2));
+  assert.equal(S.bowRangeFix({ name: "Arc fer", system: { props: { type_arme: "arc", por_min: 1, por_max: 2 } } }), true);
   assert.equal(S.bowRangeFix({ name: "Arc maison", system: { props: { type_arme: "arc", por_min: 1, por_max: 2 } } }), false);
-  assert.equal(S.bowRangeFix({ name: "Arc de fer", system: { props: { type_arme: "arc", por_min: 2, por_max: 2 } } }), false);
+  assert.equal(S.bowRangeFix({ name: "Arc fer", system: { props: { type_arme: "arc", por_min: 2, por_max: 2 } } }), false);
+  assert.equal(S.bowRangeFix({ name: "Arc de fer", system: { props: { type_arme: "arc", por_min: 1, por_max: 2 } } }), true);
+  // 0.19.0 : renommage des armes de base
+  assert.equal(S.renamedWeapon({ name: "Lance d'acier", system: { props: { type_arme: "lance" } } }), "Lance acier");
+  assert.equal(S.renamedWeapon({ name: "Épée de bronze", system: { props: { type_arme: "epee" } } }), "Épée bronze");
+  assert.equal(S.renamedWeapon({ name: "Épée de fer", system: { props: { type_arme: "hache" } } }), null);
+  assert.equal(S.renamedWeapon({ name: "Épée fine", system: { props: { type_arme: "epee" } } }), null);
 }
 console.log("arcs OK");
 // Export de la scène
@@ -166,10 +172,10 @@ console.log("flottants OK");
   const items = [];
   L.addLootItem(items, { uuid: "Item.a", name: "Vulnéraire", img: "x" });
   L.addLootItem(items, { uuid: "Item.a", name: "Vulnéraire", img: "x" });
-  L.addLootItem(items, { uuid: "Item.b", name: "Épée de fer", img: "y" });
+  L.addLootItem(items, { uuid: "Item.b", name: "Épée fer", img: "y" });
   assert.equal(items.length, 2);
   assert.equal(items[0].qty, 2);
-  assert.equal(L.lootSummary(items, 50), "Vulnéraire ×2, Épée de fer, 50 or");
+  assert.equal(L.lootSummary(items, 50), "Vulnéraire ×2, Épée fer, 50 or");
   assert.equal(L.lootSummary([], 0), "");
   assert.ok(L.LOOT_PRESETS.coffre.text.length > 0);
   console.log("loot OK");
@@ -219,10 +225,10 @@ console.log("flottants OK");
   // Réserves : limite du niveau respectée
   for (const l of [1, 9, 10, 25, 40]) for (const v of Object.values(G.enemyDice("Coursier", l, 1))) assert.ok(v <= C.maxDicePerStat(l));
   // Armes de base
-  assert.equal(G.defaultWeapon("Brute", 1, "D"), "Hache de bronze");
-  assert.equal(G.defaultWeapon("Brute", 6, "D"), "Hache de fer");
-  assert.equal(G.defaultWeapon("Mercenaire", 12, "C"), "Épée d'acier");
-  assert.equal(G.defaultWeapon("Soldat", 32, "A"), "Lance d'argent");
+  assert.equal(G.defaultWeapon("Brute", 1, "D"), "Hache bronze");
+  assert.equal(G.defaultWeapon("Brute", 6, "D"), "Hache fer");
+  assert.equal(G.defaultWeapon("Mercenaire", 12, "C"), "Épée acier");
+  assert.equal(G.defaultWeapon("Soldat", 32, "A"), "Lance argent");
   assert.equal(G.defaultWeapon("Apprentie", 1, "D"), "Feu");
   assert.equal(G.defaultWeapon("Apprentie", 6, "D"), "Foudre");
   assert.equal(G.defaultWeapon("Moine", 1, "D"), "Soin");
@@ -251,8 +257,8 @@ console.log("flottants OK");
   assert.equal(lord.system.props.pv, rec.system.props.pv + C.LORD_BONUS.pv);
   assert.equal(E2.allocation(api.readUnit(lord)).des, E2.allocation(api.readUnit(rec)).des + C.LORD_BONUS.des);
   console.log("lord OK");
-  const pl = Cb.critCutInPayload({ name: "Payreb", actorId: "abc", weaponName: "Épée de fer", dmg: 24 }, { theme: "blitz", duration: 3 });
-  assert.deepEqual(pl, { theme: "blitz", format: "popout", text: "Payreb – CRITIQUE !", subText: "Épée de fer · −24 PV", customDuration: 3, actorId: "abc", characterImageSource: "actor" });
+  const pl = Cb.critCutInPayload({ name: "Payreb", actorId: "abc", weaponName: "Épée fer", dmg: 24 }, { theme: "blitz", duration: 3 });
+  assert.deepEqual(pl, { theme: "blitz", format: "popout", text: "Payreb – CRITIQUE !", subText: "Épée fer · −24 PV", customDuration: 3, actorId: "abc", characterImageSource: "actor" });
   const pl2 = Cb.critCutInPayload({ name: "Bandit", img: "x.png", dmg: 9 }, { theme: "", duration: 0 });
   assert.equal(pl2.theme, "impact"); assert.equal(pl2.img, "x.png"); assert.equal(pl2.customDuration, 2.5); assert.ok(!("actorId" in pl2));
   console.log("cut-in OK");
@@ -266,7 +272,7 @@ console.log("flottants OK");
   assert.equal(d.pvMax, Number(api.sheet(actor, "pv_max")));
   assert.equal(d.combat.find(c => c.k === "atq").value, 11);
   assert.equal(d.stats.length, 7);
-  assert.deepEqual(d.inventory.map(i => [i.name, i.equipped, i.count]), [["Épée de bronze", true, "50/50"]]);
+  assert.deepEqual(d.inventory.map(i => [i.name, i.equipped, i.count]), [["Épée bronze", true, "50/50"]]);
   assert.equal(d.traits[0].name, "Boost [+10 Esquive]");
   assert.match(UP.panelHTML(d, "stats"), /Préc<\/span><b>109/);
   assert.match(UP.panelHTML(d, "inv"), /icone-ep\.png/);

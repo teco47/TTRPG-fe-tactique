@@ -93,27 +93,93 @@ export const STAT_CAP = 50;
 /* ------------------------------------------------------------------ */
 // crit: null = Bronze : malus de critique (BRONZE_CRIT_MALUS)
 export const BRONZE_CRIT_MALUS = 5;
+
+/**
+ * Effets spéciaux des armes physiques (0.19.0, inspirés de Fire Emblem 7).
+ * brave : deux coups d'affilée à chaque attaque ; inverse : inverse le triangle et double son bonus/malus ;
+ * lumiere : magique à distance (For/2 + Pui contre Rés, pas de critique) ; runique : toujours magique et rend les dégâts en PV ;
+ * diabolique : quand elle touche, HACHE_NOIRE_CHANCE % de chances que le coup frappe son porteur.
+ */
+export const HACHE_NOIRE_CHANCE = 30;
+
+// Noms de la version française de Fire Emblem 7 (orthographe moderne). Stats : Pui ≈ Mt × 0,8, Poids ≈ (Wt − 4) × 0,55, prix ≈ 0,6 × FE7.
+// [nom, type, pui, préc, crit, poids, dur, prix, rang, options { portee, efficace, special, sansRiposte, effet, base }]
+const P12 = [1, 2];
 export const WEAPONS = [
-  ["Épée de bronze", "epee", 2, 90, null, 0, 50, 120, "E"],
-  ["Épée de fer", "epee", 4, 85, 0, 1, 40, 200, "E"],
-  ["Épée d'acier", "epee", 7, 75, 0, 4, 30, 400, "C"],
-  ["Épée d'argent", "epee", 10, 80, 0, 3, 20, 1000, "A"],
-  ["Lance de bronze", "lance", 3, 85, null, 1, 50, 120, "E"],
-  ["Lance de fer", "lance", 5, 80, 0, 2, 40, 200, "E"],
-  ["Lance d'acier", "lance", 8, 70, 0, 5, 30, 400, "C"],
-  ["Lance d'argent", "lance", 11, 75, 0, 4, 20, 1000, "A"],
-  ["Hache de bronze", "hache", 4, 75, null, 2, 50, 120, "E"],
-  ["Hache de fer", "hache", 6, 70, 0, 3, 40, 200, "E"],
-  ["Hache d'acier", "hache", 9, 60, 0, 6, 30, 400, "C"],
-  ["Hache d'argent", "hache", 12, 65, 0, 5, 20, 1000, "A"],
-  ["Arc de bronze", "arc", 2, 85, null, 0, 50, 120, "E"],
-  ["Arc de fer", "arc", 4, 80, 0, 1, 40, 200, "E"],
-  ["Arc d'acier", "arc", 7, 70, 0, 3, 30, 400, "C"],
-  ["Arc d'argent", "arc", 10, 75, 0, 2, 20, 1000, "A"]
-].map(([nom, type, pui, prec, crit, poids, dur, prix, rang]) => ({
+  // Armes de base (le générateur d'ennemis s'en sert)
+  ["Épée bronze", "epee", 2, 90, null, 0, 50, 120, "E", { base: true }],
+  ["Épée fer", "epee", 4, 85, 0, 1, 40, 200, "E", { base: true }],
+  ["Épée acier", "epee", 7, 75, 0, 4, 30, 400, "C", { base: true }],
+  ["Épée argent", "epee", 10, 80, 0, 3, 20, 1000, "A", { base: true }],
+  ["Lance bronze", "lance", 3, 85, null, 1, 50, 120, "E", { base: true }],
+  ["Lance fer", "lance", 5, 80, 0, 2, 40, 200, "E", { base: true }],
+  ["Lance acier", "lance", 8, 70, 0, 5, 30, 400, "C", { base: true }],
+  ["Lance argent", "lance", 11, 75, 0, 4, 20, 1000, "A", { base: true }],
+  ["Hache bronze", "hache", 4, 75, null, 2, 50, 120, "E", { base: true }],
+  ["Hache fer", "hache", 6, 70, 0, 3, 40, 200, "E", { base: true }],
+  ["Hache acier", "hache", 9, 60, 0, 6, 30, 400, "C", { base: true }],
+  ["Hache argent", "hache", 12, 65, 0, 5, 20, 1000, "A", { base: true }],
+  ["Arc bronze", "arc", 2, 85, null, 0, 50, 120, "E", { base: true }],
+  ["Arc fer", "arc", 4, 80, 0, 1, 40, 200, "E", { base: true }],
+  ["Arc acier", "arc", 7, 70, 0, 3, 30, 400, "C", { base: true }],
+  ["Arc argent", "arc", 10, 75, 0, 2, 20, 1000, "A", { base: true }],
+  // Épées
+  ["Épée fine", "epee", 3, 95, 5, 0, 30, 290, "D"],
+  ["Épée longue", "epee", 5, 85, 0, 4, 18, 760, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
+  ["Cuiracide", "epee", 6, 80, 0, 4, 18, 760, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
+  ["Wo Dao", "epee", 6, 75, 35, 1, 20, 720, "D"],
+  ["Fer létal", "epee", 7, 75, 30, 1, 20, 780, "B"],
+  ["Dracocide", "epee", 6, 75, 0, 1, 20, 1800, "B", { efficace: "dragon", effet: "Efficace contre les dragons" }],
+  ["Lame acier", "epee", 9, 65, 0, 6, 25, 750, "B"],
+  ["Brise-lance", "epee", 7, 75, 5, 3, 15, 1080, "B", { special: "inverse", effet: "Inverse le triangle et double son effet : avantage contre les lances, désavantage contre les haches" }],
+  ["Épée-lumière", "epee", 7, 70, 0, 3, 25, 750, "B", { portee: P12, special: "lumiere", effet: "À 2 cases : magique (For/2 + Pui contre la Rés, pas de critique)" }],
+  ["Épée héros", "epee", 7, 75, 0, 4, 30, 1800, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
+  ["Lame argent", "epee", 11, 60, 0, 5, 15, 1080, "A"],
+  ["Épée runique", "epee", 10, 65, 0, 4, 15, 1980, "A", { portee: P12, special: "runique", effet: "Magique (For/2 + Pui contre la Rés, pas de critique), rend en PV les dégâts infligés" }],
+  ["Fer impérial", "epee", 16, 85, 0, 3, 25, 9000, "S"],
+  // Lances
+  ["Lance fine", "lance", 3, 85, 5, 0, 30, 270, "D"],
+  ["Javelot", "lance", 4, 65, 0, 4, 20, 240, "D", { portee: P12, effet: "Portée 1-2" }],
+  ["Épieu lourd", "lance", 7, 70, 0, 6, 16, 720, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
+  ["Caballucide", "lance", 6, 70, 0, 5, 16, 620, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
+  ["Petit épieu", "lance", 7, 60, 0, 4, 18, 540, "B", { portee: P12, effet: "Portée 1-2" }],
+  ["Lance létale", "lance", 8, 70, 30, 3, 20, 720, "B"],
+  ["Brise-hache", "lance", 8, 70, 5, 4, 15, 1170, "B", { special: "inverse", effet: "Inverse le triangle et double son effet : avantage contre les haches, désavantage contre les épées" }],
+  ["Épieu", "lance", 10, 70, 5, 3, 15, 5400, "A", { portee: P12, effet: "Portée 1-2" }],
+  ["Lance héros", "lance", 8, 70, 0, 6, 30, 4500, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
+  ["Rex Hasta", "lance", 17, 80, 0, 4, 25, 9000, "S"],
+  // Haches
+  ["Bipenne", "hache", 5, 60, 0, 4, 20, 180, "D", { portee: P12, effet: "Portée 1-2" }],
+  ["Hallebarde", "hache", 8, 60, 0, 6, 18, 490, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
+  ["Massue", "hache", 8, 55, 0, 6, 20, 480, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
+  ["Hache noire", "hache", 14, 55, 0, 8, 20, 540, "D", { special: "diabolique", effet: "Quand elle touche : 30 % de chances que le coup frappe son porteur" }],
+  ["Hache létale", "hache", 9, 65, 30, 4, 20, 600, "B"],
+  ["Brise-lame", "hache", 9, 65, 5, 5, 15, 1260, "B", { special: "inverse", effet: "Inverse le triangle et double son effet : avantage contre les épées, désavantage contre les lances" }],
+  ["Tomahawk", "hache", 10, 65, 0, 6, 15, 1800, "A", { portee: P12, effet: "Portée 1-2" }],
+  ["Hache héros", "hache", 8, 65, 0, 7, 30, 1350, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
+  ["Basilikos", "hache", 18, 75, 0, 5, 25, 9000, "S"],
+  // Arcs
+  ["Arc court", "arc", 4, 85, 10, 0, 22, 1060, "D"],
+  ["Arc long", "arc", 4, 65, 0, 3, 20, 1200, "D", { portee: [2, 3], effet: "Portée 2-3" }],
+  ["Arc létal", "arc", 7, 75, 30, 1, 20, 840, "B"],
+  ["Arc héros", "arc", 8, 70, 0, 4, 30, 4500, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
+  ["Arbalète", "arc", 16, 80, 0, 1, 25, 9000, "S"],
+  // Balistes : posées sur la carte par le MJ
+  ["Baliste", "arc", 6, 70, 0, 9, 5, 0, "E", { portee: [3, 10], sansRiposte: true, effet: "Baliste : portée 3-10, pas de riposte" }],
+  ["Baliste létale", "arc", 10, 65, 10, 9, 5, 0, "E", { portee: [3, 10], sansRiposte: true, effet: "Baliste : portée 3-10, pas de riposte" }],
+  ["Baliste-fer", "arc", 10, 60, 0, 9, 5, 0, "E", { portee: [3, 15], sansRiposte: true, effet: "Baliste : portée 3-15, pas de riposte" }]
+].map(([nom, type, pui, prec, crit, poids, dur, prix, rang, o = {}]) => ({
   nom, type, pui, prec, crit, poids, dur, prix, rang,
-  porMin: type === "arc" ? 2 : 1, porMax: type === "arc" ? 2 : 1, // l'arc frappe à 2 cases (document de conception)
-  efficace: "", special: "aucun", sansRiposte: false, effet: ""
+  // l'arc frappe à 2 cases (document de conception)
+  porMin: o.portee ? o.portee[0] : (type === "arc" ? 2 : 1), porMax: o.portee ? o.portee[1] : (type === "arc" ? 2 : 1),
+  efficace: o.efficace ?? "", special: o.special ?? "aucun", sansRiposte: !!o.sansRiposte, effet: o.effet ?? "", base: !!o.base
+}));
+
+/** 0.19.0 : noms des armes de base alignés sur Fire Emblem 7 (« Épée de fer » -> « Épée fer »). */
+export const WEAPON_RENAMES = Object.fromEntries(["epee", "lance", "hache", "arc"].flatMap(t => {
+  const label = { epee: "Épée", lance: "Lance", hache: "Hache", arc: "Arc" }[t];
+  return [["bronze", "de bronze"], ["fer", "de fer"], ["acier", "d'acier"], ["argent", "d'argent"]]
+    .map(([m, old]) => [`${label} ${old}`, `${label} ${m}`]);
 }));
 
 // [nom, école, rang, pui, préc, crit, poids, dur, prix, special, effet, portée]
@@ -177,15 +243,15 @@ export const OBJECTS = [
 // Budget : la stat d'attaque inutile (Mag des classes physiques, For des mages et du Moine) est à −2 et ne compte pas ;
 // les 6 autres (PV/2, attaque, Déf, Rés, Tech, Vit) totalisent +7 à pied et +5 monté ou volant (monture ≈ 2 points).
 export const CLASSES = {
-  "Soldat":     { pv: 16, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance de bronze", mvt: 5, profil: "pied", traitDefaut: "Bouclier" },
-  "Écuyer":     { pv: 16, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance de bronze", mvt: 6, profil: "monte", motsCles: ["cavalier"] },
-  "Coursier":   { pv: 16, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["epee"], depart: "Épée de bronze", mvt: 6, profil: "volant", traitDefaut: "Ailé", motsCles: ["volant"] },
-  "Chasseur":   { pv: 14, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc de bronze", mvt: 5, profil: "pied" },
-  "Voleur":     { pv: 14, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée de bronze", mvt: 5, profil: "pied" },
-  "Brute":      { pv: 20, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache de bronze", mvt: 5, profil: "pied" },
-  "Mercenaire": { pv: 14, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def"], armes: ["epee"], depart: "Épée de bronze", mvt: 5, profil: "pied" },
+  "Soldat":     { pv: 16, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance bronze", mvt: 5, profil: "pied", traitDefaut: "Bouclier" },
+  "Écuyer":     { pv: 16, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, profil: "monte", motsCles: ["cavalier"] },
+  "Coursier":   { pv: 16, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 6, profil: "volant", traitDefaut: "Ailé", motsCles: ["volant"] },
+  "Chasseur":   { pv: 14, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 5, profil: "pied" },
+  "Voleur":     { pv: 14, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5, profil: "pied" },
+  "Brute":      { pv: 20, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5, profil: "pied" },
+  "Mercenaire": { pv: 14, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def"], armes: ["epee"], depart: "Épée bronze", mvt: 5, profil: "pied" },
   "Scribe":     { pv: 14, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res"], armes: ["lumiere"], depart: "Éclair", mvt: 5, profil: "pied" },
-  "Sauvage":    { pv: 18, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache de bronze", mvt: 5, profil: "pied" },
+  "Sauvage":    { pv: 18, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 5, profil: "pied" },
   "Moine":      { pv: 14, for: 3, mag: 8, def: 3, res: 8, tech: 5, vit: 6, des: ["res", "pv"], armes: ["sceptre"], depart: "Soin", mvt: 5, profil: "pied" },
   "Apprentie":  { pv: 14, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Feu", mvt: 5, profil: "pied" },
   "Shaman":     { pv: 14, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Ombre", mvt: 5, profil: "pied", traitDefaut: "Esprit" }

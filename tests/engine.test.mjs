@@ -17,8 +17,8 @@ function unit(name, cls, stats, weaponName, extra = {}) {
     jetons: { bouclier: 0, aile: 0, esprit: 0 }, manual: { prec: 0, esq: 0, crit: 0, atq: 0, def: 0 },
     temp: {}, silenced: false, ranks, traits: [], weapons: [weapon], objects: [], ...extra };
 }
-const merc = unit("Mercenaire", "Mercenaire", null, "Épée de bronze");
-const bandit = unit("Bandit", "Brute", [20, 8, 4, 5, 4, 2, 5], "Hache de bronze");
+const merc = unit("Mercenaire", "Mercenaire", null, "Épée bronze");
+const bandit = unit("Bandit", "Brute", [20, 8, 4, 5, 4, 2, 5], "Hache bronze");
 let f = E.buildForecast(merc, bandit, merc.weapons[0], bandit.weapons[0], { distance: 1 });
 assert.equal(f.A.dmg, 4); assert.equal(f.A.hit, 98); assert.equal(f.D.dmg, 6); assert.equal(f.D.hit, 65); // armes de rang E : triangle sans effet
 assert.equal(f.A.crit, 0); assert.equal(f.D.can, true);
@@ -30,13 +30,13 @@ assert.equal(f.A.dmg, 8); assert.equal(f.A.hit, 93); assert.equal(f.D.dmg, 9); a
 f = E.buildForecast(app, bandit, app.weapons[0], bandit.weapons[0], { distance: 2 });
 assert.equal(f.D.can, false); assert.equal(f.D.restriction, "hors de portée");
 
-const ecu = unit("Écuyer", "Écuyer", null, "Lance de bronze");
-const spa = unit("Spadassin", "Mercenaire", [12, 7, 5, 5, 3, 6, 6], "Épée de bronze");
+const ecu = unit("Écuyer", "Écuyer", null, "Lance bronze");
+const spa = unit("Spadassin", "Mercenaire", [12, 7, 5, 5, 3, 6, 6], "Épée bronze");
 f = E.buildForecast(ecu, spa, ecu.weapons[0], spa.weapons[0], { distance: 1 });
 assert.equal(f.A.dmg, 5); assert.equal(f.D.dmg, 3);
 
 // Garrec sur le fort : Esq 4 (19 sur le fort), Atq 16, Préc 76, Crit 1
-const garrec = unit("Garrec", "Brute", [24, 10, 4, 6, 4, 3, 5], "Hache de fer");
+const garrec = unit("Garrec", "Brute", [24, 10, 4, 6, 4, 3, 5], "Hache fer");
 const s = E.combatStats(garrec, garrec.weapons[0], { terrain: "fort" });
 assert.equal(s.atq, 16); assert.equal(s.prec, 76); assert.equal(s.esq, 19); assert.equal(s.crit, 1);
 // Mercenaire contre Garrec sur le fort : 6 dégâts (100 %), riposte 5 (47 %)
@@ -52,8 +52,8 @@ assert.equal(r.log.length, 2); assert.equal(r.state.D.hp, 12); assert.equal(r.st
 assert.deepEqual(r.fallen.A, { wounds: 1, dead: false }); assert.equal(r.state.A.dur, 39);
 
 // Double attaque et Bouclier
-const fast = unit("Rapide", "Voleur", [14, 5, 5, 3, 4, 7, 14], "Épée de bronze");
-const sold = unit("Soldat", "Soldat", null, "Lance de bronze", { traits: [{ name: "Bouclier", equipped: true, type: "jetons" }] });
+const fast = unit("Rapide", "Voleur", [14, 5, 5, 3, 4, 7, 14], "Épée bronze");
+const sold = unit("Soldat", "Soldat", null, "Lance bronze", { traits: [{ name: "Bouclier", equipped: true, type: "jetons" }] });
 f = E.buildForecast(fast, sold, fast.weapons[0], sold.weapons[0], { distance: 1 });
 assert.equal(f.A.double, true);
 assert.deepEqual(E.strikeOrder(f), ["A", "D", "A"]);
@@ -61,8 +61,8 @@ r = E.resolveCombat(f, seq([1, 1, 100]));
 assert.equal(r.state.D.jetons.bouclier, 2);
 
 // Critique x3, efficacité x3, les deux x6
-const ar = unit("Archer", "Chasseur", null, "Arc de fer", { traits: [{ name: "Tir au pigeon", equipped: true, type: "auto" }] });
-const flyer = unit("Coursier", "Coursier", null, "Épée de bronze");
+const ar = unit("Archer", "Chasseur", null, "Arc fer", { traits: [{ name: "Tir au pigeon", equipped: true, type: "auto" }] });
+const flyer = unit("Coursier", "Coursier", null, "Épée bronze");
 f = E.buildForecast(ar, flyer, ar.weapons[0], flyer.weapons[0], { distance: 2 });
 assert.equal(f.A.effective, true); assert.equal(f.D.can, false);
 const base = (f.A.atq - f.A.defense);
@@ -77,32 +77,32 @@ assert.equal(E.rollHit(50, seq([100, 1])).hit, true); // (100+1)/2 = 50
 const hurt = { ...merc, wounds: 2 };
 assert.equal(E.effectiveStats(hurt).for, 1);
 // Rang insuffisant
-const steel = { ...merc.weapons[0], name: "Épée d'acier", rang: "C" };
+const steel = { ...merc.weapons[0], name: "Épée acier", rang: "C" };
 assert.match(E.weaponRestriction(merc, steel), /rang C requis/);
 
 // Triangle selon le rang de l'unité (25/11/2026)
 {
   const withRank = (u, t, r) => ({ ...u, ranks: { ...u.ranks, [t]: r } });
-  const lance = withRank(unit("L", "Soldat", null, "Lance de bronze"), "lance", "C");
-  const epee = withRank(unit("S", "Mercenaire", null, "Épée de bronze"), "epee", "A");
+  const lance = withRank(unit("L", "Soldat", null, "Lance bronze"), "lance", "C");
+  const epee = withRank(unit("S", "Mercenaire", null, "Épée bronze"), "epee", "A");
   let t = E.buildForecast(lance, epee, lance.weapons[0], epee.weapons[0], { distance: 1 });
   // Lance avantagée : bonus de son rang C ; épée désavantagée : malus du rang C de l'adversaire (pas son propre A)
   assert.deepEqual(t.A.triMod, { atq: 4, prec: 8 }); assert.deepEqual(t.D.triMod, { atq: -4, prec: -8 });
   // Rang E de l'unité avantagée : rien, même avec une arme d'argent
-  const lE = unit("L", "Soldat", null, "Lance d'argent");
+  const lE = unit("L", "Soldat", null, "Lance argent");
   t = E.buildForecast(lE, epee, lE.weapons[0], epee.weapons[0], { distance: 1 });
   assert.deepEqual(t.A.triMod, { atq: 0, prec: 0 }); assert.deepEqual(t.D.triMod, { atq: 0, prec: 0 });
   // Hache rang B contre lance rang D : hache avantagée +6/+12, lance −6/−12
-  const h = withRank(unit("H", "Brute", null, "Hache de bronze"), "hache", "B");
-  const lD = withRank(unit("L", "Soldat", null, "Lance de bronze"), "lance", "D");
+  const h = withRank(unit("H", "Brute", null, "Hache bronze"), "hache", "B");
+  const lD = withRank(unit("L", "Soldat", null, "Lance bronze"), "lance", "D");
   t = E.buildForecast(lD, h, lD.weapons[0], h.weapons[0], { distance: 1 });
   assert.deepEqual(t.A.triMod, { atq: -6, prec: -12 }); assert.deepEqual(t.D.triMod, { atq: 6, prec: 12 });
 }
 console.log("engine OK");
 // Traits à condition cochés dans la prévision (0.11.0)
 {
-  const g = unit("Garrec", "Brute", [24, 10, 4, 6, 4, 3, 5], "Hache de fer");
-  const m = unit("Mercenaire", "Mercenaire", null, "Épée de bronze");
+  const g = unit("Garrec", "Brute", [24, 10, 4, 6, 4, 3, 5], "Hache fer");
+  const m = unit("Mercenaire", "Mercenaire", null, "Épée bronze");
   const base = E.buildForecast(m, g, m.weapons[0], g.weapons[0], { distance: 1 });
   const on = E.buildForecast(m, g, m.weapons[0], g.weapons[0], { distance: 1, activationsA: { Charge: true }, activationsD: { "Garde ferme": true } });
   assert.equal(on.A.atq, base.A.atq + 2); assert.equal(on.A.prec, base.A.prec + 5);
@@ -112,3 +112,74 @@ console.log("engine OK");
   assert.equal(l.A.atq, E.buildForecast(a, g, a.weapons[0], g.weapons[0], { distance: 2 }).A.atq + 5);
 }
 console.log("activations OK");
+// Variantes d'armes physiques (0.19.0)
+{
+  const withW = (u, name) => unit(u.name, u.className, [u.base.pv, u.base.for, u.base.mag, u.base.def, u.base.res, u.base.tech, u.base.vit], name, { keywords: u.keywords, ranks: u.ranks });
+  const allRanks = (r) => Object.fromEntries(Object.keys(C.WEAPON_TYPES).map(k => [k, r]));
+  // Efficacité : Puissance × 3. Mercenaire (For 7) + Épée longue (Pui 5, rang D) contre Écuyer (Déf 6) : 7 + 15 + 2 − 6 = 18
+  const m = unit("Mercenaire", "Mercenaire", null, "Épée longue", { ranks: allRanks("D") });
+  const cav = unit("Écuyer", "Écuyer", null, "Lance bronze", { keywords: ["cavalier"] });
+  let t = E.buildForecast(m, cav, m.weapons[0], cav.weapons[0], { distance: 1 });
+  assert.equal(t.A.effective, true); // triangle : épée désavantagée contre lance, mais rang E de l'Écuyer : 0
+  assert.equal(t.A.dmg, 18);
+  // Critique : × 3 sur (Atq − Déf), efficacité comprise
+  let r = E.resolveCombat(t, seq([1, 1, 1]));
+  assert.equal(r.log[0].crit, true); assert.equal(r.log[0].dmg, Math.min(cav.hp, 18 * 3));
+
+  // Arme brave : deux coups d'affilée, quatre avec la double attaque
+  const hero = unit("Rapide", "Voleur", [14, 5, 5, 3, 4, 7, 14], "Épée héros", { ranks: allRanks("A") });
+  const sold = unit("Soldat", "Soldat", null, "Lance bronze");
+  t = E.buildForecast(hero, sold, hero.weapons[0], sold.weapons[0], { distance: 1 });
+  assert.equal(t.A.brave, true); assert.equal(E.strikeCount(t.A), 4);
+  assert.deepEqual(E.strikeOrder(t), ["A", "A", "D", "A", "A"]);
+  // Soldat solide (60 PV) : les 4 coups sont portés, 1 durabilité chacun
+  const tank = { ...sold, hp: 60, base: { ...sold.base, pv: 60 } };
+  const hero60 = { ...hero, hp: 60, base: { ...hero.base, pv: 60 } };
+  const tt = E.buildForecast(hero60, tank, hero.weapons[0], tank.weapons[0], { distance: 1 });
+  r = E.resolveCombat(tt, seq([100]));
+  assert.equal(r.log.filter(e => e.who === "A").length, 4); assert.equal(r.state.A.dur, 30 - 4);
+
+  // Brise-lance contre une lance : avantage, doublé (rang D : +4 Pui, +8 Préc) ; contre une hache : désavantage doublé
+  const br = unit("S", "Mercenaire", null, "Brise-lance", { ranks: allRanks("D") });
+  const lD = unit("L", "Soldat", null, "Lance bronze", { ranks: allRanks("D") });
+  t = E.buildForecast(br, lD, br.weapons[0], lD.weapons[0], { distance: 1 });
+  assert.deepEqual(t.A.triMod, { atq: 4, prec: 8 }); assert.deepEqual(t.D.triMod, { atq: -4, prec: -8 }); assert.equal(t.A.reaver, true);
+  const hD = unit("H", "Brute", null, "Hache bronze", { ranks: allRanks("D") });
+  t = E.buildForecast(br, hD, br.weapons[0], hD.weapons[0], { distance: 1 });
+  assert.deepEqual(t.A.triMod, { atq: -4, prec: -8 }); assert.deepEqual(t.D.triMod, { atq: 4, prec: 8 });
+  // Brise-lance contre Brise-hache : les deux inversions s'annulent (épée contre lance : désavantage normal)
+  const bh = unit("L", "Soldat", null, "Brise-hache", { ranks: allRanks("B") });
+  t = E.buildForecast(br, bh, br.weapons[0], bh.weapons[0], { distance: 1 });
+  assert.deepEqual(t.A.triMod, { atq: -6, prec: -12 });
+
+  // Épée-lumière : normale au contact, magique à 2 cases (For/2 + Pui + rang contre la Rés, pas de critique)
+  const lb = unit("S", "Mercenaire", [14, 8, 3, 6, 3, 7, 7], "Épée-lumière", { ranks: allRanks("B") });
+  const tgt = unit("Cible", "Brute", [20, 8, 4, 9, 2, 2, 5], "Hache bronze");
+  t = E.buildForecast(lb, tgt, lb.weapons[0], tgt.weapons[0], { distance: 1 });
+  assert.equal(t.A.magicSword, false); assert.equal(t.A.dmg, 8 + 7 + 6 + 6 - 9); // +6 : triangle au rang B
+  t = E.buildForecast(lb, tgt, lb.weapons[0], tgt.weapons[0], { distance: 2 });
+  assert.equal(t.A.magicSword, true); assert.equal(t.A.dmg, 4 + 7 + 6 + 6 - 2); assert.equal(t.A.crit, 0); assert.equal(t.D.can, false);
+  // Épée runique : toujours magique, rend les PV
+  const rs = unit("S", "Mercenaire", [14, 8, 3, 6, 3, 7, 7], "Épée runique", { ranks: allRanks("A"), hp: 5 });
+  t = E.buildForecast(rs, tgt, rs.weapons[0], tgt.weapons[0], { distance: 1 });
+  assert.equal(t.A.magicSword, true); assert.equal(t.A.drain, true);
+  r = E.resolveCombat(t, seq([1, 1, 100, 100, 100]));
+  assert.equal(r.log[0].drain, Math.min(r.log[0].dmg, 14 - 5));
+
+  // Hache noire : 30 % de chances que le coup touche le porteur (Atq contre sa propre Déf)
+  const hn = unit("B", "Brute", [20, 8, 3, 7, 4, 3, 5], "Hache noire", { ranks: allRanks("D") });
+  t = E.buildForecast(hn, sold, hn.weapons[0], sold.weapons[0], { distance: 1 });
+  assert.equal(t.A.devil, true); assert.equal(t.A.selfDmg, (8 + 14 + 2) - 7);
+  r = E.resolveCombat(t, seq(t.A.hit >= 100 ? [30, 100] : [1, 1, 30, 100, 100]));
+  assert.equal(r.log[0].selfHit, true); assert.equal(r.log[0].hpAfter.A, 20 - 17); assert.equal(r.log[0].hpAfter.D, sold.hp);
+  r = E.resolveCombat(t, seq(t.A.hit >= 100 ? [31, 100] : [1, 1, 31, 100, 100, 100]));
+  assert.equal(r.log[0].selfHit, false); assert.ok(r.state.D.hp < sold.hp);
+
+  // Catalogue : 56 armes, noms uniques, renommage des armes de base
+  assert.equal(C.WEAPONS.length, 56);
+  assert.equal(new Set(C.WEAPONS.map(w => w.nom)).size, 56);
+  assert.equal(C.WEAPON_RENAMES["Lance d'acier"], "Lance acier"); assert.equal(C.WEAPON_RENAMES["Épée de bronze"], "Épée bronze");
+  for (const n of Object.values(C.WEAPON_RENAMES)) assert.ok(C.WEAPONS.some(w => w.nom === n && w.base), n);
+  assert.deepEqual([C.WEAPONS.find(w => w.nom === "Arc long").porMin, C.WEAPONS.find(w => w.nom === "Arc long").porMax], [2, 3]);
+}
+console.log("variantes d'armes OK");

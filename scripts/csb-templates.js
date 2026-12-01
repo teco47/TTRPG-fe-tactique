@@ -327,7 +327,9 @@ function itemTemplate(cat, headerContents, bodyContents) {
   };
 }
 
-const specialOptions = [["aucun", "Aucun"], ["luna", "Ignore la Résistance"], ["nosferatu", "Rend les dégâts en PV"], ["eclipse", "Réduit les PV de moitié"]];
+const specialOptions = [["aucun", "Aucun"], ["luna", "Ignore la Résistance"], ["nosferatu", "Rend les dégâts en PV"], ["eclipse", "Réduit les PV de moitié"],
+  ["brave", "Deux coups d'affilée (arme héros)"], ["inverse", "Inverse le triangle ×2 (Brise-…)"], ["lumiere", "Magique à distance (Épée-lumière)"],
+  ["runique", "Magique et rend les PV (Épée runique)"], ["diabolique", "30 % de se blesser (Hache noire)"]];
 
 function weaponBody(magic) {
   return [
