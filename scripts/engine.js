@@ -5,7 +5,8 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
-  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE
+  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE,
+  SUPPORT_LINES, SUPPORT_RANKS, SUPPORT_BASE_POINTS, supportLineCap
 } from "./config.js";
 
 /* ================================================================== */
@@ -191,8 +192,26 @@ export function readUnit(actor, { token = null } = {}) {
     },
     temp: temp.bonus,
     silenced: temp.silenced,
-    ranks, traits, weapons, objects
+    ranks, traits, weapons, objects,
+    support: {
+      lines: Object.fromEntries(Object.keys(SUPPORT_LINES).map(k => [k, Math.max(0, num(p[`sout_${k}`]))])),
+      bought: num(actor?.flags?.[MODULE_ID]?.supportBought),
+      extra: num(p.sout_bonus),
+      partners: readPartners(actor)
+    }
   };
+}
+
+/** Relations de soutien : { idActeur: "" (possible) | "C" | "B" | "A" | "S" }, lues dans les drapeaux de l'acteur. */
+export function readPartners(actor) {
+  const raw = actor?.flags?.[MODULE_ID]?.supports ?? {};
+  const out = {};
+  for (const [id, r] of Object.entries(raw)) {
+    if (r === null || r === undefined || r === false) continue;
+    const rank = String(r).toUpperCase();
+    out[id] = SUPPORT_RANKS.includes(rank) ? rank : "";
+  }
+  return out;
 }
 
 /* ================================================================== */
@@ -262,7 +281,7 @@ export function weaponRange(unit, w, activations = {}) {
 
 /**
  * Stats de combat d'une unité avec une arme, hors adversaire.
- * ctx : { terrain, activations, situational: {prec, esq, crit, atq} }
+ * ctx : { terrain, activations, situational: {prec, esq, crit, atq, def, res} }
  */
 export function combatStats(unit, w, ctx = {}) {
   const st = effectiveStats(unit);
@@ -310,8 +329,8 @@ export function combatStats(unit, w, ctx = {}) {
     canCrit: !!(w && w.cat !== "sceptre") && !magicSword,
     magicSword,
     esqCrit: Math.floor(st.vit / 4),
-    def: st.def + terrain.def + unit.manual.def + (unit.temp.def ?? 0) + ab.def,
-    res: st.res + terrain.def + unit.manual.def + (unit.temp.res ?? 0) + (w?.bonusRes ?? 0)
+    def: st.def + terrain.def + unit.manual.def + (unit.temp.def ?? 0) + ab.def + (sit.def ?? 0),
+    res: st.res + terrain.def + unit.manual.def + (unit.temp.res ?? 0) + (w?.bonusRes ?? 0) + (sit.res ?? 0)
   };
   return res;
 }
@@ -556,6 +575,67 @@ export function resolveCombat(f, rng, options = {}) {
   return { log, state: st, fallen: { A: outcome("A"), D: outcome("D") } };
 }
 
+/* ================================================================== */
+/*  Soutiens                                                           */
+/* ================================================================== */
+
+/** Multiplicateur d'un rang de soutien : C 1, B 2, A 3, S 4 (0 si la relation n'a pas encore de rang). */
+export function supportMultiplier(rank) {
+  return SUPPORT_RANKS.indexOf(String(rank ?? "").toUpperCase()) + 1;
+}
+
+/** Points de soutien : total (2 + achetés + bonus), dépensés, restants, et lignes au-delà du plafond. */
+export function supportPoints(unit) {
+  const sp = unit.support ?? { lines: {}, bought: 0, extra: 0 };
+  const total = SUPPORT_BASE_POINTS + num(sp.bought) + num(sp.extra);
+  let used = 0;
+  const over = [];
+  for (const [k, l] of Object.entries(SUPPORT_LINES)) {
+    const n = num(sp.lines?.[k]);
+    used += n * l.cout;
+    if (n > supportLineCap(k, unit.level)) over.push(k);
+  }
+  return { total, used, left: total - used, over };
+}
+
+/** Bonus qu'offre une unité à son partenaire pour un rang donné : { esq, prec, crit, atq, def, res }. */
+export function supportBonus(unit, rank) {
+  const m = supportMultiplier(rank);
+  const out = { esq: 0, prec: 0, crit: 0, atq: 0, def: 0, res: 0 };
+  if (!m) return out;
+  for (const [k, l] of Object.entries(SUPPORT_LINES)) {
+    const n = num(unit.support?.lines?.[k]);
+    for (const st of l.stats) out[st] += n * l.par * m;
+  }
+  return out;
+}
+
+/** Texte court d'un bonus de soutien : « +6 Esq · +2 Déf/Rés ». */
+export function supportBonusText(b) {
+  const parts = [];
+  const add = (v, t) => { if (v) parts.push(`${v > 0 ? "+" : ""}${v} ${t}`); };
+  add(b.esq, "Esq"); add(b.prec, "Préc"); add(b.crit, "Crit"); add(b.atq, "Atq");
+  if (b.def && b.def === b.res) add(b.def, "Déf/Rés"); else { add(b.def, "Déf"); add(b.res, "Rés"); }
+  return parts.length ? parts.join(" · ") : "aucun bonus";
+}
+
+/** Valeurs de l'onglet Soutiens de la fiche. */
+function supportSummary(unit) {
+  const sp = supportPoints(unit);
+  const out = {
+    sout_total: sp.total, sout_used: sp.used, sout_left: sp.left,
+    sout_alerte: sp.left < 0 || sp.over.length
+      ? `<span class="fe-alert">⚠ ${[sp.left < 0 ? `${-sp.left} point(s) en trop` : "", sp.over.length ? `plafond dépassé (${sp.over.map(k => SUPPORT_LINES[k].court).join(", ")})` : ""].filter(Boolean).join(" · ")}</span>`
+      : "<span class=\"fe-ok\">✓</span>"
+  };
+  for (const [k, l] of Object.entries(SUPPORT_LINES)) {
+    const n = num(unit.support?.lines?.[k]);
+    out[`sout_cap_${k}`] = `${n} / ${supportLineCap(k, unit.level)}`;
+    SUPPORT_RANKS.forEach((r, i) => { out[`sout_${k}_${r}`] = n ? `+${n * l.par * (i + 1)}` : "—"; });
+  }
+  return out;
+}
+
 /** Résumé utilisé par la fiche (valeurs avec l'arme équipée, sans adversaire ni terrain). */
 export function sheetSummary(unit) {
   const w = equippedWeapon(unit);
@@ -586,6 +666,7 @@ export function sheetSummary(unit) {
       if (a.points > 0) parts.push(`${a.pointsText} pt${a.points > 1 ? "s" : ""} de stats`);
       if (a.des > 0) parts.push(`${a.des} dé${a.des > 1 ? "s" : ""}`);
       if (a.pm > 0) parts.push(`${a.pm} PM`);
+      if (a.soutien > 0) parts.push(`${a.soutien} pt${a.soutien > 1 ? "s" : ""} de soutien`);
       const alert = a.alerts.length ? `<span class="fe-alert">⚠ ${a.alerts.join(" · ")}</span>` : "";
       return {
         pts_libres: a.pointsText, des_libres: a.des, pm_restants: a.pm,
@@ -593,6 +674,7 @@ export function sheetSummary(unit) {
         a_attribuer: (parts.length ? `À attribuer : <b>${parts.join(" · ")}</b>` : "") + (alert ? ` ${alert}` : "")
       };
     })(),
+    ...supportSummary(unit),
     blessures_max: WOUND_LIMIT[unit.role] ?? WOUND_LIMIT.secondaire,
     portee: w ? weaponRange(unit, w).join("-") : "—"
   };
@@ -632,6 +714,10 @@ export function allocation(unit) {
   if (out.points < 0) out.alerts.push(`${fmt(-out.points)} point(s) de stats en trop`);
   if (out.des < 0) out.alerts.push(`${-out.des} dé(s) en trop`);
   if (out.pm < 0) out.alerts.push(`PM négatifs (${out.pm})`);
+  const sp = supportPoints(unit);
+  out.soutien = sp.left;
+  if (sp.left < 0) out.alerts.push(`${-sp.left} point(s) de soutien en trop`);
+  if (sp.over.length) out.alerts.push(`soutien au-delà du plafond en ${sp.over.map(k => SUPPORT_LINES[k].court).join(", ")}`);
   if (out.overDice.length) out.alerts.push(`plus de ${limit}d6 en ${out.overDice.map(k => k.toUpperCase()).join(", ")}`);
   out.pointsText = fmt(out.points);
   return out;

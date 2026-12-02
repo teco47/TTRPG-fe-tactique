@@ -3,7 +3,7 @@
  * Ces objets sont créés tels quels par l'installeur du module, et exportés dans
  * data/fe-tactique-csb-templates.json pour un import manuel (Paramètres > CSB > Importer les modèles).
  */
-import { TEMPLATE_IDS, TEMPLATE_NAMES, WEAPON_TYPES, RANKS, PROFILES, STAT_LABELS, STATS, UNIT_ROLES } from "./config.js";
+import { TEMPLATE_IDS, TEMPLATE_NAMES, WEAPON_TYPES, RANKS, PROFILES, STAT_LABELS, STATS, UNIT_ROLES, SUPPORT_LINES, SUPPORT_RANKS } from "./config.js";
 
 const API = "game.modules.get('fe-tactique')?.api";
 
@@ -134,7 +134,7 @@ function uniteTemplate() {
         [number("bon_prec", "", { def: 0 }), number("bon_esq", "", { def: 0 }), number("bon_crit", "", { def: 0 }),
          number("bon_atq", "", { def: 0 }), number("bon_def", "", { def: 0 })]
       ], { layout: "ccccc" })
-    ], { title: "Bonus manuels (soutiens, effets du MJ)", collapsible: true })
+    ], { title: "Bonus manuels (effets du MJ)", collapsible: true })
   ]);
 
   const statRow = (s) => [
@@ -178,6 +178,32 @@ function uniteTemplate() {
     ])
   ]);
 
+  const supportLines = Object.keys(SUPPORT_LINES);
+  const soutiens = panel("fe_soutiens", [
+    label("fe_sout_manage", "🤝 Gérer les soutiens (MJ)", { rollMessage: `%{${API}?.supports(entity); return '';}%`, tooltip: "Ajouter un partenaire, changer le rang d'une relation (C, B, A, S)", cssClass: "fe-link" }),
+    label("fe_sout_buy", "➕ Acheter un point de soutien (PM)", { rollMessage: `%{${API}?.buySupportPoint(entity); return '';}%`, tooltip: "3 PM le point (réglage du module)", cssClass: "fe-link" }),
+    title("Relations"),
+    label("sout_liste", sheetValue("sout_liste")),
+    title("Profil offert aux partenaires"),
+    table("fe_sout_points", [
+      [th("Points de soutien"), th("Placés"), th("À placer"), th("Points en plus (traits, MJ)"), th("Contrôle")],
+      [val("sout_total", "sout_total", { tooltip: "2 au niveau 1 + points achetés avec les PM + points en plus" }),
+       val("sout_used", "sout_used", { tooltip: "Esq, Préc, Crit : 1 point par amélioration. Puissance, Protection : 2 points." }),
+       val("sout_left", "sout_left"),
+       number("sout_bonus", "", { def: 0 }),
+       label("sout_alerte", sheetValue("sout_alerte"))]
+    ], { layout: "ccccc" }),
+    table("fe_sout_table", [
+      [th("Ligne"), th("Améliorations"), th("Placées / plafond"), ...SUPPORT_RANKS.map(r => th(`Rang ${r}`))],
+      ...supportLines.map(k => [
+        th(SUPPORT_LINES[k].label),
+        number(`sout_${k}`, "", { def: 0, min: 0, max: 5, controls: true, tooltip: `${SUPPORT_LINES[k].cout} point${SUPPORT_LINES[k].cout > 1 ? "s" : ""} par amélioration, +${SUPPORT_LINES[k].par} par amélioration et par rang` }),
+        val(`sout_cap_${k}`, `sout_cap_${k}`, { tooltip: "Plafond : 2 (Esq/Préc/Crit) ou 1 (Puissance/Protection) au niveau 1, +1 aux niveaux 10, 20 et 30" }),
+        ...SUPPORT_RANKS.map(r => val(`sout_${k}_${r}`, `sout_${k}_${r}`))
+      ])
+    ], { layout: "lcccccc" })
+  ]);
+
   const profil = panel("fe_profil", [
     table("fe_profil_table", [
       [th("Rôle"), th("Palier de classe"), th("Déplacement"), th("Mots-clés")],
@@ -211,6 +237,7 @@ function uniteTemplate() {
       ["tab_combat", "Combat", [combat]],
       ["tab_stats", "Stats", [stats]],
       ["tab_traits", "Traits", [traits]],
+      ["tab_soutiens", "Soutiens", [soutiens]],
       ["tab_profil", "Profil", [profil]]
     ])
   ]);

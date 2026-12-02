@@ -288,3 +288,9 @@ body:not(.fe-vnm) .custom-system .fe-vn-link { display: none; }
 .fe-lva-cfg .hint { font-size: 0.85em; opacity: 0.8; margin: 4px 0 6px; }
 .fe-lva-cfg output { min-width: 4em; text-align: right; }
 .fe-lva-cfg-btns { display: flex; gap: 6px; margin-top: 6px; }
+
+/* Soutiens (0.20.0) */
+.fe-traits select.fe-support { width: 100%; font-size: 0.85em; }
+.fe-side .fe-support-bonus { font-size: 0.85em; margin-top: 4px; padding: 2px 6px; border-radius: 4px; background: rgba(60, 160, 90, 0.18); border: 1px solid rgba(60, 160, 90, 0.5); }
+table.fe-sout-list, table.fe-sout-edit { width: 100%; font-size: 0.9em; border-collapse: collapse; }
+table.fe-sout-list td, table.fe-sout-list th, table.fe-sout-edit td, table.fe-sout-edit th { padding: 2px 6px; text-align: left; }

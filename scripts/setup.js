@@ -425,6 +425,8 @@ export const MACROS = [
   ["FE – Fin de carte (EXP)", "icons/svg/combat.svg", `${API}.endOfMap();`],
   ["FE – Pool d'EXP", "icons/svg/item-bag.svg", `${API}.expPool();`],
   ["FE – Acheter un dé de stat", "icons/svg/d20-grey.svg", `${API}.buyDie();`],
+  ["FE – Soutiens", "icons/svg/regen.svg", `${API}.supports();`],
+  ["FE – Acheter un point de soutien", "icons/svg/upgrade.svg", `${API}.buySupportPoint();`],
   ["FE – Fin de phase", "icons/svg/clockwork.svg", `${API}.endPhase();`],
   ["FE – Bonus temporaire", "icons/svg/aura.svg", `${API}.bonusDialog();`],
   ["FE – Nouvelle unité", "icons/svg/mystery-man.svg", `${API}.newUnit();`],
