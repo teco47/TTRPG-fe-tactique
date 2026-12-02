@@ -196,9 +196,10 @@ export async function endOfMapMacro() {
     window: { title: "Fin de carte", icon: "fa-solid fa-flag-checkered" },
     content: `<p>Unités déployées sur la scène : <b>${deployed.length}</b> (${deployed.map(a => esc(a.name)).join(", ") || "aucune"}). Chacune gagne <b>+${EXP_RULES.endOfMap} EXP</b>.</p>
       <p><label><input type="checkbox" name="main" checked> Objectif principal accompli</label></p>
+      <p><label><input type="checkbox" name="second"> Objectif secondaire accompli (+1 rang de soutien)</label></p>
       <p>Taille de l'armée : <input type="number" name="size" value="${size}" min="0" style="width:5em"> → pool de ${EXP_RULES.poolPerUnit} × taille au convoi.</p>`,
     buttons: [
-      { action: "ok", label: "Valider", default: true, callback: (e, b) => ({ main: b.form.elements.main.checked, size: b.form.elements.size.value }) },
+      { action: "ok", label: "Valider", default: true, callback: (e, b) => ({ main: b.form.elements.main.checked, second: b.form.elements.second.checked, size: b.form.elements.size.value }) },
       { action: "cancel", label: "Annuler" }
     ],
     rejectClose: false
@@ -216,7 +217,10 @@ export async function endOfMapMacro() {
       poolLine = `<p>Objectif principal : <b>+${add} EXP</b> au pool du convoi (total ${total}).</p>`;
     }
   }
-  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}`);
+  // Soutiens (règle du 02/12/2026) : 1 rang à distribuer, +1 si l'objectif secondaire est rempli
+  const ranks = 1 + (res.second ? 1 : 0);
+  const supportLine = `<p>Soutiens : <b>${ranks} rang${ranks > 1 ? "s" : ""} de soutien</b> à distribuer (macro « FE – Soutiens »). Une paire monte d'au plus un rang, et seulement si ses deux unités étaient déployées sur cette carte.</p>`;
+  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}${supportLine}`);
 }
 
 /** Macro « FE – Pool d'EXP » : dépense le pool du convoi pour une unité de l'armée, au prix relatif à l'armée. */

@@ -411,6 +411,35 @@ export const MAX_LEVEL = 40;
 /** Au niveau 1 : 3 points de stats libres (2 PV = 1 point) et 4 dés libres (réglage du module). */
 export const FREE_POINTS = 3;
 export const FREE_DICE = 4;
+/* ------------------------------------------------------------------ */
+/*  Soutiens (règle du 02/12/2026)                                     */
+/* ------------------------------------------------------------------ */
+/** Rangs de soutien, du plus faible au plus fort ; le rang multiplie le bonus (C ×1 … S ×4). */
+export const SUPPORT_RANKS = ["C", "B", "A", "S"];
+/**
+ * Lignes du profil de soutien : ce que l'unité offre à son partenaire.
+ * cout = points par amélioration, par = bonus par amélioration et par rang, plafond = améliorations au niveau 1
+ * (+1 aux niveaux 10, 20 et 30).
+ */
+export const SUPPORT_LINES = {
+  esq: { label: "Esquive", court: "Esq", cout: 1, par: 3, plafond: 2, stats: ["esq"] },
+  prec: { label: "Précision", court: "Préc", cout: 1, par: 3, plafond: 2, stats: ["prec"] },
+  crit: { label: "Critique", court: "Crit", cout: 1, par: 3, plafond: 2, stats: ["crit"] },
+  pui: { label: "Puissance (For/Mag)", court: "Atq", cout: 2, par: 1, plafond: 1, stats: ["atq"] },
+  pro: { label: "Protection (Déf/Rés)", court: "Déf/Rés", cout: 2, par: 1, plafond: 1, stats: ["def", "res"] }
+};
+/** Points de soutien au niveau 1 ; les suivants s'achètent avec des PM (réglage « Prix d'un point de soutien »). */
+export const SUPPORT_BASE_POINTS = 2;
+export const SUPPORT_POINT_COST = 3;
+/** Distance maximale (en cases) entre une unité et son partenaire de soutien. */
+export const SUPPORT_RANGE = 2;
+/** Plafond d'améliorations d'une ligne au niveau donné (le dernier palier s'ouvre au niveau 30). */
+export function supportLineCap(line, level) {
+  const l = SUPPORT_LINES[line];
+  if (!l) return 0;
+  return l.plafond + Math.floor(Math.min(30, Math.max(1, Number(level) || 1)) / 10);
+}
+
 /** Référence de points de maîtrise par tranche de niveaux. */
 export function masteryReference(level) {
   if (level <= 9) return 2;

@@ -1,4 +1,4 @@
-# FE Tactique 0.19.0 – guide d'installation et de test
+# FE Tactique 0.20.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.19.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.20.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -40,6 +40,8 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 | FE – Fin de carte (EXP) | (MJ) +50 EXP à chaque unité de joueur présente sur la scène et, si l'objectif principal est accompli, pool de 30 × taille de l'armée versé au convoi. |
 | FE – Pool d'EXP | Dépense le pool du convoi pour une unité de l'armée, au prix relatif au niveau moyen de l'armée (coût affiché avant de valider). |
 | FE – Acheter un dé de stat | 3 PM le dé, dans la limite du niveau. |
+| FE – Soutiens | Unité sélectionnée : liste de ses soutiens. Le MJ y ajoute des partenaires (l'arbre des relations) et change les rangs (possible, C, B, A, S) ; chaque changement s'applique aux deux unités. Aussi depuis l'onglet Soutiens de la fiche. |
+| FE – Acheter un point de soutien | 3 PM le point de soutien (réglage « Prix d'un point de soutien »). |
 | FE – Fin de phase | Expire Silence et bonus temporaires du camp qui finit, soigne 10 % sur fort/trône/porte pour le camp qui commence. |
 | FE – Bonus temporaire | Bonus ou malus chiffré sur les unités sélectionnées, avec expiration. |
 | FE – Nouvelle unité | Crée une unité depuis une des 12 classes de base, en choisissant son type : principal ou secondaire (joueur, anneau #1fdaff), neutre/allié (#73ff00) ou ennemi (#ff0000). Neutre et Ennemi comptent comme secondaires. Le jeton a l'anneau dynamique activé, une échelle de 1 (taille normale) et un Subject Scale Correction de 0.85 (le portrait rétrécit, l'anneau paraît plus grand). |
@@ -60,6 +62,7 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 | Combat | Tableau de prévision (Arme, Portée, Atq, Préc, Crit, Esq, Vit. att., Esq. crit) avec l'arme équipée, jetons Bouclier/Ailé/Esprit, **inventaire unique** (armes, tomes, sceptres et objets : ☆ pour équiper une arme, ▶ pour utiliser un objet ; dernière colonne = durabilité ou utilisations), bonus manuels dans un bloc repliable. |
 | Stats | Reste à attribuer, puis tableau Stat · Base (10 PV / 5 + points libres + Boosters, modifiable) · Classe (modificateurs des classes, calculé) · Niveau (gains de niveau, modifiable) · Total · En combat (Total + traits Boost + bonus temporaires − blessures) · Dés ; rangs d'arme sur une ligne. |
 | Traits | Emplacements équipés et liste des traits (☆ pour équiper ; 4 emplacements, +2 tous les 10 niveaux). |
+| Soutiens | Liens « Gérer les soutiens » et « Acheter un point de soutien », relations (partenaire, rang, ce qu'il t'offre, ce que tu lui offres), points de soutien (total, placés, à placer, points en plus) et profil : améliorations par ligne, plafond, bonus offert à chaque rang. Voir la règle des soutiens plus bas. |
 | Profil | Type d'unité (principal, secondaire, neutre/allié, ennemi), notes, palier, déplacement, mots-clés de l'unité ; objet Classe ; objets Mot-clé ; mots-clés libres. |
 
 ### Reste à attribuer
@@ -169,7 +172,9 @@ Réglages : « Cadre de bataille sur les Tiles » (MJ), taille du texte en fract
 - Macro « FE – Loot » (MJ) : glisse des objets (barre latérale ou compendium) dans la fenêtre, règle les quantités, l'or et la présentation (préréglages : coffre, ennemi vaincu, village, trouvaille, récompense, marchand, ou texte libre). Le message du chat porte un bouton « Récupérer » : le premier joueur qui clique donne le butin au jeton qu'il a sélectionné. Son du coffre, et le chat annonce ce qui a été gagné. Les armes arrivent non équipées ; l'or va au convoi.
 - Résultat détaillé dans le chat, avec les dés.
 
-Restent manuels : les autres traits (Mur de boucliers, Interposition, Vétéran…), les soutiens (via les bonus manuels), Booster et Magister (le Booster est appliqué, le Magister est seulement annoncé).
+- Soutiens : chaque panneau de la prévision propose un partenaire de soutien (voir plus bas) ; son bonus s'affiche sous le terrain (🤝) et dans le message de combat.
+
+Restent manuels : les autres traits (Mur de boucliers, Interposition, Vétéran…), la montée des rangs de soutien (macro *FE – Soutiens*), Booster et Magister (le Booster est appliqué, le Magister est seulement annoncé).
 
 ### Expérience (règle du 29/11/2026)
 100 EXP font un niveau ; la macro *FE – Montée de niveau* retire 100 EXP. L'**écart** est le niveau de l'adversaire moins celui de l'unité.
@@ -179,6 +184,38 @@ Restent manuels : les autres traits (Mur de boucliers, Interposition, Vétéran�
 - **Fin de carte** : macro *FE – Fin de carte (EXP)*, +50 par unité déployée, et le pool d'objectif principal (30 × nombre d'unités de rôle principal ou secondaire) dans la case « Pool d'EXP » du convoi.
 - **100 EXP** : dès qu'une unité atteint 100 EXP (ou en a encore 100 après une montée), un message apparaît dans le chat avec le bouton **Monter de niveau**. Seuls le MJ et le joueur de l'unité peuvent le cliquer ; il lance la même chose que la macro.
 - **Pool** : macro *FE – Pool d'EXP*. Prix d'1 EXP selon l'écart avec le niveau moyen de l'armée : 1 sous la moyenne, 2 de la moyenne à +1, 4 de +2 à +3, 8 de +4 à +5, 16 au-delà. Un achat qui fait passer un niveau paie chaque tranche au prix de son niveau.
+
+### Soutiens (règle du 02/12/2026)
+Deux unités liées par un soutien se renforcent quand elles combattent côte à côte. Chaque unité offre **le même bonus à tous ses partenaires** ; ce bonus est son *profil de soutien*, multiplié par le rang de la relation.
+
+**Relations et rangs**
+- Le MJ définit l'arbre des relations : qui peut se lier avec qui (macro *FE – Soutiens*). Toutes les unités peuvent avoir des soutiens. Une relation commence « possible » (pas encore de bonus).
+- Rangs : **C** (×1), **B** (×2), **A** (×3), **S** (×4). Le rang S est **unique** : une unité n'a qu'un partenaire S. Plus tard, il pourra donner un bonus propre à ce couple.
+- Le rang A permet le Magister d'équivalence (passer dans la classe du partenaire).
+
+**Monter un rang**
+- À la fin de chaque chapitre, l'armée gagne **1 rang de soutien**, **+1 si l'objectif secondaire est rempli** (la macro *FE – Fin de carte* le rappelle dans le chat). Les joueurs choisissent les paires qui montent d'un cran : possible → C → B → A → S.
+- Une paire monte d'**au plus un rang par chapitre**, et seulement si **ses deux unités étaient déployées au dernier chapitre**.
+- Chaque rang gagné donne lieu à une **conversation** jouée au camp (scène visual novel).
+
+**Profil de soutien** (onglet Soutiens de la fiche)
+
+| Ligne | Coût d'une amélioration | Bonus par amélioration et par rang | Plafond au niveau 1 |
+|---|---|---|---|
+| Esquive | 1 point | +3 Esq | 2 |
+| Précision | 1 point | +3 Préc | 2 |
+| Critique | 1 point | +3 Crit | 2 |
+| Puissance (For/Mag) | 2 points | +1 Atq | 1 |
+| Protection (Déf/Rés) | 2 points | +1 Déf et +1 Rés | 1 |
+
+- **2 points de soutien au niveau 1**, puis **3 PM le point** (macro *FE – Acheter un point de soutien*). Des traits de classe pourront en donner : case « Points en plus » de la fiche.
+- Plafond par ligne : **+1 amélioration aux niveaux 10, 20 et 30** (5 au maximum pour Esq/Préc/Crit, 4 pour Puissance/Protection). La fiche signale les points en trop et les plafonds dépassés.
+- Exemple : un Soldat avec 2 améliorations d'Esquive et 1 de Protection offre +6 Esq et +1 Déf/Rés au rang C, +18 Esq et +3 Déf/Rés au rang A.
+
+**En combat**
+- L'attaquant choisit **un seul partenaire** parmi ses alliés **à 2 cases ou moins** (du même camp, debout, avec une relation de rang C ou plus). Le défenseur choisit aussi le sien.
+- Dans la fenêtre *FE – Attaquer*, la liste « Soutien » de chaque panneau propose ces partenaires avec leur bonus (le plus haut rang est présélectionné, « Aucun » possible). Le bonus choisi s'affiche sous le terrain de l'unité (🤝) et s'ajoute aux chiffres de la prévision et du combat.
+- Le bonus des soutiens ne se cumule pas : une unité ne reçoit que celui de son partenaire choisi.
 
 ### Animation de montée de niveau
 Après la macro *FE – Montée de niveau* ou le bouton du chat, tous les joueurs voient l'écran : le jingle de montée de niveau part avec le bandeau « Niveau supérieur » et le portrait en biais à droite ; une fois le jingle fini, les réserves de d6 de chaque stat roulent ligne par ligne. Chaque 6 s'allume dès qu'il tombe et fait aussitôt gagner sa ligne (+1, +2 en PV) avec le son « point » : la valeur monte, la jauge s'allonge en or et le compteur ▲ +X augmente. À la fin : nombre de six, points gagnés et PM (malchance + palier). Un clic ferme l'écran.
@@ -247,7 +284,8 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 14. **Cadre de bataille** : pose quatre Tiles dans la marge et choisis leur Zone FE. Le cadre apparaît dessus et suit la caméra. Clique sur une unité de la liste : elle est sélectionnée et la caméra la centre. Attaque : l'unité est grisée. *FE – Fin de phase* deux fois : tour 2, phase joueur, l'unité redevient normale.
 15. **Expérience** : Mercenaire (niveau 1) attaque un Bandit de niveau 1 sans le tuer : le message de combat ajoute « +10 EXP ». Un kill donne +20. *FE – Fin de carte (EXP)* : +50 aux unités de joueur de la scène et le pool apparaît dans le convoi ; *FE – Pool d'EXP* le dépense et affiche le coût.
 
-16. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
+16. **Soutiens** : ouvre l'onglet Soutiens du Mercenaire, mets 2 en Esquive (2 / 2, À placer 0, Rang A : +18). Sur la fiche d'une autre unité de joueur, *Gérer les soutiens* : ajoute le Mercenaire au rang B. Place-la à 2 cases du Mercenaire et fais-la attaquer : le panneau de l'attaquant propose « Mercenaire (B) : +12 Esq », la ligne 🤝 apparaît et la précision de l'ennemi baisse de 12. Choisis « Aucun » : le bonus disparaît.
+17. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 
