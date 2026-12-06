@@ -34,7 +34,7 @@ Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet 
 
 | Macro | Usage |
 |---|---|
-| FE – Menu d'action | Unité sélectionnée : ouvre son menu d'action (même effet que la touche **A**, voir plus bas). |
+| FE – Menu d'action | Unité sélectionnée : ouvre son menu d'action (même effet que **Alt+A**, voir plus bas). |
 | FE – Attaquer | Sélectionne ton unité, cible l'adversaire (touche **T**), lance la macro : prévision, puis Attaquer/Annuler. Avec un sceptre équipé, ouvre l'action de sceptre. |
 | FE – Utiliser un sceptre | Soin, Recouvrement ou Silence sur l'unité ciblée. |
 | FE – Classe et promotion | Choix de la classe de départ, promotion (niveau 10 / 20, Magister) ou Magister d'équivalence, appliqués automatiquement. |
@@ -153,9 +153,9 @@ Chaque joueur peut afficher le cadre de bataille dans une fenêtre sur son propr
 - Tant que la fenêtre est ouverte, le panneau fixe de la fiche de l'unité ne s'affiche pas (la fiche est déjà dans la fenêtre).
 - Réglage propre à chaque joueur : « Cadre de bataille en fenêtre flottante ».
 
-### Menu d'action (touche A)
+### Menu d'action (Alt+A)
 
-Sélectionne une de tes unités et appuie sur **A** : la liste de ses actions s'affiche à côté du jeton, comme dans un tactical RPG. Le menu ne propose que ce que l'unité peut faire depuis sa case :
+Sélectionne une de tes unités et appuie sur **Alt+A** : la liste de ses actions s'affiche à côté du jeton, comme dans un tactical RPG. Le menu ne propose que ce que l'unité peut faire depuis sa case :
 
 | Entrée | Quand elle apparaît | Effet |
 |---|---|---|
@@ -168,9 +168,10 @@ Sélectionne une de tes unités et appuie sur **A** : la liste de ses actions s'
 | Statut | Toujours | Ouvre la fiche de l'unité. |
 | Attendre | Toujours | L'unité a agi : elle est grisée jusqu'à la phase suivante. |
 
-- **Clavier** : flèches haut/bas pour choisir, **A** ou **Entrée** pour valider, flèche droite pour ouvrir un sous-menu, **Échap** (ou flèche gauche, ou clic droit) pour revenir en arrière ou fermer. La souris marche aussi ; un clic ailleurs ferme le menu.
+- **Souris** : survole une entrée pour la choisir, clic pour valider, clic droit pour revenir en arrière ; un clic ailleurs ferme le menu.
+- **Clavier** : flèches haut/bas pour choisir, **Alt+A** ou **Entrée** pour valider, flèche droite pour ouvrir un sous-menu, **Échap** (ou flèche gauche) pour revenir en arrière ou fermer.
 - Une unité qui a déjà agi n'a que **Statut** (et **Réactiver** pour le MJ, en cas d'erreur).
-- **Conflit de touche** : dans Foundry, **A** déplace la vue (ou le jeton sélectionné) vers la gauche, comme W, S et D. Le menu ne prend la touche que quand une unité est sélectionnée ; sans sélection, A déplace la vue comme avant, et les flèches du clavier déplacent toujours le jeton. Pour une autre touche : *Paramètres > Configurer les contrôles > FE Tactique > Menu d'action de l'unité*. Aussi en macro : *FE – Menu d'action*.
+- **Touche** : A seule déplace la vue (ou le jeton) dans Foundry, Ctrl+A sélectionne tous les jetons : le menu est donc sur **Alt+A**, comme les autres raccourcis du module (Alt+B, Alt+F…). Sans unité sélectionnée, Alt+A ne fait rien. Pour une autre touche : *Paramètres > Configurer les contrôles > FE Tactique > Menu d'action de l'unité*. Aussi en macro : *FE – Menu d'action*.
 
 ## 4. Ce que le combat applique automatiquement
 
@@ -349,7 +350,7 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 19. **Filtre de terrain** : en joueur, clique le bouton calques des outils des jetons : les forêts, collines, montagnes, rivière, maisons et le grenier se colorent à 50 %, la légende apparaît en bas. Le MJ (autre fenêtre) ne voit rien changer. Change l'opacité dans les réglages : le filtre se redessine. Alt+F l'éteint.
 20. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
 
-21. **Menu d'action** : sélectionne le Mercenaire à côté d'un Bandit et appuie sur A : Attaque, Objet, Statut, Attendre. Flèche bas, Échap : le menu se ferme. A, Entrée sur Attaque, Entrée sur le Bandit : la prévision s'ouvre. Place un allié à côté : Échanger apparaît ; donne-lui une Vulnéraire. A puis Attendre : l'unité est grisée. Sans unité sélectionnée, A déplace la vue.
+21. **Menu d'action** : sélectionne le Mercenaire à côté d'un Bandit et appuie sur Alt+A : Attaque, Objet, Statut, Attendre. Flèche bas, Échap : le menu se ferme. Alt+A, clic sur Attaque, clic sur le Bandit : la prévision s'ouvre. Place un allié à côté : Échanger apparaît ; donne-lui une Vulnéraire. Alt+A puis Attendre : l'unité est grisée. A seule déplace toujours la vue.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 

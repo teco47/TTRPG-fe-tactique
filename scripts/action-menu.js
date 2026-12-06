@@ -1,8 +1,8 @@
 /**
  * FE Tactique – menu d'action des unités (façon tactical RPG).
- * Touche A (configurable dans Configurer les contrôles) avec une unité sélectionnée : la liste des actions
- * disponibles s'affiche à côté du jeton. Flèches haut/bas ou souris pour choisir, A ou Entrée pour valider,
- * Échap pour revenir en arrière ou fermer.
+ * Alt+A (configurable dans Configurer les contrôles ; Ctrl+A est le « tout sélectionner » de Foundry) avec une unité sélectionnée : la liste des actions
+ * disponibles s'affiche à côté du jeton. Flèches haut/bas ou souris pour choisir, Alt+A, Entrée ou clic pour valider,
+ * Échap ou clic droit pour revenir en arrière ou fermer.
  */
 import { MODULE_ID, TERRAINS, isUnitActor } from "./config.js";
 import { readUnit, weaponRestriction, weaponRange, effectiveStats, gridDistance, itemCategory } from "./engine.js";
@@ -466,8 +466,8 @@ function onKey() {
 export function registerActionMenu() {
   game.keybindings.register(MODULE_ID, "actionMenu", {
     name: "Menu d'action de l'unité",
-    hint: "Avec une unité sélectionnée : affiche ses actions à côté du jeton (Attaque, Soin, Objet, Échanger, Attendre…). Appuie de nouveau pour valider, Échap pour revenir. Sans unité sélectionnée, la touche garde son usage normal (A : déplacer la vue vers la gauche).",
-    editable: [{ key: "KeyA" }],
+    hint: "Avec une unité sélectionnée : affiche ses actions à côté du jeton (Attaque, Soin, Objet, Échanger, Attendre…). Appuie de nouveau pour valider, Échap pour revenir ; la souris marche aussi (clic pour choisir, clic droit pour revenir).",
+    editable: [{ key: "KeyA", modifiers: ["Alt"] }],
     precedence: CONST.KEYBINDING_PRECEDENCE?.PRIORITY ?? 0,
     onDown: () => onKey()
   });
