@@ -123,10 +123,20 @@ export function registerBattleHudSettings() {
   world("battleButtons", { name: "Cadre : boutons des joueurs", hint: "Libellé=Nom de la macro, séparés par des points-virgules.", type: String, default: DEFAULT_BUTTONS });
   world("battleButtonsGM", { name: "Cadre : boutons du MJ", hint: "Visibles par le MJ seulement. Même format.", type: String, default: DEFAULT_GM_BUTTONS });
   game.settings.register(MODULE_ID, "battleHudOff", { name: "Cadre : le masquer pour moi", scope: "client", config: true, type: Boolean, default: false, onChange: () => refresh() });
+  game.settings.register(MODULE_ID, "battleFloat", { name: "Cadre de bataille en fenêtre flottante", hint: "Affiche le titre, la liste des unités, la fiche et les boutons dans une fenêtre que tu déplaces et redimensionnes sur ton écran, pour toi seulement. Aussi avec le bouton du cadre dans les outils des jetons, Alt+B ou la macro FE – Cadre de bataille (fenêtre).", scope: "client", config: true, type: Boolean, default: false, onChange: () => { syncFloatTool(); refresh(); } });
+  game.settings.register(MODULE_ID, "battleFloatRect", { scope: "client", config: false, type: Object, default: {} });
 }
 
 export function registerBattleHudHooks() {
   onPanelRefresh(render);
+  game.keybindings.register(MODULE_ID, "battleFloatToggle", {
+    name: "Cadre de bataille en fenêtre (afficher / masquer)",
+    hint: "Fenêtre flottante du cadre de bataille, pour toi seulement.",
+    editable: [{ key: "KeyB", modifiers: ["Alt"] }],
+    onDown: () => { toggleBattleFloat(); return true; }
+  });
+  Hooks.on("getSceneControlButtons", addFloatControlButton);
+  globalThis.addEventListener?.("resize", () => { if (floatEl && !floatEl.hidden) placeFloat(); });
   for (const h of ["createTile", "updateTile", "deleteTile", "updateScene", "createToken"]) Hooks.on(h, () => refresh());
   Hooks.on("canvasReady", () => { startSync(); refresh(); });
   Hooks.on("refreshTile", (tile) => { if (tile.document?.getFlag?.(MODULE_ID, "zone")) refresh(); });
@@ -288,7 +298,10 @@ function render() {
   const scene = canvas?.scene;
   const tiles = setting("battleHud", true) && !setting("battleHudOff", false) ? zoneTiles(scene) : [];
   const hadFiche = panelState.suppressed;
-  panelState.suppressed = tiles.some(t => t.getFlag(MODULE_ID, "zone") === "fiche");
+  const floatOn = floatOpen();
+  // La fiche est déjà dans une Tile ou dans la fenêtre flottante : pas de panneau fixe en double.
+  panelState.suppressed = floatOn || tiles.some(t => t.getFlag(MODULE_ID, "zone") === "fiche");
+  renderFloat(floatOn);
   if (!tiles.length) {
     if (root) root.hidden = true;
     if (hadFiche !== panelState.suppressed) refresh();
@@ -300,18 +313,7 @@ function render() {
   const st = battleState(scene);
   const html = tiles.map(t => {
     const zone = t.getFlag(MODULE_ID, "zone");
-    let inner = "";
-    try {
-      if (zone === "titre") inner = titleHTML(st, { isGM: game.user.isGM });
-      else if (zone === "liste") inner = rosterHTML(rosterEntries(scene), rosterCamp);
-      else if (zone === "boutons") inner = buttonsHTML(parseButtons(setting("battleButtons", DEFAULT_BUTTONS)), game.user.isGM ? parseButtons(setting("battleButtonsGM", DEFAULT_GM_BUTTONS)) : []);
-      else if (zone === "fiche") {
-        const tok = currentToken();
-        inner = tok ? `<div class="fe-bh-sheet">${tokenPanelHTML(tok)}</div>` : `<div class="fe-bh-empty">Sélectionne une unité</div>`;
-      }
-    } catch (err) {
-      console.warn(`${MODULE_ID} | cadre de bataille (${zone})`, err);
-    }
+    const inner = zoneInner(zone, scene, st);
     return `<div class="fe-bh-zone fe-bh-${zone}${t.hidden ? " fe-bh-hidden" : ""}" style="${zoneStyle(tileRect(t))}">${inner}</div>`;
   }).join("");
   // Garde la position de défilement de la liste
@@ -323,6 +325,187 @@ function render() {
   if (!tickerFn) startSync();
   syncTransform();
   if (hadFiche !== panelState.suppressed) refresh();
+}
+
+/** Contenu d'une zone du cadre (Tile ou fenêtre flottante). */
+function zoneInner(zone, scene, st) {
+  try {
+    if (zone === "titre") return titleHTML(st, { isGM: game.user.isGM });
+    if (zone === "liste") return rosterHTML(rosterEntries(scene), rosterCamp);
+    if (zone === "boutons") return buttonsHTML(parseButtons(setting("battleButtons", DEFAULT_BUTTONS)), game.user.isGM ? parseButtons(setting("battleButtonsGM", DEFAULT_GM_BUTTONS)) : []);
+    if (zone === "fiche") {
+      const tok = currentToken();
+      return tok ? `<div class="fe-bh-sheet">${tokenPanelHTML(tok)}</div>` : `<div class="fe-bh-empty">Sélectionne une unité</div>`;
+    }
+  } catch (err) {
+    console.warn(`${MODULE_ID} | cadre de bataille (${zone})`, err);
+  }
+  return "";
+}
+
+/* ------------------------------------------------------------------ */
+/*  Fenêtre flottante (propre à chaque joueur)                         */
+/* ------------------------------------------------------------------ */
+let floatEl = null;
+let floatBody = null;
+let floatDrag = null;
+let floatSaveTimer = null;
+export const FLOAT_ZONES = ["titre", "liste", "fiche", "boutons"];
+const FLOAT_DEFAULT = { left: 120, top: 80, width: 340, height: 560, collapsed: false };
+
+const floatOpen = () => !!setting("battleFloat", false);
+
+/**
+ * Pur : garde la fenêtre dans l'écran (au moins la barre de titre visible et attrapable).
+ * rect : { left, top, width, height }, vw/vh : taille de l'écran.
+ */
+export function clampFloatRect(rect, vw, vh) {
+  const r = { ...FLOAT_DEFAULT, ...(rect ?? {}) };
+  const num = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d;
+  const width = Math.max(220, Math.min(num(r.width, FLOAT_DEFAULT.width), Math.max(220, vw)));
+  const height = Math.max(120, Math.min(num(r.height, FLOAT_DEFAULT.height), Math.max(120, vh)));
+  const left = Math.max(0, Math.min(num(r.left, FLOAT_DEFAULT.left), Math.max(0, vw - 80)));
+  const top = Math.max(0, Math.min(num(r.top, FLOAT_DEFAULT.top), Math.max(0, vh - 32)));
+  return { left, top, width, height, collapsed: !!r.collapsed };
+}
+
+/** Pur : contenu de la fenêtre, une section par zone. inner(zone) → HTML de la zone. */
+export function floatBodyHTML(inner) {
+  return FLOAT_ZONES.map(z => `<div class="fe-bh-zone fe-bh-${z}">${inner(z)}</div>`).join("");
+}
+
+/** Affiche (true), masque (false) ou bascule la fenêtre flottante. Réglage propre à ce joueur. */
+export async function toggleBattleFloat(force) {
+  const on = force === undefined ? !floatOpen() : !!force;
+  await game.settings.set(MODULE_ID, "battleFloat", on);
+  return on;
+}
+
+/** Bouton « Cadre de bataille en fenêtre » dans les outils des jetons (tout le monde). */
+function addFloatControlButton(controls) {
+  const tokens = Array.isArray(controls) ? controls.find(c => c.name === "token" || c.name === "tokens") : (controls.tokens ?? controls.token);
+  if (!tokens) return;
+  const tool = {
+    name: "feBattleFloat",
+    title: "FE : cadre de bataille en fenêtre (pour toi seulement)",
+    icon: "fa-solid fa-chess-board",
+    toggle: true,
+    active: floatOpen(),
+    order: 52,
+    visible: true,
+    onChange: (event, active) => { if (!!active !== floatOpen()) toggleBattleFloat(!!active); }
+  };
+  if (Array.isArray(tokens.tools)) tokens.tools.push(tool);
+  else if (tokens.tools) tokens.tools.feBattleFloat = tool;
+}
+
+function syncFloatTool() {
+  const c = ui.controls?.controls;
+  const tokens = Array.isArray(c) ? c.find(x => x.name === "token" || x.name === "tokens") : (c?.tokens ?? c?.token);
+  const tool = Array.isArray(tokens?.tools) ? tokens.tools.find(t => t.name === "feBattleFloat") : tokens?.tools?.feBattleFloat;
+  if (tool) tool.active = floatOpen();
+  try { ui.controls?.render?.(); } catch (e) { /* ignore */ }
+}
+
+let floatPending = {}; // changements pas encore enregistrés (l'enregistrement attend la fin du geste)
+
+function floatRect() {
+  return clampFloatRect({ ...(setting("battleFloatRect", {}) ?? {}), ...floatPending }, window.innerWidth, window.innerHeight);
+}
+
+function saveFloatRect(patch) {
+  floatPending = { ...floatPending, ...patch };
+  clearTimeout(floatSaveTimer);
+  floatSaveTimer = setTimeout(() => {
+    const data = { ...FLOAT_DEFAULT, ...(setting("battleFloatRect", {}) ?? {}), ...floatPending };
+    floatPending = {};
+    game.settings.set(MODULE_ID, "battleFloatRect", data).catch(() => {});
+  }, 250);
+}
+
+function ensureFloat() {
+  if (floatEl) return floatEl;
+  floatEl = document.createElement("section");
+  floatEl.id = "fe-battle-float";
+  floatEl.className = "fe-bh-float";
+  floatEl.innerHTML = `<header class="fe-bf-bar" title="Glisser pour déplacer">
+      <span class="fe-bf-title">Cadre de bataille</span>
+      <a class="fe-bf-btn" data-float="collapse" title="Réduire / déplier">▁</a>
+      <a class="fe-bf-btn" data-float="close" title="Fermer (Alt+B)">✕</a>
+    </header><div class="fe-bf-body"></div>`;
+  floatBody = floatEl.querySelector(".fe-bf-body");
+  floatEl.addEventListener("click", (ev) => {
+    const b = ev.target.closest?.("[data-float]");
+    if (b) {
+      if (b.dataset.float === "close") toggleBattleFloat(false);
+      else { const c = !floatEl.classList.contains("collapsed"); floatEl.classList.toggle("collapsed", c); saveFloatRect({ collapsed: c }); placeFloat(); }
+      return;
+    }
+    onClick(ev);
+  });
+  floatEl.addEventListener("dblclick", onDblClick);
+  const bar = floatEl.querySelector(".fe-bf-bar");
+  bar.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0 || ev.target.closest?.("[data-float]")) return;
+    const r = floatEl.getBoundingClientRect();
+    floatDrag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top };
+    bar.setPointerCapture?.(ev.pointerId);
+    ev.preventDefault();
+  });
+  bar.addEventListener("pointermove", (ev) => {
+    if (!floatDrag) return;
+    const r = clampFloatRect({ ...floatRect(), left: ev.clientX - floatDrag.dx, top: ev.clientY - floatDrag.dy }, window.innerWidth, window.innerHeight);
+    floatEl.style.left = `${r.left}px`;
+    floatEl.style.top = `${r.top}px`;
+  });
+  const endDrag = (ev) => {
+    if (!floatDrag) return;
+    floatDrag = null;
+    bar.releasePointerCapture?.(ev.pointerId);
+    saveFloatRect({ left: parseFloat(floatEl.style.left) || 0, top: parseFloat(floatEl.style.top) || 0 });
+  };
+  bar.addEventListener("pointerup", endDrag);
+  bar.addEventListener("pointercancel", endDrag);
+  // Redimensionnement (poignée en bas à droite, CSS resize) : on retient la taille.
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => {
+      if (floatEl.hidden || floatEl.classList.contains("collapsed")) return;
+      const w = Math.round(floatEl.offsetWidth), h = Math.round(floatEl.offsetHeight);
+      const cur = floatRect();
+      if (w && h && (Math.abs(w - cur.width) > 1 || Math.abs(h - cur.height) > 1)) saveFloatRect({ width: w, height: h });
+    }).observe(floatEl);
+  }
+  document.body.appendChild(floatEl);
+  placeFloat();
+  return floatEl;
+}
+
+function placeFloat() {
+  if (!floatEl) return;
+  const r = floatRect();
+  floatEl.classList.toggle("collapsed", r.collapsed);
+  Object.assign(floatEl.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: r.collapsed ? "" : `${r.height}px` });
+}
+
+function renderFloat(on) {
+  if (!on) { if (floatEl) floatEl.hidden = true; return; }
+  const wasHidden = !floatEl || floatEl.hidden;
+  ensureFloat();
+  if (wasHidden) placeFloat();
+  const scene = canvas?.scene;
+  let html;
+  if (!scene || !canvas?.ready) html = `<div class="fe-bh-empty">Aucune scène affichée</div>`;
+  else {
+    const st = battleState(scene);
+    html = floatBodyHTML((z) => zoneInner(z, scene, st));
+  }
+  const scroll = floatBody.querySelector(".fe-bh-roster")?.scrollTop ?? 0;
+  const bodyScroll = floatBody.scrollTop;
+  floatBody.innerHTML = html;
+  const roster = floatBody.querySelector(".fe-bh-roster");
+  if (roster) roster.scrollTop = scroll;
+  floatBody.scrollTop = bodyScroll;
+  floatEl.hidden = false;
 }
 
 function tokenById(id) {
