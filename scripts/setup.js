@@ -327,7 +327,7 @@ export function catalogGroups() {
 /** Ordre manuel des sous-dossiers d'« Armes » (sinon Foundry les trie par ordre alphabétique). */
 const folderSort = (path) => {
   const i = WEAPON_FOLDERS.findIndex(([, l]) => l === path.at(-1));
-  return path.length > 1 && i >= 0 ? (i + 1) * 100 : 0;
+  return i >= 0 ? (i + 1) * 100 : 0;
 };
 
 /** Crée (ou retrouve) un chemin de dossiers d'objets, dans le monde ou dans un compendium. */
@@ -360,21 +360,24 @@ async function removeEmptyLegacyFolders({ pack = null, root = null, items }) {
 
 export const PACK_NAME = "fe-catalogue";
 export const PACK_ID = `world.${PACK_NAME}`;
+export const WEAPON_PACK_NAME = "fe-armes";
+export const MACRO_PACK_NAME = "fe-macros";
 
-/**
- * Compendium du monde « FE – Catalogue » : tout le catalogue rangé par dossiers
- * (Armes > Épées, Lances, Haches, Arcs, Tomes de Lumière, de Ténèbres, d'Anima, Sceptres ; Objets ; Traits ; Classes ; Mots-clés).
- * Les objets du module y sont mis à jour et rangés à chaque version ; ceux que tu y ajoutes ne sont pas touchés.
- */
-export async function installCompendium() {
+/** Retrouve (ou crée) un compendium du monde et le déverrouille pour l'écriture. */
+async function ensureWorldPack(name, label, type) {
   const CC = foundry.documents?.collections?.CompendiumCollection ?? globalThis.CompendiumCollection;
-  let pack = game.packs.get(PACK_ID);
-  if (!pack) pack = await CC.createCompendium({ type: "Item", label: "FE – Catalogue", name: PACK_NAME, package: "world" });
+  let pack = game.packs.get(`world.${name}`);
+  if (!pack) pack = await CC.createCompendium({ type, label, name, package: "world" });
   if (pack.locked) await pack.configure({ locked: false });
+  return pack;
+}
+
+/** Range les objets du module dans un compendium (mis à jour par nom, créés s'ils manquent ; les autres ne sont pas touchés). */
+async function fillItemPack(pack, groups) {
   const docs = await pack.getDocuments();
   const byName = new Map(docs.filter(d => d.getFlag(MODULE_ID, "catalog")).map(d => [d.name, d]));
   const oldName = Object.fromEntries(Object.entries(WEAPON_RENAMES).map(([a, b]) => [b, a]));
-  for (const [path, list] of catalogGroups()) {
+  for (const [path, list] of groups) {
     const folder = await ensureFolderPath(path, { pack });
     const toCreate = [], toUpdate = [];
     for (const d of list) {
@@ -385,8 +388,33 @@ export async function installCompendium() {
     if (toCreate.length) await Item.createDocuments(toCreate, { pack: pack.collection });
     if (toUpdate.length) await Item.updateDocuments(toUpdate, { pack: pack.collection });
   }
+}
+
+/**
+ * Compendium du monde « FE – Catalogue » : tout le catalogue rangé par dossiers
+ * (Armes > Épées, Lances, Haches, Arcs, Tomes de Lumière, de Ténèbres, d'Anima, Sceptres ; Objets ; Traits ; Classes ; Mots-clés).
+ * Les objets du module y sont mis à jour et rangés à chaque version ; ceux que tu y ajoutes ne sont pas touchés.
+ */
+export async function installCompendium() {
+  const pack = await ensureWorldPack(PACK_NAME, "FE – Catalogue", "Item");
+  await fillItemPack(pack, catalogGroups());
   await removeEmptyLegacyFolders({ pack, items: await pack.getDocuments() });
   await pack.getIndex();
+  return pack;
+}
+
+/** Groupes du compendium « FE – Armes » : un dossier par catégorie, au premier niveau. */
+export function weaponGroups() {
+  return catalogGroups().filter(([p]) => p[0] === "Armes").map(([p, l]) => [p.slice(1), l]);
+}
+
+/** Compendium du monde « FE – Armes » : seulement les armes, tomes et sceptres, un dossier par catégorie. Verrouillé après mise à jour. */
+export async function installWeaponCompendium() {
+  const pack = await ensureWorldPack(WEAPON_PACK_NAME, "FE – Armes", "Item");
+  if (pack.sortingMode !== "m" && typeof pack.configure === "function") await pack.configure({ sorting: "m" }).catch(() => {});
+  await fillItemPack(pack, weaponGroups());
+  await pack.getIndex();
+  await pack.configure({ locked: true });
   return pack;
 }
 
@@ -507,6 +535,36 @@ export async function installMacros() {
   }
 }
 
+/** Données des macros du module, prêtes à créer (monde ou compendium). */
+export function macroData() {
+  return MACROS.map(([name, img, command], i) => ({
+    name, type: "script", img, command, sort: (i + 1) * 100,
+    flags: { [MODULE_ID]: { macro: true } }
+  }));
+}
+
+/**
+ * Compendium du monde « FE – Macros » : toutes les macros du module, à réimporter si on en supprime une
+ * (clic droit > Importer, ou glisser vers la barre de macros). Verrouillé après mise à jour.
+ */
+export async function installMacroCompendium() {
+  const pack = await ensureWorldPack(MACRO_PACK_NAME, "FE – Macros", "Macro");
+  if (pack.sortingMode !== "m" && typeof pack.configure === "function") await pack.configure({ sorting: "m" }).catch(() => {});
+  const docs = await pack.getDocuments();
+  const byName = new Map(docs.map(d => [d.name, d]));
+  const toCreate = [], toUpdate = [];
+  for (const d of macroData()) {
+    const ex = byName.get(d.name);
+    if (ex) toUpdate.push({ _id: ex.id, command: d.command, img: d.img, sort: d.sort });
+    else toCreate.push(d);
+  }
+  if (toCreate.length) await Macro.createDocuments(toCreate, { pack: pack.collection });
+  if (toUpdate.length) await Macro.updateDocuments(toUpdate, { pack: pack.collection });
+  await pack.getIndex();
+  await pack.configure({ locked: true });
+  return pack;
+}
+
 export async function installAll({ silent = false } = {}) {
   if (!game.user.isGM) return ui.notifications.warn("Seul le MJ peut installer le contenu FE Tactique.");
   if (game.system.id !== "custom-system-builder") return ui.notifications.error("FE Tactique demande le système Custom System Builder.");
@@ -515,10 +573,12 @@ export async function installAll({ silent = false } = {}) {
     await installTemplates();
     await installCatalog();
     await installCompendium();
+    await installWeaponCompendium();
     await installMacros();
+    await installMacroCompendium();
     await ensureConvoy();
     await game.settings.set(MODULE_ID, "installedVersion", game.modules.get(MODULE_ID).version);
-    ui.notifications.info("FE Tactique : installation terminée. Les macros sont dans le dossier « FE Tactique ».");
+    ui.notifications.info("FE Tactique : installation terminée. Les macros sont dans le dossier « FE Tactique » (copie de secours dans le compendium « FE – Macros »).");
   } catch (err) {
     console.error(`${MODULE_ID} | installation`, err);
     ui.notifications.error(`FE Tactique : échec de l'installation (${err.message}). Détails dans la console (F12).`);
@@ -534,7 +594,7 @@ export async function offerInstall() {
     window: { title: "FE Tactique" },
     content: installed
       ? `<p>Le module est passé en version ${current}. Mettre à jour les modèles CSB et les macros ?</p><p class="hint">Les fiches existantes sont rechargées depuis les nouveaux modèles et gardent leurs valeurs.</p>`
-      : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul><li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li><li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
+      : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul><li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li><li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>compendiums « FE – Catalogue », « FE – Armes » et « FE – Macros » ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
     rejectClose: false
   }).catch(() => false);
   if (ok) await installAll();
