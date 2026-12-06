@@ -188,6 +188,7 @@ ${table(["Type", "Nature", "Couleur du triangle", "Portée habituelle"], types)}
 <p>Une unité ne manie que les types d'arme de ses classes. Une seule arme est <b>équipée</b> à la fois (☆ dans l'inventaire) : c'est elle qui sert en attaque et en riposte.</p>
 <h2>Les rangs d'arme</h2>
 <p>Chaque type d'arme a un rang : <b>${RANKS.join(" → ")}</b>. Ta classe de base te donne le rang <b>D</b> dans ses types d'arme. Une arme demande un rang minimum (colonne Rang du catalogue) : en dessous, l'unité ne peut pas l'utiliser.</p>
+<p>Pour l'instant, la montée des rangs au-delà de D se décide avec le MJ, qui la note sur la fiche (onglet Stats).</p>
 <p>Chaque rang au-dessus de E donne <b>+${RANK_BONUS.pui} Attaque</b>, <b>+${RANK_BONUS.prec} Précision</b> et <b>+${RANK_BONUS.crit} Critique</b> avec ce type d'arme, et renforce le triangle des armes.</p>
 <h2>Les caractéristiques d'une arme</h2>
 ${table(["Caractéristique", "Effet"], [
