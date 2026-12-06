@@ -302,24 +302,69 @@ async function ensureFolder(name, type, parent = null, color = "#7a1f1f") {
     ?? Folder.create({ name, type, folder: parent?.id ?? null, color });
 }
 
-export const PACK_NAME = "fe-catalogue";
-export const PACK_ID = `world.${PACK_NAME}`;
+/** Sous-dossiers du dossier « Armes », dans l'ordre d'affichage. */
+export const WEAPON_FOLDERS = [
+  ["epee", "Épées"], ["lance", "Lances"], ["hache", "Haches"], ["arc", "Arcs"],
+  ["lumiere", "Tomes de Lumière"], ["tenebres", "Tomes de Ténèbres"], ["anima", "Tomes d'Anima"],
+  ["sceptre", "Sceptres"]
+];
+/** Anciens dossiers de premier niveau (avant 0.23.0) dont le contenu passe dans « Armes ». */
+const LEGACY_FOLDERS = ["Armes", "Tomes", "Sceptres"];
 
-function catalogGroups() {
+/** Groupes du catalogue : [chemin de dossiers, données d'objets]. */
+export function catalogGroups() {
+  const weapons = [...WEAPONS, ...TOMES];
   return [
-    ["Armes", WEAPONS.map(weaponItemData)],
-    ["Tomes", TOMES.map(weaponItemData)],
-    ["Sceptres", STAVES.map(staffItemData)],
-    ["Objets", OBJECTS.map(objectItemData)],
-    ["Traits", TRAITS.map(t => traitItemData(t))],
-    ["Classes", Object.keys(CLASSES).map(classItemData)],
-    ["Mots-clés", KEYWORDS.map(keywordItemData)]
+    ...WEAPON_FOLDERS.map(([type, label]) => [["Armes", label],
+      type === "sceptre" ? STAVES.map(staffItemData) : weapons.filter(w => w.type === type).map(weaponItemData)]),
+    [["Objets"], OBJECTS.map(objectItemData)],
+    [["Traits"], TRAITS.map(t => traitItemData(t))],
+    [["Classes"], Object.keys(CLASSES).map(classItemData)],
+    [["Mots-clés"], KEYWORDS.map(keywordItemData)]
   ];
 }
 
+/** Ordre manuel des sous-dossiers d'« Armes » (sinon Foundry les trie par ordre alphabétique). */
+const folderSort = (path) => {
+  const i = WEAPON_FOLDERS.findIndex(([, l]) => l === path.at(-1));
+  return path.length > 1 && i >= 0 ? (i + 1) * 100 : 0;
+};
+
+/** Crée (ou retrouve) un chemin de dossiers d'objets, dans le monde ou dans un compendium. */
+async function ensureFolderPath(path, { pack = null, root = null } = {}) {
+  let parent = root;
+  for (let d = 0; d < path.length; d++) {
+    const name = path[d];
+    const pool = pack ? [...(pack.folders?.values?.() ?? pack.folders ?? [])] : game.folders.filter(f => f.type === "Item");
+    let folder = pool.find(f => f.name === name && (f.folder?.id ?? f.folder ?? null) === (parent?.id ?? null));
+    const data = { name, type: "Item", folder: parent?.id ?? null, color: "#7a1f1f", sort: folderSort(path.slice(0, d + 1)) };
+    if (d < path.length - 1) data.sorting = "m";
+    if (!folder) folder = await Folder.create(data, pack ? { pack: pack.collection } : {});
+    else if (d < path.length - 1 && folder.sorting !== "m") await folder.update({ sorting: "m" });
+    else if (data.sort && folder.sort !== data.sort) await folder.update({ sort: data.sort });
+    parent = folder;
+  }
+  return parent;
+}
+
+/** Supprime les anciens dossiers « Tomes » et « Sceptres » une fois vides (rien de ce que tu y as mis n'est supprimé). */
+async function removeEmptyLegacyFolders({ pack = null, root = null, items }) {
+  const pool = pack ? [...(pack.folders?.values?.() ?? pack.folders ?? [])] : game.folders.filter(f => f.type === "Item");
+  for (const name of ["Tomes", "Sceptres"]) {
+    const f = pool.find(x => x.name === name && (x.folder?.id ?? x.folder ?? null) === (root?.id ?? null));
+    if (!f) continue;
+    const used = items.some(i => (i.folder?.id ?? i.folder) === f.id) || pool.some(x => (x.folder?.id ?? x.folder) === f.id);
+    if (!used) await f.delete();
+  }
+}
+
+export const PACK_NAME = "fe-catalogue";
+export const PACK_ID = `world.${PACK_NAME}`;
+
 /**
- * Compendium du monde « FE – Catalogue » : tout le catalogue rangé par dossiers.
- * Les objets du module y sont mis à jour à chaque version ; ceux que tu y ajoutes ne sont pas touchés.
+ * Compendium du monde « FE – Catalogue » : tout le catalogue rangé par dossiers
+ * (Armes > Épées, Lances, Haches, Arcs, Tomes de Lumière, de Ténèbres, d'Anima, Sceptres ; Objets ; Traits ; Classes ; Mots-clés).
+ * Les objets du module y sont mis à jour et rangés à chaque version ; ceux que tu y ajoutes ne sont pas touchés.
  */
 export async function installCompendium() {
   const CC = foundry.documents?.collections?.CompendiumCollection ?? globalThis.CompendiumCollection;
@@ -327,12 +372,10 @@ export async function installCompendium() {
   if (!pack) pack = await CC.createCompendium({ type: "Item", label: "FE – Catalogue", name: PACK_NAME, package: "world" });
   if (pack.locked) await pack.configure({ locked: false });
   const docs = await pack.getDocuments();
-  const folders = pack.folders ?? new Map();
-  for (const [name, list] of catalogGroups()) {
-    let folder = [...folders.values?.() ?? folders].find?.(f => f.name === name);
-    folder ??= await Folder.create({ name, type: "Item", color: "#7a1f1f" }, { pack: pack.collection });
-    const byName = new Map(docs.filter(d => d.getFlag(MODULE_ID, "catalog")).map(d => [d.name, d]));
-    const oldName = Object.fromEntries(Object.entries(WEAPON_RENAMES).map(([a, b]) => [b, a]));
+  const byName = new Map(docs.filter(d => d.getFlag(MODULE_ID, "catalog")).map(d => [d.name, d]));
+  const oldName = Object.fromEntries(Object.entries(WEAPON_RENAMES).map(([a, b]) => [b, a]));
+  for (const [path, list] of catalogGroups()) {
+    const folder = await ensureFolderPath(path, { pack });
     const toCreate = [], toUpdate = [];
     for (const d of list) {
       const ex = byName.get(d.name) ?? byName.get(oldName[d.name]); // 0.19.0 : ancien nom des armes de base
@@ -342,27 +385,35 @@ export async function installCompendium() {
     if (toCreate.length) await Item.createDocuments(toCreate, { pack: pack.collection });
     if (toUpdate.length) await Item.updateDocuments(toUpdate, { pack: pack.collection });
   }
+  await removeEmptyLegacyFolders({ pack, items: await pack.getDocuments() });
   await pack.getIndex();
   return pack;
 }
 
 export async function installCatalog() {
   const root = await ensureFolder("FE – Catalogue", "Item");
-  for (const [name, list] of catalogGroups()) {
-    const folder = await ensureFolder(name, "Item", root);
+  const legacy = LEGACY_FOLDERS.map(n => game.folders.find(f => f.name === n && f.type === "Item" && f.folder?.id === root.id)).filter(Boolean);
+  for (const [path, list] of catalogGroups()) {
+    const folder = await ensureFolderPath(path, { root });
     const inFolder = game.items.filter(i => i.folder?.id === folder.id);
     const existing = new Set(inFolder.map(i => i.name));
     const ownership = { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER };
+    // 0.23.0 : les objets du catalogue rangés dans les anciens dossiers (Armes, Tomes, Sceptres) passent dans leur sous-dossier
+    const names = new Set(list.map(d => d.name));
+    const moved = game.items.filter(i => legacy.some(f => f.id === i.folder?.id) && i.folder?.id !== folder.id && names.has(i.name) && !existing.has(i.name));
+    if (moved.length) await Item.updateDocuments(moved.map(i => ({ _id: i.id, folder: folder.id })));
+    for (const i of moved) existing.add(i.name);
     const toCreate = list.filter(d => !existing.has(d.name)).map(d => ({ ...d, folder: folder.id, ownership }));
     if (toCreate.length) await Item.createDocuments(toCreate);
     // Classes du module : mises à jour avec les données de cette version
-    if (name === "Classes") {
+    if (path.at(-1) === "Classes") {
       const upd = inFolder.filter(i => i.getFlag?.(MODULE_ID, "catalog") === "classe")
         .map(i => ({ _id: i.id, "system.props": list.find(d => d.name === i.name)?.system.props, ownership }))
         .filter(u => u["system.props"]);
       if (upd.length) await Item.updateDocuments(upd);
     }
   }
+  await removeEmptyLegacyFolders({ root, items: game.items.contents ?? [...game.items] });
 }
 
 /* ------------------------------------------------------------------ */
