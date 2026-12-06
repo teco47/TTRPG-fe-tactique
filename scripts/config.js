@@ -362,6 +362,24 @@ export const TERRAINS = {
   mur:      { label: "Mur",           esq: 0,  def: 0 }
 };
 
+/** Couleurs du filtre de terrain (affichage local, bouton calques des outils des jetons). */
+export const TERRAIN_COLORS = {
+  plaine:   0xb8d98a,
+  route:    0xd9b77a,
+  pont:     0x9c6b3c,
+  foret:    0x1f8a3a,
+  colline:  0xb3a33a,
+  fort:     0x8e5bd6,
+  trone:    0xffcf3d,
+  porte:    0xc0392b,
+  village:  0xf08a24,
+  riviere:  0x4aa8ff,
+  gue:      0x7fe0e0,
+  montagne: 0x6e4a2a,
+  eau:      0x1a3fb0,
+  mur:      0x2b2b2b
+};
+
 /** Mots-clés reconnus dans le nom d'une Région (sans accents, en minuscules). L'ordre compte. */
 export const TERRAIN_KEYWORDS = [
   ["eau profonde", "eau"], ["mer", "eau"], ["lac", "eau"],

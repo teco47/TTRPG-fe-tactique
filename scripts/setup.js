@@ -432,6 +432,7 @@ export const MACROS = [
   ["FE – Réancrer les zones", "icons/svg/regen.svg", `${API}.reanchorAll();`],
   ["FE – Bonus temporaire", "icons/svg/aura.svg", `${API}.bonusDialog();`],
   ["FE – Nouvelle unité", "icons/svg/mystery-man.svg", `${API}.newUnit();`],
+  ["FE – Filtre de terrain (on/off)", "icons/svg/terrain.svg", `${API}.terrainView();`],
   ["FE – Terrain des Régions", "icons/svg/terrain.svg", `${API}.regions();`],
   ["FE – Couleurs des jetons", "icons/svg/target.svg", `${API}.tokenLook();`],
   ["FE – Nouveau chapitre (jetons à zéro)", "icons/svg/book.svg", `${API}.newChapter();`],
