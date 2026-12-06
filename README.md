@@ -1,4 +1,4 @@
-# FE Tactique 0.22.0 – guide d'installation et de test
+# FE Tactique 0.23.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.22.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.23.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -22,7 +22,7 @@ Dans la configuration du jeu, *Installer un module*, colle l'URL du manifeste :
 Une fenêtre propose **« Installer le contenu FE Tactique »**. Accepte. Le module crée :
 
 - les modèles CSB : `FE – Unité` (acteur), `FE – Arme`, `FE – Tome`, `FE – Sceptre`, `FE – Objet`, `FE – Trait` ;
-- le dossier d'objets **FE – Catalogue** : 56 armes, 21 tomes, 5 sceptres, 7 objets, 37 traits ;
+- le dossier d'objets **FE – Catalogue** : un dossier **Armes** (sous-dossiers Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres), puis Objets, Traits, Classes et Mots-clés ;
 - le dossier de macros **FE Tactique**.
 
 Si la fenêtre n'apparaît pas : console (F12) > `game.modules.get("fe-tactique").api.install()`.
@@ -101,7 +101,7 @@ En haut de l'onglet Stats (et en résumé sous la barre de PV) : **points de sta
 | Magister d'équivalence | Soutien A avec un allié de cette classe (vérifié par le MJ) | Perd les modificateurs et dés de la classe actuelle (et des classes précédentes si la nouvelle est d'un palier inférieur), ajoute ceux de la nouvelle. |
 
   Le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits sont conservés. Le Mouvement, le déplacement, le palier (malus de blessure) et les armes maniables suivent la nouvelle classe, et le trait par défaut est ajouté. Le MJ peut ignorer les conditions ou ne pas consommer l'objet. Glisser une classe sur la fiche fait la même chose, sans vérifier les conditions ni consommer d'objet.
-- Le compendium du monde **FE – Catalogue** (onglet Compendiums) contient tout le catalogue par dossiers : armes, tomes, sceptres, objets, traits, classes, mots-clés. Il est mis à jour à chaque version du module ; les objets que tu y ajoutes ne sont pas touchés.
+- Le compendium du monde **FE – Catalogue** (onglet Compendiums) contient tout le catalogue par dossiers : **Armes** (avec un sous-dossier par catégorie : Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres), Objets, Traits, Classes, Mots-clés. Il est mis à jour à chaque version du module ; les objets que tu y ajoutes ne sont pas touchés.
 - Dans un objet Classe, chaque trait déblocable est un **lien vers le compendium** : clique pour l'ouvrir, **glisse-le sur la fiche d'une unité pour le débloquer** (son prix en PM est déduit ; un trait déjà débloqué est refusé).
 - L'objet Classe contient ses **modificateurs** (classe de base) ou son **bonus de promotion** (classe avancée ou élite), ses 2 dés, ses armes, son Mouvement, son déplacement, son trait par défaut, ses mots-clés, ses promotions possibles et la liste de ses **traits déblocables avec leur prix en PM** (✓ pour ceux que l'unité possède).
 - Les classes avancées et d'élite ne sont pas encore définies : crée un objet Classe (palier Avancée ou Élite) et des objets Trait dont le champ « Classe(s) » contient son nom.
@@ -151,6 +151,7 @@ Réglages : « Cadre de bataille sur les Tiles » (MJ), taille du texte en fract
   - **Brise-lance, Brise-hache, Brise-lame** : inversent le triangle et doublent son bonus ou malus ; si les deux armes inversent, rien ne change.
   - **Épée-lumière** (magique à 2 cases) et **Épée runique** (toujours magique, rend les dégâts en PV) : Atq = For/2 + Pui + 2 × rang, contre la Rés, sans critique.
   - **Hache noire** : quand elle touche, 30 % de chances (jet d100 affiché dans le chat) que le coup frappe son porteur, avec son Atq contre sa propre Déf.
+- Rangement 0.23.0 : à la mise à jour, les armes, tomes et sceptres du module passent dans les sous-dossiers d'**Armes** (compendium et dossier du monde). Les anciens dossiers « Tomes » et « Sceptres » sont supprimés s'ils sont vides ; un objet que tu y avais ajouté à la main y reste.
 - Renommage 0.19.0 : les armes de base suivent les noms de FE7 (« Épée de fer » devient « Épée fer »). La mise à jour renomme les objets du catalogue, du compendium et des fiches.
 - Double attaque à +6 de Vitesse d'attaque, riposte seulement à portée, armes sans riposte (Fulguration, Purge, Éclipse).
 - Durabilité −1 par attaque (option : seulement si elle touche), arme cassée à 0.
