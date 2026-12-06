@@ -202,9 +202,10 @@ function readChoice(form) {
 }
 
 /** Point d'entrée : jeton contrôlé = attaquant, jeton ciblé (touche T) = défenseur. */
-export async function attackMacro() {
-  const attTok = canvas.tokens.controlled[0];
-  const defTok = [...game.user.targets][0];
+export async function attackMacro(opts = {}) {
+  const o = (opts && typeof opts === "object" && !(opts instanceof Event)) ? opts : {};
+  const attTok = o.attTok ?? canvas.tokens.controlled[0];
+  const defTok = o.defTok ?? [...game.user.targets][0];
   if (!attTok || !defTok) return ui.notifications.warn("Sélectionne ton unité, puis cible l'adversaire (touche T).");
   if (attTok === defTok) return ui.notifications.warn("L'attaquant et la cible sont la même unité.");
   if (!isUnitActor(attTok.actor) || !isUnitActor(defTok.actor)) return ui.notifications.warn("Les deux jetons doivent être des unités FE (modèle « FE – Unité »).");
@@ -212,7 +213,8 @@ export async function attackMacro() {
   const A = readUnit(attTok.actor);
   const eq = equippedWeapon(A);
   // Sceptre équipé, ou aucune arme mais un sceptre : action de sceptre
-  if ((eq?.cat === "sceptre") || (!A.weapons.some(w => w.cat !== "sceptre") && A.weapons.some(w => w.cat === "sceptre"))) {
+  // (le menu d'action passe weaponsOnly : son entrée Attaque ne propose que les armes)
+  if (!o.weaponsOnly && ((eq?.cat === "sceptre") || (!A.weapons.some(w => w.cat !== "sceptre") && A.weapons.some(w => w.cat === "sceptre")))) {
     return staffMacro(attTok, defTok);
   }
 
@@ -643,6 +645,7 @@ export async function useObject(item) {
   ops.push({ op: "update", uuid: item.uuid, data: { "system.props.uses": uses - 1 } });
   await applyOperations(ops);
   ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><h3>${esc(item.name)}</h3><p>${text}</p><p class="fe-sub">Utilisations restantes : ${uses - 1}</p></div>` });
+  return true;
 }
 
 /** Équiper une arme (désé­quipe les autres) ou basculer un trait. */

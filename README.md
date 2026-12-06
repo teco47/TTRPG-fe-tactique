@@ -1,4 +1,4 @@
-# FE Tactique 0.25.0 – guide d'installation et de test
+# FE Tactique 0.26.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.25.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.26.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -34,6 +34,7 @@ Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet 
 
 | Macro | Usage |
 |---|---|
+| FE – Menu d'action | Unité sélectionnée : ouvre son menu d'action (même effet que **Alt+A**, voir plus bas). |
 | FE – Attaquer | Sélectionne ton unité, cible l'adversaire (touche **T**), lance la macro : prévision, puis Attaquer/Annuler. Avec un sceptre équipé, ouvre l'action de sceptre. |
 | FE – Utiliser un sceptre | Soin, Recouvrement ou Silence sur l'unité ciblée. |
 | FE – Classe et promotion | Choix de la classe de départ, promotion (niveau 10 / 20, Magister) ou Magister d'équivalence, appliqués automatiquement. |
@@ -151,6 +152,26 @@ Chaque joueur peut afficher le cadre de bataille dans une fenêtre sur son propr
 - Glisse la barre de titre pour la déplacer, tire le coin en bas à droite pour la redimensionner, ▁ pour la réduire à sa barre de titre, ✕ pour la fermer. Position, taille et état ouvert/fermé sont gardés pour ton poste, d'une session à l'autre.
 - Tant que la fenêtre est ouverte, le panneau fixe de la fiche de l'unité ne s'affiche pas (la fiche est déjà dans la fenêtre).
 - Réglage propre à chaque joueur : « Cadre de bataille en fenêtre flottante ».
+
+### Menu d'action (Alt+A)
+
+Sélectionne une de tes unités et appuie sur **Alt+A** : la liste de ses actions s'affiche à côté du jeton, comme dans un tactical RPG. Le menu ne propose que ce que l'unité peut faire depuis sa case :
+
+| Entrée | Quand elle apparaît | Effet |
+|---|---|---|
+| Attaque | Un ennemi est à portée d'une arme utilisable | Choisis la cible : la fenêtre de prévision s'ouvre (comme *FE – Attaquer*), les armes seulement. |
+| Soin (ou Sceptre) | Un sceptre utilisable et une cible valable à portée : allié blessé pour Soin/Recouvrement, ennemi pour Silence | Choisis la cible : l'action de sceptre s'ouvre (comme *FE – Utiliser un sceptre*). |
+| Visiter | L'unité (camp des joueurs) est sur une case Village pas encore visitée | +10 EXP, message pour le MJ (récompense avec *FE – Loot*), l'unité a agi. |
+| Objet | Un objet à utiliser, ou une autre arme à équiper | Utiliser un objet termine l'action ; équiper une arme ne la termine pas. |
+| Échanger | Un allié du même camp sur une case voisine | Coche ce que chacun donne : les objets changent de main (arme jamais équipée à l'arrivée). L'échange ne termine pas l'action. |
+| Convoi | Unité du camp des joueurs, convoi créé | Ouvre le convoi (🎁 donne l'objet à l'unité sélectionnée). |
+| Statut | Toujours | Ouvre la fiche de l'unité. |
+| Attendre | Toujours | L'unité a agi : elle est grisée jusqu'à la phase suivante. |
+
+- **Souris** : survole une entrée pour la choisir, clic pour valider, clic droit pour revenir en arrière ; un clic ailleurs ferme le menu.
+- **Clavier** : flèches haut/bas pour choisir, **Alt+A** ou **Entrée** pour valider, flèche droite pour ouvrir un sous-menu, **Échap** (ou flèche gauche) pour revenir en arrière ou fermer.
+- Une unité qui a déjà agi n'a que **Statut** (et **Réactiver** pour le MJ, en cas d'erreur).
+- **Touche** : A seule déplace la vue (ou le jeton) dans Foundry, Ctrl+A sélectionne tous les jetons : le menu est donc sur **Alt+A**, comme les autres raccourcis du module (Alt+B, Alt+F…). Sans unité sélectionnée, Alt+A ne fait rien. Pour une autre touche : *Paramètres > Configurer les contrôles > FE Tactique > Menu d'action de l'unité*. Aussi en macro : *FE – Menu d'action*.
 
 ## 4. Ce que le combat applique automatiquement
 
@@ -328,6 +349,8 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 18. **Zone ancrée** : sélectionne le Mercenaire, déplace-le de 2 cases : la zone bleue et rouge reste centrée sur sa case de départ. Clique le bouton ancre (outils des jetons) : la zone se recentre sur lui. Réactive-le, puis *FE – Fin de phase* deux fois : au tour suivant, la zone part de sa nouvelle position. Vérifie la même chose en joueur.
 19. **Filtre de terrain** : en joueur, clique le bouton calques des outils des jetons : les forêts, collines, montagnes, rivière, maisons et le grenier se colorent à 50 %, la légende apparaît en bas. Le MJ (autre fenêtre) ne voit rien changer. Change l'opacité dans les réglages : le filtre se redessine. Alt+F l'éteint.
 20. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
+
+21. **Menu d'action** : sélectionne le Mercenaire à côté d'un Bandit et appuie sur Alt+A : Attaque, Objet, Statut, Attendre. Flèche bas, Échap : le menu se ferme. Alt+A, clic sur Attaque, clic sur le Bandit : la prévision s'ouvre. Place un allié à côté : Échanger apparaît ; donne-lui une Vulnéraire. Alt+A puis Attendre : l'unité est grisée. A seule déplace toujours la vue.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 
