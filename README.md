@@ -1,4 +1,4 @@
-# FE Tactique 0.24.0 – guide d'installation et de test
+# FE Tactique 0.25.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.24.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.25.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -23,12 +23,15 @@ Une fenêtre propose **« Installer le contenu FE Tactique »**. Accepte. Le mod
 
 - les modèles CSB : `FE – Unité` (acteur), `FE – Arme`, `FE – Tome`, `FE – Sceptre`, `FE – Objet`, `FE – Trait` ;
 - le dossier d'objets **FE – Catalogue** : un dossier **Armes** (sous-dossiers Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres), puis Objets, Traits, Classes et Mots-clés ;
-- le dossier de macros **FE Tactique**.
+- le dossier de macros **FE Tactique** ;
+- les compendiums du monde **FE – Catalogue** (tout le catalogue), **FE – Armes** (armes, tomes et sceptres, un dossier par catégorie) et **FE – Macros** (toutes les macros du module).
 
 Si la fenêtre n'apparaît pas : console (F12) > `game.modules.get("fe-tactique").api.install()`.
 Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer les modèles JSON* avec `data/fe-tactique-csb-templates.json`.
 
 ### Macros
+Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet Compendiums) et glisse-la dans la barre de macros ou dans la barre latérale (ou clic droit > Importer ; « Importer tout » depuis le compendium pour toutes les reprendre). Autre solution : relancer `game.modules.get("fe-tactique").api.install()`, qui recrée les macros manquantes dans le dossier « FE Tactique ».
+
 | Macro | Usage |
 |---|---|
 | FE – Attaquer | Sélectionne ton unité, cible l'adversaire (touche **T**), lance la macro : prévision, puis Attaquer/Annuler. Avec un sceptre équipé, ouvre l'action de sceptre. |
@@ -103,6 +106,7 @@ En haut de l'onglet Stats (et en résumé sous la barre de PV) : **points de sta
 
   Le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits sont conservés. Le Mouvement, le déplacement, le palier (malus de blessure) et les armes maniables suivent la nouvelle classe, et le trait par défaut est ajouté. Le MJ peut ignorer les conditions ou ne pas consommer l'objet. Glisser une classe sur la fiche fait la même chose, sans vérifier les conditions ni consommer d'objet.
 - Le compendium du monde **FE – Catalogue** (onglet Compendiums) contient tout le catalogue par dossiers : **Armes** (avec un sous-dossier par catégorie : Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres), Objets, Traits, Classes, Mots-clés. Il est mis à jour à chaque version du module ; les objets que tu y ajoutes ne sont pas touchés.
+- Le compendium **FE – Armes** ne contient que les armes, tomes et sceptres, un dossier par catégorie (Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres). Il est verrouillé pour éviter les suppressions par erreur et remis à jour à chaque version (clic droit > Basculer le verrouillage pour le modifier). **FE – Macros** est verrouillé de la même façon.
 - Dans un objet Classe, chaque trait déblocable est un **lien vers le compendium** : clique pour l'ouvrir, **glisse-le sur la fiche d'une unité pour le débloquer** (son prix en PM est déduit ; un trait déjà débloqué est refusé).
 - L'objet Classe contient ses **modificateurs** (classe de base) ou son **bonus de promotion** (classe avancée ou élite), ses 2 dés, ses armes, son Mouvement, son déplacement, son trait par défaut, ses mots-clés, ses promotions possibles et la liste de ses **traits déblocables avec leur prix en PM** (✓ pour ceux que l'unité possède).
 - Les classes avancées et d'élite ne sont pas encore définies : crée un objet Classe (palier Avancée ou Élite) et des objets Trait dont le champ « Classe(s) » contient son nom.

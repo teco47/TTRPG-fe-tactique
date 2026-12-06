@@ -93,4 +93,39 @@ assert.equal(folders.length, nF); assert.equal(items.length, nI);
   assert.deepEqual(pathP(pi.find(i => i.name === "Hache fer")?.folder ?? pi.find(i => i.flags?.["fe-tactique"]?.catalog === "arme" && i.system.props.type_arme === "hache").folder).slice(0, 2), ["Armes", "Haches"]);
   assert.equal(pf.filter(f => !f._parent).map(f => f.name).join(","), "Armes,Objets,Traits,Classes,Mots-clés");
 }
+// Compendium « FE – Armes » : un dossier par catégorie au premier niveau, armes seulement, verrouillé ensuite
+{
+  const pf = [], pi = []; let conf = {};
+  const cp = { collection: "world.fe-armes", get locked() { return !!conf.locked; }, get sortingMode() { return conf.sorting ?? "a"; }, configure: async (c) => Object.assign(conf, c), folders: pf, getDocuments: async () => pi, getIndex: async () => {} };
+  globalThis.game.packs = { get: () => cp };
+  globalThis.Folder.create = async (d) => { const f = new FakeFolder(d); pf.push(f); return f; };
+  const mk = (d) => ({ ...d, id: `w${nextId++}`, getFlag: (m, k) => d.flags?.[m]?.[k] });
+  globalThis.Item.createDocuments = async (list) => list.forEach(d => pi.push(mk(d)));
+  globalThis.Item.updateDocuments = async (list) => list.forEach(u => Object.assign(pi.find(x => x.id === u._id), u));
+  await S.installWeaponCompendium();
+  assert.deepEqual(pf.sort((a, b) => a.sort - b.sort).map(f => f.name), ["Épées", "Lances", "Haches", "Arcs", "Tomes de Lumière", "Tomes de Ténèbres", "Tomes d'Anima", "Sceptres"]);
+  assert.equal(pi.length, C.WEAPONS.length + C.TOMES.length + C.STAVES.length);
+  assert.equal(conf.locked, true); assert.equal(conf.sorting, "m");
+  await S.installWeaponCompendium();
+  assert.equal(pi.length, C.WEAPONS.length + C.TOMES.length + C.STAVES.length);
+  assert.equal(pf.length, 8);
+}
+// Compendium « FE – Macros » : toutes les macros du module, recréées si supprimées, sans doublon
+{
+  const pm = []; let conf = {};
+  const cp = { collection: "world.fe-macros", get locked() { return !!conf.locked; }, configure: async (c) => Object.assign(conf, c), getDocuments: async () => pm, getIndex: async () => {} };
+  globalThis.game.packs = { get: () => cp };
+  globalThis.Macro = {
+    createDocuments: async (list) => list.forEach(d => pm.push({ ...d, id: `m${nextId++}` })),
+    updateDocuments: async (list) => list.forEach(u => Object.assign(pm.find(x => x.id === u._id), u))
+  };
+  await S.installMacroCompendium();
+  assert.equal(pm.length, S.MACROS.length);
+  assert.ok(pm.every(m => m.type === "script" && m.command.includes('game.modules.get("fe-tactique").api')));
+  assert.equal(conf.locked, true);
+  pm.splice(pm.findIndex(m => m.name === "FE – Attaquer"), 1);
+  await S.installMacroCompendium();
+  assert.equal(pm.length, S.MACROS.length);
+  assert.equal(pm.filter(m => m.name === "FE – Attaquer").length, 1);
+}
 console.log("catalog-folders ok");
