@@ -355,3 +355,27 @@ console.log("flottants OK");
   assert.equal(typeof api.battleFloat, "function");
   console.log("cadre de bataille OK");
 }
+// Menu d'action
+{
+  const AM = await import("../scripts/action-menu.js");
+  const ids = (ctx) => AM.rootEntries(ctx).map(e => e.id);
+  assert.deepEqual(ids({}), ["statut", "attendre"]);
+  assert.deepEqual(ids({ attackTargets: [{ id: "e" }], staff: { label: "Soin", targets: [{ id: "a" }] }, items: [{ id: "v" }], tradePartners: [{ id: "b" }], convoy: true, visit: "Visiter" }),
+    ["attaque", "sceptre", "visiter", "objet", "echanger", "convoi", "statut", "attendre"]);
+  assert.deepEqual(ids({ staff: { label: "Soin", targets: [] }, attackTargets: [] }), ["statut", "attendre"]);
+  assert.deepEqual(ids({ acted: true, attackTargets: [{ id: "e" }] }), ["statut"]);
+  assert.deepEqual(ids({ acted: true, isGM: true }), ["statut", "reactiver"]);
+  assert.equal(AM.rootEntries({ attackTargets: [1, 2] })[0].sub, 2);
+  assert.equal(AM.staffLabel(["soin", "recouvrement"]), "Soin");
+  assert.equal(AM.staffLabel(["soin", "silence"]), "Sceptre");
+  const list = [{ id: "a" }, { id: "b", disabled: true }, { id: "c" }];
+  assert.equal(AM.nextIndex(list, 0, 1), 2);
+  assert.equal(AM.nextIndex(list, 2, 1), 0);
+  assert.equal(AM.nextIndex(list, 0, -1), 2);
+  assert.deepEqual(AM.menuPosition({ left: 100, top: 100, right: 200, bottom: 200 }, { w: 150, h: 200 }, { w: 1920, h: 1080 }), { x: 210, y: 100 });
+  assert.deepEqual(AM.menuPosition({ left: 1700, top: 1000, right: 1800, bottom: 1100 }, { w: 150, h: 200 }, { w: 1920, h: 1080 }), { x: 1540, y: 876 });
+  const item = { toObject: () => ({ _id: "x", name: "Épée", system: { props: { equipee: true, dur: 3 } } }) };
+  assert.deepEqual(AM.transferData(item), { name: "Épée", system: { props: { equipee: false, dur: 3 } } });
+  assert.equal(typeof api.actionMenu, "function");
+  console.log("menu d'action OK");
+}

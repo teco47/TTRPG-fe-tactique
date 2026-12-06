@@ -496,6 +496,7 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
 const API = `game.modules.get("${MODULE_ID}").api`;
 export const MACROS = [
   ["FE – Attaquer", "icons/svg/sword.svg", `${API}.attack();`],
+  ["FE – Menu d'action", "icons/svg/combat.svg", `${API}.actionMenu();`],
   ["FE – Utiliser un sceptre", "icons/svg/heal.svg", `${API}.staff();`],
   ["FE – Classe et promotion", "icons/svg/statue.svg", `${API}.classe();`],
   ["FE – Montée de niveau", "icons/svg/upgrade.svg", `${API}.levelUp();`],

@@ -29,6 +29,7 @@ import { portraitDialog, registerLevelHooks, playLevelAnim, levelAnimData, level
 import { registerBattleHudSettings, registerBattleHudHooks, advanceBattle, resetBattle, toggleBattleFloat } from "./battle-hud.js";
 import { registerVnHooks, vnStage } from "./vn.js";
 import { supportsDialog, buySupportPoint, supportListHtml, supportOptions } from "./supports.js";
+import { registerActionMenu, actionMenuMacro, openMenu, closeMenu } from "./action-menu.js";
 
 /* ------------------------------------------------------------------ */
 /*  Valeurs affichées par la fiche CSB                                 */
@@ -167,6 +168,7 @@ Hooks.once("init", () => {
     editable: [{ key: "KeyF", modifiers: ["Alt"] }],
     onDown: () => { toggleTerrainView(); return true; }
   });
+  registerActionMenu();
   registerRangeHooks();
   registerTerrainViewHooks();
   registerRegionConfigHook();
@@ -181,7 +183,7 @@ Hooks.once("init", () => {
   registerVnHooks();
   game.modules.get(MODULE_ID).api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, reanchorAll, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, reanchorAll, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
     install: installAll, templates: buildTemplates,
     // Fiche CSB

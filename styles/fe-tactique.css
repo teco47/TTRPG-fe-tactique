@@ -318,3 +318,25 @@ table.fe-sout-list td, table.fe-sout-list th, table.fe-sout-edit td, table.fe-so
 #fe-battle-float .fe-bh-fiche .fe-up-body { max-height: 14em; }
 #fe-battle-float .fe-bh-buttons { margin: 0 auto; }
 :is(#fe-battle-hud, #fe-battle-float) .fe-bh-roster > .fe-bh-empty { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------------ */
+/*  Menu d'action (touche A)                                           */
+/* ------------------------------------------------------------------ */
+#fe-action-menu { position: fixed; z-index: 70; min-width: 150px; max-width: 280px; color: #f2f4f8; font-size: 15px; line-height: 1.2; background: linear-gradient(170deg, rgba(28,52,104,0.96), rgba(12,24,52,0.96)); border: 2px solid #c9a74a; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.55); padding: 4px; user-select: none; pointer-events: auto; }
+#fe-action-menu[hidden] { display: none; }
+#fe-action-menu header { padding: 3px 8px 5px; font-size: 0.85em; color: #e9d48f; border-bottom: 1px solid rgba(201,167,74,0.5); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#fe-action-menu ul { list-style: none; margin: 0; padding: 0; }
+#fe-action-menu li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 5px; cursor: pointer; text-shadow: 1px 1px 0 #000; white-space: nowrap; }
+#fe-action-menu li i, #fe-action-menu li img { width: 18px; height: 18px; flex: none; text-align: center; border: none; object-fit: contain; }
+#fe-action-menu li .lbl { flex: 1; overflow: hidden; text-overflow: ellipsis; font-weight: bold; }
+#fe-action-menu li .note { font-size: 0.78em; opacity: 0.8; }
+#fe-action-menu li .more { opacity: 0.8; }
+#fe-action-menu li.sel { background: linear-gradient(90deg, rgba(240,200,90,0.45), rgba(240,200,90,0.12)); box-shadow: inset 3px 0 0 #f0c85a; }
+#fe-action-menu li.off { opacity: 0.4; cursor: default; }
+.fe-trade { display: flex; gap: 12px; }
+.fe-trade-col { flex: 1; min-width: 0; }
+.fe-trade-col h4 { margin: 0 0 4px; border-bottom: 1px solid #c9a74a; }
+.fe-trade-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.fe-trade-row img { width: 24px; height: 24px; border: none; flex: none; }
+.fe-trade-row span { flex: 1; }
+.fe-trade-row small { opacity: 0.75; }
