@@ -1,4 +1,4 @@
-# FE Tactique 0.26.0 – guide d'installation et de test
+# FE Tactique 0.27.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.26.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.27.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -24,7 +24,16 @@ Une fenêtre propose **« Installer le contenu FE Tactique »**. Accepte. Le mod
 - les modèles CSB : `FE – Unité` (acteur), `FE – Arme`, `FE – Tome`, `FE – Sceptre`, `FE – Objet`, `FE – Trait` ;
 - le dossier d'objets **FE – Catalogue** : un dossier **Armes** (sous-dossiers Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres), puis Objets, Traits, Classes et Mots-clés ;
 - le dossier de macros **FE Tactique** ;
-- les compendiums du monde **FE – Catalogue** (tout le catalogue), **FE – Armes** (armes, tomes et sceptres, un dossier par catégorie) et **FE – Macros** (toutes les macros du module).
+- les compendiums du monde **FE – Catalogue** (tout le catalogue), **FE – Armes** (armes, tomes et sceptres, un dossier par catégorie), **FE – Macros** (toutes les macros du module) et **FE – Règles** (le journal des règles) ;
+- le journal **FE – Règles du jeu** dans le dossier de journaux **FE Tactique**, lisible par tous les joueurs (voir plus bas).
+
+### Journal des règles (0.27.0)
+
+Toutes les règles du jeu, écrites pour les joueurs, une page par chapitre : Introduction, Créer son unité, Les stats, Classes et promotions, Armes et rangs, Triangle des armes, Le combat, Sceptres et objets, Terrain et déplacement, Tour de jeu, Traits, Blessures et mort, Expérience et niveaux, Soutiens, Convoi, or et butin, Catalogue des armes, Aide-mémoire Foundry.
+
+- Onglet **Journaux** > dossier **FE Tactique** > **FE – Règles du jeu** (droits : Observateur pour tous), ou macro **FE – Règles du jeu**. Une copie verrouillée est dans le compendium **FE – Règles**.
+- Les tableaux (classes, armes, tomes, sceptres, objets, terrain, traits, soutiens, progression) sont générés depuis les données du module : ils suivent toujours les valeurs utilisées par les calculs.
+- À chaque mise à jour du module, les pages du journal sont réécrites. Une page que le MJ ajoute lui-même au journal n'est pas touchée. Pour mettre à jour le journal seul : `game.modules.get("fe-tactique").api.installRules()`.
 
 Si la fenêtre n'apparaît pas : console (F12) > `game.modules.get("fe-tactique").api.install()`.
 Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer les modèles JSON* avec `data/fe-tactique-csb-templates.json`.
@@ -34,6 +43,7 @@ Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet 
 
 | Macro | Usage |
 |---|---|
+| FE – Règles du jeu | Ouvre le journal des règles (aussi dans l'onglet Journaux, dossier FE Tactique). |
 | FE – Menu d'action | Unité sélectionnée : ouvre son menu d'action (même effet que **Alt+A**, voir plus bas). |
 | FE – Attaquer | Sélectionne ton unité, cible l'adversaire (touche **T**), lance la macro : prévision, puis Attaquer/Annuler. Avec un sceptre équipé, ouvre l'action de sceptre. |
 | FE – Utiliser un sceptre | Soin, Recouvrement ou Silence sur l'unité ciblée. |
@@ -351,6 +361,8 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 20. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
 
 21. **Menu d'action** : sélectionne le Mercenaire à côté d'un Bandit et appuie sur Alt+A : Attaque, Objet, Statut, Attendre. Flèche bas, Échap : le menu se ferme. Alt+A, clic sur Attaque, clic sur le Bandit : la prévision s'ouvre. Place un allié à côté : Échanger apparaît ; donne-lui une Vulnéraire. Alt+A puis Attendre : l'unité est grisée. A seule déplace toujours la vue.
+
+22. **Journal des règles** : en joueur, onglet Journaux > FE Tactique > FE – Règles du jeu : 17 pages, les tableaux s'affichent. La macro *FE – Règles du jeu* ouvre le même journal.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 

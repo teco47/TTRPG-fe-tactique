@@ -10,6 +10,7 @@ import { itemCategory, readClass } from "./engine.js";
 import { unitPropsFromClass, ensureDefaults, syncLordHp } from "./progression.js";
 import { timedEffectData } from "./status.js";
 import { resetBattle } from "./battle-hud.js";
+import { rulesJournalData, RULES_JOURNAL_NAME, RULES_PACK_LABEL } from "./rules.js";
 
 const DialogV2 = () => foundry.applications.api.DialogV2;
 const rnd = () => (Math.random() * 0x100000000) >>> 0;
@@ -495,6 +496,7 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
 
 const API = `game.modules.get("${MODULE_ID}").api`;
 export const MACROS = [
+  ["FE – Règles du jeu", "icons/svg/book.svg", `${API}.rules();`],
   ["FE – Attaquer", "icons/svg/sword.svg", `${API}.attack();`],
   ["FE – Menu d'action", "icons/svg/combat.svg", `${API}.actionMenu();`],
   ["FE – Utiliser un sceptre", "icons/svg/heal.svg", `${API}.staff();`],
@@ -566,6 +568,69 @@ export async function installMacroCompendium() {
   return pack;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Journal des règles                                                 */
+/* ------------------------------------------------------------------ */
+
+export const RULES_PACK_NAME = "fe-regles";
+
+/**
+ * Pages à créer, mettre à jour et supprimer pour amener un journal existant au contenu de la version.
+ * Seules les pages du module (drapeau rules) sont touchées : les pages ajoutées à la main restent.
+ */
+export function rulesPageOps(existingPages, wanted) {
+  const mine = existingPages.filter(p => p.flags?.[MODULE_ID]?.rules);
+  const byName = new Map(mine.map(p => [p.name, p]));
+  const keep = new Set(wanted.map(p => p.name));
+  return {
+    create: wanted.filter(p => !byName.has(p.name)),
+    update: wanted.filter(p => byName.has(p.name)).map(p => ({ _id: byName.get(p.name).id ?? byName.get(p.name)._id, text: p.text, sort: p.sort, title: p.title })),
+    remove: mine.filter(p => !keep.has(p.name)).map(p => p.id ?? p._id)
+  };
+}
+
+/** Crée ou met à jour le journal des règles, dans le monde (folder) ou dans un compendium (pack). */
+async function upsertRulesJournal({ pack = null, folder = null } = {}) {
+  const data = rulesJournalData({ moduleId: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? "", observer: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER });
+  const pool = pack ? await pack.getDocuments() : (game.journal.contents ?? [...game.journal]);
+  const entry = pool.find(j => j.getFlag?.(MODULE_ID, "rules"));
+  const opts = pack ? { pack: pack.collection } : {};
+  if (!entry) return JournalEntry.create({ ...data, folder: folder?.id ?? null }, opts);
+  await entry.update({ name: data.name, ownership: data.ownership, [`flags.${MODULE_ID}.version`]: data.flags[MODULE_ID].version });
+  const pages = entry.pages.contents ?? [...entry.pages];
+  const ops = rulesPageOps(pages.map(p => ({ id: p.id, name: p.name, flags: p.flags })), data.pages);
+  if (ops.remove.length) await entry.deleteEmbeddedDocuments("JournalEntryPage", ops.remove);
+  if (ops.update.length) await entry.updateEmbeddedDocuments("JournalEntryPage", ops.update);
+  if (ops.create.length) await entry.createEmbeddedDocuments("JournalEntryPage", ops.create);
+  return entry;
+}
+
+/**
+ * Journal « FE – Règles du jeu » : dans le dossier de journaux « FE Tactique » (lisible par tous les joueurs)
+ * et dans le compendium du monde « FE – Règles » (verrouillé). Les pages du module sont réécrites à chaque version.
+ */
+export async function installRules() {
+  const folder = await ensureFolder("FE Tactique", "JournalEntry");
+  const entry = await upsertRulesJournal({ folder });
+  const pack = await ensureWorldPack(RULES_PACK_NAME, RULES_PACK_LABEL, "JournalEntry");
+  await upsertRulesJournal({ pack });
+  await pack.getIndex();
+  await pack.configure({ locked: true });
+  return entry;
+}
+
+/** Macro « FE – Règles du jeu » : ouvre le journal des règles (celui du monde, sinon celui du compendium). */
+export async function openRules() {
+  let entry = game.journal.find(j => j.getFlag(MODULE_ID, "rules") && j.testUserPermission(game.user, "OBSERVER"));
+  if (!entry) {
+    const pack = game.packs.get(`world.${RULES_PACK_NAME}`);
+    const docs = pack ? await pack.getDocuments() : [];
+    entry = docs.find(j => j.getFlag(MODULE_ID, "rules")) ?? docs.find(j => j.name === RULES_JOURNAL_NAME);
+  }
+  if (!entry) return ui.notifications.warn("Journal des règles introuvable : le MJ doit installer le contenu FE Tactique (mise à jour du module).");
+  return entry.sheet.render(true);
+}
+
 export async function installAll({ silent = false } = {}) {
   if (!game.user.isGM) return ui.notifications.warn("Seul le MJ peut installer le contenu FE Tactique.");
   if (game.system.id !== "custom-system-builder") return ui.notifications.error("FE Tactique demande le système Custom System Builder.");
@@ -577,6 +642,7 @@ export async function installAll({ silent = false } = {}) {
     await installWeaponCompendium();
     await installMacros();
     await installMacroCompendium();
+    await installRules();
     await ensureConvoy();
     await game.settings.set(MODULE_ID, "installedVersion", game.modules.get(MODULE_ID).version);
     ui.notifications.info("FE Tactique : installation terminée. Les macros sont dans le dossier « FE Tactique » (copie de secours dans le compendium « FE – Macros »).");
@@ -594,8 +660,8 @@ export async function offerInstall() {
   const ok = await DialogV2().confirm({
     window: { title: "FE Tactique" },
     content: installed
-      ? `<p>Le module est passé en version ${current}. Mettre à jour les modèles CSB et les macros ?</p><p class="hint">Les fiches existantes sont rechargées depuis les nouveaux modèles et gardent leurs valeurs.</p>`
-      : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul><li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li><li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>compendiums « FE – Catalogue », « FE – Armes » et « FE – Macros » ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
+      ? `<p>Le module est passé en version ${current}. Mettre à jour les modèles CSB, les macros et le journal des règles ?</p><p class="hint">Les fiches existantes sont rechargées depuis les nouveaux modèles et gardent leurs valeurs.</p>`
+      : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul><li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li><li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>journal des règles du jeu, lisible par les joueurs ;</li><li>compendiums « FE – Catalogue », « FE – Armes », « FE – Macros » et « FE – Règles » ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
     rejectClose: false
   }).catch(() => false);
   if (ok) await installAll();
