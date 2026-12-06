@@ -67,8 +67,8 @@ export const WEAPON_TYPES = {
   hache:    { label: "Hache",    magic: false, color: "vert",  icon: "icone-ha.png" },
   arc:      { label: "Arc",      magic: false, color: null,    icon: "icone-ar.png" },
   lumiere:  { label: "Lumière",  magic: true,  color: "rouge", icon: "icone-lu.png" },
-  anima:    { label: "Anima",    magic: true,  color: "bleu",  icon: "icone-an.png" },
-  tenebres: { label: "Ténèbres", magic: true,  color: "vert",  icon: "icone-te.png" },
+  anima:    { label: "Anima",    magic: true,  color: "vert",  icon: "icone-an.png" },
+  tenebres: { label: "Ténèbres", magic: true,  color: "bleu",  icon: "icone-te.png" },
   sceptre:  { label: "Sceptre",  magic: true,  color: null,    icon: "icone-sc.png" }
 };
 

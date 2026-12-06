@@ -183,3 +183,18 @@ console.log("activations OK");
   assert.deepEqual([C.WEAPONS.find(w => w.nom === "Arc long").porMin, C.WEAPONS.find(w => w.nom === "Arc long").porMax], [2, 3]);
 }
 console.log("variantes d'armes OK");
+
+// 0.21.1 : couleurs des tomes (rouge = épée/Lumière, vert = hache/Anima, bleu = lance/Ténèbres)
+{
+  const w = (type) => ({ type });
+  assert.equal(E.triangle(w("anima"), w("hache")), 0);      // même couleur : neutre
+  assert.equal(E.triangle(w("hache"), w("anima")), 0);
+  assert.equal(E.triangle(w("anima"), w("lance")), 1);      // vert bat bleu
+  assert.equal(E.triangle(w("anima"), w("epee")), -1);      // rouge bat vert
+  assert.equal(E.triangle(w("tenebres"), w("lance")), 0);
+  assert.equal(E.triangle(w("tenebres"), w("epee")), 1);    // bleu bat rouge
+  assert.equal(E.triangle(w("tenebres"), w("hache")), -1);
+  assert.equal(E.triangle(w("lumiere"), w("anima")), 1);    // rouge bat vert
+  assert.equal(E.triangle(w("anima"), w("tenebres")), 1);   // vert bat bleu
+  assert.equal(E.triangle(w("tenebres"), w("lumiere")), 1); // bleu bat rouge
+}
