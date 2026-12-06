@@ -14,7 +14,7 @@ import { registerStatusEffects, registerStatusHooks, syncCounters } from "./stat
 import { registerBadgeHooks } from "./badge.js";
 import { attackMacro, staffMacro, useObject, toggleEquip } from "./combat.js";
 import { levelUp, buyDie, endPhase, newUnitDialog, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
-import { installAll, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro } from "./setup.js";
+import { installAll, installRules, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro } from "./setup.js";
 import { buildTemplates } from "./csb-templates.js";
 import { classMacro, classTraitsHTML, registerClassHooks, applyClassChange } from "./classes.js";
 import { setupChapter1 } from "./chapter1.js";
@@ -185,7 +185,7 @@ Hooks.once("init", () => {
     // Macros
     attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, reanchorAll, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
-    install: installAll, templates: buildTemplates,
+    install: installAll, installRules, rules: openRules, templates: buildTemplates,
     // Fiche CSB
     sheet, itemLabel, toggleEquip, useObject, classTraits: (item) => csbSafe(classTraitsHTML(item)),
     // Outils
