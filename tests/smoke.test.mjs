@@ -346,5 +346,12 @@ console.log("flottants OK");
   assert.ok(api.advanceBattle && api.resetBattle);
   assert.deepEqual(BH.tileRect({ x: 500, y: 300, width: 400, height: 200 }), { x: 300, y: 200, w: 400, h: 200 });
   assert.deepEqual(BH.tileRect({ x: 500, y: 300, width: 400, height: 200, object: { bounds: { x: 10, y: 20, width: 30, height: 40 } } }), { x: 10, y: 20, w: 30, h: 40 });
+  // Fenêtre flottante
+  assert.deepEqual(BH.clampFloatRect({}, 1920, 1080), { left: 120, top: 80, width: 340, height: 560, collapsed: false });
+  assert.deepEqual(BH.clampFloatRect({ left: 5000, top: -40, width: 50, height: 9000, collapsed: true }, 1280, 720), { left: 1200, top: 0, width: 220, height: 720, collapsed: true });
+  assert.deepEqual(BH.clampFloatRect({ left: "x" }, 800, 600).left, 120);
+  const fb = BH.floatBodyHTML((z) => `<i>${z}</i>`);
+  assert.deepEqual([...fb.matchAll(/fe-bh-zone fe-bh-(\w+)/g)].map(m => m[1]), ["titre", "liste", "fiche", "boutons"]);
+  assert.equal(typeof api.battleFloat, "function");
   console.log("cadre de bataille OK");
 }

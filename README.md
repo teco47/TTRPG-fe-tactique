@@ -1,4 +1,4 @@
-# FE Tactique 0.23.0 – guide d'installation et de test
+# FE Tactique 0.24.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.23.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.24.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -54,6 +54,7 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 | FE – Nouveau chapitre | Remet les jetons Bouclier, Ailé et Esprit à zéro. |
 | FE – Préparer le chapitre 1 | Remplit la scène affichée : Régions de terrain et jetons. |
 | FE – Fiche de l'unité (afficher/masquer) | Affiche ou masque le panneau de l'unité sélectionnée (raccourci **Alt+U**). Pratique comme bouton dans un cadre Landing Page Maker. |
+| FE – Cadre de bataille (fenêtre) | Affiche ou masque le cadre de bataille dans une fenêtre flottante, **pour toi seulement** (même effet que le bouton échiquier des outils des jetons ou **Alt+B**). |
 | FE – Mettre en scène (visual novel) | Place les unités sélectionnées (ou ton personnage) sur la scène de Visual Novel Maker. Un joueur ne peut mettre en scène que ses unités. |
 | FE – Exporter la scène (JSON) | (MJ) Télécharge un fichier JSON de la scène affichée : grille, terrain case par case, Régions, murs et portes, jetons avec la fiche complète de chaque unité. Pour faire analyser une carte hors de Foundry. |
 
@@ -137,6 +138,15 @@ L'interface fait partie du décor de la scène : elle bouge et zoome avec la car
 Chaque joueur a sa propre vue : sa sélection, sa fiche et son onglet de liste. Le titre, le tour, la phase et les unités grisées sont les mêmes pour tous.
 
 Réglages : « Cadre de bataille sur les Tiles » (MJ), taille du texte en fraction de case, fond sombre ou transparent (pour laisser voir l'image de la Tile), et « Cadre : le masquer pour moi » (chaque joueur).
+
+#### Fenêtre flottante (chaque joueur)
+
+Chaque joueur peut afficher le cadre de bataille dans une fenêtre sur son propre écran, même si la marge de la carte est hors de vue (ou sans aucune Tile de cadre) : bouton **échiquier** dans les outils des jetons, **Alt+B**, ou macro *FE – Cadre de bataille (fenêtre)*. Les autres joueurs ne voient rien changer.
+
+- La fenêtre contient, de haut en bas : titre, objectif et tour ; liste des unités (onglets par camp) ; fiche de l'unité sélectionnée ; boutons de macro. Tout marche comme sur les Tiles (clic sur une unité pour la sélectionner et centrer la caméra, double-clic pour la fiche CSB, clic sur le titre pour le MJ).
+- Glisse la barre de titre pour la déplacer, tire le coin en bas à droite pour la redimensionner, ▁ pour la réduire à sa barre de titre, ✕ pour la fermer. Position, taille et état ouvert/fermé sont gardés pour ton poste, d'une session à l'autre.
+- Tant que la fenêtre est ouverte, le panneau fixe de la fiche de l'unité ne s'affiche pas (la fiche est déjà dans la fenêtre).
+- Réglage propre à chaque joueur : « Cadre de bataille en fenêtre flottante ».
 
 ## 4. Ce que le combat applique automatiquement
 
@@ -307,12 +317,13 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 12. **Joueur** : connecte-toi en joueur et attaque un ennemi : les PV de l'ennemi changent (le MJ doit être connecté).
 13. **Fiche de l'unité** : sélectionne le Mercenaire : le panneau à droite montre Att 11, Préc 109, Crit 3 et l'Épée bronze dans l'onglet Inventaire. Attaque : les PV du panneau baissent. Survole le Bandit : sa fiche s'affiche, puis revient au Mercenaire. Alt+U le masque.
 14. **Cadre de bataille** : pose quatre Tiles dans la marge et choisis leur Zone FE. Le cadre apparaît dessus et suit la caméra. Clique sur une unité de la liste : elle est sélectionnée et la caméra la centre. Attaque : l'unité est grisée. *FE – Fin de phase* deux fois : tour 2, phase joueur, l'unité redevient normale.
-15. **Expérience** : Mercenaire (niveau 1) attaque un Bandit de niveau 1 sans le tuer : le message de combat ajoute « +10 EXP ». Un kill donne +20. *FE – Fin de carte (EXP)* : +50 aux unités de joueur de la scène et le pool apparaît dans le convoi ; *FE – Pool d'EXP* le dépense et affiche le coût.
+15. **Fenêtre du cadre** : en joueur, appuie sur Alt+B : la fenêtre apparaît avec le titre, la liste, la fiche et les boutons. Déplace-la, agrandis-la, recharge la page (F5) : elle revient au même endroit. Clique le Mercenaire dans la liste : il est sélectionné. Le MJ (autre fenêtre) ne voit pas la fenêtre. ✕ la ferme.
+16. **Expérience** : Mercenaire (niveau 1) attaque un Bandit de niveau 1 sans le tuer : le message de combat ajoute « +10 EXP ». Un kill donne +20. *FE – Fin de carte (EXP)* : +50 aux unités de joueur de la scène et le pool apparaît dans le convoi ; *FE – Pool d'EXP* le dépense et affiche le coût.
 
-16. **Soutiens** : ouvre l'onglet Soutiens du Mercenaire, mets 2 en Esquive (2 / 2, À placer 0, Rang A : +18). Sur la fiche d'une autre unité de joueur, *Gérer les soutiens* : ajoute le Mercenaire au rang B. Place-la à 2 cases du Mercenaire et fais-la attaquer : le panneau de l'attaquant propose « Mercenaire (B) : +12 Esq », la ligne 🤝 apparaît et la précision de l'ennemi baisse de 12. Choisis « Aucun » : le bonus disparaît.
-17. **Zone ancrée** : sélectionne le Mercenaire, déplace-le de 2 cases : la zone bleue et rouge reste centrée sur sa case de départ. Clique le bouton ancre (outils des jetons) : la zone se recentre sur lui. Réactive-le, puis *FE – Fin de phase* deux fois : au tour suivant, la zone part de sa nouvelle position. Vérifie la même chose en joueur.
-18. **Filtre de terrain** : en joueur, clique le bouton calques des outils des jetons : les forêts, collines, montagnes, rivière, maisons et le grenier se colorent à 50 %, la légende apparaît en bas. Le MJ (autre fenêtre) ne voit rien changer. Change l'opacité dans les réglages : le filtre se redessine. Alt+F l'éteint.
-19. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
+17. **Soutiens** : ouvre l'onglet Soutiens du Mercenaire, mets 2 en Esquive (2 / 2, À placer 0, Rang A : +18). Sur la fiche d'une autre unité de joueur, *Gérer les soutiens* : ajoute le Mercenaire au rang B. Place-la à 2 cases du Mercenaire et fais-la attaquer : le panneau de l'attaquant propose « Mercenaire (B) : +12 Esq », la ligne 🤝 apparaît et la précision de l'ennemi baisse de 12. Choisis « Aucun » : le bonus disparaît.
+18. **Zone ancrée** : sélectionne le Mercenaire, déplace-le de 2 cases : la zone bleue et rouge reste centrée sur sa case de départ. Clique le bouton ancre (outils des jetons) : la zone se recentre sur lui. Réactive-le, puis *FE – Fin de phase* deux fois : au tour suivant, la zone part de sa nouvelle position. Vérifie la même chose en joueur.
+19. **Filtre de terrain** : en joueur, clique le bouton calques des outils des jetons : les forêts, collines, montagnes, rivière, maisons et le grenier se colorent à 50 %, la légende apparaît en bas. Le MJ (autre fenêtre) ne voit rien changer. Change l'opacité dans les réglages : le filtre se redessine. Alt+F l'éteint.
+20. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 
