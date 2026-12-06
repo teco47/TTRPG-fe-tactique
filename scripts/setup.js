@@ -428,6 +428,8 @@ export const MACROS = [
   ["FE – Soutiens", "icons/svg/regen.svg", `${API}.supports();`],
   ["FE – Acheter un point de soutien", "icons/svg/upgrade.svg", `${API}.buySupportPoint();`],
   ["FE – Fin de phase", "icons/svg/clockwork.svg", `${API}.endPhase();`],
+  ["FE – Zone ancrée (on/off)", "icons/svg/target.svg", `${API}.toggleAnchor();`],
+  ["FE – Réancrer les zones", "icons/svg/regen.svg", `${API}.reanchorAll();`],
   ["FE – Bonus temporaire", "icons/svg/aura.svg", `${API}.bonusDialog();`],
   ["FE – Nouvelle unité", "icons/svg/mystery-man.svg", `${API}.newUnit();`],
   ["FE – Terrain des Régions", "icons/svg/terrain.svg", `${API}.regions();`],
