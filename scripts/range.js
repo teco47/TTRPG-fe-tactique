@@ -5,6 +5,7 @@
 import { MODULE_ID, isUnitActor } from "./config.js";
 import { readUnit, effectiveStats, equippedWeapon, weaponRange, hasTrait } from "./engine.js";
 import { terrainAtPoint, moveCost, tokenOffset } from "./terrain.js";
+import { battleState } from "./battle-hud.js";
 
 const LAYER = "fe-range";
 const COLORS = { move: 0x2f6fde, attack: 0xd63a3a, staff: 0x3fbf5a };
@@ -70,6 +71,91 @@ export function attackCells({ rows, cols, moves, range: [min, max], occupied = (
 }
 
 /* ------------------------------------------------------------------ */
+/*  Zone ancrée au début de la phase                                   */
+/* ------------------------------------------------------------------ */
+
+/** Clé de la phase en cours d'une scène (« 3-joueurs ») : une ancre ne vaut que pour sa phase. */
+export function phaseKey(scene) {
+  const st = battleState(scene);
+  return `${st.turn}-${st.phase}`;
+}
+
+/** Ancre valable d'un jeton pour la phase `key` (position {x, y} au début de la phase), ou null. */
+export function validAnchor(flags, key) {
+  const a = flags?.[MODULE_ID]?.anchor;
+  return a && a.key === key && Number.isFinite(a.x) && Number.isFinite(a.y) ? a : null;
+}
+
+export const anchorEnabled = () => { try { return !!game.settings.get(MODULE_ID, "rangeAnchor"); } catch (e) { return false; } };
+
+/** Position d'où partent la zone : l'ancre de la phase si le mode est actif, sinon la position actuelle. */
+function originOf(token) {
+  const doc = token.document;
+  if (anchorEnabled()) {
+    const a = validAnchor(doc.flags, phaseKey(doc.parent));
+    if (a) return { x: a.x, y: a.y };
+  }
+  return { x: doc.x, y: doc.y };
+}
+
+/**
+ * Avant le premier déplacement d'un jeton dans la phase : on note sa position de départ dans la même mise à jour
+ * (le joueur qui bouge son jeton a le droit de l'écrire). Les déplacements suivants de la phase ne la changent plus.
+ */
+function rememberStart(doc, change) {
+  if (!anchorEnabled() || !doc.actor || !isUnitActor(doc.actor)) return;
+  if (!("x" in change) && !("y" in change)) return;
+  const key = phaseKey(doc.parent);
+  if (validAnchor(doc.flags, key)) return;
+  foundry.utils.setProperty(change, `flags.${MODULE_ID}.anchor`, { key, x: doc.x, y: doc.y });
+}
+
+/** (MJ) Toutes les unités de la scène prennent leur position actuelle comme point de départ de la phase. */
+export async function reanchorAll(scene = canvas?.scene) {
+  if (!scene || !game.user.isGM) return;
+  const key = phaseKey(scene);
+  const updates = scene.tokens.filter(t => t.actor && isUnitActor(t.actor))
+    .map(t => ({ _id: t.id, [`flags.${MODULE_ID}.anchor`]: { key, x: t.x, y: t.y } }));
+  if (updates.length) await scene.updateEmbeddedDocuments("Token", updates);
+}
+
+/** Active ou désactive la zone ancrée (MJ). Sans argument : bascule. */
+export async function toggleAnchor(on) {
+  if (!game.user.isGM) return ui.notifications.warn("Seul le MJ change ce réglage.");
+  const value = typeof on === "boolean" ? on : !anchorEnabled();
+  await game.settings.set(MODULE_ID, "rangeAnchor", value);
+  ui.notifications.info(value ? "Zone ancrée : la zone reste à la position de début de phase." : "Zone ancrée désactivée : la zone suit le jeton.");
+  return value;
+}
+
+/** Après un changement du réglage : met à jour le bouton et la zone affichée. */
+export function onAnchorSettingChange(value) {
+  const tool = ui.controls?.controls?.tokens?.tools?.feRangeAnchor;
+  if (tool) tool.active = !!value;
+  try { ui.controls?.render?.(); } catch (e) { /* ignore */ }
+  if (typeof canvas !== "undefined" && canvas?.ready) refreshForControlled();
+}
+
+/** Bouton « Zone ancrée » dans les outils des jetons (MJ). */
+function addControlButton(controls) {
+  if (!game.user.isGM) return;
+  const tokens = Array.isArray(controls) ? controls.find(c => c.name === "token" || c.name === "tokens") : (controls.tokens ?? controls.token);
+  if (!tokens) return;
+  const tool = {
+    name: "feRangeAnchor",
+    title: "FE : zone ancrée au début de la phase",
+    icon: "fa-solid fa-anchor",
+    toggle: true,
+    active: anchorEnabled(),
+    order: 50,
+    visible: true,
+    onChange: (event, active) => { if (active !== anchorEnabled()) toggleAnchor(!!active); }
+  };
+  if (Array.isArray(tokens.tools)) tokens.tools.push(tool);
+  else if (tokens.tools) tokens.tools.feRangeAnchor = tool;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Plateau Foundry                                                    */
 /* ------------------------------------------------------------------ */
 
@@ -109,7 +195,7 @@ export function showRange(token) {
   const profil = unit.profil || "pied";
   const forestier = hasTrait(unit, "Forestier");
   const { i0, j0, rows, cols, size } = sceneGrid();
-  const origin = tokenOffset(token);
+  const origin = tokenOffset(originOf(token));
   const start = { i: origin.i - i0, j: origin.j - j0 };
 
   const others = canvas.tokens.placeables.filter(t => t !== token && !t.document.hidden && t.actor);
@@ -175,6 +261,8 @@ function refreshForControlled() {
 
 export function registerRangeHooks() {
   Hooks.on("controlToken", () => setTimeout(refreshForControlled, 0));
+  Hooks.on("preUpdateToken", (doc, change) => { try { rememberStart(doc, change); } catch (e) { console.warn(`${MODULE_ID} | ancre`, e); } });
+  Hooks.on("getSceneControlButtons", addControlButton);
   // Après un déplacement ou un changement d'équipement, on recalcule.
   const later = foundry.utils.debounce ? foundry.utils.debounce(refreshForControlled, 150) : refreshForControlled;
   // Fin de déplacement : on efface la zone au départ, puis on la recalcule quand l'animation du jeton est finie.
@@ -183,8 +271,12 @@ export function registerRangeHooks() {
     if (!moved) { if (shown) later(); return; }
     const watched = shown === doc.id || canvas.tokens?.controlled?.some(t => t.id === doc.id);
     if (!watched) { if (shown) later(); return; }
-    clearRange();
+    if (!anchorEnabled()) clearRange(); // zone ancrée : elle ne bouge pas, inutile de l'effacer pendant l'animation
     afterMovement(doc).then(() => later());
+  });
+  // Changement de phase : les ancres de la phase précédente ne valent plus.
+  Hooks.on("updateScene", (scene, change) => {
+    if (shown && scene === canvas?.scene && foundry.utils.hasProperty(change ?? {}, `flags.${MODULE_ID}.battle`)) later();
   });
   Hooks.on("updateItem", () => { if (shown) later(); });
   Hooks.on("updateActor", () => { if (shown) later(); });

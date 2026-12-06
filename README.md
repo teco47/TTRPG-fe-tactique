@@ -1,4 +1,4 @@
-# FE Tactique 0.20.0 – guide d'installation et de test
+# FE Tactique 0.22.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.20.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.22.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -43,10 +43,13 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 | FE – Soutiens | Unité sélectionnée : liste de ses soutiens. Le MJ y ajoute des partenaires (l'arbre des relations) et change les rangs (possible, C, B, A, S) ; chaque changement s'applique aux deux unités. Aussi depuis l'onglet Soutiens de la fiche. |
 | FE – Acheter un point de soutien | 3 PM le point de soutien (réglage « Prix d'un point de soutien »). |
 | FE – Fin de phase | Expire Silence et bonus temporaires du camp qui finit, soigne 10 % sur fort/trône/porte pour le camp qui commence. |
+| FE – Zone ancrée (on/off) | (MJ) Active ou désactive la zone ancrée au début de la phase (même effet que le bouton ancre des outils des jetons). |
+| FE – Réancrer les zones | (MJ) Toutes les unités de la scène prennent leur position actuelle comme point de départ de la phase (après avoir replacé des jetons à la main, par exemple). |
 | FE – Bonus temporaire | Bonus ou malus chiffré sur les unités sélectionnées, avec expiration. |
 | FE – Nouvelle unité | Crée une unité depuis une des 12 classes de base, en choisissant son type : principal ou secondaire (joueur, anneau #1fdaff), neutre/allié (#73ff00) ou ennemi (#ff0000). Neutre et Ennemi comptent comme secondaires. Le jeton a l'anneau dynamique activé, une échelle de 1 (taille normale) et un Subject Scale Correction de 0.85 (le portrait rétrécit, l'anneau paraît plus grand). |
 | FE – Couleurs des jetons | (MJ) Applique l'anneau coloré, l'échelle 1 et le Subject Scale Correction 0.85 aux jetons sélectionnés, ou à toutes les unités FE. Changer le type sur la fiche met aussi le jeton à jour. |
 | FE – Comportement | (MJ) Change l'ordre des ennemis sélectionnés (Fonce, Attend, Garde, Immobile, Fuit, Pille, ou aucun) ; l'étiquette en bas du jeton se met à jour. Jeton non lié : l'ordre est propre à ce jeton. En script : `api.setBehavior(canvas.tokens.controlled, "attend")`. |
+| FE – Filtre de terrain (on/off) | Colore les cases selon leur terrain, **pour toi seulement** (même effet que le bouton calques des outils des jetons ou **Alt+F**). |
 | FE – Terrain des Régions | (MJ) Liste les Régions de la scène avec le terrain reconnu, et permet de le choisir dans une liste. |
 | FE – Nouveau chapitre | Remet les jetons Bouclier, Ailé et Esprit à zéro. |
 | FE – Préparer le chapitre 1 | Remplit la scène affichée : Régions de terrain et jetons. |
@@ -138,7 +141,7 @@ Réglages : « Cadre de bataille sur les Tiles » (MJ), taille du texte en fract
 ## 4. Ce que le combat applique automatiquement
 
 - Précision = Précision de l'arme + 2 × Tech + 5 × rang ; Esquive = 2 × (Vit − Poids) + terrain ; Attaque = For ou Mag + Puissance + 2 × rang ; Critique = Crit de l'arme + Tech/2 + 5 × rang − Vit/4 de la cible.
-- Triangle selon le rang de l'unité (magie comprise : Lumière rouge, Ténèbres vert, Anima bleu) : l'unité avantagée gagne le bonus de son rang dans le type d'arme utilisé, l'unité désavantagée subit le malus du rang de l'adversaire dans son type d'arme. E : rien ; D : 2 Puissance / 4 Précision ; C : 4 / 8 ; B : 6 / 12 ; A : 8 / 16 ; S : 10 / 20. La prévision affiche le bonus ou malus à côté de l'arme.
+- Triangle selon le rang de l'unité (couleurs, magie comprise : rouge = épée et Lumière, vert = hache et Anima, bleu = lance et Ténèbres ; deux armes de même couleur sont neutres) : l'unité avantagée gagne le bonus de son rang dans le type d'arme utilisé, l'unité désavantagée subit le malus du rang de l'adversaire dans son type d'arme. E : rien ; D : 2 Puissance / 4 Précision ; C : 4 / 8 ; B : 6 / 12 ; A : 8 / 16 ; S : 10 / 20. La prévision affiche le bonus ou malus à côté de l'arme.
 - Chaque classe de base offre le rang D dans ses types d'arme (champ « Rang offert » de l'objet Classe) ; les fiches existantes sont mises à jour à l'installation.
 - Terrain sous chaque unité, lu depuis les Régions.
 - 2RN pour toucher (moyenne de deux d100), d100 simple pour le critique, ≥ 100 % touche toujours.
@@ -249,6 +252,27 @@ La boîte fait 880 × 150 (cadre de 10 px autour pour l'ombre) : si VNM l'étire
 
 **Zone à la Fire Emblem** : sélectionne une unité : cases atteignables en bleu (Mouvement, coûts du profil, murs, ennemis bloquants), portée de l'arme équipée en rouge (vert pour un sceptre). La zone se recalcule à la fin de chaque déplacement de l'unité sélectionnée. **Alt+R** sur une unité survolée (ennemie comprise) affiche ou efface sa zone. Réglage « Zone de déplacement et de portée » pour la désactiver.
 
+**Zone ancrée au début de la phase** (activée par défaut) : la zone part de la case où l'unité se trouvait au début de la phase, même après qu'elle a bougé ; on garde sa portée de base sous les yeux et on peut revenir en arrière. Le point de départ est noté au premier déplacement de l'unité dans la phase, et oublié à chaque *FE – Fin de phase* (nouvelle phase = nouveau point de départ) et au retour au tour 1 du cadre de bataille. Pour l'activer ou la désactiver en pleine partie (MJ) : bouton **ancre** dans la barre d'outils des jetons, macro *FE – Zone ancrée (on/off)*, ou réglage « Zone ancrée au début de la phase ». Le changement s'applique tout de suite chez tous les joueurs. Sans la macro *FE – Fin de phase*, la phase ne change pas et la zone reste ancrée : utilise *FE – Réancrer les zones* si besoin.
+
+**Filtre de terrain (propre à chaque joueur)** : le bouton **calques** dans la barre d'outils des jetons (aussi **Alt+F** ou la macro *FE – Filtre de terrain (on/off)*) colore chaque case selon son terrain, lu dans les Régions comme pour les coûts de déplacement. L'affichage est local : chaque joueur et le MJ l'allument ou l'éteignent pour lui seul, les autres ne voient rien. Opacité 50 % par défaut, réglable dans *Paramètres > FE Tactique > Filtre de terrain : opacité* (réglage personnel). Les plaines restent sans couleur (réglage « colorer les plaines » pour les teinter aussi). Une légende en bas de l'écran liste les couleurs des terrains présents sur la carte (réglage pour la masquer). Le filtre se redessine quand le MJ crée, modifie ou supprime une Région, et reste sous la zone bleue et rouge de l'unité sélectionnée.
+
+| Terrain | Couleur |
+|---|---|
+| Forêt | vert foncé |
+| Colline | olive |
+| Montagne | brun |
+| Fort | violet |
+| Trône | or |
+| Porte | rouge |
+| Village | orange |
+| Route | sable |
+| Pont | bois |
+| Rivière | bleu clair |
+| Gué | cyan |
+| Eau profonde | bleu foncé |
+| Mur | gris anthracite |
+| Plaine (si activé) | vert pâle |
+
 **Diagnostic** : survole une case et appuie sur **Alt+T** (raccourci modifiable dans *Configurer les contrôles*) : le module affiche le terrain reconnu, les Régions qui couvrent la case et le coût pour le jeton sélectionné.
 
 **Aedif's Tactical Grid** : la grille tactique est désactivée par défaut sur tous les calques. Active-la dans *Paramètres > Tactical Grid > World Settings > Enable Grid* (calque Tokens), ou appuie sur **G** avec le calque des jetons actif.
@@ -285,7 +309,9 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 15. **Expérience** : Mercenaire (niveau 1) attaque un Bandit de niveau 1 sans le tuer : le message de combat ajoute « +10 EXP ». Un kill donne +20. *FE – Fin de carte (EXP)* : +50 aux unités de joueur de la scène et le pool apparaît dans le convoi ; *FE – Pool d'EXP* le dépense et affiche le coût.
 
 16. **Soutiens** : ouvre l'onglet Soutiens du Mercenaire, mets 2 en Esquive (2 / 2, À placer 0, Rang A : +18). Sur la fiche d'une autre unité de joueur, *Gérer les soutiens* : ajoute le Mercenaire au rang B. Place-la à 2 cases du Mercenaire et fais-la attaquer : le panneau de l'attaquant propose « Mercenaire (B) : +12 Esq », la ligne 🤝 apparaît et la précision de l'ennemi baisse de 12. Choisis « Aucun » : le bonus disparaît.
-17. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
+17. **Zone ancrée** : sélectionne le Mercenaire, déplace-le de 2 cases : la zone bleue et rouge reste centrée sur sa case de départ. Clique le bouton ancre (outils des jetons) : la zone se recentre sur lui. Réactive-le, puis *FE – Fin de phase* deux fois : au tour suivant, la zone part de sa nouvelle position. Vérifie la même chose en joueur.
+18. **Filtre de terrain** : en joueur, clique le bouton calques des outils des jetons : les forêts, collines, montagnes, rivière, maisons et le grenier se colorent à 50 %, la légende apparaît en bas. Le MJ (autre fenêtre) ne voit rien changer. Change l'opacité dans les réglages : le filtre se redessine. Alt+F l'éteint.
+19. **Scène RP** (si Visual Novel Maker est actif) : lance une session dans le Director, puis clique « 🎭 Mettre en scène » sur la fiche du Mercenaire : il apparaît sur la scène. Sans VNM, le lien est caché.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 

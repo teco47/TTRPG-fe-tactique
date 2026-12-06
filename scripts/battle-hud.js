@@ -176,6 +176,9 @@ export async function resetBattle(scene = canvas?.scene) {
   if (!scene || !game.user.isGM) return;
   await scene.setFlag(MODULE_ID, "battle", { turn: 1, phase: "joueurs" });
   await clearActed(scene, () => true);
+  // Les points de départ de la bataille précédente ne valent plus (même clé « 1-joueurs »).
+  const anchors = scene.tokens.filter(t => t.getFlag(MODULE_ID, "anchor")).map(t => ({ _id: t.id, [`flags.${MODULE_ID}.anchor`]: null }));
+  if (anchors.length) await scene.updateEmbeddedDocuments("Token", anchors);
 }
 
 async function clearActed(scene, filter) {

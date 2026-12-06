@@ -7,7 +7,8 @@ import * as config from "./config.js";
 import * as engine from "./engine.js";
 import { readUnit, sheetSummary, itemCategory, readWeapon } from "./engine.js";
 import { regionTerrain, registerMovementCosts, refreshPlannedPaths, terrainUnderToken, terrainAtPoint, regionsMacro, reportTerrainAtCursor, makeTerrainListApp, registerRegionConfigHook } from "./terrain.js";
-import { registerRangeHooks, toggleHoverRange, showRange, clearRange } from "./range.js";
+import { registerRangeHooks, toggleHoverRange, showRange, clearRange, toggleAnchor, reanchorAll, onAnchorSettingChange } from "./range.js";
+import { registerTerrainViewSettings, registerTerrainViewHooks, toggleTerrainView, drawTerrainView, clearTerrainView } from "./terrain-view.js";
 import { registerSocket } from "./socket.js";
 import { registerStatusEffects, registerStatusHooks, syncCounters } from "./status.js";
 import { registerBadgeHooks } from "./badge.js";
@@ -125,6 +126,7 @@ function registerSettings() {
   reg("durabilityOnMiss", { name: "Un coup raté use l'arme", hint: "Décoché : seule une attaque qui touche coûte 1 point de durabilité.", type: Boolean, default: true });
   reg("fortHeal", { name: "Soin des forts et trônes", hint: "La macro de fin de phase soigne 10 % des PV max des unités du camp qui commence sa phase sur un fort, un trône ou une porte.", type: Boolean, default: true });
   game.settings.register(MODULE_ID, "rangeOnSelect", { name: "Zone de déplacement et de portée", hint: "Quand tu sélectionnes une unité : cases atteignables en bleu, portée de l'arme équipée en rouge (vert pour un sceptre). Alt+R montre la zone de l'unité survolée.", scope: "client", config: true, type: Boolean, default: true, onChange: () => clearRange() });
+  reg("rangeAnchor", { name: "Zone ancrée au début de la phase", hint: "Coché : la zone bleue et rouge part de la position de l'unité au début de la phase, même après qu'elle a bougé (on garde sa portée de base sous les yeux). Décoché : la zone suit le jeton. Aussi en cours de partie : bouton ancre dans les outils des jetons (MJ) ou macro FE – Zone ancrée (on/off).", type: Boolean, default: true, onChange: onAnchorSettingChange });
   const TerrainApp = makeTerrainListApp();
   if (TerrainApp) game.settings.registerMenu(MODULE_ID, "terrainList", { name: "Terrains reconnus", label: "Voir la liste des terrains", hint: "Noms exacts, mots reconnus, bonus et coûts de déplacement par profil.", icon: "fas fa-mountain", type: TerrainApp, restricted: false });
   reg("freeDice", { name: "Dés libres au niveau 1", hint: "Nombre de dés de stats que le joueur place librement à la création (en plus d'1 dé par stat et des 2 dés de classe).", type: Number, default: config.FREE_DICE });
@@ -134,6 +136,7 @@ function registerSettings() {
   reg("levelAnim", { name: "Animation de montée de niveau", hint: "Après la macro FE – Montée de niveau (ou le bouton du chat à 100 EXP) : écran animé avec le portrait, les dés qui roulent et les gains, chez tous les joueurs. Cadrage du portrait : lien sous la barre de PV de la fiche, ou macro FE – Cadrer le portrait.", type: Boolean, default: true });
   reg("levelAnimHold", { name: "Durée d'affichage après l'animation (s)", hint: "Temps pendant lequel le résultat reste à l'écran une fois tous les dés tombés. 0 : jusqu'au clic.", type: Number, default: 4, range: { min: 0, max: 20, step: 1 } });
   reg("autoExp", { name: "EXP automatique des combats et sceptres", hint: "Après chaque combat et chaque sceptre, les unités des joueurs gagnent l'EXP de la règle : 10 + écart sans kill, 20 + 2 × écart pour un kill, 15 + écart pour un sceptre (écart avec le niveau moyen des ennemis de la scène).", type: Boolean, default: true });
+  registerTerrainViewSettings();
   registerUnitPanelSettings();
   registerBattleHudSettings();
   game.settings.register(MODULE_ID, "installedVersion", { scope: "world", config: false, type: String, default: "" });
@@ -158,7 +161,14 @@ Hooks.once("init", () => {
     editable: [{ key: "KeyR", modifiers: ["Alt"] }],
     onDown: () => { toggleHoverRange(); return true; }
   });
+  game.keybindings.register(MODULE_ID, "terrainView", {
+    name: "Filtre de terrain (pour toi seulement)",
+    hint: "Colore les cases selon leur terrain. Les autres joueurs ne voient rien.",
+    editable: [{ key: "KeyF", modifiers: ["Alt"] }],
+    onDown: () => { toggleTerrainView(); return true; }
+  });
   registerRangeHooks();
+  registerTerrainViewHooks();
   registerRegionConfigHook();
   registerMovementCosts();
   registerStatusHooks();
@@ -171,7 +181,7 @@ Hooks.once("init", () => {
   registerVnHooks();
   game.modules.get(MODULE_ID).api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, unitPanel: toggleUnitPanel, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, reanchorAll, unitPanel: toggleUnitPanel, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions,
     // Installation
     install: installAll, templates: buildTemplates,
     // Fiche CSB

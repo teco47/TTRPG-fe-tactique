@@ -67,8 +67,8 @@ export const WEAPON_TYPES = {
   hache:    { label: "Hache",    magic: false, color: "vert",  icon: "icone-ha.png" },
   arc:      { label: "Arc",      magic: false, color: null,    icon: "icone-ar.png" },
   lumiere:  { label: "Lumière",  magic: true,  color: "rouge", icon: "icone-lu.png" },
-  anima:    { label: "Anima",    magic: true,  color: "bleu",  icon: "icone-an.png" },
-  tenebres: { label: "Ténèbres", magic: true,  color: "vert",  icon: "icone-te.png" },
+  anima:    { label: "Anima",    magic: true,  color: "vert",  icon: "icone-an.png" },
+  tenebres: { label: "Ténèbres", magic: true,  color: "bleu",  icon: "icone-te.png" },
   sceptre:  { label: "Sceptre",  magic: true,  color: null,    icon: "icone-sc.png" }
 };
 
@@ -360,6 +360,24 @@ export const TERRAINS = {
   montagne: { label: "Montagne",      esq: 25, def: 2 },
   eau:      { label: "Eau profonde",  esq: 0,  def: 0 },
   mur:      { label: "Mur",           esq: 0,  def: 0 }
+};
+
+/** Couleurs du filtre de terrain (affichage local, bouton calques des outils des jetons). */
+export const TERRAIN_COLORS = {
+  plaine:   0xb8d98a,
+  route:    0xd9b77a,
+  pont:     0x9c6b3c,
+  foret:    0x1f8a3a,
+  colline:  0xb3a33a,
+  fort:     0x8e5bd6,
+  trone:    0xffcf3d,
+  porte:    0xc0392b,
+  village:  0xf08a24,
+  riviere:  0x4aa8ff,
+  gue:      0x7fe0e0,
+  montagne: 0x6e4a2a,
+  eau:      0x1a3fb0,
+  mur:      0x2b2b2b
 };
 
 /** Mots-clés reconnus dans le nom d'une Région (sans accents, en minuscules). L'ordre compte. */

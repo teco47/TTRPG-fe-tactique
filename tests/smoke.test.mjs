@@ -82,6 +82,15 @@ assert.ok(atk.has("2,4") && atk.has("0,3"));
 assert.ok(!atk.has("2,5"));
 const bow = R.attackCells({ rows: 5, cols: 7, moves: new Map([["2,0", 0]]), range: [2, 2], start: { i: 2, j: 0 } });
 assert.ok(bow.has("2,2") && bow.has("1,1") && !bow.has("2,1"));
+// Zone ancrée : clé de phase et ancre valable seulement pour sa phase
+const scn = { flags: { "fe-tactique": { battle: { turn: 3, phase: "ennemis" } } } };
+assert.equal(R.phaseKey(scn), "3-ennemis");
+assert.equal(R.phaseKey({}), "1-joueurs");
+const fl = { "fe-tactique": { anchor: { key: "3-ennemis", x: 200, y: 300 } } };
+assert.deepEqual(R.validAnchor(fl, "3-ennemis"), { key: "3-ennemis", x: 200, y: 300 });
+assert.equal(R.validAnchor(fl, "4-joueurs"), null);
+assert.equal(R.validAnchor({ "fe-tactique": { anchor: null } }, "3-ennemis"), null);
+assert.equal(settings.get("rangeAnchor"), true);
 console.log("range OK");
 // Apostrophes : CSB réévalue le texte entre guillemets simples
 {
