@@ -269,6 +269,15 @@ export const KEYWORDS = [
   { nom: "Monstre", cle: "monstre", effet: "Créature monstrueuse" }
 ];
 
+// Types d'unité affichés en petit au-dessus du badge d'arme (ordre d'empilement, du bas vers le haut).
+// profils : profils de déplacement qui donnent ce type même sans le mot-clé.
+export const UNIT_TYPES = {
+  blinde:   { label: "Blindé",   icon: "icone-ty-blinde.png",   profils: ["lourd", "montelourd"] },
+  cavalier: { label: "Cavalier", icon: "icone-ty-cavalier.png", profils: ["monte", "montelourd"] },
+  volant:   { label: "Volant",   icon: "icone-ty-volant.png",   profils: ["volant"] },
+  dragon:   { label: "Dragon",   icon: "icone-ty-dragon.png",   profils: [] }
+};
+
 /* ------------------------------------------------------------------ */
 /*  Paliers de classe et promotions                                    */
 /* ------------------------------------------------------------------ */

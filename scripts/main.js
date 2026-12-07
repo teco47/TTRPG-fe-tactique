@@ -111,7 +111,7 @@ function itemLabelRaw(item, field) {
 function registerSettings() {
   const reg = (key, data) => game.settings.register(MODULE_ID, key, { scope: "world", config: true, ...data });
   reg("terrainCosts", { name: "Coûts de déplacement par profil", hint: "Remplace le coût natif des cases par la table du jeu (À pied, Lourd, Monté, Monté lourd, Volant) selon les Régions de terrain.", type: Boolean, default: true, onChange: refreshPlannedPaths });
-  reg("weaponBadge", { name: "Badge d'arme sur les jetons", hint: "Affiche l'icône de l'arme équipée en bas à droite du jeton.", type: Boolean, default: true, onChange: () => canvas?.tokens?.placeables.forEach(t => t.renderFlags?.set?.({ refreshState: true })) });
+  reg("weaponBadge", { name: "Badge d'arme sur les jetons", hint: "Affiche l'icône de l'arme équipée en bas à droite du jeton, et au-dessus le type d'unité (Blindé, Cavalier, Volant, Dragon).", type: Boolean, default: true, onChange: () => canvas?.tokens?.placeables.forEach(t => t.renderFlags?.set?.({ refreshState: true })) });
   reg("animations_on", { name: "Animations JB2A", hint: "Joue les animations avec Sequencer et JB2A pendant les combats.", type: Boolean, default: true });
   reg("animations", { name: "Animations personnalisées (JSON)", hint: 'Exemple : {"epee": ["jb2a.greatsword.melee.standard.white"]}. Clés : epee, lance, hache, arc, anima, lumiere, tenebres, critique, critique_charge, rate, soin, silence.', type: String, default: "" });
   reg("impactOffset", { name: "Décalage de l'impact (ms)", hint: "Avance (négatif) ou retarde (positif) le son, les chiffres et le tremblement par rapport à l'animation d'arme. Exemple : -200 si l'impact arrive trop tard.", type: Number, default: 0, range: { min: -1500, max: 1500, step: 50 } });

@@ -198,3 +198,16 @@ console.log("variantes d'armes OK");
   assert.equal(E.triangle(w("anima"), w("tenebres")), 1);   // vert bat bleu
   assert.equal(E.triangle(w("tenebres"), w("lumiere")), 1); // bleu bat rouge
 }
+
+// Types d'unité affichés au-dessus du badge d'arme (0.28.0)
+{
+  const { unitTypes } = await import(new URL("../scripts/engine.js", import.meta.url).href);
+  const assert = (await import("node:assert/strict")).default;
+  assert.deepEqual(unitTypes({ profil: "pied", keywords: [] }), []);
+  assert.deepEqual(unitTypes({ profil: "monte", keywords: ["cavalier"] }), ["cavalier"]);
+  assert.deepEqual(unitTypes({ profil: "volant", keywords: [] }), ["volant"]);
+  assert.deepEqual(unitTypes({ profil: "montelourd", keywords: [] }), ["blinde", "cavalier"]);
+  assert.deepEqual(unitTypes({ profil: "pied", keywords: ["Dragon", "monstre", "Blindé"] }), ["blinde", "dragon"]);
+  assert.deepEqual(unitTypes(null), []);
+  console.log("types d'unité OK");
+}
