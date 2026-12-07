@@ -1,4 +1,4 @@
-# FE Tactique 0.28.0 – guide d'installation et de test
+# FE Tactique 0.29.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme et le type d'unité sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.28.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.29.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -42,6 +42,10 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 
 Au-dessus du badge d'arme (en bas à droite du jeton), une icône plus petite montre le type de l'unité : **armure** (Blindé), **cheval** (Cavalier), **aile** (Volant) ou **dragon** (Dragon). Le type vient des mots-clés de la classe, des objets Mot-clé et des étiquettes de la fiche, ou du profil de déplacement (Lourd → Blindé, Monté → Cavalier, Monté lourd → les deux, Volant → Volant). Une unité qui a deux types montre les deux icônes empilées ; une unité sans type n'en montre aucune. Le réglage « Badge d'arme sur les jetons » masque aussi ces icônes.
 
+### Barre de PV au survol (0.29.0)
+
+La barre de PV d'une unité s'affiche quand **n'importe qui** (joueur ou MJ) passe la souris sur son jeton, ennemis compris ; le nom aussi. C'est le réglage des nouvelles unités (*FE – Nouvelle unité*, *FE – Générer un ennemi*, chapitre 1) et des jetons d'une fiche créée à la main. À la mise à jour en 0.29.0, les jetons prototypes des unités et les jetons déjà posés dans toutes les scènes passent une fois en « Survol (tous) » ; ceux réglés sur « Toujours (tous) » ne changent pas. Un jeton changé ensuite à la main (onglet Ressources du jeton) garde ton choix. Pour réappliquer à tout le monde : `game.modules.get("fe-tactique").api.barsHover()`.
+
 ### Macros
 Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet Compendiums) et glisse-la dans la barre de macros ou dans la barre latérale (ou clic droit > Importer ; « Importer tout » depuis le compendium pour toutes les reprendre). Autre solution : relancer `game.modules.get("fe-tactique").api.install()`, qui recrée les macros manquantes dans le dossier « FE Tactique ».
 
@@ -68,6 +72,7 @@ Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet 
 | FE – Couleurs des jetons | (MJ) Applique l'anneau coloré, l'échelle 1 et le Subject Scale Correction 0.85 aux jetons sélectionnés, ou à toutes les unités FE. Changer le type sur la fiche met aussi le jeton à jour. |
 | FE – Comportement | (MJ) Change l'ordre des ennemis sélectionnés (Fonce, Attend, Garde, Immobile, Fuit, Pille, ou aucun) ; l'étiquette en bas du jeton se met à jour. Jeton non lié : l'ordre est propre à ce jeton. En script : `api.setBehavior(canvas.tokens.controlled, "attend")`. |
 | FE – Filtre de terrain (on/off) | Colore les cases selon leur terrain, **pour toi seulement** (même effet que le bouton calques des outils des jetons ou **Alt+F**). |
+| FE – Zone de danger (on/off) | Colore en violet les cases que les ennemis peuvent attaquer ce tour, **pour toi seulement** (même effet que le bouton crâne des outils des jetons ou **Alt+D**). |
 | FE – Terrain des Régions | (MJ) Liste les Régions de la scène avec le terrain reconnu, et permet de le choisir dans une liste. |
 | FE – Nouveau chapitre | Remet les jetons Bouclier, Ailé et Esprit à zéro. |
 | FE – Préparer le chapitre 1 | Remplit la scène affichée : Régions de terrain et jetons. |
@@ -306,6 +311,8 @@ La boîte fait 880 × 150 (cadre de 10 px autour pour l'ombre) : si VNM l'étire
 
 **Filtre de terrain (propre à chaque joueur)** : le bouton **calques** dans la barre d'outils des jetons (aussi **Alt+F** ou la macro *FE – Filtre de terrain (on/off)*) colore chaque case selon son terrain, lu dans les Régions comme pour les coûts de déplacement. L'affichage est local : chaque joueur et le MJ l'allument ou l'éteignent pour lui seul, les autres ne voient rien. Opacité 50 % par défaut, réglable dans *Paramètres > FE Tactique > Filtre de terrain : opacité* (réglage personnel). Les plaines restent sans couleur (réglage « colorer les plaines » pour les teinter aussi). Une légende en bas de l'écran liste les couleurs des terrains présents sur la carte (réglage pour la masquer). Le filtre se redessine quand le MJ crée, modifie ou supprime une Région, et reste sous la zone bleue et rouge de l'unité sélectionnée.
 
+**Zone de danger ennemie (propre à chaque joueur, 0.29.0)** : le bouton **crâne** dans la barre d'outils des jetons (aussi **Alt+D** ou la macro *FE – Zone de danger (on/off)*) colore en violet toutes les cases que les ennemis peuvent attaquer ce tour, comme dans Fire Emblem. Pour chaque jeton **Hostile** visible : ses cases atteignables (Mouvement, coûts du terrain selon son profil, murs, tes unités qui bloquent le passage) puis la portée de **toutes** les armes et tous les tomes qu'il peut manier (pas les sceptres, ni une arme cassée, ni un tome sous Silence). Un ennemi au comportement *Immobile* ne compte que depuis sa case ; un ennemi à 0 PV, caché par le MJ ou hors de ta vision ne compte pas. La zone se redessine quand un jeton bouge, apparaît ou disparaît, quand une fiche ou une arme change, et quand le MJ modifie les Régions ou les murs. Affichage local : chacun l'allume pour lui seul. Opacité 30 % par défaut (*Paramètres > FE Tactique > Zone de danger : opacité*). Elle se place au-dessus du filtre de terrain et sous la zone bleue et rouge de l'unité sélectionnée.
+
 | Terrain | Couleur |
 |---|---|
 | Forêt | vert foncé |
@@ -367,6 +374,8 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 21. **Menu d'action** : sélectionne le Mercenaire à côté d'un Bandit et appuie sur Alt+A : Attaque, Objet, Statut, Attendre. Flèche bas, Échap : le menu se ferme. Alt+A, clic sur Attaque, clic sur le Bandit : la prévision s'ouvre. Place un allié à côté : Échanger apparaît ; donne-lui une Vulnéraire. Alt+A puis Attendre : l'unité est grisée. A seule déplace toujours la vue.
 
 22. **Journal des règles** : en joueur, onglet Journaux > FE Tactique > FE – Règles du jeu : 17 pages, les tableaux s'affichent. La macro *FE – Règles du jeu* ouvre le même journal.
+
+23. **Zone de danger** : en joueur, appuie sur Alt+D : les cases autour des Bandits se colorent en violet (Mouvement + portée de la hache, forêt plus chère). Le MJ ne voit rien. Déplace un Bandit (MJ) : la zone suit. Mets Bram en *Immobile* : sa zone se réduit aux cases voisines. Survole un Bandit : sa barre de PV apparaît, aussi pour le joueur. Alt+D l'éteint.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 

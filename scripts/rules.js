@@ -325,6 +325,7 @@ ${ul([
     "On traverse les cases de ses alliés, pas celles des ennemis (sauf le trait Insaisissable). On ne s'arrête pas sur une case occupée.",
     "Le trait <b>Forestier</b> réduit de 1 le coût de la forêt.",
     "En sélectionnant ton unité, Foundry affiche en <b>bleu</b> les cases atteignables et en <b>rouge</b> la portée de l'arme équipée (vert pour un sceptre). La zone part de la case où l'unité a commencé la phase : tu peux revenir en arrière.",
+    "<b>Zone de danger</b> (bouton crâne des outils des jetons ou <b>Alt+D</b>) : colore en violet toutes les cases que les ennemis visibles peuvent attaquer ce tour, avec leur Mouvement, leur terrain et toutes leurs armes. Pour toi seulement.",
     "Foundry affiche le coût mais ne t'empêche pas de dépasser ton Mouvement : arrête-toi à temps !"
   ])}`;
 }
@@ -524,6 +525,7 @@ ${table(["Touche", "Effet"], [
     ["<b>T</b>", "Cibler l'unité survolée (pour attaquer, ou consulter la fiche d'un ennemi)."],
     ["<b>Alt+R</b>", "Afficher ou effacer la zone de déplacement et de portée de l'unité survolée (ennemis compris)."],
     ["<b>Alt+F</b>", "Filtre de terrain : colore les cases selon leur terrain, pour toi seulement."],
+    ["<b>Alt+D</b>", "Zone de danger : colore en violet les cases que les ennemis peuvent attaquer ce tour, pour toi seulement."],
     ["<b>Alt+T</b>", "Terrain et coût de la case survolée."],
     ["<b>Alt+U</b>", "Afficher ou masquer le panneau de l'unité sélectionnée."],
     ["<b>Alt+B</b>", "Cadre de bataille dans une fenêtre flottante (liste des unités, objectif, tour)."]

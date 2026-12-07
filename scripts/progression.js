@@ -269,6 +269,15 @@ export function registerDefaultHooks() {
     await actor.update({ "system.props.pm": Number(actor.system.props?.pm ?? 0) + price });
     ui.notifications.info(`${actor.name} : ${item.name} retiré, +${price} PM remboursés.`);
   });
+  // Jeton d'une unité posé sans réglage de barre (fiche créée à la main) : barre de PV au survol pour tous.
+  Hooks.on("preCreateToken", (doc, data, options, userId) => {
+    if (userId !== game.user.id || doc.actor?.system?.template !== TEMPLATE_IDS.unite) return;
+    const M = CONST.TOKEN_DISPLAY_MODES;
+    if (doc.displayBars !== M.NONE) return;
+    const upd = { displayBars: M.HOVER };
+    if (!doc.bar1?.attribute) upd["bar1.attribute"] = "attributeBar.pv";
+    doc.updateSource(upd);
+  });
   Hooks.on("createActor", async (actor, options, userId) => {
     if (userId !== game.user.id || actor.type !== "character") return;
     if (!actor.getFlag(MODULE_ID, "statModel")) await actor.setFlag(MODULE_ID, "statModel", 2);

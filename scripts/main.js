@@ -9,12 +9,13 @@ import { readUnit, sheetSummary, itemCategory, readWeapon } from "./engine.js";
 import { regionTerrain, registerMovementCosts, refreshPlannedPaths, terrainUnderToken, terrainAtPoint, regionsMacro, reportTerrainAtCursor, makeTerrainListApp, registerRegionConfigHook } from "./terrain.js";
 import { registerRangeHooks, toggleHoverRange, showRange, clearRange, toggleAnchor, reanchorAll, onAnchorSettingChange } from "./range.js";
 import { registerTerrainViewSettings, registerTerrainViewHooks, toggleTerrainView, drawTerrainView, clearTerrainView } from "./terrain-view.js";
+import { registerDangerSettings, registerDangerHooks, toggleDangerZone, drawDangerZone, clearDangerZone } from "./danger.js";
 import { registerSocket } from "./socket.js";
 import { registerStatusEffects, registerStatusHooks, syncCounters } from "./status.js";
 import { registerBadgeHooks } from "./badge.js";
 import { attackMacro, staffMacro, useObject, toggleEquip } from "./combat.js";
 import { levelUp, buyDie, endPhase, newUnitDialog, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
-import { installAll, installRules, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro } from "./setup.js";
+import { installAll, installRules, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro, migrateBarsHover } from "./setup.js";
 import { buildTemplates } from "./csb-templates.js";
 import { classMacro, classTraitsHTML, registerClassHooks, applyClassChange } from "./classes.js";
 import { setupChapter1 } from "./chapter1.js";
@@ -138,8 +139,10 @@ function registerSettings() {
   reg("levelAnimHold", { name: "Durée d'affichage après l'animation (s)", hint: "Temps pendant lequel le résultat reste à l'écran une fois tous les dés tombés. 0 : jusqu'au clic.", type: Number, default: 4, range: { min: 0, max: 20, step: 1 } });
   reg("autoExp", { name: "EXP automatique des combats et sceptres", hint: "Après chaque combat et chaque sceptre, les unités des joueurs gagnent l'EXP de la règle : 10 + écart sans kill, 20 + 2 × écart pour un kill, 15 + écart pour un sceptre (écart avec le niveau moyen des ennemis de la scène).", type: Boolean, default: true });
   registerTerrainViewSettings();
+  registerDangerSettings();
   registerUnitPanelSettings();
   registerBattleHudSettings();
+  game.settings.register(MODULE_ID, "barsHover", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(MODULE_ID, "installedVersion", { scope: "world", config: false, type: String, default: "" });
 }
 
@@ -168,9 +171,16 @@ Hooks.once("init", () => {
     editable: [{ key: "KeyF", modifiers: ["Alt"] }],
     onDown: () => { toggleTerrainView(); return true; }
   });
+  game.keybindings.register(MODULE_ID, "dangerZone", {
+    name: "Zone de danger ennemie (pour toi seulement)",
+    hint: "Colore toutes les cases que les ennemis visibles peuvent attaquer ce tour. Les autres joueurs ne voient rien.",
+    editable: [{ key: "KeyD", modifiers: ["Alt"] }],
+    onDown: () => { toggleDangerZone(); return true; }
+  });
   registerActionMenu();
   registerRangeHooks();
   registerTerrainViewHooks();
+  registerDangerHooks();
   registerRegionConfigHook();
   registerMovementCosts();
   registerStatusHooks();
@@ -183,9 +193,9 @@ Hooks.once("init", () => {
   registerVnHooks();
   game.modules.get(MODULE_ID).api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, reanchorAll, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
-    install: installAll, installRules, rules: openRules, templates: buildTemplates,
+    install: installAll, installRules, barsHover: () => migrateBarsHover({ force: true }), rules: openRules, templates: buildTemplates,
     // Fiche CSB
     sheet, itemLabel, toggleEquip, useObject, classTraits: (item) => csbSafe(classTraitsHTML(item)),
     // Outils
