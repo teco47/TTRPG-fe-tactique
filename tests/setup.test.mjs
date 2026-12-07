@@ -52,7 +52,7 @@ for (const [nom, c] of Object.entries(C.CLASSES)) {
   const magique = m.for === -2 && m.mag > 0;
   assert.equal(magique ? m.for : m.mag, -2, nom);
   const utile = m.pv / 2 + (magique ? m.mag : m.for) + m.def + m.res + m.tech + m.vit;
-  assert.equal(utile, c.profil === "pied" ? 7 : 5, nom);
+  assert.equal(utile, C.profileFromKeywords(c.motsCles ?? []) === "pied" ? 7 : 5, nom);
 }
 // Migration des objets Classe restés en 0.7.1
 assert.deepEqual(S.classBalanceUpdate("Mercenaire", { pv: 2, for: 2, mag: 0, def: 0, res: -2, tech: 1, vit: 1 }),
@@ -80,6 +80,7 @@ for (const k of ["des_pv", "des_for", "des_def"]) assert.equal(plan.updates[k] ?
 // Promotion : classe avancée fictive (palier 2, bonus +2 For +1 Déf, 1 dé For)
 const adv = { system: { props: { cl_palier: "2", cl_mvt: 6, cl_profil: "monte", cl_mod_for: 2, cl_mod_def: 1, cl_de1: "for", cl_de2: "aucun" } }, name: "Avancée test", id: "adv" };
 const advC = E.readClass(adv);
+assert.equal(advC.profil, "monte"); assert.deepEqual(advC.motsCles, ["cavalier"]); // ancien champ Déplacement lu comme mot-clé
 const lvl = { ...bruteProps, niveau: 9 };
 const bruteItem = { ...brute, id: "b1" };
 slots = K.classSlots([bruteItem], lvl);
@@ -192,3 +193,15 @@ console.log("rangs OK");
   assert.equal(created.prototypeToken.ring.colors.ring, "#73ff00"); assert.equal(created.prototypeToken.disposition, 1);
 }
 console.log("jetons OK");
+
+// 0.32.0 : migration du champ Déplacement
+{
+  assert.deepEqual(S.classProfileMigration({ cl_profil: "monte", cl_mots: "" }), { cl_mots: "cavalier", cl_profil: "" });
+  assert.deepEqual(S.classProfileMigration({ cl_profil: "montelourd", cl_mots: "Cavalier" }), { cl_mots: "Cavalier, blinde", cl_profil: "" });
+  assert.deepEqual(S.classProfileMigration({ cl_profil: "pied", cl_mots: "dragon" }), { cl_mots: "dragon", cl_profil: "" });
+  assert.equal(S.classProfileMigration({ cl_mots: "volant" }), null);
+  assert.deepEqual(S.unitProfileMigration({ profil: "monte", tags: "" }, ["cavalier"]), { profil: "", tags: "" }); // déjà donné par la classe
+  assert.deepEqual(S.unitProfileMigration({ profil: "lourd", tags: "Dragon" }, ["infanterie", "dragon"]), { profil: "", tags: "Dragon, blinde" });
+  assert.equal(S.unitProfileMigration({ tags: "x" }, []), null);
+  console.log("migration du déplacement OK");
+}

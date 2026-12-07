@@ -1,4 +1,4 @@
-# FE Tactique 0.31.0 – guide d'installation et de test
+# FE Tactique 0.32.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme et le type d'unité sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.31.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.32.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -40,7 +40,25 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 
 ### Type d'unité sur les jetons (0.28.0)
 
-Au-dessus du badge d'arme (en bas à droite du jeton), une icône plus petite montre le type de l'unité : **armure** (Blindé), **cheval** (Cavalier), **aile** (Volant) ou **dragon** (Dragon). Le type vient des mots-clés de la classe, des objets Mot-clé et des étiquettes de la fiche, ou du profil de déplacement (Lourd → Blindé, Monté → Cavalier, Monté lourd → les deux, Volant → Volant). Une unité qui a deux types montre les deux icônes empilées ; une unité sans type n'en montre aucune. Le réglage « Badge d'arme sur les jetons » masque aussi ces icônes.
+Au-dessus du badge d'arme (en bas à droite du jeton), une icône plus petite montre le type de l'unité : **armure** (Blindé), **cheval** (Cavalier), **aile** (Volant) ou **dragon** (Dragon). Le type vient des mots-clés de l'unité (classe actuelle, objets Mot-clé, mots-clés libres de la fiche). Une unité qui a deux types montre les deux icônes empilées ; une unité Infanterie sans autre type n'en montre aucune. Le réglage « Badge d'arme sur les jetons » masque aussi ces icônes.
+
+### Déplacement déduit des mots-clés (0.32.0)
+
+Il n'y a plus de champ « Déplacement » sur la fiche ni dans les objets Classe : le profil de déplacement se déduit des **mots-clés** de l'unité.
+
+| Mots-clés | Profil de déplacement |
+|---|---|
+| Volant (prioritaire) | Volant |
+| Cavalier et Blindé | Monté lourd |
+| Cavalier | Monté |
+| Blindé | Lourd |
+| aucun des trois | À pied, et l'unité reçoit d'office le mot-clé **Infanterie** |
+
+- Les mots-clés viennent de la classe actuelle (Écuyer : Cavalier ; Coursier : Volant ; les autres classes de base : Infanterie), des objets Mot-clé glissés sur la fiche et du champ « Autres mots-clés ». Pour monter un Soldat sur un cheval, ajoute-lui le mot-clé Cavalier.
+- L'icône du jeton, le coût des cases (zone bleue, zone de danger, règle de Foundry) et les armes « efficaces contre » lisent les mêmes mots-clés : une unité affichée Cavalier subit toujours l'Épée longue. Tir au pigeon vise le mot-clé Volant.
+- L'onglet Profil de la fiche affiche le déplacement obtenu à côté des mots-clés ; la liste des objets Classe aussi.
+- Nouveau mot-clé **Infanterie** dans *FE – Catalogue > Mots-clés* : prévu pour de futurs traits ou armes qui viseront les unités à pied.
+- **Mise à jour** : le Déplacement d'un objet Classe passe dans ses mots-clés (Monté → cavalier, Lourd → blinde, Monté lourd → les deux, Volant → volant). Sur une fiche, un déplacement choisi à la main que les mots-clés ne donnaient pas passe dans « Autres mots-clés ». Seul cas non repris : une unité d'une classe montée ou volante remise « À pied » à la main garde le déplacement de sa classe.
 
 ### Barre de PV au survol (0.29.0)
 
@@ -125,13 +143,13 @@ En haut de l'onglet Stats (et en résumé sous la barre de PV) : **points de sta
 | Promotion | Niveau 10 (Avancée, Magister) ou 20 (Élite, Magister supérieur) ; classe listée dans « Promotions possibles » si ce champ est rempli | Ajoute le bonus de promotion et les dés de la nouvelle classe ; l'ancienne reste dans son emplacement. |
 | Magister d'équivalence | Soutien A avec un allié de cette classe (vérifié par le MJ) | Perd les modificateurs et dés de la classe actuelle (et des classes précédentes si la nouvelle est d'un palier inférieur), ajoute ceux de la nouvelle. |
 
-  Le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits sont conservés. Le Mouvement, le déplacement, le palier (malus de blessure) et les armes maniables suivent la nouvelle classe, et le trait par défaut est ajouté. Le MJ peut ignorer les conditions ou ne pas consommer l'objet. Glisser une classe sur la fiche fait la même chose, sans vérifier les conditions ni consommer d'objet.
+  Le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits sont conservés. Le Mouvement, les mots-clés de classe (donc le déplacement), le palier (malus de blessure) et les armes maniables suivent la nouvelle classe, et le trait par défaut est ajouté. Le MJ peut ignorer les conditions ou ne pas consommer l'objet. Glisser une classe sur la fiche fait la même chose, sans vérifier les conditions ni consommer d'objet.
 - Le compendium du monde **FE – Catalogue** (onglet Compendiums) contient tout le catalogue par dossiers : **Armes** (avec un sous-dossier par catégorie : Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres), Objets, Traits, Classes, Mots-clés. Il est mis à jour à chaque version du module ; les objets que tu y ajoutes ne sont pas touchés.
 - Le compendium **FE – Armes** ne contient que les armes, tomes et sceptres, un dossier par catégorie (Épées, Lances, Haches, Arcs, Tomes de Lumière, Tomes de Ténèbres, Tomes d'Anima, Sceptres). Il est verrouillé pour éviter les suppressions par erreur et remis à jour à chaque version (clic droit > Basculer le verrouillage pour le modifier). **FE – Macros** est verrouillé de la même façon.
 - Dans un objet Classe, chaque trait déblocable est un **lien vers le compendium** : clique pour l'ouvrir, **glisse-le sur la fiche d'une unité pour le débloquer** (son prix en PM est déduit ; un trait déjà débloqué est refusé).
 - L'objet Classe contient ses **modificateurs** (classe de base) ou son **bonus de promotion** (classe avancée ou élite), ses 2 dés, ses armes, son Mouvement, son déplacement, son trait par défaut, ses mots-clés, ses promotions possibles et la liste de ses **traits déblocables avec leur prix en PM** (✓ pour ceux que l'unité possède).
 - Les classes avancées et d'élite ne sont pas encore définies : crée un objet Classe (palier Avancée ou Élite) et des objets Trait dont le champ « Classe(s) » contient son nom.
-- Les mots-clés (Volant, Cavalier, Blindé, Dragon, Monstre) sont dans *FE – Catalogue > Mots-clés*. Une unité a les mots-clés de sa classe (Coursier → Volant, Écuyer → Cavalier), ceux des objets Mot-clé glissés sur elle et ceux du champ libre. Le champ « Efficace contre » d'une arme se compare à ces clés.
+- Les mots-clés (Infanterie, Volant, Cavalier, Blindé, Dragon, Monstre) sont dans *FE – Catalogue > Mots-clés*. Une unité a les mots-clés de sa classe (Coursier → Volant, Écuyer → Cavalier), ceux des objets Mot-clé glissés sur elle et ceux du champ libre. Le champ « Efficace contre » d'une arme se compare à ces clés, et Cavalier, Blindé et Volant donnent le déplacement (Infanterie par défaut, voir 0.32.0).
 - À la mise à jour, le module recharge toutes les fiches FE depuis les nouveaux modèles et remplit les valeurs vides (Niveau, Blessures, jetons, bonus).
 
 Glisse un objet du catalogue sur la fiche pour le donner à l'unité.
@@ -310,11 +328,11 @@ La boîte fait 880 × 150 (cadre de 10 px autour pour l'ombre) : si VNM l'étire
 
 **Choisir le terrain d'une Région** : ouvre la configuration de la Région ; sous son nom, la liste **Terrain FE** propose tous les terrains (Automatique = d'après le nom). La liste des noms reconnus, bonus et coûts est aussi dans *Paramètres > FE Tactique > Voir la liste des terrains*.
 
-**Zone à la Fire Emblem** : sélectionne une unité : cases atteignables en bleu (Mouvement, coûts du profil, murs, ennemis bloquants), portée de l'arme équipée en rouge (vert pour un sceptre). La zone se recalcule à la fin de chaque déplacement de l'unité sélectionnée. **Alt+R** sur une unité survolée (ennemie comprise) affiche ou efface sa zone. Réglage « Zone de déplacement et de portée » pour la désactiver.
+**Zone à la Fire Emblem** : sélectionne une unité : cases atteignables en bleu (Mouvement, coûts du profil déduit des mots-clés, murs, ennemis bloquants), portée de l'arme équipée en rouge (vert pour un sceptre). La zone se recalcule à la fin de chaque déplacement de l'unité sélectionnée. **Alt+R** sur une unité survolée (ennemie comprise) affiche ou efface sa zone. Réglage « Zone de déplacement et de portée » pour la désactiver.
 
 **Zone ancrée au début de la phase** (activée par défaut) : la zone part de la case où l'unité se trouvait au début de la phase, même après qu'elle a bougé ; on garde sa portée de base sous les yeux et on peut revenir en arrière. Le point de départ est noté au premier déplacement de l'unité dans la phase, et oublié à chaque *FE – Fin de phase* (nouvelle phase = nouveau point de départ) et au retour au tour 1 du cadre de bataille. Pour l'activer ou la désactiver en pleine partie (MJ) : bouton **ancre** dans la barre d'outils des jetons, macro *FE – Zone ancrée (on/off)*, ou réglage « Zone ancrée au début de la phase ». Le changement s'applique tout de suite chez tous les joueurs. Sans la macro *FE – Fin de phase*, la phase ne change pas et la zone reste ancrée : utilise *FE – Réancrer les zones* si besoin.
 
-**Réinitialiser le mouvement (0.31.0)** :
+**Réinitialiser le mouvement (0.32.0)** :
 - **Une unité** : clic droit sur le jeton (MJ), bouton **⟳** dans la colonne de droite du HUD : sa zone repart de sa position actuelle pour la phase en cours. Si plusieurs jetons sont sélectionnés, tous sont réinitialisés. Même chose avec la macro *FE – Réinitialiser le mouvement (sélection)*. Toute la scène : *FE – Réancrer les zones*.
 - **Renforts hors du plateau** : un jeton qui attend dans la marge grise de la scène (hors de la carte) n'a pas de point de départ. Quand on le pose sur la carte, son point de départ est la case où il arrive, plus la position d'attente.
 - **Retour à un tour précédent** : chaque changement de tour ou de phase (*FE – Fin de phase*, *FE – Nouveau chapitre*, ou le MJ qui modifie le tour ou la phase dans le titre du cadre de bataille) ouvre une nouvelle phase. Revenir au tour 2 ne reprend donc plus les positions notées la première fois au tour 2 : les zones partent des positions actuelles.
@@ -344,7 +362,7 @@ La boîte fait 880 × 150 (cadre de 10 px autour pour l'ombre) : si VNM l'étire
 
 **Aedif's Tactical Grid** : la grille tactique est désactivée par défaut sur tous les calques. Active-la dans *Paramètres > Tactical Grid > World Settings > Enable Grid* (calque Tokens), ou appuie sur **G** avec le calque des jetons actif.
 
-Une Région donne son terrain par son **nom** : `Forêt`, `Colline`, `Fort`, `Trône`, `Porte`, `Village`/`Maison`/`Église`, `Rivière`, `Gué`, `Montagne`, `Eau profonde`, `Mur`/`Bâtiment`, `Pont`, `Route`. Les cases sans Région sont des plaines. Le coût de chaque case suit la table À pied / Lourd / Monté / Monté lourd / Volant du document de conception, à partir du **profil** de la fiche ; l'infranchissable est bloqué. Paramètre du module pour désactiver.
+Une Région donne son terrain par son **nom** : `Forêt`, `Colline`, `Fort`, `Trône`, `Porte`, `Village`/`Maison`/`Église`, `Rivière`, `Gué`, `Montagne`, `Eau profonde`, `Mur`/`Bâtiment`, `Pont`, `Route`. Les cases sans Région sont des plaines. Le coût de chaque case suit la table À pied / Lourd / Monté / Monté lourd / Volant du document de conception, à partir du **profil** déduit des mots-clés de l'unité ; l'infranchissable est bloqué. Paramètre du module pour désactiver.
 
 ## 6. Scène du chapitre 1
 

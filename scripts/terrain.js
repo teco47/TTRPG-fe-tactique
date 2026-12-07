@@ -7,6 +7,7 @@
  * Les cases sans Région sont des plaines.
  */
 import { MODULE_ID, TERRAINS, TERRAIN_KEYWORDS, MOVE_COSTS, PROFILES } from "./config.js";
+import { readUnit } from "./engine.js";
 
 const normalize = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -65,10 +66,10 @@ export function reportTerrainAtCursor() {
   const token = canvas.tokens.controlled[0];
   const props = token?.actor?.system?.props;
   if (props) {
-    const profil = props.profil || "pied";
+    const profil = readUnit(token.actor).profil;
     const forestier = token.actor.items.some(i => i.name?.trim().toLowerCase() === "forestier" && (i.system?.props?.equipe === true || i.system?.props?.equipe === "true"));
     const c = moveCost(terrain, profil, { forestier });
-    msg += ` ${token.name} (${profil}) : ${c === null ? "infranchissable" : `coût ${c}`}.`;
+    msg += ` ${token.name} (${PROFILES[profil] ?? profil}) : ${c === null ? "infranchissable" : `coût ${c}`}.`;
     if (!game.settings.get(MODULE_ID, "terrainCosts")) msg += " (Coûts par profil désactivés dans les réglages.)";
   }
   ui.notifications.info(msg, { permanent: false });
@@ -126,7 +127,7 @@ export function registerMovementCosts() {
       const actor = token?.actor;
       const props = actor?.system?.props;
       if (!props) return fallback;
-      const profil = props.profil || "pied";
+      const profil = readUnit(actor).profil;
       const forestier = actor.items?.some(i => i.name?.trim().toLowerCase() === "forestier" && (i.system?.props?.equipe === true || i.system?.props?.equipe === "true"));
       return (cost, from, to, distance, segment) => {
         try {

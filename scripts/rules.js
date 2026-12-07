@@ -6,7 +6,7 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, HACHE_NOIRE_CHANCE,
-  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, TERRAINS, PROFILES, MOVE_COSTS,
+  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_BASE_POINTS, SUPPORT_POINT_COST, SUPPORT_RANGE,
   masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX
 } from "./config.js";
@@ -151,7 +151,7 @@ function pageClasses() {
   const rows = Object.entries(CLASSES).map(([nom, c]) => [
     `<b>${esc(nom)}</b>`,
     signed(c.pv - 10), signed(c.for - 5), signed(c.mag - 5), signed(c.def - 5), signed(c.res - 5), signed(c.tech - 5), signed(c.vit - 5),
-    c.mvt, PROFILE_OF[c.profil] ?? c.profil,
+    c.mvt, PROFILE_OF[profileFromKeywords(c.motsCles ?? [])],
     c.des.map(s => STAT_SHORT[s]).join(" + "),
     esc(weapons(c)),
     esc(c.traitDefaut ?? "—")
@@ -159,11 +159,18 @@ function pageClasses() {
   const keywords = Object.entries(CLASSES).filter(([, c]) => c.motsCles?.length)
     .map(([nom, c]) => `${esc(nom)} : ${c.motsCles.map(k => KEYWORDS.find(x => x.cle === k)?.nom ?? k).join(", ")}`);
   return `
-<p>La classe donne des <b>modificateurs de stats</b>, <b>2 dés de stat</b>, les <b>types d'arme</b> maniables (au rang D), le <b>Mouvement</b>, le <b>profil de déplacement</b>, parfois un <b>trait par défaut</b> et des mots-clés.</p>
+<p>La classe donne des <b>modificateurs de stats</b>, <b>2 dés de stat</b>, les <b>types d'arme</b> maniables (au rang D), le <b>Mouvement</b>, parfois un <b>trait par défaut</b> et des <b>mots-clés</b> (qui fixent son déplacement).</p>
 <h2>Les 12 classes de base</h2>
 ${table(["Classe", "PV", "For", "Mag", "Déf", "Rés", "Tech", "Vit", "Mvt", "Profil", "Dés de classe", "Armes", "Trait par défaut"], rows)}
 <p>Les modificateurs s'ajoutent à la base de 10 PV et de 5 dans les autres stats. Toutes les classes ont le même budget : la stat d'attaque qui ne leur sert pas est à −2, et les six autres valent +7 au total à pied, +5 pour les classes montées ou volantes (la monture vaut environ 2 points).</p>
-<p>Mots-clés de classe : ${keywords.join(" ; ")}. Les armes « efficaces contre » une cible lisent ces mots-clés (voir <i>Le combat</i>).</p>
+<p>Mots-clés de classe : ${keywords.join(" ; ")} ; les autres classes sont Infanterie (mot-clé par défaut).</p>
+<h2>Mots-clés</h2>
+<p>Les mots-clés décrivent la nature d'une unité. Ils viennent de sa <b>classe actuelle</b>, des objets Mot-clé glissés sur sa fiche et des mots-clés libres de l'onglet Profil. Ils servent à deux choses :</p>
+${ul([
+    "<b>Le déplacement</b> : Volant → profil Volant ; Cavalier et Blindé → Monté lourd ; Cavalier → Monté ; Blindé → Lourd ; sinon À pied. Une unité sans Cavalier, Blindé ni Volant a d'office le mot-clé <b>Infanterie</b>.",
+    "<b>L'efficacité</b> : une arme « efficace contre » un mot-clé triple sa Puissance contre une unité qui le porte (voir <i>Le combat</i>)."
+  ])}
+${table(["Mot-clé", "Effet"], KEYWORDS.map(k => [`<b>${esc(k.nom)}</b>`, esc(k.effet)]))}
 <h2>Paliers et promotions</h2>
 <p>Une unité a jusqu'à trois emplacements de classe : <b>Base</b>, <b>Avancée</b> et <b>Élite</b>.</p>
 ${table(["Changement", "Condition", "Effet"], [
@@ -172,7 +179,7 @@ ${table(["Changement", "Condition", "Effet"], [
     ["Promotion vers une classe d'élite", `Niveau ${PROMOTION[3].niveau} ou plus, et un objet <b>${PROMOTION[3].objet}</b>`, "Même chose, depuis une classe avancée."],
     ["Magister d'équivalence", "Un soutien de rang <b>A</b> ou plus avec un allié de la classe visée (vérifié par le MJ), et un objet <b>Magister d'équivalence</b>", "Passe dans la classe de ce partenaire : perd les modificateurs et les dés de la classe actuelle, gagne ceux de la nouvelle."]
   ])}
-<p>Lors d'un changement de classe, on <b>garde</b> le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits. Le Mouvement, le profil de déplacement, le malus de blessure et les armes maniables suivent la nouvelle classe. Une classe peut indiquer les classes vers lesquelles elle mène (« Promotions possibles »).</p>
+<p>Lors d'un changement de classe, on <b>garde</b> le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits. Le Mouvement, les mots-clés de classe (donc le déplacement), le malus de blessure et les armes maniables suivent la nouvelle classe. Une classe peut indiquer les classes vers lesquelles elle mène (« Promotions possibles »).</p>
 ${note("Les classes avancées et d'élite sont en cours d'écriture : le MJ les ajoute au fil de la campagne.")}`;
 }
 
@@ -318,7 +325,7 @@ function pageTerrain() {
 ${table(["Terrain", "Esquive", "Déf et Rés", "Soin en début de phase"], bonus)}
 <p>Une unité qui commence la phase de son camp sur un fort, un trône ou une porte récupère 10 % de ses PV max.</p>
 <h2>Déplacement</h2>
-<p>À chaque phase, une unité dépense jusqu'à son <b>Mouvement</b> en points de déplacement. Chaque case coûte selon son terrain et le <b>profil</b> de l'unité (onglet Profil de la fiche, donné par la classe). ✕ = infranchissable.</p>
+<p>À chaque phase, une unité dépense jusqu'à son <b>Mouvement</b> en points de déplacement. Chaque case coûte selon son terrain et le <b>profil</b> de l'unité, déduit de ses mots-clés (voir <i>Classes et promotions</i>). ✕ = infranchissable.</p>
 ${table(["Terrain", ...profs.map(p => PROFILES[p])], costs)}
 ${ul([
     "Les déplacements se font case par case, <b>sans diagonale</b>.",

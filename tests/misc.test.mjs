@@ -7,7 +7,7 @@ assert.equal(r.gains.pv, 2); assert.equal(r.gains.for, 1); assert.equal(r.sixes,
 r = P.computeLevelUp(4, { pv: [1], for: [1], mag: [1], def: [1], res: [1], tech: [1], vit: [1] });
 assert.equal(r.newLevel, 5); assert.equal(r.pm, 2 + 5);
 const props = P.unitPropsFromClass("Écuyer", { role: "principal" });
-assert.equal(props.des_for, 2); assert.equal(props.des_vit, 2); assert.equal(props.base_mvt, 6); assert.equal(props.profil, "monte");
+assert.equal(props.des_for, 2); assert.equal(props.des_vit, 2); assert.equal(props.base_mvt, 6); assert.equal(props.profil, undefined); // 0.32.0 : déplacement déduit des mots-clés
 const T = await import(M + "csb-templates.js");
 const pack = T.buildTemplates();
 const keys = [];

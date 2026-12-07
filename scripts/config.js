@@ -243,18 +243,18 @@ export const OBJECTS = [
 // Budget : la stat d'attaque inutile (Mag des classes physiques, For des mages et du Moine) est à −2 et ne compte pas ;
 // les 6 autres (PV/2, attaque, Déf, Rés, Tech, Vit) totalisent +7 à pied et +5 monté ou volant (monture ≈ 2 points).
 export const CLASSES = {
-  "Soldat":     { pv: 16, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance bronze", mvt: 5, profil: "pied", traitDefaut: "Bouclier" },
-  "Écuyer":     { pv: 16, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, profil: "monte", motsCles: ["cavalier"] },
-  "Coursier":   { pv: 16, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 6, profil: "volant", traitDefaut: "Ailé", motsCles: ["volant"] },
-  "Chasseur":   { pv: 14, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 5, profil: "pied" },
-  "Voleur":     { pv: 14, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5, profil: "pied" },
-  "Brute":      { pv: 20, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5, profil: "pied" },
-  "Mercenaire": { pv: 14, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def"], armes: ["epee"], depart: "Épée bronze", mvt: 5, profil: "pied" },
-  "Scribe":     { pv: 14, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res"], armes: ["lumiere"], depart: "Éclair", mvt: 5, profil: "pied" },
-  "Sauvage":    { pv: 18, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 5, profil: "pied" },
-  "Moine":      { pv: 14, for: 3, mag: 8, def: 3, res: 8, tech: 5, vit: 6, des: ["res", "pv"], armes: ["sceptre"], depart: "Soin", mvt: 5, profil: "pied" },
-  "Apprentie":  { pv: 14, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Feu", mvt: 5, profil: "pied" },
-  "Shaman":     { pv: 14, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Ombre", mvt: 5, profil: "pied", traitDefaut: "Esprit" }
+  "Soldat":     { pv: 16, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance bronze", mvt: 5, traitDefaut: "Bouclier" },
+  "Écuyer":     { pv: 16, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, motsCles: ["cavalier"] },
+  "Coursier":   { pv: 16, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 6, traitDefaut: "Ailé", motsCles: ["volant"] },
+  "Chasseur":   { pv: 14, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 5 },
+  "Voleur":     { pv: 14, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
+  "Brute":      { pv: 20, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
+  "Mercenaire": { pv: 14, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
+  "Scribe":     { pv: 14, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res"], armes: ["lumiere"], depart: "Éclair", mvt: 5 },
+  "Sauvage":    { pv: 18, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
+  "Moine":      { pv: 14, for: 3, mag: 8, def: 3, res: 8, tech: 5, vit: 6, des: ["res", "pv"], armes: ["sceptre"], depart: "Soin", mvt: 5 },
+  "Apprentie":  { pv: 14, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Feu", mvt: 5 },
+  "Shaman":     { pv: 14, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Ombre", mvt: 5, traitDefaut: "Esprit" }
 };
 
 /* ------------------------------------------------------------------ */
@@ -262,21 +262,49 @@ export const CLASSES = {
 /* ------------------------------------------------------------------ */
 // cle : valeur à écrire dans « Efficace contre » d'une arme
 export const KEYWORDS = [
-  { nom: "Volant", cle: "volant", effet: "Unité volante : les arcs sont efficaces contre elle" },
-  { nom: "Cavalier", cle: "cavalier", effet: "Unité montée" },
-  { nom: "Blindé", cle: "blinde", effet: "Unité en armure lourde" },
+  { nom: "Infanterie", cle: "infanterie", effet: "Unité à pied. Mot-clé par défaut : toute unité qui n'est ni Cavalier, ni Blindé, ni Volant l'a d'office" },
+  { nom: "Volant", cle: "volant", effet: "Unité volante : se déplace au profil Volant ; les arcs avec Tir au pigeon sont efficaces contre elle" },
+  { nom: "Cavalier", cle: "cavalier", effet: "Unité montée : se déplace au profil Monté (Monté lourd si elle est aussi Blindée)" },
+  { nom: "Blindé", cle: "blinde", effet: "Unité en armure lourde : se déplace au profil Lourd (Monté lourd si elle est aussi Cavalier)" },
   { nom: "Dragon", cle: "dragon", effet: "Dragon ou unité draconique" },
   { nom: "Monstre", cle: "monstre", effet: "Créature monstrueuse" }
 ];
 
 // Types d'unité affichés en petit au-dessus du badge d'arme (ordre d'empilement, du bas vers le haut).
-// profils : profils de déplacement qui donnent ce type même sans le mot-clé.
+// 0.32.0 : le type vient uniquement des mots-clés (le profil de déplacement en est déduit, voir profileFromKeywords).
 export const UNIT_TYPES = {
-  blinde:   { label: "Blindé",   icon: "icone-ty-blinde.png",   profils: ["lourd", "montelourd"] },
-  cavalier: { label: "Cavalier", icon: "icone-ty-cavalier.png", profils: ["monte", "montelourd"] },
-  volant:   { label: "Volant",   icon: "icone-ty-volant.png",   profils: ["volant"] },
-  dragon:   { label: "Dragon",   icon: "icone-ty-dragon.png",   profils: [] }
+  blinde:   { label: "Blindé",   icon: "icone-ty-blinde.png" },
+  cavalier: { label: "Cavalier", icon: "icone-ty-cavalier.png" },
+  volant:   { label: "Volant",   icon: "icone-ty-volant.png" },
+  dragon:   { label: "Dragon",   icon: "icone-ty-dragon.png" }
 };
+
+/* ------------------------------------------------------------------ */
+/*  Profil de déplacement déduit des mots-clés (0.32.0)               */
+/* ------------------------------------------------------------------ */
+/** Mots-clés qui décident du profil de déplacement. */
+export const MOVE_KEYWORDS = ["cavalier", "blinde", "volant"];
+/** Mot-clé par défaut d'une unité qui n'a aucun mot-clé de déplacement. */
+export const DEFAULT_KEYWORD = "infanterie";
+/** Mots-clés équivalents à un ancien profil de déplacement (fiches et classes d'avant 0.32.0). */
+export const PROFILE_KEYWORDS = { pied: [], lourd: ["blinde"], monte: ["cavalier"], montelourd: ["cavalier", "blinde"], volant: ["volant"] };
+/**
+ * Profil de déplacement d'une unité d'après ses mots-clés : Volant l'emporte, puis Cavalier + Blindé (Monté lourd),
+ * Cavalier (Monté), Blindé (Lourd), sinon À pied (Infanterie).
+ */
+export function profileFromKeywords(keywords = []) {
+  const k = new Set(keywords);
+  if (k.has("volant")) return "volant";
+  if (k.has("cavalier") && k.has("blinde")) return "montelourd";
+  if (k.has("cavalier")) return "monte";
+  if (k.has("blinde")) return "lourd";
+  return "pied";
+}
+/** Ajoute Infanterie si aucun mot-clé de déplacement n'est présent. */
+export function withDefaultKeyword(keywords = []) {
+  const list = [...new Set(keywords)].filter(k => k !== DEFAULT_KEYWORD);
+  return list.some(k => MOVE_KEYWORDS.includes(k)) ? list : [DEFAULT_KEYWORD, ...list];
+}
 
 /* ------------------------------------------------------------------ */
 /*  Paliers de classe et promotions                                    */

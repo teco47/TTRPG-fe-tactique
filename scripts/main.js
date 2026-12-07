@@ -5,7 +5,7 @@
 import { MODULE_ID, WEAPON_TYPES } from "./config.js";
 import * as config from "./config.js";
 import * as engine from "./engine.js";
-import { readUnit, sheetSummary, itemCategory, readWeapon } from "./engine.js";
+import { readUnit, sheetSummary, itemCategory, readWeapon, readClass } from "./engine.js";
 import { regionTerrain, registerMovementCosts, refreshPlannedPaths, terrainUnderToken, terrainAtPoint, regionsMacro, reportTerrainAtCursor, makeTerrainListApp, registerRegionConfigHook } from "./terrain.js";
 import { registerRangeHooks, toggleHoverRange, showRange, clearRange, toggleAnchor, reanchorAll, reanchorTokens, onAnchorSettingChange } from "./range.js";
 import { registerTerrainViewSettings, registerTerrainViewHooks, toggleTerrainView, drawTerrainView, clearTerrainView } from "./terrain-view.js";
@@ -97,7 +97,8 @@ function itemLabelRaw(item, field) {
       case "categorie": return { arme: "Arme", tome: "Tome", sceptre: "Sceptre", objet: "Objet", trait: "Trait", classe: "Classe", motcle: "Mot-clé" }[cat] ?? "";
       case "effet": return p.effet ?? "";
       case "cl_palier": return config.TIERS[p.cl_palier] ?? "";
-      case "cl_profil": return config.PROFILES[p.cl_profil] ?? p.cl_profil ?? "";
+      case "cl_profil": // avant 0.32.0
+      case "cl_deplacement": return config.PROFILES[readClass(item).profil] ?? "";
       case "cl_armes": return String(p.cl_armes ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => WEAPON_TYPES[x]?.label ?? x).join(", ");
       case "cl_mots": return String(p.cl_mots ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => config.KEYWORDS.find(k => k.cle === x)?.nom ?? x).join(", ");
       default: return p[field] ?? "";

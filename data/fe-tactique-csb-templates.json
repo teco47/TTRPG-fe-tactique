@@ -6013,7 +6013,7 @@
 																"escapeHTML": false,
 																"colSpan": 1,
 																"rowSpan": 1,
-																"value": "Déplacement",
+																"value": "Mots-clés",
 																"style": "bold",
 																"size": "full-size",
 																"prefix": "",
@@ -6037,7 +6037,7 @@
 																"escapeHTML": false,
 																"colSpan": 1,
 																"rowSpan": 1,
-																"value": "Mots-clés",
+																"value": "Déplacement (d'après les mots-clés)",
 																"style": "bold",
 																"size": "full-size",
 																"prefix": "",
@@ -6119,46 +6119,6 @@
 																]
 															},
 															{
-																"key": "profil",
-																"type": "select",
-																"cssClass": "",
-																"role": 0,
-																"permission": 0,
-																"editRole": 0,
-																"tooltip": "",
-																"visibilityFormula": "",
-																"editableFormula": "",
-																"escapeHTML": false,
-																"colSpan": 1,
-																"rowSpan": 1,
-																"label": "",
-																"defaultValue": "pied",
-																"size": "medium",
-																"selectedOptionType": "custom",
-																"options": [
-																	{
-																		"key": "pied",
-																		"value": "À pied"
-																	},
-																	{
-																		"key": "lourd",
-																		"value": "Lourd"
-																	},
-																	{
-																		"key": "monte",
-																		"value": "Monté"
-																	},
-																	{
-																		"key": "montelourd",
-																		"value": "Monté lourd"
-																	},
-																	{
-																		"key": "volant",
-																		"value": "Volant"
-																	}
-																]
-															},
-															{
 																"key": "mots_cles",
 																"type": "label",
 																"cssClass": "fe-val",
@@ -6172,6 +6132,30 @@
 																"colSpan": 1,
 																"rowSpan": 1,
 																"value": "%{return game.modules.get('fe-tactique')?.api?.sheet(entity, 'mots_cles') ?? '?'}%",
+																"style": "label",
+																"size": "full-size",
+																"prefix": "",
+																"suffix": "",
+																"icon": "",
+																"rollMessage": "",
+																"altRollMessage": "",
+																"rollMessageToChat": false,
+																"altRollMessageToChat": false
+															},
+															{
+																"key": "deplacement",
+																"type": "label",
+																"cssClass": "fe-val",
+																"role": 0,
+																"permission": 0,
+																"editRole": 0,
+																"tooltip": "",
+																"visibilityFormula": "",
+																"editableFormula": "",
+																"escapeHTML": false,
+																"colSpan": 1,
+																"rowSpan": 1,
+																"value": "%{return game.modules.get('fe-tactique')?.api?.sheet(entity, 'deplacement') ?? '?'}%",
 																"style": "label",
 																"size": "full-size",
 																"prefix": "",
@@ -6470,7 +6454,7 @@
 															"escapeHTML": false,
 															"colSpan": 1,
 															"rowSpan": 1,
-															"value": "%{return game.modules.get('fe-tactique')?.api?.itemLabel(linkedEntity, 'cl_profil') ?? ''}%",
+															"value": "%{return game.modules.get('fe-tactique')?.api?.itemLabel(linkedEntity, 'cl_deplacement') ?? ''}%",
 															"style": "label",
 															"size": "full-size",
 															"prefix": "",
@@ -12904,7 +12888,7 @@
 							"colSpan": 1,
 							"rowSpan": 1,
 							"cols": 4,
-							"rows": 2,
+							"rows": 1,
 							"layout": "lclc",
 							"contents": [
 								[
@@ -12977,72 +12961,6 @@
 										"escapeHTML": false,
 										"colSpan": 1,
 										"rowSpan": 1,
-										"value": "Déplacement",
-										"style": "bold",
-										"size": "full-size",
-										"prefix": "",
-										"suffix": "",
-										"icon": "",
-										"rollMessage": "",
-										"altRollMessage": "",
-										"rollMessageToChat": false,
-										"altRollMessageToChat": false
-									},
-									{
-										"key": "cl_profil",
-										"type": "select",
-										"cssClass": "",
-										"role": 0,
-										"permission": 0,
-										"editRole": 0,
-										"tooltip": "",
-										"visibilityFormula": "",
-										"editableFormula": "",
-										"escapeHTML": false,
-										"colSpan": 1,
-										"rowSpan": 1,
-										"label": "",
-										"defaultValue": "pied",
-										"size": "full-size",
-										"selectedOptionType": "custom",
-										"options": [
-											{
-												"key": "pied",
-												"value": "À pied"
-											},
-											{
-												"key": "lourd",
-												"value": "Lourd"
-											},
-											{
-												"key": "monte",
-												"value": "Monté"
-											},
-											{
-												"key": "montelourd",
-												"value": "Monté lourd"
-											},
-											{
-												"key": "volant",
-												"value": "Volant"
-											}
-										]
-									}
-								],
-								[
-									{
-										"key": "",
-										"type": "label",
-										"cssClass": "fe-th",
-										"role": 0,
-										"permission": 0,
-										"editRole": 0,
-										"tooltip": "",
-										"visibilityFormula": "",
-										"editableFormula": "",
-										"escapeHTML": false,
-										"colSpan": 1,
-										"rowSpan": 1,
 										"value": "Mouvement",
 										"style": "bold",
 										"size": "full-size",
@@ -13077,9 +12995,7 @@
 										"showControls": false,
 										"controlsStyle": "hover",
 										"inputStyle": "text"
-									},
-									null,
-									null
+									}
 								]
 							]
 						}
@@ -13890,7 +13806,7 @@
 										"escapeHTML": false,
 										"colSpan": 1,
 										"rowSpan": 1,
-										"value": "Mots-clés",
+										"value": "Mots-clés (cavalier, blinde, volant : donnent le déplacement ; aucun = infanterie)",
 										"style": "bold",
 										"size": "full-size",
 										"prefix": "",

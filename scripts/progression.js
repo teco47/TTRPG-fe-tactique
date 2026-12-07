@@ -177,7 +177,7 @@ export function unitPropsFromClass(className, overrides = {}) {
   const c = CLASSES[className];
   if (!c) throw new Error(`Classe inconnue : ${className}`);
   const props = {
-    classe: className, niveau: 1, exp: 0, pm: 5, role: "secondaire", palier: "1", profil: c.profil, tags: "",
+    classe: className, niveau: 1, exp: 0, pm: 5, role: "secondaire", palier: "1", tags: "",
     base_pv: 10, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: c.mvt,
     pv: c.pv, blessures: 0, jet_bouclier: 0, jet_aile: 0, jet_esprit: 0,
     bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0
@@ -293,7 +293,7 @@ export function registerDefaultHooks() {
 /*  Valeurs par défaut manquantes                                      */
 /* ------------------------------------------------------------------ */
 export const UNIT_DEFAULTS = {
-  niveau: 1, exp: 0, pm: 5, pv: 10, blessures: 0, role: "secondaire", palier: "1", profil: "pied",
+  niveau: 1, exp: 0, pm: 5, pv: 10, blessures: 0, role: "secondaire", palier: "1",
   jet_bouclier: 0, jet_aile: 0, jet_esprit: 0,
   bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0,
   base_pv: 10, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,

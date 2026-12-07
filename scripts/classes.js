@@ -92,7 +92,7 @@ export function planClassChange(props, slots, cls, mode) {
 
   const previous = ct > 0 ? slots[ct] : null;
   const mvtDelta = cls.mvt - (previous?.mvt ?? 5);
-  const updates = { classe: cls.nom, palier: String(t), profil: cls.profil, base_mvt: n(props.base_mvt, 5) + mvtDelta };
+  const updates = { classe: cls.nom, palier: String(t), base_mvt: n(props.base_mvt, 5) + mvtDelta };
   for (const s of STATS) {
     if (dice[s]) updates[`des_${s}`] = Math.max(0, n(props[`des_${s}`], 1) + dice[s]);
   }
