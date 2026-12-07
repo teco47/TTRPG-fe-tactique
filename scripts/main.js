@@ -7,7 +7,7 @@ import * as config from "./config.js";
 import * as engine from "./engine.js";
 import { readUnit, sheetSummary, itemCategory, readWeapon } from "./engine.js";
 import { regionTerrain, registerMovementCosts, refreshPlannedPaths, terrainUnderToken, terrainAtPoint, regionsMacro, reportTerrainAtCursor, makeTerrainListApp, registerRegionConfigHook } from "./terrain.js";
-import { registerRangeHooks, toggleHoverRange, showRange, clearRange, toggleAnchor, reanchorAll, onAnchorSettingChange } from "./range.js";
+import { registerRangeHooks, toggleHoverRange, showRange, clearRange, toggleAnchor, reanchorAll, reanchorTokens, onAnchorSettingChange } from "./range.js";
 import { registerTerrainViewSettings, registerTerrainViewHooks, toggleTerrainView, drawTerrainView, clearTerrainView } from "./terrain-view.js";
 import { registerDangerSettings, registerDangerHooks, toggleDangerZone, drawDangerZone, clearDangerZone } from "./danger.js";
 import { registerSocket } from "./socket.js";
@@ -27,6 +27,7 @@ import { convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy } f
 import { registerUnitPanelSettings, registerUnitPanelHooks, toggleUnitPanel } from "./unit-panel.js";
 import { expMacro, endOfMapMacro, poolMacro, combatExp, staffExp, poolPrice, poolCost } from "./experience.js";
 import { portraitDialog, registerLevelHooks, playLevelAnim, levelAnimData, levelUpReady } from "./levelup-anim.js";
+import { registerPhaseBannerSettings, registerPhaseBannerHooks, showPhaseBanner } from "./phase-banner.js";
 import { registerBattleHudSettings, registerBattleHudHooks, advanceBattle, resetBattle, toggleBattleFloat } from "./battle-hud.js";
 import { registerVnHooks, vnStage } from "./vn.js";
 import { supportsDialog, buySupportPoint, supportListHtml, supportOptions } from "./supports.js";
@@ -142,6 +143,7 @@ function registerSettings() {
   registerDangerSettings();
   registerUnitPanelSettings();
   registerBattleHudSettings();
+  registerPhaseBannerSettings();
   game.settings.register(MODULE_ID, "barsHover", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(MODULE_ID, "installedVersion", { scope: "world", config: false, type: String, default: "" });
 }
@@ -189,11 +191,12 @@ Hooks.once("init", () => {
   registerDefaultHooks();
   registerUnitPanelHooks();
   registerBattleHudHooks();
+  registerPhaseBannerHooks();
   registerLevelHooks(levelUp);
   registerVnHooks();
   game.modules.get(MODULE_ID).api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
     install: installAll, installRules, barsHover: () => migrateBarsHover({ force: true }), rules: openRules, templates: buildTemplates,
     // Fiche CSB

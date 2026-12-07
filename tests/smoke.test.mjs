@@ -84,8 +84,19 @@ const bow = R.attackCells({ rows: 5, cols: 7, moves: new Map([["2,0", 0]]), rang
 assert.ok(bow.has("2,2") && bow.has("1,1") && !bow.has("2,1"));
 // Zone ancrée : clé de phase et ancre valable seulement pour sa phase
 const scn = { flags: { "fe-tactique": { battle: { turn: 3, phase: "ennemis" } } } };
-assert.equal(R.phaseKey(scn), "3-ennemis");
-assert.equal(R.phaseKey({}), "1-joueurs");
+assert.equal(R.phaseKey(scn), "3-ennemis#0");
+assert.equal(R.phaseKey({}), "1-joueurs#0");
+// Retour en arrière au même tour : autre compteur, l'ancienne ancre ne vaut plus
+assert.equal(R.phaseKey({ flags: { "fe-tactique": { battle: { turn: 3, phase: "ennemis", seq: 7 } } } }), "3-ennemis#7");
+// Renfort en attente hors du plateau : le départ est la case d'arrivée
+const rect = { x: 100, y: 100, width: 1000, height: 800 };
+assert.equal(R.onBoard(rect, 0, 0, 100, 100), false);
+assert.equal(R.onBoard(rect, 100, 100, 100, 100), true);
+assert.equal(R.onBoard(rect, 1050, 300, 100, 100), false); // centre à 1100 : hors du plateau
+assert.deepEqual(R.startPosition(rect, { x: 300, y: 300 }, { x: 500, y: 300 }, 100, 100), { x: 300, y: 300 });
+assert.deepEqual(R.startPosition(rect, { x: 0, y: 300 }, { x: 200, y: 300 }, 100, 100), { x: 200, y: 300 });
+assert.equal(R.startPosition(rect, { x: 0, y: 300 }, { x: 0, y: 500 }, 100, 100), null);
+assert.deepEqual(R.startPosition(null, { x: 0, y: 0 }, { x: 5, y: 5 }), { x: 0, y: 0 });
 const fl = { "fe-tactique": { anchor: { key: "3-ennemis", x: 200, y: 300 } } };
 assert.deepEqual(R.validAnchor(fl, "3-ennemis"), { key: "3-ennemis", x: 200, y: 300 });
 assert.equal(R.validAnchor(fl, "4-joueurs"), null);
@@ -327,7 +338,7 @@ console.log("flottants OK");
     { label: "Attaquer", macro: "FE – Attaquer" }, { label: "FE – Loot", macro: "FE – Loot" }, { label: "Fin", macro: "FE – Fin de phase" }]);
   const st = BH.battleState({ name: "Chapitre 1", flags: { "fe-tactique": { battle: { objective: "Vaincre Garrec", turn: 3, phase: "ennemis" } } } });
   assert.equal(st.chapter, "Chapitre 1"); assert.equal(st.turn, 3); assert.equal(st.phase, "ennemis");
-  assert.deepEqual(BH.battleState({ name: "X" }), { chapter: "X", objective: "", objective2: "", turn: 1, phase: "joueurs" });
+  assert.deepEqual(BH.battleState({ name: "X" }), { chapter: "X", objective: "", objective2: "", turn: 1, phase: "joueurs", seq: 0 });
   let n = BH.nextPhase(st, "ennemis"); assert.equal(n.turn, 4); assert.equal(n.phase, "joueurs");
   n = BH.nextPhase(n, "joueurs"); assert.equal(n.turn, 4); assert.equal(n.phase, "ennemis");
   assert.deepEqual(BH.sortRoster([{ name: "Mara", role: "secondaire" }, { name: "Sienne", role: "principal" }, { name: "Alaric", role: "principal" }]).map(e => e.name), ["Alaric", "Sienne", "Mara"]);

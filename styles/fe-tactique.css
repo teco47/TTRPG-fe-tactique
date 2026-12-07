@@ -340,3 +340,30 @@ table.fe-sout-list td, table.fe-sout-list th, table.fe-sout-edit td, table.fe-so
 .fe-trade-row img { width: 24px; height: 24px; border: none; flex: none; }
 .fe-trade-row span { flex: 1; }
 .fe-trade-row small { opacity: 0.75; }
+
+/* ------------------------------------------------------------------ */
+/*  Bannière de phase (maquette A « Bandeau classique »)               */
+/* ------------------------------------------------------------------ */
+#fe-phase-banner { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; color: #fff; font-family: "Signika", sans-serif;
+  --c0: #0b2357; --c1: #1d4fa8; --c2: #3a7bf0; --gold: #ffcf3d; --bh: clamp(110px, 17vh, 190px); }
+#fe-phase-banner.fe-pb-ennemis { --c0: #4a0d0d; --c1: #a82727; --c2: #e04a3a; }
+#fe-phase-banner.fe-pb-allies { --c0: #0f3a18; --c1: #2e7d3a; --c2: #4fbf5c; }
+#fe-phase-banner .fe-pb-dim { position: absolute; inset: 0; background: #000; opacity: 0; animation: fe-pb-dim 2.6s ease both; }
+#fe-phase-banner .fe-pb-band { position: absolute; left: 0; right: 0; top: calc(50% - var(--bh) / 2); height: var(--bh);
+  background: linear-gradient(90deg, #0000, var(--c1) 14%, var(--c2) 50%, var(--c1) 86%, #0000); border-block: 5px solid var(--gold); box-shadow: 0 0 40px #0008;
+  animation: fe-pb-in .32s cubic-bezier(.3, .8, .3, 1) both, fe-pb-out .32s ease-in 2.05s forwards; }
+#fe-phase-banner .fe-pb-band::before, #fe-phase-banner .fe-pb-band::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: #fff6; top: 10px; }
+#fe-phase-banner .fe-pb-band::after { top: auto; bottom: 10px; }
+#fe-phase-banner .fe-pb-text { position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-50%);
+  animation: fe-pb-tin .5s cubic-bezier(.2, .9, .3, 1.15) .18s both, fe-pb-tout .3s ease-in 1.9s forwards; }
+#fe-phase-banner .fe-pb-text small { display: block; font-size: calc(var(--bh) * .13); font-weight: 700; font-variant: small-caps; letter-spacing: .3em; color: var(--gold); }
+#fe-phase-banner .fe-pb-text b { display: block; font-size: calc(var(--bh) * .5); line-height: 1; font-weight: 700; font-variant: small-caps; letter-spacing: .04em; text-shadow: 0 5px 0 var(--c0), 0 0 24px #0006; white-space: nowrap; }
+@keyframes fe-pb-dim { 0% { opacity: 0; } 15%, 82% { opacity: .35; } 100% { opacity: 0; } }
+@keyframes fe-pb-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fe-pb-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes fe-pb-tin { from { opacity: 0; transform: translate(320px, -50%); } }
+@keyframes fe-pb-tout { to { opacity: 0; transform: translate(-320px, -50%); } }
+@media (prefers-reduced-motion: reduce) {
+  #fe-phase-banner .fe-pb-band, #fe-phase-banner .fe-pb-text { animation: fe-pb-fade 2.6s ease both; }
+  @keyframes fe-pb-fade { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+}

@@ -561,6 +561,7 @@ export const MACROS = [
   ["FE – Fin de phase", "icons/svg/clockwork.svg", `${API}.endPhase();`],
   ["FE – Zone ancrée (on/off)", "icons/svg/target.svg", `${API}.toggleAnchor();`],
   ["FE – Réancrer les zones", "icons/svg/regen.svg", `${API}.reanchorAll();`],
+  ["FE – Réinitialiser le mouvement (sélection)", "icons/svg/regen.svg", `${API}.reanchorTokens();`],
   ["FE – Bonus temporaire", "icons/svg/aura.svg", `${API}.bonusDialog();`],
   ["FE – Nouvelle unité", "icons/svg/mystery-man.svg", `${API}.newUnit();`],
   ["FE – Filtre de terrain (on/off)", "icons/svg/terrain.svg", `${API}.terrainView();`],
