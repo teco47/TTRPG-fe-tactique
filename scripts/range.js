@@ -74,10 +74,14 @@ export function attackCells({ rows, cols, moves, range: [min, max], occupied = (
 /*  Zone ancrée au début de la phase                                   */
 /* ------------------------------------------------------------------ */
 
-/** Clé de la phase en cours d'une scène (« 3-joueurs ») : une ancre ne vaut que pour sa phase. */
+/**
+ * Clé de la phase en cours d'une scène (« 3-joueurs#12 ») : une ancre ne vaut que pour sa phase.
+ * Le compteur `seq` change à chaque changement de tour ou de phase, même quand le MJ revient à un tour déjà joué :
+ * les anciennes positions de ce tour ne reviennent pas.
+ */
 export function phaseKey(scene) {
   const st = battleState(scene);
-  return `${st.turn}-${st.phase}`;
+  return `${st.turn}-${st.phase}#${st.seq}`;
 }
 
 /** Ancre valable d'un jeton pour la phase `key` (position {x, y} au début de la phase), ou null. */
@@ -86,13 +90,45 @@ export function validAnchor(flags, key) {
   return a && a.key === key && Number.isFinite(a.x) && Number.isFinite(a.y) ? a : null;
 }
 
+/** Le centre d'un jeton en (x, y), de taille w × h pixels, est-il dans le rectangle de la carte ? Sans rectangle : oui. */
+export function onBoard(rect, x, y, w = 0, h = 0) {
+  if (!rect) return true;
+  const cx = x + w / 2, cy = y + h / 2;
+  return cx >= rect.x && cy >= rect.y && cx < rect.x + rect.width && cy < rect.y + rect.height;
+}
+
+/**
+ * Point de départ à noter au premier déplacement de la phase : la position d'avant le déplacement, sauf si le jeton
+ * attendait hors du plateau (renfort posé en cours de tour) : on part alors de la case où il arrive.
+ * Retour : {x, y}, ou null si le jeton reste hors du plateau.
+ */
+export function startPosition(rect, from, to, w = 0, h = 0) {
+  if (onBoard(rect, from.x, from.y, w, h)) return { x: from.x, y: from.y };
+  if (onBoard(rect, to.x, to.y, w, h)) return { x: to.x, y: to.y };
+  return null;
+}
+
 export const anchorEnabled = () => { try { return !!game.settings.get(MODULE_ID, "rangeAnchor"); } catch (e) { return false; } };
+
+/** Rectangle de la carte (sans la marge) et taille en pixels d'un jeton. */
+function boardRect(scene) { return scene?.dimensions?.sceneRect ?? null; }
+function tokenPixels(doc) {
+  const size = doc.parent?.dimensions?.size ?? canvas?.grid?.size ?? 100;
+  return { w: (doc.width ?? 1) * size, h: (doc.height ?? 1) * size };
+}
+/** Ancre utilisable d'un jeton pour la phase en cours (ignorée si elle est hors du plateau). */
+function currentAnchor(doc) {
+  const a = validAnchor(doc.flags, phaseKey(doc.parent));
+  if (!a) return null;
+  const { w, h } = tokenPixels(doc);
+  return onBoard(boardRect(doc.parent), a.x, a.y, w, h) ? a : null;
+}
 
 /** Position d'où partent la zone : l'ancre de la phase si le mode est actif, sinon la position actuelle. */
 function originOf(token) {
   const doc = token.document;
   if (anchorEnabled()) {
-    const a = validAnchor(doc.flags, phaseKey(doc.parent));
+    const a = currentAnchor(doc);
     if (a) return { x: a.x, y: a.y };
   }
   return { x: doc.x, y: doc.y };
@@ -105,18 +141,69 @@ function originOf(token) {
 function rememberStart(doc, change) {
   if (!anchorEnabled() || !doc.actor || !isUnitActor(doc.actor)) return;
   if (!("x" in change) && !("y" in change)) return;
-  const key = phaseKey(doc.parent);
-  if (validAnchor(doc.flags, key)) return;
-  foundry.utils.setProperty(change, `flags.${MODULE_ID}.anchor`, { key, x: doc.x, y: doc.y });
+  if (currentAnchor(doc)) return;
+  const { w, h } = tokenPixels(doc);
+  const pos = startPosition(boardRect(doc.parent), { x: doc.x, y: doc.y }, { x: change.x ?? doc.x, y: change.y ?? doc.y }, w, h);
+  foundry.utils.setProperty(change, `flags.${MODULE_ID}.anchor`, pos ? { key: phaseKey(doc.parent), ...pos } : null);
+}
+
+/** Mises à jour qui donnent à ces jetons leur position actuelle comme point de départ (aucun pour ceux hors plateau). */
+function reanchorUpdates(scene, docs) {
+  const key = phaseKey(scene), rect = boardRect(scene);
+  return docs.filter(t => t.actor && isUnitActor(t.actor)).map(t => {
+    const { w, h } = tokenPixels(t);
+    return { _id: t.id, [`flags.${MODULE_ID}.anchor`]: onBoard(rect, t.x, t.y, w, h) ? { key, x: t.x, y: t.y } : null };
+  });
 }
 
 /** (MJ) Toutes les unités de la scène prennent leur position actuelle comme point de départ de la phase. */
 export async function reanchorAll(scene = canvas?.scene) {
   if (!scene || !game.user.isGM) return;
-  const key = phaseKey(scene);
-  const updates = scene.tokens.filter(t => t.actor && isUnitActor(t.actor))
-    .map(t => ({ _id: t.id, [`flags.${MODULE_ID}.anchor`]: { key, x: t.x, y: t.y } }));
+  const updates = reanchorUpdates(scene, [...scene.tokens]);
   if (updates.length) await scene.updateEmbeddedDocuments("Token", updates);
+  ui.notifications.info(`Zones réancrées : ${updates.length} unité${updates.length > 1 ? "s" : ""} partent de leur position actuelle.`);
+  refreshSoon();
+}
+
+/**
+ * (MJ) Les unités données (par défaut : les jetons sélectionnés) prennent leur position actuelle comme point de
+ * départ de la phase. Pour un renfort arrivé en cours de tour, ou une unité replacée à la main.
+ */
+export async function reanchorTokens(tokens) {
+  if (!game.user.isGM) return ui.notifications.warn("Seul le MJ réinitialise le mouvement.");
+  const docs = (tokens ?? canvas?.tokens?.controlled ?? []).map(t => t?.document ?? t).filter(Boolean);
+  if (!docs.length) return ui.notifications.warn("Sélectionne au moins une unité (ou utilise FE – Réancrer les zones pour toute la scène).");
+  const scene = docs[0].parent;
+  const updates = reanchorUpdates(scene, docs.filter(d => d.parent === scene));
+  if (!updates.length) return ui.notifications.warn("Aucune unité dans la sélection.");
+  await scene.updateEmbeddedDocuments("Token", updates);
+  const names = docs.filter(d => updates.some(u => u._id === d.id)).map(d => d.name);
+  const many = names.length > 1;
+  ui.notifications.info(`Mouvement réinitialisé : ${names.join(", ")} ${many ? "partent de leur" : "part de sa"} position actuelle pour ce tour.`);
+  refreshSoon();
+}
+
+function refreshSoon() { if (typeof canvas !== "undefined" && canvas?.ready) setTimeout(refreshForControlled, 50); }
+
+/** Bouton « Réinitialiser le mouvement » dans le HUD du jeton (clic droit), pour le MJ. */
+function addHudButton(hud, html) {
+  if (!game.user.isGM) return;
+  const doc = hud?.object?.document;
+  if (!doc?.actor || !isUnitActor(doc.actor)) return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  const col = root?.querySelector?.(".col.right") ?? root?.querySelector?.(".col.left");
+  if (!col || col.querySelector(".fe-reanchor")) return;
+  const btn = document.createElement("div");
+  btn.className = "control-icon fe-reanchor";
+  btn.dataset.tooltip = "FE : réinitialiser le mouvement (la zone part d'ici pour ce tour)";
+  btn.setAttribute("aria-label", btn.dataset.tooltip);
+  btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i>`;
+  btn.addEventListener("click", (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    const ctl = canvas.tokens?.controlled ?? [];
+    reanchorTokens(ctl.some(t => t.id === doc.id) ? ctl : [doc]);
+  });
+  col.append(btn);
 }
 
 /** Active ou désactive la zone ancrée (MJ). Sans argument : bascule. */
@@ -275,6 +362,7 @@ export function registerRangeHooks() {
   Hooks.on("controlToken", () => setTimeout(refreshForControlled, 0));
   Hooks.on("preUpdateToken", (doc, change) => { try { rememberStart(doc, change); } catch (e) { console.warn(`${MODULE_ID} | ancre`, e); } });
   Hooks.on("getSceneControlButtons", addControlButton);
+  Hooks.on("renderTokenHUD", (hud, html) => { try { addHudButton(hud, html); } catch (e) { console.warn(`${MODULE_ID} | HUD`, e); } });
   // Après un déplacement ou un changement d'équipement, on recalcule.
   const later = foundry.utils.debounce ? foundry.utils.debounce(refreshForControlled, 150) : refreshForControlled;
   // Fin de déplacement : on efface la zone au départ, puis on la recalcule quand l'animation du jeton est finie.

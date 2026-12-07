@@ -1,4 +1,4 @@
-# FE Tactique 0.30.0 – guide d'installation et de test
+# FE Tactique 0.31.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme et le type d'unité sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.30.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.31.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -66,7 +66,8 @@ Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet 
 | FE – Acheter un point de soutien | 3 PM le point de soutien (réglage « Prix d'un point de soutien »). |
 | FE – Fin de phase | Expire Silence et bonus temporaires du camp qui finit, soigne 10 % sur fort/trône/porte pour le camp qui commence. |
 | FE – Zone ancrée (on/off) | (MJ) Active ou désactive la zone ancrée au début de la phase (même effet que le bouton ancre des outils des jetons). |
-| FE – Réancrer les zones | (MJ) Toutes les unités de la scène prennent leur position actuelle comme point de départ de la phase (après avoir replacé des jetons à la main, par exemple). |
+| FE – Réancrer les zones | (MJ) Toutes les unités de la scène prennent leur position actuelle comme point de départ de la phase (après avoir replacé des jetons à la main, par exemple). Les jetons hors du plateau sont ignorés. |
+| FE – Réinitialiser le mouvement (sélection) | (MJ) Les unités sélectionnées prennent leur position actuelle comme point de départ du tour en cours (renfort, unité replacée). Même effet que le bouton ⟳ du HUD du jeton (clic droit). |
 | FE – Bonus temporaire | Bonus ou malus chiffré sur les unités sélectionnées, avec expiration. |
 | FE – Nouvelle unité | Crée une unité depuis une des 12 classes de base, en choisissant son type : principal ou secondaire (joueur, anneau #1fdaff), neutre/allié (#73ff00) ou ennemi (#ff0000). Neutre et Ennemi comptent comme secondaires. Le jeton a l'anneau dynamique activé, une échelle de 1 (taille normale) et un Subject Scale Correction de 0.85 (le portrait rétrécit, l'anneau paraît plus grand). |
 | FE – Couleurs des jetons | (MJ) Applique l'anneau coloré, l'échelle 1 et le Subject Scale Correction 0.85 aux jetons sélectionnés, ou à toutes les unités FE. Changer le type sur la fiche met aussi le jeton à jour. |
@@ -313,6 +314,11 @@ La boîte fait 880 × 150 (cadre de 10 px autour pour l'ombre) : si VNM l'étire
 
 **Zone ancrée au début de la phase** (activée par défaut) : la zone part de la case où l'unité se trouvait au début de la phase, même après qu'elle a bougé ; on garde sa portée de base sous les yeux et on peut revenir en arrière. Le point de départ est noté au premier déplacement de l'unité dans la phase, et oublié à chaque *FE – Fin de phase* (nouvelle phase = nouveau point de départ) et au retour au tour 1 du cadre de bataille. Pour l'activer ou la désactiver en pleine partie (MJ) : bouton **ancre** dans la barre d'outils des jetons, macro *FE – Zone ancrée (on/off)*, ou réglage « Zone ancrée au début de la phase ». Le changement s'applique tout de suite chez tous les joueurs. Sans la macro *FE – Fin de phase*, la phase ne change pas et la zone reste ancrée : utilise *FE – Réancrer les zones* si besoin.
 
+**Réinitialiser le mouvement (0.31.0)** :
+- **Une unité** : clic droit sur le jeton (MJ), bouton **⟳** dans la colonne de droite du HUD : sa zone repart de sa position actuelle pour la phase en cours. Si plusieurs jetons sont sélectionnés, tous sont réinitialisés. Même chose avec la macro *FE – Réinitialiser le mouvement (sélection)*. Toute la scène : *FE – Réancrer les zones*.
+- **Renforts hors du plateau** : un jeton qui attend dans la marge grise de la scène (hors de la carte) n'a pas de point de départ. Quand on le pose sur la carte, son point de départ est la case où il arrive, plus la position d'attente.
+- **Retour à un tour précédent** : chaque changement de tour ou de phase (*FE – Fin de phase*, *FE – Nouveau chapitre*, ou le MJ qui modifie le tour ou la phase dans le titre du cadre de bataille) ouvre une nouvelle phase. Revenir au tour 2 ne reprend donc plus les positions notées la première fois au tour 2 : les zones partent des positions actuelles.
+
 **Filtre de terrain (propre à chaque joueur)** : le bouton **calques** dans la barre d'outils des jetons (aussi **Alt+F** ou la macro *FE – Filtre de terrain (on/off)*) colore chaque case selon son terrain, lu dans les Régions comme pour les coûts de déplacement. L'affichage est local : chaque joueur et le MJ l'allument ou l'éteignent pour lui seul, les autres ne voient rien. Opacité 50 % par défaut, réglable dans *Paramètres > FE Tactique > Filtre de terrain : opacité* (réglage personnel). Les plaines restent sans couleur (réglage « colorer les plaines » pour les teinter aussi). Une légende en bas de l'écran liste les couleurs des terrains présents sur la carte (réglage pour la masquer). Le filtre se redessine quand le MJ crée, modifie ou supprime une Région, et reste sous la zone bleue et rouge de l'unité sélectionnée.
 
 **Zone de danger ennemie (propre à chaque joueur, 0.29.0)** : le bouton **crâne** dans la barre d'outils des jetons (aussi **Alt+D** ou la macro *FE – Zone de danger (on/off)*) colore en violet toutes les cases que les ennemis peuvent attaquer ce tour, comme dans Fire Emblem. Pour chaque jeton **Hostile** visible : ses cases atteignables (Mouvement, coûts du terrain selon son profil, murs, tes unités qui bloquent le passage) puis la portée de **toutes** les armes et tous les tomes qu'il peut manier (pas les sceptres, ni une arme cassée, ni un tome sous Silence). Un ennemi au comportement *Immobile* ne compte que depuis sa case ; un ennemi à 0 PV, caché par le MJ ou hors de ta vision ne compte pas. La zone se redessine quand un jeton bouge, apparaît ou disparaît, quand une fiche ou une arme change, et quand le MJ modifie les Régions ou les murs. Affichage local : chacun l'allume pour lui seul. Opacité 30 % par défaut (*Paramètres > FE Tactique > Zone de danger : opacité*). Elle se place au-dessus du filtre de terrain et sous la zone bleue et rouge de l'unité sélectionnée.
@@ -382,6 +388,8 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 23. **Zone de danger** : en joueur, appuie sur Alt+D : les cases autour des Bandits se colorent en violet (Mouvement + portée de la hache, forêt plus chère). Le MJ ne voit rien. Déplace un Bandit (MJ) : la zone suit. Mets Bram en *Immobile* : sa zone se réduit aux cases voisines. Survole un Bandit : sa barre de PV apparaît, aussi pour le joueur. Alt+D l'éteint.
 
 24. **Bannière de phase** : MJ et un joueur connectés sur la même scène. *FE – Fin de phase* : le bandeau rouge « Phase Ennemie, Tour 1 » traverse l'écran chez les deux. Encore une fois : bandeau bleu « Phase Joueur, Tour 2 ». Clique sur le titre du cadre et change seulement l'objectif : pas de bannière. Coche « Bannière de phase » à non chez le joueur : il ne la voit plus, le MJ si.
+
+25. **Réinitialiser le mouvement** : en phase joueur, déplace une unité de joueur de 3 cases : sa zone reste à son point de départ. Clic droit sur son jeton, bouton ⟳ : la zone repart de sa case actuelle. Pose un jeton d'unité dans la marge grise hors de la carte, puis glisse-le sur la carte : sa zone part de sa case d'arrivée. Fais *FE – Fin de phase* deux fois, puis clique sur le titre du cadre et remets le tour d'avant : les zones partent des positions actuelles, pas de celles de la première fois.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 

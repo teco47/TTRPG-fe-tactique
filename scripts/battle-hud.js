@@ -39,7 +39,9 @@ export function battleState(scene) {
     objective: f.objective ?? "",
     objective2: f.objective2 ?? "",
     turn: Math.max(1, Number(f.turn) || 1),
-    phase: PHASES[f.phase] ? f.phase : "joueurs"
+    phase: PHASES[f.phase] ? f.phase : "joueurs",
+    // Compteur de changements de tour/phase : distingue deux passages par le même « tour 3 » (retour en arrière du MJ).
+    seq: Math.max(0, Number(f.seq) || 0)
   };
 }
 
@@ -177,14 +179,14 @@ function injectTileConfig(app, element) {
 export async function advanceBattle(endingCamp, scene = canvas?.scene) {
   if (!scene || !game.user.isGM) return;
   const st = nextPhase(battleState(scene), endingCamp);
-  await scene.setFlag(MODULE_ID, "battle", { turn: st.turn, phase: st.phase });
+  await scene.setFlag(MODULE_ID, "battle", { turn: st.turn, phase: st.phase, seq: st.seq + 1 });
   await clearActed(scene, (t) => camp(t) === st.phase);
 }
 
 /** Nouveau chapitre (MJ) : tour 1, phase joueur, plus personne de grisé. */
 export async function resetBattle(scene = canvas?.scene) {
   if (!scene || !game.user.isGM) return;
-  await scene.setFlag(MODULE_ID, "battle", { turn: 1, phase: "joueurs" });
+  await scene.setFlag(MODULE_ID, "battle", { turn: 1, phase: "joueurs", seq: battleState(scene).seq + 1 });
   await clearActed(scene, () => true);
   // Les points de départ de la bataille précédente ne valent plus (même clé « 1-joueurs »).
   const anchors = scene.tokens.filter(t => t.getFlag(MODULE_ID, "anchor")).map(t => ({ _id: t.id, [`flags.${MODULE_ID}.anchor`]: null }));
@@ -226,6 +228,8 @@ async function editTitle() {
   }).catch(() => null);
   if (!data || data === "cancel") return;
   data.turn = Math.max(1, Number(data.turn) || 1);
+  // Tour ou phase changés à la main (retour en arrière pendant un test, etc.) : nouveaux points de départ des zones.
+  data.seq = st.seq + (data.turn !== st.turn || data.phase !== st.phase ? 1 : 0);
   await scene.setFlag(MODULE_ID, "battle", data);
 }
 
