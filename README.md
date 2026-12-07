@@ -1,4 +1,4 @@
-# FE Tactique 0.29.0 – guide d'installation et de test
+# FE Tactique 0.30.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme et le type d'unité sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.29.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.30.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -162,6 +162,10 @@ L'interface fait partie du décor de la scène : elle bouge et zoome avec la car
 Chaque joueur a sa propre vue : sa sélection, sa fiche et son onglet de liste. Le titre, le tour, la phase et les unités grisées sont les mêmes pour tous.
 
 Réglages : « Cadre de bataille sur les Tiles » (MJ), taille du texte en fraction de case, fond sombre ou transparent (pour laisser voir l'image de la Tile), et « Cadre : le masquer pour moi » (chaque joueur).
+
+#### Bannière de phase (0.30.0)
+
+À chaque changement de phase ou de tour (*FE – Fin de phase*, *FE – Nouveau chapitre* quand on n'était pas déjà au tour 1, ou le MJ qui modifie le tour ou la phase dans le titre), une bannière plein écran s'affiche chez tout le monde, comme dans Fire Emblem : un bandeau **bleu** « Phase Joueur » ou **rouge** « Phase Ennemie » traverse l'écran avec le numéro du tour, puis repart (environ 2,5 s, sans bloquer les clics). Elle ne s'affiche que pour les joueurs qui regardent la scène concernée. Modifier seulement le chapitre ou l'objectif ne la rejoue pas. Chacun peut la couper pour lui : *Paramètres > FE Tactique > Bannière de phase*. Pour la rejouer à la main : `game.modules.get("fe-tactique").api.phaseBanner()` (ou `phaseBanner("ennemis", 3)`).
 
 #### Fenêtre flottante (chaque joueur)
 
@@ -376,6 +380,8 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 22. **Journal des règles** : en joueur, onglet Journaux > FE Tactique > FE – Règles du jeu : 17 pages, les tableaux s'affichent. La macro *FE – Règles du jeu* ouvre le même journal.
 
 23. **Zone de danger** : en joueur, appuie sur Alt+D : les cases autour des Bandits se colorent en violet (Mouvement + portée de la hache, forêt plus chère). Le MJ ne voit rien. Déplace un Bandit (MJ) : la zone suit. Mets Bram en *Immobile* : sa zone se réduit aux cases voisines. Survole un Bandit : sa barre de PV apparaît, aussi pour le joueur. Alt+D l'éteint.
+
+24. **Bannière de phase** : MJ et un joueur connectés sur la même scène. *FE – Fin de phase* : le bandeau rouge « Phase Ennemie, Tour 1 » traverse l'écran chez les deux. Encore une fois : bandeau bleu « Phase Joueur, Tour 2 ». Clique sur le titre du cadre et change seulement l'objectif : pas de bannière. Coche « Bannière de phase » à non chez le joueur : il ne la voit plus, le MJ si.
 
 Note les points qui ne marchent pas (avec le message de la console F12 si possible) : je corrigerai.
 
