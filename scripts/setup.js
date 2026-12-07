@@ -73,6 +73,56 @@ export async function refreshSheets() {
     if (a.system?.template === TEMPLATE_IDS.unite) await syncLordHp(a); // 0.13.1 : +3 PV des personnages principaux
     await ensureDefaults(a);
   }
+  await migrateBarsHover();
+}
+
+/* ------------------------------------------------------------------ */
+/*  Barre de PV des jetons                                             */
+/* ------------------------------------------------------------------ */
+
+/** Barre de PV (bar1) visible au survol pour tout le monde, nom visible au survol. */
+export function tokenBars() {
+  return {
+    displayBars: CONST.TOKEN_DISPLAY_MODES.HOVER, displayName: CONST.TOKEN_DISPLAY_MODES.HOVER,
+    bar1: { attribute: "attributeBar.pv" }
+  };
+}
+
+/**
+ * Pure : changements d'un jeton (ou jeton prototype) pour que la barre de PV soit visible au survol par tous.
+ * « Toujours visible pour tous » est gardé. Retour : objet de mise à jour, ou null si rien à changer.
+ */
+export function barsHoverUpdate(token) {
+  const M = CONST.TOKEN_DISPLAY_MODES;
+  const upd = {};
+  if (token?.displayBars !== M.HOVER && token?.displayBars !== M.ALWAYS) upd.displayBars = M.HOVER;
+  if (!token?.bar1?.attribute) upd["bar1.attribute"] = "attributeBar.pv";
+  return Object.keys(upd).length ? upd : null;
+}
+
+/**
+ * 0.29.0 (une seule fois par monde) : barre de PV visible au survol pour tous, sur les jetons prototypes
+ * des unités et sur les jetons déjà posés dans toutes les scènes. Le MJ peut ensuite changer un jeton à la main.
+ */
+export async function migrateBarsHover({ force = false } = {}) {
+  if (!game.user.isGM) return;
+  if (!force && game.settings.get(MODULE_ID, "barsHover")) return;
+  const isUnit = (a) => a?.system?.template === TEMPLATE_IDS.unite;
+  let n = 0;
+  for (const a of game.actors.filter(isUnit)) {
+    const upd = barsHoverUpdate(a.prototypeToken);
+    if (!upd) continue;
+    await a.update(Object.fromEntries(Object.entries(upd).map(([k, v]) => [`prototypeToken.${k}`, v])));
+    n++;
+  }
+  for (const scene of game.scenes) {
+    const updates = scene.tokens.filter(t => isUnit(t.actor))
+      .map(t => { const upd = barsHoverUpdate(t); return upd ? { _id: t.id, ...upd } : null; })
+      .filter(Boolean);
+    if (updates.length) { await scene.updateEmbeddedDocuments("Token", updates); n += updates.length; }
+  }
+  await game.settings.set(MODULE_ID, "barsHover", true);
+  if (n) ui.notifications.info(`FE Tactique : barre de PV visible au survol pour tous sur ${n} jeton(s).`);
 }
 
 /** Pure : arc du catalogue resté à la portée 1-2 des versions précédentes. */
@@ -464,8 +514,7 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
     prototypeToken: {
       name, actorLink: link,
       ...tokenLook(allProps.role, { disposition }),
-      displayBars: CONST.TOKEN_DISPLAY_MODES.OWNER_HOVER, displayName: CONST.TOKEN_DISPLAY_MODES.HOVER,
-      bar1: { attribute: "attributeBar.pv" }
+      ...tokenBars()
     },
     flags: { [MODULE_ID]: { unit: true, statModel: 2, ...(allProps.role === "principal" ? { lordHp: true } : {}) } }
   });
@@ -515,6 +564,7 @@ export const MACROS = [
   ["FE – Bonus temporaire", "icons/svg/aura.svg", `${API}.bonusDialog();`],
   ["FE – Nouvelle unité", "icons/svg/mystery-man.svg", `${API}.newUnit();`],
   ["FE – Filtre de terrain (on/off)", "icons/svg/terrain.svg", `${API}.terrainView();`],
+  ["FE – Zone de danger (on/off)", "icons/svg/skull.svg", `${API}.dangerZone();`],
   ["FE – Terrain des Régions", "icons/svg/terrain.svg", `${API}.regions();`],
   ["FE – Couleurs des jetons", "icons/svg/target.svg", `${API}.tokenLook();`],
   ["FE – Nouveau chapitre (jetons à zéro)", "icons/svg/book.svg", `${API}.newChapter();`],

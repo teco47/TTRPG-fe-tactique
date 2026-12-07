@@ -159,7 +159,7 @@ function addControlButton(controls) {
 /*  Plateau Foundry                                                    */
 /* ------------------------------------------------------------------ */
 
-function sceneGrid() {
+export function sceneGrid() {
   const d = canvas.dimensions;
   const size = canvas.grid.size;
   const r = d.sceneRect ?? { x: d.sceneX, y: d.sceneY, width: d.sceneWidth, height: d.sceneHeight };
@@ -167,7 +167,7 @@ function sceneGrid() {
   return { i0, j0, rows: Math.ceil(r.height / size), cols: Math.ceil(r.width / size), size };
 }
 
-function hostile(a, b) {
+export function hostile(a, b) {
   const da = a.document.disposition, db = b.document.disposition;
   const F = CONST.TOKEN_DISPOSITIONS.FRIENDLY, H = CONST.TOKEN_DISPOSITIONS.HOSTILE;
   return (da === F && db === H) || (da === H && db === F);
@@ -184,22 +184,23 @@ function wallBetween(a, b) {
   }
 }
 
-/** Calcule et affiche la zone d'une unité. */
-export function showRange(token) {
-  clearRange();
-  if (!isUnitActor(token?.actor) || !canvas?.grid || canvas.grid.isGridless) return;
-  const grid = canvas.interface?.grid ?? canvas.grid;
-  if (!grid.highlightPosition) return;
+/**
+ * Cases atteignables d'une unité sur la scène affichée.
+ * opts : { origin: {x, y} (sinon position actuelle), mvt (sinon Mouvement de l'unité) }
+ * Retour : { unit, moves, start, rows, cols, i0, j0, occupied(i, j) } ou null.
+ */
+export function unitMoves(token, { origin = null, mvt = null } = {}) {
+  if (!isUnitActor(token?.actor) || !canvas?.grid || canvas.grid.isGridless) return null;
   const unit = readUnit(token.actor, { token: token.document });
   const st = effectiveStats(unit);
   const profil = unit.profil || "pied";
   const forestier = hasTrait(unit, "Forestier");
-  const { i0, j0, rows, cols, size } = sceneGrid();
-  const origin = tokenOffset(originOf(token));
-  const start = { i: origin.i - i0, j: origin.j - j0 };
+  const { i0, j0, rows, cols } = sceneGrid();
+  const o = tokenOffset(origin ?? { x: token.document.x, y: token.document.y });
+  const start = { i: o.i - i0, j: o.j - j0 };
 
   const others = canvas.tokens.placeables.filter(t => t !== token && !t.document.hidden && t.actor);
-  const cellOf = (t) => { const o = tokenOffset(t); return key(o.i - i0, o.j - j0); };
+  const cellOf = (t) => { const c = tokenOffset(t); return key(c.i - i0, c.j - j0); };
   const enemies = new Set(others.filter(t => hostile(token, t)).map(cellOf));
   const occupiedSet = new Set(others.map(cellOf));
   const terrainCache = new Map();
@@ -212,14 +213,25 @@ export function showRange(token) {
     return moveCost(terrainCache.get(k), profil, { forestier });
   };
   const moves = reachableCells({
-    rows, cols, start, mvt: st.mvt, cost,
+    rows, cols, start, mvt: mvt ?? st.mvt, cost,
     enemy: (i, j) => enemies.has(key(i, j)),
     wall: (a, b) => wallBetween({ i: a.i + i0, j: a.j + j0 }, { i: b.i + i0, j: b.j + j0 }),
     passThrough: hasTrait(unit, "Insaisissable")
   });
+  return { unit, moves, start, rows, cols, i0, j0, occupied: (i, j) => occupiedSet.has(key(i, j)) };
+}
+
+/** Calcule et affiche la zone d'une unité. */
+export function showRange(token) {
+  clearRange();
+  const grid = canvas?.interface?.grid ?? canvas?.grid;
+  if (!grid?.highlightPosition) return;
+  const z = unitMoves(token, { origin: token ? originOf(token) : null });
+  if (!z) return;
+  const { unit, moves, start, rows, cols, i0, j0, occupied } = z;
   const w = equippedWeapon(unit);
   const range = w ? weaponRange(unit, w) : [0, 0];
-  const attacks = attackCells({ rows, cols, moves, range, start, occupied: (i, j) => occupiedSet.has(key(i, j)) });
+  const attacks = attackCells({ rows, cols, moves, range, start, occupied });
 
   grid.addHighlightLayer?.(LAYER);
   const paint = (k, color) => {
