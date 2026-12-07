@@ -6,7 +6,8 @@
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
   TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE,
-  SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_BASE_POINTS, supportLineCap
+  SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_BASE_POINTS, supportLineCap,
+  PROFILE_KEYWORDS, PROFILES, profileFromKeywords, withDefaultKeyword
 } from "./config.js";
 
 /* ================================================================== */
@@ -74,14 +75,12 @@ export function keywordKey(v) {
 
 /**
  * Types d'unité (Blindé, Cavalier, Volant, Dragon) d'une unité lue par readUnit :
- * mots-clés de la classe, objets Mot-clé, étiquettes de la fiche, et profil de déplacement.
+ * mots-clés de la classe actuelle, objets Mot-clé et étiquettes de la fiche (0.32.0 : plus le profil, qui en est déduit).
  */
 export function unitTypes(unit) {
   if (!unit) return [];
   const tags = new Set((unit.keywords ?? []).map(keywordKey));
-  return Object.entries(UNIT_TYPES)
-    .filter(([cle, t]) => tags.has(cle) || t.profils.includes(unit.profil))
-    .map(([cle]) => cle);
+  return Object.keys(UNIT_TYPES).filter(cle => tags.has(cle));
 }
 
 /** Valeur de base d'une stat avant modificateurs de classe. */
@@ -101,12 +100,14 @@ export function readClass(item) {
     else if (p[`cl_${k}`] !== undefined) mods[k] = num(p[`cl_${k}`]) - STAT_BASELINE[k];
     else mods[k] = 0;
   }
+  // Avant 0.32.0, le déplacement était un champ (cl_profil) : on le lit comme les mots-clés équivalents.
+  const motsCles = [...new Set([...list(p.cl_mots).map(keywordKey), ...(PROFILE_KEYWORDS[str(p.cl_profil)] ?? [])])];
   return {
     id: item.id, uuid: item.uuid, nom: item.name, mods,
     des: [str(p.cl_de1, "aucun"), str(p.cl_de2, "aucun")].filter(d => d !== "aucun" && d !== ""),
-    armes: list(p.cl_armes), mvt: num(p.cl_mvt, 5), profil: str(p.cl_profil, "pied"),
+    armes: list(p.cl_armes), mvt: num(p.cl_mvt, 5), profil: profileFromKeywords(motsCles),
     palier: Math.min(3, Math.max(1, num(p.cl_palier, 1))), depart: str(p.cl_depart), traitDefaut: str(p.cl_trait),
-    motsCles: list(p.cl_mots).map(keywordKey),
+    motsCles,
     rang: RANKS.includes(str(p.cl_rang)) ? str(p.cl_rang) : (num(p.cl_palier, 1) <= 1 ? "D" : "E"),
     promotions: str(p.cl_promos).split(/[,;]+/).map(x => x.trim()).filter(Boolean)
   };
@@ -119,7 +120,7 @@ export function classFromConfig(nom) {
   const mods = {};
   for (const k of CLASS_STATS) mods[k] = c[k] - STAT_BASELINE[k];
   return {
-    id: null, nom, mods, des: [...c.des], armes: [...c.armes], mvt: c.mvt, profil: c.profil, palier: 1,
+    id: null, nom, mods, des: [...c.des], armes: [...c.armes], mvt: c.mvt, profil: profileFromKeywords(c.motsCles ?? []), palier: 1,
     rang: "D", depart: c.depart ?? "", traitDefaut: c.traitDefaut ?? "", motsCles: [...(c.motsCles ?? [])], promotions: []
   };
 }
@@ -159,10 +160,11 @@ export function readUnit(actor, { token = null } = {}) {
   const classItem = tiers.length ? classes[tiers[0]] : null;
   const className = classItem?.nom ?? str(p.classe).trim();
   const classData = classItem ?? classFromConfig(className);
-  const profil = str(p.profil, classData?.profil ?? "pied");
-  const keywords = [...new Set([
+  // 0.32.0 : les mots-clés décident du déplacement ; sans Cavalier, Blindé ni Volant, l'unité est Infanterie.
+  const keywords = withDefaultKeyword([
     ...(classData?.motsCles ?? []).map(keywordKey), ...keywordItems, ...list(p.tags).map(keywordKey)
-  ])];
+  ]);
+  const profil = profileFromKeywords(keywords);
   const ranks = {};
   for (const t of Object.keys(WEAPON_TYPES)) ranks[t] = str(p[`rang_${t}`], "E");
   // Stats permanentes = Base (perso + points libres + Boosters) + Classe (modificateurs des classes) + Niveau (gains)
@@ -395,10 +397,10 @@ export function effectiveTriangle(wA, wB) {
 
 export function isEffective(attacker, w, defender) {
   if (!w) return false;
-  const targetTags = [defender.profil, ...(defender.keywords ?? defender.tags.split(/[,; ]+/))].map(keywordKey).filter(Boolean);
+  const targetTags = (defender.keywords ?? defender.tags.split(/[,; ]+/)).map(keywordKey).filter(Boolean);
   const eff = w.efficace.split(/[,; ]+/).map(keywordKey).filter(Boolean);
   if (eff.some(e => targetTags.includes(e))) return true;
-  if (w.type === "arc" && defender.profil === "volant" && hasTrait(attacker, "Tir au pigeon")) return true;
+  if (w.type === "arc" && targetTags.includes("volant") && hasTrait(attacker, "Tir au pigeon")) return true;
   return false;
 }
 
@@ -669,6 +671,7 @@ export function sheetSummary(unit) {
     classe_1: unit.classes?.[1]?.nom ?? "—",
     classe_2: unit.classes?.[2]?.nom ?? "—",
     classe_3: unit.classes?.[3]?.nom ?? "—",
+    deplacement: PROFILES[unit.profil] ?? unit.profil,
     mots_cles: unit.keywords.length ? unit.keywords.map(k => KEYWORDS.find(x => x.cle === k)?.nom ?? (k[0].toUpperCase() + k.slice(1))).join(" · ") : "—",
     ...(() => {
       // Les ennemis ont des stats fixées par le scénario : rien à attribuer, pas d'alerte.

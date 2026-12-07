@@ -2,11 +2,11 @@
  * FE Tactique – installation du contenu dans le monde : modèles CSB, catalogue d'objets, macros.
  */
 import {
-  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, WEAPON_RENAMES, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor
+  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, WEAPON_RENAMES, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor, PROFILE_KEYWORDS
 } from "./config.js";
 import { ensureConvoy } from "./convoi.js";
 import { buildTemplates } from "./csb-templates.js";
-import { itemCategory, readClass } from "./engine.js";
+import { itemCategory, readClass, readUnit, keywordKey } from "./engine.js";
 import { unitPropsFromClass, ensureDefaults, syncLordHp } from "./progression.js";
 import { timedEffectData } from "./status.js";
 import { resetBattle } from "./battle-hud.js";
@@ -59,6 +59,9 @@ export async function refreshSheets() {
     if (rn) u.name = rn;
     const dep = WEAPON_RENAMES[p.cl_depart];
     if (u.system && itemCategory(i) === "classe" && dep) u.system.props = { ...(u.system.props ?? {}), cl_depart: dep };
+    // 0.32.0 : le champ Déplacement de la classe devient des mots-clés
+    const cp = itemCategory(i) === "classe" ? classProfileMigration(p) : null;
+    if (u.system && cp) u.system.props = { ...(u.system.props ?? {}), ...cp };
     return u;
   }).filter(u => u.system);
   const worldItems = itemUpdates(game.items.contents);
@@ -71,9 +74,42 @@ export async function refreshSheets() {
     if (a.system?.template === TEMPLATE_IDS.unite) { await migrateStatModel(a); await syncClassRanks(a); }
     if (a.system?.template === TEMPLATE_IDS.unite) await migrateClassBalance(a);
     if (a.system?.template === TEMPLATE_IDS.unite) await syncLordHp(a); // 0.13.1 : +3 PV des personnages principaux
+    if (a.system?.template === TEMPLATE_IDS.unite) { // 0.32.0 : le déplacement vient des mots-clés
+      const mig = unitProfileMigration(a.system.props, readUnit(a).keywords);
+      if (mig) await a.update(Object.fromEntries(Object.entries(mig).map(([k, v]) => [`system.props.${k}`, v])));
+    }
     await ensureDefaults(a);
   }
   await migrateBarsHover();
+}
+
+/* ------------------------------------------------------------------ */
+/*  0.32.0 : déplacement déduit des mots-clés                          */
+/* ------------------------------------------------------------------ */
+
+const splitList = (v) => String(v ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+
+/** Pure : objet Classe d'avant 0.32.0, son champ Déplacement passe dans ses mots-clés. Retour : props à écrire, ou null. */
+export function classProfileMigration(props) {
+  const old = String(props?.cl_profil ?? "");
+  if (!old) return null;
+  const mots = splitList(props.cl_mots);
+  const have = new Set(mots.map(keywordKey));
+  const add = (PROFILE_KEYWORDS[old] ?? []).filter(k => !have.has(k));
+  return { cl_mots: [...mots, ...add].join(", "), cl_profil: "" };
+}
+
+/**
+ * Pure : unité d'avant 0.32.0. Un déplacement choisi sur la fiche que les mots-clés ne donnent pas
+ * (ex. Monté sur un Soldat) devient un mot-clé libre ; le champ est vidé. keywords : mots-clés actuels de l'unité.
+ */
+export function unitProfileMigration(props, keywords = []) {
+  const old = String(props?.profil ?? "");
+  if (!old) return null;
+  const have = new Set(keywords);
+  const add = (PROFILE_KEYWORDS[old] ?? []).filter(k => !have.has(k));
+  const tags = splitList(props.tags);
+  return { profil: "", tags: [...tags, ...add].join(", ") };
 }
 
 /* ------------------------------------------------------------------ */
@@ -310,7 +346,7 @@ export function classItemData(nom) {
     system: {
       ...appliedTemplateSystem(requireTemplate("classe")),
       props: {
-        cl_palier: "1", cl_profil: c.profil, cl_mvt: c.mvt,
+        cl_palier: "1", cl_mvt: c.mvt,
         cl_mod_pv: c.pv - 10, cl_mod_for: c.for - 5, cl_mod_mag: c.mag - 5, cl_mod_def: c.def - 5,
         cl_mod_res: c.res - 5, cl_mod_tech: c.tech - 5, cl_mod_vit: c.vit - 5, cl_promos: "",
         cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun",

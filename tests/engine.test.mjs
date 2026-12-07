@@ -12,7 +12,7 @@ function unit(name, cls, stats, weaponName, extra = {}) {
     pui: w.pui, prec: w.prec, crit: w.crit, poids: w.poids, porMin: w.porMin, porMax: w.porMax, dur: w.dur, durMax: w.dur,
     efficace: w.efficace ?? "", special: w.special, sansRiposte: w.sansRiposte, bonusEsq: w.bonusEsq ?? 0, bonusRes: w.bonusRes ?? 0, equipped: true };
   const ranks = {}; for (const k of Object.keys(C.WEAPON_TYPES)) ranks[k] = "E";
-  return { name, className: cls, classData: c, level: 1, palier: 1, role: "secondaire", profil: c.profil, tags: "",
+  return { name, className: cls, classData: c, level: 1, palier: 1, role: "secondaire", profil: C.profileFromKeywords(c.motsCles ?? []), keywords: C.withDefaultKeyword(c.motsCles ?? []), tags: "",
     base: { pv, for: f, mag: m, def: d, res: r, tech: t, vit: v, mvt: 5 }, hp: pv, wounds: 0,
     jetons: { bouclier: 0, aile: 0, esprit: 0 }, manual: { prec: 0, esq: 0, crit: 0, atq: 0, def: 0 },
     temp: {}, silenced: false, ranks, traits: [], weapons: [weapon], objects: [], ...extra };
@@ -203,11 +203,44 @@ console.log("variantes d'armes OK");
 {
   const { unitTypes } = await import(new URL("../scripts/engine.js", import.meta.url).href);
   const assert = (await import("node:assert/strict")).default;
-  assert.deepEqual(unitTypes({ profil: "pied", keywords: [] }), []);
-  assert.deepEqual(unitTypes({ profil: "monte", keywords: ["cavalier"] }), ["cavalier"]);
-  assert.deepEqual(unitTypes({ profil: "volant", keywords: [] }), ["volant"]);
-  assert.deepEqual(unitTypes({ profil: "montelourd", keywords: [] }), ["blinde", "cavalier"]);
-  assert.deepEqual(unitTypes({ profil: "pied", keywords: ["Dragon", "monstre", "Blindé"] }), ["blinde", "dragon"]);
+  // 0.32.0 : le type vient seulement des mots-clés ; Infanterie n'a pas d'icône
+  assert.deepEqual(unitTypes({ keywords: ["infanterie"] }), []);
+  assert.deepEqual(unitTypes({ keywords: ["cavalier"] }), ["cavalier"]);
+  assert.deepEqual(unitTypes({ keywords: ["blinde", "cavalier"] }), ["blinde", "cavalier"]);
+  assert.deepEqual(unitTypes({ keywords: ["Dragon", "monstre", "Blindé"] }), ["blinde", "dragon"]);
   assert.deepEqual(unitTypes(null), []);
   console.log("types d'unité OK");
+}
+
+// 0.32.0 : déplacement déduit des mots-clés, Infanterie par défaut, efficacité sur les mêmes mots-clés
+{
+  const C = await import(new URL("../scripts/config.js", import.meta.url).href);
+  const E = await import(new URL("../scripts/engine.js", import.meta.url).href);
+  const assert = (await import("node:assert/strict")).default;
+  assert.equal(C.profileFromKeywords([]), "pied");
+  assert.equal(C.profileFromKeywords(["infanterie"]), "pied");
+  assert.equal(C.profileFromKeywords(["cavalier"]), "monte");
+  assert.equal(C.profileFromKeywords(["blinde"]), "lourd");
+  assert.equal(C.profileFromKeywords(["blinde", "cavalier"]), "montelourd");
+  assert.equal(C.profileFromKeywords(["cavalier", "volant"]), "volant");
+  assert.deepEqual(C.withDefaultKeyword(["dragon"]), ["infanterie", "dragon"]);
+  assert.deepEqual(C.withDefaultKeyword(["infanterie", "cavalier"]), ["cavalier"]);
+  assert.deepEqual(C.withDefaultKeyword(["infanterie", "infanterie"]), ["infanterie"]);
+  // Fiches lues : Soldat = Infanterie à pied ; Soldat avec le mot-clé libre Cavalier = monté, et l'Épée longue est efficace
+  const actor = (classe, tags = "") => ({ name: classe, items: [], effects: [], system: { props: { classe, tags, rang_epee: "D" } } });
+  const soldat = E.readUnit(actor("Soldat"));
+  assert.deepEqual(soldat.keywords, ["infanterie"]); assert.equal(soldat.profil, "pied");
+  const monte = E.readUnit(actor("Soldat", "Cavalier"));
+  assert.deepEqual(monte.keywords, ["cavalier"]); assert.equal(monte.profil, "monte");
+  assert.deepEqual(E.unitTypes(monte), ["cavalier"]);
+  assert.equal(E.readUnit(actor("Écuyer")).profil, "monte");
+  assert.equal(E.readUnit(actor("Coursier")).profil, "volant");
+  const longue = { ...C.WEAPONS.find(w => w.nom === "Épée longue"), name: "Épée longue" };
+  assert.equal(E.isEffective(soldat, longue, monte), true);
+  assert.equal(E.isEffective(soldat, longue, soldat), false);
+  // Un ancien champ « profil » de la fiche n'est plus lu (la migration le transforme en mot-clé)
+  const vieux = E.readUnit({ ...actor("Soldat"), system: { props: { classe: "Soldat", profil: "monte" } } });
+  assert.equal(vieux.profil, "pied");
+  assert.equal(E.sheetSummary(monte).deplacement, "Monté");
+  console.log("déplacement par mots-clés OK");
 }

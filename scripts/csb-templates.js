@@ -3,7 +3,7 @@
  * Ces objets sont créés tels quels par l'installeur du module, et exportés dans
  * data/fe-tactique-csb-templates.json pour un import manuel (Paramètres > CSB > Importer les modèles).
  */
-import { TEMPLATE_IDS, TEMPLATE_NAMES, WEAPON_TYPES, RANKS, PROFILES, STAT_LABELS, STATS, UNIT_ROLES, SUPPORT_LINES, SUPPORT_RANKS } from "./config.js";
+import { TEMPLATE_IDS, TEMPLATE_NAMES, WEAPON_TYPES, RANKS, STAT_LABELS, STATS, UNIT_ROLES, SUPPORT_LINES, SUPPORT_RANKS } from "./config.js";
 
 const API = "game.modules.get('fe-tactique')?.api";
 
@@ -206,11 +206,11 @@ function uniteTemplate() {
 
   const profil = panel("fe_profil", [
     table("fe_profil_table", [
-      [th("Rôle"), th("Palier de classe"), th("Déplacement"), th("Mots-clés")],
+      [th("Rôle"), th("Palier de classe"), th("Mots-clés"), th("Déplacement (d'après les mots-clés)")],
       [select("role", "", Object.entries(UNIT_ROLES).map(([k, r]) => [k, r.label]), { def: "secondaire" }),
        select("palier", "", [["1", "I (base)"], ["2", "II (avancée)"], ["3", "III / élite"]]),
-       select("profil", "", Object.entries(PROFILES)),
-       val("mots_cles", "mots_cles")]
+       val("mots_cles", "mots_cles"),
+       val("deplacement", "deplacement")]
     ], { layout: "cccc" }),
     title("Classes obtenues (macro « FE – Classe et promotion »)"),
     table("fe_slots_classes", [
@@ -220,7 +220,7 @@ function uniteTemplate() {
     itemContainer("classe_item", "Objets Classe", [TEMPLATE_IDS.classe], [
       col("k_palier", "Palier", itemValue("cl_palier")),
       col("k_mvt", "Mvt", itemValue("cl_mvt")),
-      col("k_profil", "Déplacement", itemValue("cl_profil")),
+      col("k_profil", "Déplacement", itemValue("cl_deplacement")),
       col("k_armes", "Armes", itemValue("cl_armes")),
       col("k_mots", "Mots-clés", itemValue("cl_mots"))
     ]),
@@ -443,7 +443,6 @@ function classeTemplate() {
   return itemTemplate("classe", [
     form("fe_cl_head", [
       ["Palier", sel("cl_palier", [["1", "Base"], ["2", "Avancée"], ["3", "Élite"]], "1")],
-      ["Déplacement", sel("cl_profil", Object.entries(PROFILES), "pied")],
       ["Mouvement", n("cl_mvt", 5, { min: 0 })]
     ])
   ], [
@@ -458,7 +457,7 @@ function classeTemplate() {
       ["Types d'arme", txt("cl_armes"), true],
       ["Arme de départ", txt("cl_depart"), true],
       ["Trait par défaut", txt("cl_trait"), true],
-      ["Mots-clés", txt("cl_mots"), true],
+      ["Mots-clés (cavalier, blinde, volant : donnent le déplacement ; aucun = infanterie)", txt("cl_mots"), true],
       ["Promotions possibles", txt("cl_promos"), true],
       ["Description", txt("effet"), true]
     ]),
