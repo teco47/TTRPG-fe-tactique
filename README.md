@@ -1,7 +1,7 @@
-# FE Tactique 0.27.0 – guide d'installation et de test
+# FE Tactique 0.28.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
-Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
+Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme et le type d'unité sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
 
 > Le module n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs de combat ont été vérifiés hors Foundry contre les repères de la campagne test, mais l'affichage et les appels Foundry/CSB sont à valider avec la checklist plus bas.
 
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.27.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.28.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -37,6 +37,10 @@ Toutes les règles du jeu, écrites pour les joueurs, une page par chapitre : In
 
 Si la fenêtre n'apparaît pas : console (F12) > `game.modules.get("fe-tactique").api.install()`.
 Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer les modèles JSON* avec `data/fe-tactique-csb-templates.json`.
+
+### Type d'unité sur les jetons (0.28.0)
+
+Au-dessus du badge d'arme (en bas à droite du jeton), une icône plus petite montre le type de l'unité : **armure** (Blindé), **cheval** (Cavalier), **aile** (Volant) ou **dragon** (Dragon). Le type vient des mots-clés de la classe, des objets Mot-clé et des étiquettes de la fiche, ou du profil de déplacement (Lourd → Blindé, Monté → Cavalier, Monté lourd → les deux, Volant → Volant). Une unité qui a deux types montre les deux icônes empilées ; une unité sans type n'en montre aucune. Le réglage « Badge d'arme sur les jetons » masque aussi ces icônes.
 
 ### Macros
 Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet Compendiums) et glisse-la dans la barre de macros ou dans la barre latérale (ou clic droit > Importer ; « Importer tout » depuis le compendium pour toutes les reprendre). Autre solution : relancer `game.modules.get("fe-tactique").api.install()`, qui recrée les macros manquantes dans le dossier « FE Tactique ».
@@ -340,7 +344,7 @@ Les ennemis gardent leurs stats du scénario : leur fiche n'affiche pas « À at
 
 1. **Installation** : la fenêtre d'installation apparaît, les 6 modèles, le catalogue et les macros existent.
 2. **Fiche** : ouvre `Mercenaire` (avant de placer ses 3 points libres). Onglet Combat : Attaque 11, Précision 109, Esquive 14 et Critique 3 avec l’Épée bronze (rang D offert par la classe) (le Bronze a −5 au critique, plancher 0). Si une valeur affiche `?` ou `ERROR`, note-la.
-3. **Équiper** : clique l'étoile d'une autre arme : une seule reste équipée, le badge du jeton change.
+3. **Équiper** : clique l'étoile d'une autre arme : une seule reste équipée, le badge du jeton change. Le jeton de l'Écuyer montre en plus la petite tête de cheval au-dessus de son badge d'arme, celui du Coursier l'aile.
 4. **Prévision** : Mercenaire adjacent au Bandit (H9) : la fenêtre annonce 8 dégâts à 100 %, riposte 6 à 66 %, ▲ +2 Atq +4 Préc côté Mercenaire.
 5. **Combat** : clique Attaquer : animation, PV du Bandit −8, durabilité 49/50, message de chat avec les dés.
 6. **Distance** : Apprentie à 2 cases du Bandit : pas de riposte (hors de portée).

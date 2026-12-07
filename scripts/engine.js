@@ -6,7 +6,7 @@
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
   TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE,
-  SUPPORT_LINES, SUPPORT_RANKS, SUPPORT_BASE_POINTS, supportLineCap
+  SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_BASE_POINTS, supportLineCap
 } from "./config.js";
 
 /* ================================================================== */
@@ -70,6 +70,18 @@ const list = (v) => str(v).toLowerCase().split(/[,;]+/).map(x => x.trim()).filte
 /** Normalise un mot-clé : minuscules, sans accents. */
 export function keywordKey(v) {
   return str(v).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+/**
+ * Types d'unité (Blindé, Cavalier, Volant, Dragon) d'une unité lue par readUnit :
+ * mots-clés de la classe, objets Mot-clé, étiquettes de la fiche, et profil de déplacement.
+ */
+export function unitTypes(unit) {
+  if (!unit) return [];
+  const tags = new Set((unit.keywords ?? []).map(keywordKey));
+  return Object.entries(UNIT_TYPES)
+    .filter(([cle, t]) => tags.has(cle) || t.profils.includes(unit.profil))
+    .map(([cle]) => cle);
 }
 
 /** Valeur de base d'une stat avant modificateurs de classe. */
