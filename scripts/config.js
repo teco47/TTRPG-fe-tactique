@@ -245,7 +245,7 @@ export const OBJECTS = [
 export const CLASSES = {
   "Soldat":     { pv: 16, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance bronze", mvt: 5, traitDefaut: "Bouclier" },
   "Écuyer":     { pv: 16, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, motsCles: ["cavalier"] },
-  "Coursier":   { pv: 16, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 6, traitDefaut: "Ailé", motsCles: ["volant"] },
+  "Coursier":   { pv: 16, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Ailé", motsCles: ["volant"] },
   "Chasseur":   { pv: 14, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 5 },
   "Voleur":     { pv: 14, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
   "Brute":      { pv: 20, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },

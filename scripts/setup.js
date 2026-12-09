@@ -62,15 +62,28 @@ export async function refreshSheets() {
     // 0.32.0 : le champ Déplacement de la classe devient des mots-clés
     const cp = itemCategory(i) === "classe" ? classProfileMigration(p) : null;
     if (u.system && cp) u.system.props = { ...(u.system.props ?? {}), ...cp };
+    // 0.33.0 : le Coursier passe de l'épée à la lance
+    const cf = itemCategory(i) === "classe" ? coursierClassFix(i.name, p) : null;
+    if (u.system && cf) {
+      u.system.props = { ...(u.system.props ?? {}), ...cf };
+      if (!i.img || i.img === icon("epee")) u.img = icon("lance");
+    }
     return u;
   }).filter(u => u.system);
   const worldItems = itemUpdates(game.items.contents);
   if (worldItems.length) await Item.updateDocuments(worldItems);
   for (const a of game.actors.filter(isFe)) {
+    const rf = a.system?.template === TEMPLATE_IDS.unite && !a.getFlag(MODULE_ID, "coursierLance") && readUnit(a).className === "Coursier"
+      ? coursierRankFix(a.system.props) : null;
     const s = sys(a);
     if (s) await a.update({ system: s });
     const emb = itemUpdates(a.items.contents);
     if (emb.length) await a.updateEmbeddedDocuments("Item", emb);
+    if (a.system?.template === TEMPLATE_IDS.unite && !a.getFlag(MODULE_ID, "coursierLance")) { // 0.33.0 : rang du Coursier
+      const upd = { [`flags.${MODULE_ID}.coursierLance`]: 1 };
+      for (const [k, v] of Object.entries(rf ?? {})) upd[`system.props.${k}`] = v;
+      await a.update(upd);
+    }
     if (a.system?.template === TEMPLATE_IDS.unite) { await migrateStatModel(a); await syncClassRanks(a); }
     if (a.system?.template === TEMPLATE_IDS.unite) await migrateClassBalance(a);
     if (a.system?.template === TEMPLATE_IDS.unite) await syncLordHp(a); // 0.13.1 : +3 PV des personnages principaux
@@ -88,6 +101,36 @@ export async function refreshSheets() {
 /* ------------------------------------------------------------------ */
 
 const splitList = (v) => String(v ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+
+/* ------------------------------------------------------------------ */
+/*  0.33.0 : le Coursier manie la lance (et non plus l'épée)           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Pure : objet Classe « Coursier » resté à l'épée du module (armes exactement « epee »).
+ * Retour : props à écrire (armes lance, arme de départ Lance bronze si c'était l'Épée bronze), ou null.
+ * Un objet Coursier modifié à la main (autres armes) n'est pas touché.
+ */
+export function coursierClassFix(name, props) {
+  if (String(name ?? "").trim() !== "Coursier") return null;
+  const armes = splitList(props?.cl_armes).map(x => x.toLowerCase());
+  if (armes.length !== 1 || armes[0] !== "epee") return null;
+  const out = { cl_armes: "lance" };
+  if (String(props?.cl_depart ?? "").trim() === "Épée bronze") out.cl_depart = "Lance bronze";
+  return out;
+}
+
+/**
+ * Pure : rangs d'une unité Coursier créée quand la classe était à l'épée. Le rang d'épée passe à la lance
+ * (la lance garde le meilleur des deux) et l'épée retombe à E. Retour : props à écrire, ou null.
+ */
+export function coursierRankFix(props) {
+  const ORDER = ["E", "D", "C", "B", "A", "S"];
+  const idx = (r) => Math.max(0, ORDER.indexOf(String(r ?? "E")));
+  const epee = idx(props?.rang_epee), lance = idx(props?.rang_lance);
+  if (epee === 0) return null;
+  return { rang_lance: ORDER[Math.max(epee, lance)], rang_epee: "E" };
+}
 
 /** Pure : objet Classe d'avant 0.32.0, son champ Déplacement passe dans ses mots-clés. Retour : props à écrire, ou null. */
 export function classProfileMigration(props) {

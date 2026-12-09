@@ -1,4 +1,4 @@
-# FE Tactique 0.32.0 – guide d'installation et de test
+# FE Tactique 0.33.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme et le type d'unité sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.32.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.33.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -41,6 +41,13 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 ### Type d'unité sur les jetons (0.28.0)
 
 Au-dessus du badge d'arme (en bas à droite du jeton), une icône plus petite montre le type de l'unité : **armure** (Blindé), **cheval** (Cavalier), **aile** (Volant) ou **dragon** (Dragon). Le type vient des mots-clés de l'unité (classe actuelle, objets Mot-clé, mots-clés libres de la fiche). Une unité qui a deux types montre les deux icônes empilées ; une unité Infanterie sans autre type n'en montre aucune. Le réglage « Badge d'arme sur les jetons » masque aussi ces icônes.
+
+### Coursier à la lance (0.33.0)
+
+Le **Coursier** (le cavalier ailé, l'équivalent du Chevalier Pégase de la série) manie désormais la **lance** et non plus l'épée : rang D en lance offert par la classe, arme de départ **Lance bronze**. Le reste de la classe (stats, dés Vit + Vit, Mouvement 6, mot-clé Volant, traits Ailé) ne change pas.
+
+- À la mise à jour, l'objet Classe « Coursier » (catalogue et fiches) passe de l'épée à la lance et son arme de départ devient Lance bronze, s'il n'avait pas été modifié à la main.
+- Une unité Coursier déjà créée récupère son rang d'épée en lance (la lance garde le meilleur des deux) et son épée retombe à E. Son inventaire n'est pas touché : l'Épée bronze reste utilisable (rang E), donne-lui une Lance bronze depuis le catalogue ou le convoi.
 
 ### Déplacement déduit des mots-clés (0.32.0)
 

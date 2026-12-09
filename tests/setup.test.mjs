@@ -205,3 +205,20 @@ console.log("jetons OK");
   assert.equal(S.unitProfileMigration({ tags: "x" }, []), null);
   console.log("migration du déplacement OK");
 }
+
+// 0.33.0 : le Coursier manie la lance
+assert.deepEqual(C.CLASSES.Coursier.armes, ["lance"]);
+assert.equal(C.CLASSES.Coursier.depart, "Lance bronze");
+assert.equal(S.catalogItemData("Coursier").system.props.cl_armes, "lance");
+assert.equal(P.unitPropsFromClass("Coursier").rang_lance, "D");
+assert.equal(P.unitPropsFromClass("Coursier").rang_epee, "E");
+await S.createUnit({ name: "Coursier test", classe: "Coursier" });
+assert.equal(embedded[1].name, "Lance bronze");
+assert.deepEqual(S.coursierClassFix("Coursier", { cl_armes: "epee", cl_depart: "Épée bronze" }), { cl_armes: "lance", cl_depart: "Lance bronze" });
+assert.deepEqual(S.coursierClassFix("Coursier", { cl_armes: "epee", cl_depart: "Épée fer" }), { cl_armes: "lance" });
+assert.equal(S.coursierClassFix("Coursier", { cl_armes: "lance", cl_depart: "Lance bronze" }), null);
+assert.equal(S.coursierClassFix("Coursier", { cl_armes: "epee, arc" }), null);
+assert.equal(S.coursierClassFix("Mercenaire", { cl_armes: "epee" }), null);
+assert.deepEqual(S.coursierRankFix({ rang_epee: "D", rang_lance: "E" }), { rang_lance: "D", rang_epee: "E" });
+assert.deepEqual(S.coursierRankFix({ rang_epee: "C", rang_lance: "D" }), { rang_lance: "C", rang_epee: "E" });
+assert.equal(S.coursierRankFix({ rang_epee: "E", rang_lance: "D" }), null);
