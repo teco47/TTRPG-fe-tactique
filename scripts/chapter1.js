@@ -52,7 +52,8 @@ const code = (i, j) => `${COLS[j]}${i + 1}`;
 const H = CONST.TOKEN_DISPOSITIONS?.HOSTILE ?? -1;
 const F = CONST.TOKEN_DISPOSITIONS?.FRIENDLY ?? 1;
 
-const st = (pv, f, m, d, r, t, v) => ({ totals: { pv, for: f, mag: m, def: d, res: r, tech: t, vit: v } });
+// 0.33.0 : base de 15 PV au lieu de 10, les PV notés ici (base 10) gagnent 5.
+const st = (pv, f, m, d, r, t, v) => ({ totals: { pv: pv + 5, for: f, mag: m, def: d, res: r, tech: t, vit: v } });
 
 export const UNITS = [
   // Joueurs (stats de classe : les 3 points libres, les 4 dés libres et les 5 PM restent à placer)

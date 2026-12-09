@@ -139,7 +139,7 @@ function uniteTemplate() {
 
   const statRow = (s) => [
     th(STAT_LABELS[s]),
-    number(`base_${s}`, "", { def: s === "pv" ? 10 : 5, min: 0, tooltip: "Base du personnage : 10 PV / 5, plus points libres et Boosters" }),
+    number(`base_${s}`, "", { def: s === "pv" ? 15 : 5, min: 0, tooltip: "Base du personnage : 15 PV / 5, plus points libres et Boosters" }),
     val(`cls_${s}`, `cls_${s}`, { tooltip: "Modificateurs des classes obtenues (Base, Avancée, Élite)" }),
     number(`niv_${s}`, "", { def: 0, tooltip: "Gains des montées de niveau" }),
     val(`tot_${s}`, `tot_${s}`),

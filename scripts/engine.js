@@ -84,7 +84,8 @@ export function unitTypes(unit) {
 }
 
 /** Valeur de base d'une stat avant modificateurs de classe. */
-export const STAT_BASELINE = { pv: 10, for: 5, mag: 5, def: 5, res: 5, tech: 5, vit: 5 };
+/** Base de tout le monde avant la classe (0.33.0 : 15 PV au lieu de 10). */
+export const STAT_BASELINE = { pv: 15, for: 5, mag: 5, def: 5, res: 5, tech: 5, vit: 5 };
 const CLASS_STATS = Object.keys(STAT_BASELINE);
 
 /**
@@ -97,7 +98,7 @@ export function readClass(item) {
   const mods = {};
   for (const k of CLASS_STATS) {
     if (p[`cl_mod_${k}`] !== undefined && p[`cl_mod_${k}`] !== null && p[`cl_mod_${k}`] !== "") mods[k] = num(p[`cl_mod_${k}`]);
-    else if (p[`cl_${k}`] !== undefined) mods[k] = num(p[`cl_${k}`]) - STAT_BASELINE[k];
+    else if (p[`cl_${k}`] !== undefined) mods[k] = num(p[`cl_${k}`]) - (k === "pv" ? 10 : STAT_BASELINE[k]); // avant 0.2.0 : stats absolues, base 10 PV
     else mods[k] = 0;
   }
   // Avant 0.32.0, le déplacement était un champ (cl_profil) : on le lit comme les mots-clés équivalents.
@@ -704,7 +705,7 @@ const signedNum = (v) => (v > 0 ? `+${v}` : (v < 0 ? `−${-v}` : "0"));
 
 /**
  * Ce qu'il reste à attribuer : points de stats libres, dés libres, PM.
- * Points dépensés = stats de base − (10 PV / 5 + modificateurs des classes + gains de niveau et boosters) ; 2 PV = 1 point.
+ * Points dépensés = stats de base − (15 PV / 5 + modificateurs des classes + gains de niveau et boosters) ; 2 PV = 1 point.
  * Dés dépensés = dés − (1 par stat + dés des classes + dés achetés).
  */
 export function allocation(unit) {

@@ -122,7 +122,7 @@ console.log("inventaire OK");
   const cls = { id: "c", name: "Moine", system: { template: C.TEMPLATE_IDS.classe, props: { cl_palier: "1", cl_mod_pv: 4, cl_mod_for: -2, cl_mod_mag: 3, cl_mod_def: -2, cl_mod_res: 3, cl_mod_tech: 0, cl_mod_vit: 1, cl_de1: "res", cl_de2: "pv", cl_armes: "sceptre", cl_mvt: 5, cl_rang: "D" } } };
   const a = { uuid: "A.ys", id: "ys", name: "Ysaline", effects: [], system: { props }, items: [cls], flags: {} };
   const s = api.engine.sheetSummary(api.readUnit(a));
-  assert.equal(s.pts_libres, "0"); assert.equal(s.tot_mag, 9); assert.equal(s.pv_max, 16);
+  assert.equal(s.pts_libres, "0"); assert.equal(s.tot_mag, 9); assert.equal(s.pv_max, 21);
   const e = { ...a, uuid: "A.en", system: { props: { ...props, role: "ennemi" } } };
   assert.equal(api.engine.sheetSummary(api.readUnit(e)).a_attribuer, "");
 }
@@ -225,7 +225,7 @@ console.log("flottants OK");
   const G = await import("../scripts/enemies.js");
   // Niveau 1 : stats de classe + 3 points libres (Brute : +1 For, +4 PV)
   const b1 = G.generateEnemyStats({ classe: "Brute", niveau: 1 });
-  assert.deepEqual(b1.totals, { pv: 24, for: 9, mag: 3, def: 7, res: 4, tech: 3, vit: 5 });
+  assert.deepEqual(b1.totals, { pv: 29, for: 9, mag: 3, def: 7, res: 4, tech: 3, vit: 5 });
   assert.equal(b1.rank, "D");
   // Plus haut niveau = stats plus hautes, croissance moyenne stable
   const b10 = G.generateEnemyStats({ classe: "Brute", niveau: 10 });

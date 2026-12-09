@@ -75,7 +75,7 @@ function pageCreation() {
   return `
 <p>Une nouvelle unité commence au <b>niveau 1</b> avec 0 EXP et <b>5 PM</b>.</p>
 <h2>1. Les stats de base</h2>
-<p>Tout le monde part de <b>10 PV</b> et de <b>5</b> dans chaque autre stat (For, Mag, Déf, Rés, Tech, Vit). La classe de base ajoute ses modificateurs (voir <i>Classes et promotions</i>).</p>
+<p>Tout le monde part de <b>15 PV</b> et de <b>5</b> dans chaque autre stat (For, Mag, Déf, Rés, Tech, Vit). La classe de base ajoute ses modificateurs (voir <i>Classes et promotions</i>).</p>
 <h2>2. Les points libres</h2>
 <p>Tu as <b>${FREE_POINTS} points libres</b> à répartir dans les stats de ton choix. <b>1 point = +1</b> dans une stat, ou <b>+2 PV</b>.</p>
 <h2>3. Les dés de stat</h2>
@@ -150,7 +150,7 @@ function pageClasses() {
   const weapons = (c) => c.armes.map(t => WEAPON_TYPES[t]?.label ?? t).join(", ");
   const rows = Object.entries(CLASSES).map(([nom, c]) => [
     `<b>${esc(nom)}</b>`,
-    signed(c.pv - 10), signed(c.for - 5), signed(c.mag - 5), signed(c.def - 5), signed(c.res - 5), signed(c.tech - 5), signed(c.vit - 5),
+    signed(c.pv - 15), signed(c.for - 5), signed(c.mag - 5), signed(c.def - 5), signed(c.res - 5), signed(c.tech - 5), signed(c.vit - 5),
     c.mvt, PROFILE_OF[profileFromKeywords(c.motsCles ?? [])],
     c.des.map(s => STAT_SHORT[s]).join(" + "),
     esc(weapons(c)),
@@ -162,7 +162,7 @@ function pageClasses() {
 <p>La classe donne des <b>modificateurs de stats</b>, <b>2 dés de stat</b>, les <b>types d'arme</b> maniables (au rang D), le <b>Mouvement</b>, parfois un <b>trait par défaut</b> et des <b>mots-clés</b> (qui fixent son déplacement).</p>
 <h2>Les 12 classes de base</h2>
 ${table(["Classe", "PV", "For", "Mag", "Déf", "Rés", "Tech", "Vit", "Mvt", "Profil", "Dés de classe", "Armes", "Trait par défaut"], rows)}
-<p>Les modificateurs s'ajoutent à la base de 10 PV et de 5 dans les autres stats. Toutes les classes ont le même budget : la stat d'attaque qui ne leur sert pas est à −2, et les six autres valent +7 au total à pied, +5 pour les classes montées ou volantes (la monture vaut environ 2 points).</p>
+<p>Les modificateurs s'ajoutent à la base de 15 PV et de 5 dans les autres stats. Toutes les classes ont le même budget : la stat d'attaque qui ne leur sert pas est à −2, et les six autres valent +7 au total à pied, +5 pour les classes montées ou volantes (la monture vaut environ 2 points).</p>
 <p>Mots-clés de classe : ${keywords.join(" ; ")} ; les autres classes sont Infanterie (mot-clé par défaut).</p>
 <h2>Mots-clés</h2>
 <p>Les mots-clés décrivent la nature d'une unité. Ils viennent de sa <b>classe actuelle</b>, des objets Mot-clé glissés sur sa fiche et des mots-clés libres de l'onglet Profil. Ils servent à deux choses :</p>

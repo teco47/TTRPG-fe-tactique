@@ -42,6 +42,13 @@ Plan B pour les modèles seuls : *Paramètres > Custom System Builder > Importer
 
 Au-dessus du badge d'arme (en bas à droite du jeton), une icône plus petite montre le type de l'unité : **armure** (Blindé), **cheval** (Cavalier), **aile** (Volant) ou **dragon** (Dragon). Le type vient des mots-clés de l'unité (classe actuelle, objets Mot-clé, mots-clés libres de la fiche). Une unité qui a deux types montre les deux icônes empilées ; une unité Infanterie sans autre type n'en montre aucune. Le réglage « Badge d'arme sur les jetons » masque aussi ces icônes.
 
+### Base de 15 PV (0.33.0)
+
+Toutes les unités partent désormais de **15 PV** au lieu de 10 (les autres stats restent à 5). Les modificateurs de classe ne changent pas : un Coursier niveau 1 a 21 PV (15 + 6) au lieu de 16, une Brute 25 au lieu de 20.
+
+- À la mise à jour d'un monde installé avant la 0.33.0, chaque unité (joueurs, PNJ, ennemis) gagne 5 PV de base et 5 PV actuels, une seule fois.
+- Les unités créées ensuite (fiche, macros de création d'ennemis, chapitre 1) partent directement de la nouvelle base ; les unités du chapitre 1 ont 5 PV de plus que dans la version précédente.
+
 ### Coursier à la lance (0.33.0)
 
 Le **Coursier** (le cavalier ailé, l'équivalent du Chevalier Pégase de la série) manie désormais la **lance** et non plus l'épée : rang D en lance offert par la classe, arme de départ **Lance bronze**. Le reste de la classe (stats, dés Vit + Vit, Mouvement 6, mot-clé Volant, traits Ailé) ne change pas.
@@ -113,7 +120,7 @@ Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet 
 |---|---|
 | En-tête | Tableau Classe · Niveau · EXP · PM · PV / max · Blessures (et malus), puis la barre de PV et le lien « 🖼 Cadrer le portrait de montée de niveau ». |
 | Combat | Tableau de prévision (Arme, Portée, Atq, Préc, Crit, Esq, Vit. att., Esq. crit) avec l'arme équipée, jetons Bouclier/Ailé/Esprit, **inventaire unique** (armes, tomes, sceptres et objets : ☆ pour équiper une arme, ▶ pour utiliser un objet ; dernière colonne = durabilité ou utilisations), bonus manuels dans un bloc repliable. |
-| Stats | Reste à attribuer, puis tableau Stat · Base (10 PV / 5 + points libres + Boosters, modifiable) · Classe (modificateurs des classes, calculé) · Niveau (gains de niveau, modifiable) · Total · En combat (Total + traits Boost + bonus temporaires − blessures) · Dés ; rangs d'arme sur une ligne. |
+| Stats | Reste à attribuer, puis tableau Stat · Base (15 PV / 5 + points libres + Boosters, modifiable) · Classe (modificateurs des classes, calculé) · Niveau (gains de niveau, modifiable) · Total · En combat (Total + traits Boost + bonus temporaires − blessures) · Dés ; rangs d'arme sur une ligne. |
 | Traits | Emplacements équipés et liste des traits (☆ pour équiper ; 4 emplacements, +2 tous les 10 niveaux). |
 | Soutiens | Liens « Gérer les soutiens » et « Acheter un point de soutien », relations (partenaire, rang, ce qu'il t'offre, ce que tu lui offres), points de soutien (total, placés, à placer, points en plus) et profil : améliorations par ligne, plafond, bonus offert à chaque rang. Voir la règle des soutiens plus bas. |
 | Profil | Type d'unité (principal, secondaire, neutre/allié, ennemi), notes, palier, déplacement, mots-clés de l'unité ; objet Classe ; objets Mot-clé ; mots-clés libres. |

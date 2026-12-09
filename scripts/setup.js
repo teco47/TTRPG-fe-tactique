@@ -6,7 +6,7 @@ import {
 } from "./config.js";
 import { ensureConvoy } from "./convoi.js";
 import { buildTemplates } from "./csb-templates.js";
-import { itemCategory, readClass, readUnit, keywordKey } from "./engine.js";
+import { itemCategory, readClass, readUnit, keywordKey, STAT_BASELINE } from "./engine.js";
 import { unitPropsFromClass, ensureDefaults, syncLordHp } from "./progression.js";
 import { timedEffectData } from "./status.js";
 import { resetBattle } from "./battle-hud.js";
@@ -72,19 +72,26 @@ export async function refreshSheets() {
   }).filter(u => u.system);
   const worldItems = itemUpdates(game.items.contents);
   if (worldItems.length) await Item.updateDocuments(worldItems);
+  // 0.33.0 : migrations faites une seule fois, pour les mondes installés avant la 0.33.0
+  const before033 = worldBefore("0.33.0");
   for (const a of game.actors.filter(isFe)) {
-    const rf = a.system?.template === TEMPLATE_IDS.unite && !a.getFlag(MODULE_ID, "coursierLance") && readUnit(a).className === "Coursier"
+    const rf = before033 && a.system?.template === TEMPLATE_IDS.unite && !a.getFlag(MODULE_ID, "coursierLance") && readUnit(a).className === "Coursier"
       ? coursierRankFix(a.system.props) : null;
     const s = sys(a);
     if (s) await a.update({ system: s });
     const emb = itemUpdates(a.items.contents);
     if (emb.length) await a.updateEmbeddedDocuments("Item", emb);
-    if (a.system?.template === TEMPLATE_IDS.unite && !a.getFlag(MODULE_ID, "coursierLance")) { // 0.33.0 : rang du Coursier
+    if (before033 && a.system?.template === TEMPLATE_IDS.unite && !a.getFlag(MODULE_ID, "coursierLance")) { // 0.33.0 : rang du Coursier
       const upd = { [`flags.${MODULE_ID}.coursierLance`]: 1 };
       for (const [k, v] of Object.entries(rf ?? {})) upd[`system.props.${k}`] = v;
       await a.update(upd);
     }
     if (a.system?.template === TEMPLATE_IDS.unite) { await migrateStatModel(a); await syncClassRanks(a); }
+    if (before033 && a.system?.template === TEMPLATE_IDS.unite && !a.getFlag(MODULE_ID, "pvBase15")) { // 0.33.0 : base 15 PV
+      const upd = { [`flags.${MODULE_ID}.pvBase15`]: 1 };
+      for (const [k, v] of Object.entries(pvBaseFix(a.system.props) ?? {})) upd[`system.props.${k}`] = v;
+      await a.update(upd);
+    }
     if (a.system?.template === TEMPLATE_IDS.unite) await migrateClassBalance(a);
     if (a.system?.template === TEMPLATE_IDS.unite) await syncLordHp(a); // 0.13.1 : +3 PV des personnages principaux
     if (a.system?.template === TEMPLATE_IDS.unite) { // 0.32.0 : le déplacement vient des mots-clés
@@ -105,6 +112,26 @@ const splitList = (v) => String(v ?? "").split(/[,;]+/).map(x => x.trim()).filte
 /* ------------------------------------------------------------------ */
 /*  0.33.0 : le Coursier manie la lance (et non plus l'épée)           */
 /* ------------------------------------------------------------------ */
+
+/** Vrai si le monde avait installé une version du module plus ancienne que v (faux pour une première installation). */
+function worldBefore(v) {
+  try {
+    const installed = game.settings.get(MODULE_ID, "installedVersion");
+    return !!installed && foundry.utils.isNewerVersion(v, installed);
+  } catch { return false; }
+}
+
+/**
+ * Pure : 0.33.0, la base de PV passe de 10 à 15. Les PV de base de la fiche et les PV actuels gagnent 5
+ * (un champ vide prend déjà la nouvelle base). Retour : props à écrire, ou null.
+ */
+export function pvBaseFix(props) {
+  const out = {};
+  const has = (v) => v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v));
+  if (has(props?.base_pv)) out.base_pv = Number(props.base_pv) + 5;
+  if (has(props?.pv)) out.pv = Number(props.pv) + 5;
+  return Object.keys(out).length ? out : null;
+}
 
 /**
  * Pure : objet Classe « Coursier » resté à l'épée du module (armes exactement « epee »).
@@ -269,7 +296,7 @@ export function classBalanceUpdate(name, mods) {
   if (!old || !c) return null;
   const keys = ["pv", "for", "mag", "def", "res", "tech", "vit"];
   if (keys.some((k, i) => Number(mods?.[k] ?? 0) !== old[i])) return null;
-  const base = { pv: 10, for: 5, mag: 5, def: 5, res: 5, tech: 5, vit: 5 };
+  const base = STAT_BASELINE;
   const props = Object.fromEntries(keys.map(k => [`cl_mod_${k}`, c[k] - base[k]]));
   if (keys.every((k, i) => props[`cl_mod_${k}`] === old[i])) return null;
   return { props, pvDelta: props.cl_mod_pv - old[0] };
@@ -390,7 +417,7 @@ export function classItemData(nom) {
       ...appliedTemplateSystem(requireTemplate("classe")),
       props: {
         cl_palier: "1", cl_mvt: c.mvt,
-        cl_mod_pv: c.pv - 10, cl_mod_for: c.for - 5, cl_mod_mag: c.mag - 5, cl_mod_def: c.def - 5,
+        cl_mod_pv: c.pv - STAT_BASELINE.pv, cl_mod_for: c.for - 5, cl_mod_mag: c.mag - 5, cl_mod_def: c.def - 5,
         cl_mod_res: c.res - 5, cl_mod_tech: c.tech - 5, cl_mod_vit: c.vit - 5, cl_promos: "",
         cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun",
         cl_armes: (c.armes ?? []).join(", "), cl_depart: c.depart ?? "", cl_trait: c.traitDefaut ?? "",
