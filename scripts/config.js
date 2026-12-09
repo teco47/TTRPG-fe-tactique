@@ -239,22 +239,22 @@ export const OBJECTS = [
 /* ------------------------------------------------------------------ */
 /*  Classes de base (équilibrage du 25/11/2026)                        */
 /* ------------------------------------------------------------------ */
-// stats après modificateurs de classe, avant les 3 points libres
+// stats après modificateurs de classe, avant les 3 points libres (base 15 PV / 5 depuis la 0.33.0)
 // Budget : la stat d'attaque inutile (Mag des classes physiques, For des mages et du Moine) est à −2 et ne compte pas ;
 // les 6 autres (PV/2, attaque, Déf, Rés, Tech, Vit) totalisent +7 à pied et +5 monté ou volant (monture ≈ 2 points).
 export const CLASSES = {
-  "Soldat":     { pv: 16, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance bronze", mvt: 5, traitDefaut: "Bouclier" },
-  "Écuyer":     { pv: 16, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, motsCles: ["cavalier"] },
-  "Coursier":   { pv: 16, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 6, traitDefaut: "Ailé", motsCles: ["volant"] },
-  "Chasseur":   { pv: 14, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 5 },
-  "Voleur":     { pv: 14, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
-  "Brute":      { pv: 20, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
-  "Mercenaire": { pv: 14, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
-  "Scribe":     { pv: 14, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res"], armes: ["lumiere"], depart: "Éclair", mvt: 5 },
-  "Sauvage":    { pv: 18, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
-  "Moine":      { pv: 14, for: 3, mag: 8, def: 3, res: 8, tech: 5, vit: 6, des: ["res", "pv"], armes: ["sceptre"], depart: "Soin", mvt: 5 },
-  "Apprentie":  { pv: 14, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Feu", mvt: 5 },
-  "Shaman":     { pv: 14, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Ombre", mvt: 5, traitDefaut: "Esprit" }
+  "Soldat":     { pv: 21, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance bronze", mvt: 5, traitDefaut: "Bouclier" },
+  "Écuyer":     { pv: 21, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, motsCles: ["cavalier"] },
+  "Coursier":   { pv: 21, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Ailé", motsCles: ["volant"] },
+  "Chasseur":   { pv: 19, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 5 },
+  "Voleur":     { pv: 19, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
+  "Brute":      { pv: 25, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
+  "Mercenaire": { pv: 19, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
+  "Scribe":     { pv: 19, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res"], armes: ["lumiere"], depart: "Éclair", mvt: 5 },
+  "Sauvage":    { pv: 23, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
+  "Moine":      { pv: 19, for: 3, mag: 8, def: 3, res: 8, tech: 5, vit: 6, des: ["res", "pv"], armes: ["sceptre"], depart: "Soin", mvt: 5 },
+  "Apprentie":  { pv: 19, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Feu", mvt: 5 },
+  "Shaman":     { pv: 19, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Ombre", mvt: 5, traitDefaut: "Esprit" }
 };
 
 /* ------------------------------------------------------------------ */

@@ -178,7 +178,7 @@ export function unitPropsFromClass(className, overrides = {}) {
   if (!c) throw new Error(`Classe inconnue : ${className}`);
   const props = {
     classe: className, niveau: 1, exp: 0, pm: 5, role: "secondaire", palier: "1", tags: "",
-    base_pv: 10, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: c.mvt,
+    base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: c.mvt,
     pv: c.pv, blessures: 0, jet_bouclier: 0, jet_aile: 0, jet_esprit: 0,
     bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0
   };
@@ -194,7 +194,7 @@ export function unitPropsFromClass(className, overrides = {}) {
     for (const st of STATS) {
       if (totals[st] === undefined) continue;
       const diff = totals[st] - c[st];
-      if (lvl <= 1) out[`base_${st}`] = (st === "pv" ? 10 : 5) + diff;
+      if (lvl <= 1) out[`base_${st}`] = (st === "pv" ? 15 : 5) + diff;
       else out[`niv_${st}`] = diff;
     }
     if (totals.pv !== undefined && rest.pv === undefined) out.pv = totals.pv;
@@ -293,10 +293,10 @@ export function registerDefaultHooks() {
 /*  Valeurs par défaut manquantes                                      */
 /* ------------------------------------------------------------------ */
 export const UNIT_DEFAULTS = {
-  niveau: 1, exp: 0, pm: 5, pv: 10, blessures: 0, role: "secondaire", palier: "1",
+  niveau: 1, exp: 0, pm: 5, pv: 15, blessures: 0, role: "secondaire", palier: "1",
   jet_bouclier: 0, jet_aile: 0, jet_esprit: 0,
   bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0,
-  base_pv: 10, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,
+  base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,
   niv_pv: 0, niv_for: 0, niv_mag: 0, niv_def: 0, niv_res: 0, niv_tech: 0, niv_vit: 0,
   des_pv: 1, des_for: 1, des_mag: 1, des_def: 1, des_res: 1, des_tech: 1, des_vit: 1,
   rang_epee: "E", rang_lance: "E", rang_hache: "E", rang_arc: "E", rang_lumiere: "E", rang_anima: "E", rang_tenebres: "E", rang_sceptre: "E"

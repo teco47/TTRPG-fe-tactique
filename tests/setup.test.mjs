@@ -48,7 +48,7 @@ const bruteC = E.readClass(brute);
 assert.deepEqual(bruteC.mods, { pv: 10, for: 3, mag: -2, def: 2, res: -1, tech: -2, vit: 0 });
 // 0.8.0 : budget des classes de base (stat d'attaque inutile à −2, +7 à pied, +5 monté ou volant)
 for (const [nom, c] of Object.entries(C.CLASSES)) {
-  const m = { pv: c.pv - 10, for: c.for - 5, mag: c.mag - 5, def: c.def - 5, res: c.res - 5, tech: c.tech - 5, vit: c.vit - 5 };
+  const m = { pv: c.pv - 15, for: c.for - 5, mag: c.mag - 5, def: c.def - 5, res: c.res - 5, tech: c.tech - 5, vit: c.vit - 5 };
   const magique = m.for === -2 && m.mag > 0;
   assert.equal(magique ? m.for : m.mag, -2, nom);
   const utile = m.pv / 2 + (magique ? m.mag : m.for) + m.def + m.res + m.tech + m.vit;
@@ -119,12 +119,12 @@ console.log("setup OK");
   const fresh = (props = {}, items = [S.catalogItemData("Soldat")], flags = {}) => E.readUnit({ name: "x", items, effects: [], flags: { "fe-tactique": flags }, system: { props: { ...P.unitPropsFromClass("Soldat"), ...props } } });
   let a = E.allocation(fresh());
   assert.equal(a.points, 3); assert.equal(a.des, 4); assert.equal(a.pm, 5); assert.deepEqual(a.alerts, []);
-  a = E.allocation(fresh({ base_for: 7, base_pv: 12, des_for: 3, des_vit: 3 }));
+  a = E.allocation(fresh({ base_for: 7, base_pv: 17, des_for: 3, des_vit: 3 }));
   assert.equal(a.points, 0); assert.equal(a.des, 0);
   a = E.allocation(fresh({ base_for: 9, des_for: 4 }));
   assert.equal(a.points, -1); assert.ok(a.alerts.some(x => x.includes("en trop"))); assert.ok(a.alerts.some(x => x.includes("3d6")));
   // gains de niveau et dés achetés ne comptent pas
-  a = E.allocation(fresh({ niveau: 2, niv_for: 1, base_pv: 12, des_tech: 3 }, undefined, { boosts: { pv: 2 }, diceBought: 0 }));
+  a = E.allocation(fresh({ niveau: 2, niv_for: 1, base_pv: 17, des_tech: 3 }, undefined, { boosts: { pv: 2 }, diceBought: 0 }));
   assert.equal(a.points, 3); assert.equal(a.des, 3);
   a = E.allocation(fresh({ des_tech: 3 }, undefined, { diceBought: 1 }));
   assert.equal(a.des, 4);
@@ -137,12 +137,12 @@ console.log("setup OK");
 // Colonnes de la fiche et totaux
 {
   const u = E.readUnit({ name: "x", items: [S.catalogItemData("Soldat")], effects: [], flags: {}, system: { props: { ...P.unitPropsFromClass("Soldat"), base_for: 6, niv_for: 2 } } });
-  assert.equal(u.base.for, 6 + 1 + 2); assert.equal(u.base.pv, 16);
+  assert.equal(u.base.for, 6 + 1 + 2); assert.equal(u.base.pv, 21);
   const sum = E.sheetSummary(u);
-  assert.equal(sum.cls_for, "+1"); assert.equal(sum.cls_mag, "−2"); assert.equal(sum.tot_for, 9); assert.equal(sum.tot_pv, 16);
+  assert.equal(sum.cls_for, "+1"); assert.equal(sum.cls_mag, "−2"); assert.equal(sum.tot_for, 9); assert.equal(sum.tot_pv, 21);
   // Ennemi de niveau 4 : écart avec la classe en gains de niveau
-  const g = P.unitPropsFromClass("Brute", { niveau: 4, totals: { pv: 24, for: 10, mag: 4, def: 6, res: 4, tech: 3, vit: 5 } });
-  assert.equal(g.base_for, 5); assert.equal(g.niv_for, 2); assert.equal(g.niv_pv, 4); assert.equal(g.pv, 24);
+  const g = P.unitPropsFromClass("Brute", { niveau: 4, totals: { pv: 29, for: 10, mag: 4, def: 6, res: 4, tech: 3, vit: 5 } });
+  assert.equal(g.base_for, 5); assert.equal(g.niv_for, 2); assert.equal(g.niv_pv, 4); assert.equal(g.pv, 29);
   // PNJ niveau 1 : écart en points libres
   const y = P.unitPropsFromClass("Moine", { totals: { pv: 14, for: 5, mag: 8, def: 3, res: 7, tech: 5, vit: 6 } });
   assert.equal(y.base_pv, 10); assert.equal(y.base_mag, 5); assert.equal(y.niv_mag, 0);
@@ -205,3 +205,30 @@ console.log("jetons OK");
   assert.equal(S.unitProfileMigration({ tags: "x" }, []), null);
   console.log("migration du déplacement OK");
 }
+
+// 0.33.0 : le Coursier manie la lance
+assert.deepEqual(C.CLASSES.Coursier.armes, ["lance"]);
+assert.equal(C.CLASSES.Coursier.depart, "Lance bronze");
+assert.equal(S.catalogItemData("Coursier").system.props.cl_armes, "lance");
+assert.equal(P.unitPropsFromClass("Coursier").rang_lance, "D");
+assert.equal(P.unitPropsFromClass("Coursier").rang_epee, "E");
+await S.createUnit({ name: "Coursier test", classe: "Coursier" });
+assert.equal(embedded[1].name, "Lance bronze");
+assert.deepEqual(S.coursierClassFix("Coursier", { cl_armes: "epee", cl_depart: "Épée bronze" }), { cl_armes: "lance", cl_depart: "Lance bronze" });
+assert.deepEqual(S.coursierClassFix("Coursier", { cl_armes: "epee", cl_depart: "Épée fer" }), { cl_armes: "lance" });
+assert.equal(S.coursierClassFix("Coursier", { cl_armes: "lance", cl_depart: "Lance bronze" }), null);
+assert.equal(S.coursierClassFix("Coursier", { cl_armes: "epee, arc" }), null);
+assert.equal(S.coursierClassFix("Mercenaire", { cl_armes: "epee" }), null);
+assert.deepEqual(S.coursierRankFix({ rang_epee: "D", rang_lance: "E" }), { rang_lance: "D", rang_epee: "E" });
+assert.deepEqual(S.coursierRankFix({ rang_epee: "C", rang_lance: "D" }), { rang_lance: "C", rang_epee: "E" });
+assert.equal(S.coursierRankFix({ rang_epee: "E", rang_lance: "D" }), null);
+
+// 0.33.0 : base de 15 PV
+assert.equal(E.STAT_BASELINE.pv, 15);
+assert.equal(P.unitPropsFromClass("Coursier").base_pv, 15);
+assert.equal(P.unitPropsFromClass("Coursier").pv, 21);
+assert.equal(S.catalogItemData("Coursier").system.props.cl_mod_pv, 6);
+assert.deepEqual(S.pvBaseFix({ base_pv: 12, pv: 18 }), { base_pv: 17, pv: 23 });
+assert.deepEqual(S.pvBaseFix({ base_pv: "", pv: 9 }), { pv: 14 });
+assert.equal(S.pvBaseFix({}), null);
+assert.equal(E.readClass({ system: { props: { cl_palier: "1", cl_pv: 16 } } }).mods.pv, 6); // avant 0.2.0 : stats absolues sur base 10

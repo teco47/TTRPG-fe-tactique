@@ -62,7 +62,7 @@ assert.equal(r.state.D.jetons.bouclier, 2);
 
 // Critique x3, efficacité x3, les deux x6
 const ar = unit("Archer", "Chasseur", null, "Arc fer", { traits: [{ name: "Tir au pigeon", equipped: true, type: "auto" }] });
-const flyer = unit("Coursier", "Coursier", null, "Épée bronze");
+const flyer = unit("Coursier", "Coursier", null, "Lance bronze");
 f = E.buildForecast(ar, flyer, ar.weapons[0], flyer.weapons[0], { distance: 2 });
 assert.equal(f.A.effective, true); assert.equal(f.D.can, false);
 const base = (f.A.atq - f.A.defense);
