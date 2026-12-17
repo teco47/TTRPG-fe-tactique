@@ -10,7 +10,7 @@
   "type": "script",
   "img": "icons/svg/clockwork.svg",
   "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.endPhase();",
-  "sort": 1400,
+  "sort": 1300,
   "flags": {
     "fe-tactique": {
       "macro": true

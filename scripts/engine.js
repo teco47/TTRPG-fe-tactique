@@ -6,7 +6,7 @@
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
   TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE,
-  SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_BASE_POINTS, supportLineCap,
+  SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_THRESHOLDS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE, parseSupportThresholds,
   PROFILE_KEYWORDS, PROFILES, profileFromKeywords, withDefaultKeyword, propsOf, isSystemDoc
 } from "./config.js";
 
@@ -64,7 +64,9 @@ export function readTrait(item) {
   const p = propsOf(item);
   return {
     id: item.id, name: item.name, equipped: bool(p.equipe),
-    type: str(p.type_trait, "manuel"), stat: str(p.boost_stat, "aucun"), valeur: num(p.boost_val)
+    type: str(p.type_trait, "manuel"), stat: str(p.boost_stat, "aucun"), valeur: num(p.boost_val),
+    prix: num(p.prix_pm), requis: str(p.requis).trim(), remplace: str(p.remplace).trim(),
+    soutien: SUPPORT_RANKS.includes(str(p.requis_soutien)) ? str(p.requis_soutien) : ""
   };
 }
 
@@ -212,9 +214,12 @@ export function readUnit(actor, { token = null } = {}) {
     ranks, traits, weapons, objects,
     support: {
       lines: Object.fromEntries(Object.keys(SUPPORT_LINES).map(k => [k, Math.max(0, num(p[`sout_${k}`]))])),
-      bought: num(actor?.flags?.[MODULE_ID]?.supportBought),
       extra: num(p.sout_bonus),
-      partners: readPartners(actor)
+      locked: bool(actor?.flags?.[MODULE_ID]?.supportProfileLocked),
+      active: str(p.role, "secondaire") !== "ennemi" || bool(p.sout_actifs),
+      partners: readPartners(actor),
+      points: readSupportPoints(actor),
+      frozen: readSupportFrozen(actor)
     }
   };
 }
@@ -229,6 +234,20 @@ export function readPartners(actor) {
     out[id] = SUPPORT_RANKS.includes(rank) ? rank : "";
   }
   return out;
+}
+
+/** Jauges de soutien : { idActeur: points accumulés vers le rang suivant }. */
+export function readSupportPoints(actor) {
+  const raw = actor?.flags?.[MODULE_ID]?.supportPts ?? {};
+  const out = {};
+  for (const [id, v] of Object.entries(raw)) if (v !== null && v !== undefined) out[id] = Math.max(0, num(v));
+  return out;
+}
+
+/** Relations dont le MJ a bloqué la progression : { idActeur: true }. */
+export function readSupportFrozen(actor) {
+  const raw = actor?.flags?.[MODULE_ID]?.supportLock ?? {};
+  return Object.fromEntries(Object.entries(raw).filter(([, v]) => bool(v)).map(([id]) => [id, true]));
 }
 
 /* ================================================================== */
@@ -596,26 +615,36 @@ export function resolveCombat(f, rng, options = {}) {
 /*  Soutiens                                                           */
 /* ================================================================== */
 
-/** Multiplicateur d'un rang de soutien : C 1, B 2, A 3, S 4 (0 si la relation n'a pas encore de rang). */
+/** Multiplicateur d'un rang de soutien : C ×1, B ×1,5, A ×2, S ×2,5 (0 si la relation n'a pas encore de rang). */
 export function supportMultiplier(rank) {
+  return SUPPORT_MULTIPLIERS[String(rank ?? "").toUpperCase()] ?? 0;
+}
+
+/** Ordre d'un rang : 0 (possible), 1 (C) … 4 (S). */
+export function supportRankIndex(rank) {
   return SUPPORT_RANKS.indexOf(String(rank ?? "").toUpperCase()) + 1;
 }
 
-/** Points de soutien : total (2 + achetés + bonus), dépensés, restants, et lignes au-delà du plafond. */
+/** Rang suivant (« » → C → B → A → S), ou null au rang S. */
+export function nextSupportRank(rank) {
+  return SUPPORT_RANKS[supportRankIndex(rank)] ?? null;
+}
+
+/** Profil de soutien : 5 points (+ bonus du MJ), 3 au plus par ligne. */
 export function supportPoints(unit) {
-  const sp = unit.support ?? { lines: {}, bought: 0, extra: 0 };
-  const total = SUPPORT_BASE_POINTS + num(sp.bought) + num(sp.extra);
+  const sp = unit.support ?? { lines: {}, extra: 0 };
+  const total = SUPPORT_PROFILE_POINTS + num(sp.extra);
   let used = 0;
   const over = [];
-  for (const [k, l] of Object.entries(SUPPORT_LINES)) {
+  for (const k of Object.keys(SUPPORT_LINES)) {
     const n = num(sp.lines?.[k]);
-    used += n * l.cout;
-    if (n > supportLineCap(k, unit.level)) over.push(k);
+    used += n;
+    if (n > SUPPORT_LINE_MAX) over.push(k);
   }
   return { total, used, left: total - used, over };
 }
 
-/** Bonus qu'offre une unité à son partenaire pour un rang donné : { esq, prec, crit, atq, def, res }. */
+/** Bonus qu'offre une unité à un partenaire pour un rang donné (valeurs exactes, demi-points compris). */
 export function supportBonus(unit, rank) {
   const m = supportMultiplier(rank);
   const out = { esq: 0, prec: 0, crit: 0, atq: 0, def: 0, res: 0 };
@@ -627,8 +656,41 @@ export function supportBonus(unit, rank) {
   return out;
 }
 
-/** Texte court d'un bonus de soutien : « +6 Esq · +2 Déf/Rés ». */
+/** Arrondi au supérieur de chaque valeur d'un bonus. */
+export function ceilBonus(b) {
+  return Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.ceil(v - 1e-9) || 0]));
+}
+
+/** Plafond du bonus de soutien reçu : { taux (Esq/Préc/Crit), stat (Atq/Déf/Rés), trait }. */
+export function supportCaps(unit) {
+  const c = SUPPORT_CAPS.find(x => !x.trait || hasTrait(unit, x.trait));
+  return { taux: c.taux, stat: c.stat, trait: c.trait };
+}
+
+const STAT_FAMILY = Object.fromEntries(Object.values(SUPPORT_LINES).flatMap(l => l.stats.map(s => [s, l.famille])));
+
+/**
+ * Bonus reçu de tous les partenaires : somme des bonus exacts, arrondie au supérieur, puis plafonnée par les traits du receveur.
+ * givers : [{ unit, rank }]. Retourne { bonus, raw, capped: [stats plafonnées], caps }.
+ */
+export function receivedSupport(unit, givers) {
+  const raw = { esq: 0, prec: 0, crit: 0, atq: 0, def: 0, res: 0 };
+  for (const g of givers) for (const [k, v] of Object.entries(supportBonus(g.unit, g.rank))) raw[k] += v;
+  const caps = supportCaps(unit);
+  const rounded = ceilBonus(raw);
+  const bonus = {};
+  const capped = [];
+  for (const [k, v] of Object.entries(rounded)) {
+    const cap = caps[STAT_FAMILY[k]];
+    bonus[k] = Math.min(v, cap);
+    if (v > cap) capped.push(k);
+  }
+  return { bonus, raw: rounded, capped, caps };
+}
+
+/** Texte court d'un bonus de soutien : « +6 Esq · +2 Déf/Rés » (valeurs arrondies au supérieur). */
 export function supportBonusText(b) {
+  b = ceilBonus(b);
   const parts = [];
   const add = (v, t) => { if (v) parts.push(`${v > 0 ? "+" : ""}${v} ${t}`); };
   add(b.esq, "Esq"); add(b.prec, "Préc"); add(b.crit, "Crit"); add(b.atq, "Atq");
@@ -636,19 +698,86 @@ export function supportBonusText(b) {
   return parts.length ? parts.join(" · ") : "aucun bonus";
 }
 
+/** Seuils des jauges (réglage du monde « Seuils des jauges de soutien », sinon valeurs par défaut). */
+export function supportThresholds(setting = null) {
+  if (setting) return setting;
+  try {
+    const v = globalThis.game?.settings?.get?.(MODULE_ID, "supportThresholds");
+    if (v) return parseSupportThresholds(v);
+  } catch { /* hors Foundry */ }
+  return { ...SUPPORT_THRESHOLDS };
+}
+
+/** État de la jauge d'une relation : { rank, points, next, need, full, pct }. */
+export function supportGauge(rank, points, thresholds = supportThresholds()) {
+  const next = nextSupportRank(rank);
+  const need = next ? num(thresholds[next], SUPPORT_THRESHOLDS[next]) : 0;
+  const pts = Math.max(0, num(points));
+  return { rank: rank || "", points: pts, next, need, full: !!next && pts >= need, pct: next ? Math.min(100, Math.round(100 * pts / Math.max(1, need))) : 100 };
+}
+
+/**
+ * Fin de chapitre pour une relation : au plus un rang gagné si la jauge est pleine, le surplus est reporté.
+ * Retourne { rank, points, up } (up = true si le rang a monté).
+ */
+export function supportRankUp(rank, points, { thresholds = supportThresholds(), blocked = false } = {}) {
+  const g = supportGauge(rank, points, thresholds);
+  if (!g.full || blocked) return { rank: g.rank, points: g.points, up: false };
+  return { rank: g.next, points: g.points - g.need, up: true };
+}
+
+/**
+ * Prix réel d'un trait selon la fiche : son prix, +2 PM par trait « Requis » absent, et le prix complet d'un trait « Remplace » absent.
+ * Les surcoûts se cumulent en remontant la chaîne. lookup(nom) → { nom, prix, requis, remplace } ou null ; owned : noms des traits de la fiche.
+ * Retourne { total, base, detail: [texte] }.
+ */
+export function traitPrice(trait, owned, lookup) {
+  const has = new Set([...owned].map(n => String(n).trim().toLowerCase()));
+  const detail = [];
+  const extra = (t, seen) => {
+    let add = 0;
+    const key = String(t?.nom ?? t?.name ?? "").trim().toLowerCase();
+    if (!t || seen.has(key)) return 0;
+    seen = new Set(seen).add(key);
+    if (t.requis && !has.has(t.requis.toLowerCase())) {
+      add += TRAIT_REQUIRED_SURCHARGE;
+      detail.push(`+${TRAIT_REQUIRED_SURCHARGE} PM : ${t.requis} requis`);
+      add += extra(lookup(t.requis), seen);
+    }
+    if (t.remplace && !has.has(t.remplace.toLowerCase())) {
+      const r = lookup(t.remplace);
+      const price = num(r?.prix);
+      add += price;
+      detail.push(`+${price} PM : remplace ${t.remplace}`);
+      add += extra(r, seen);
+    }
+    return add;
+  };
+  const base = num(trait.prix);
+  const total = base + extra(trait, new Set());
+  return { total, base, detail };
+}
+
+/** Rang de soutien le plus haut de l'unité (« » si aucun). */
+export function bestSupportRank(unit) {
+  const ranks = Object.values(unit.support?.partners ?? {});
+  return ranks.reduce((best, r) => supportRankIndex(r) > supportRankIndex(best) ? r : best, "");
+}
+
 /** Valeurs de l'onglet Soutiens de la fiche. */
 function supportSummary(unit) {
   const sp = supportPoints(unit);
+  const caps = supportCaps(unit);
   const out = {
     sout_total: sp.total, sout_used: sp.used, sout_left: sp.left,
     sout_alerte: sp.left < 0 || sp.over.length
-      ? `<span class="fe-alert">⚠ ${[sp.left < 0 ? `${-sp.left} point(s) en trop` : "", sp.over.length ? `plafond dépassé (${sp.over.map(k => SUPPORT_LINES[k].court).join(", ")})` : ""].filter(Boolean).join(" · ")}</span>`
-      : "<span class=\"fe-ok\">✓</span>"
+      ? `<span class="fe-alert">⚠ ${[sp.left < 0 ? `${-sp.left} point(s) en trop` : "", sp.over.length ? `plus de ${SUPPORT_LINE_MAX} points en ${sp.over.map(k => SUPPORT_LINES[k].court).join(", ")}` : ""].filter(Boolean).join(" · ")}</span>`
+      : "<span class=\"fe-ok\">✓</span>",
+    sout_cap_taux: caps.taux, sout_cap_stat: caps.stat, sout_cap_trait: caps.trait ?? ""
   };
   for (const [k, l] of Object.entries(SUPPORT_LINES)) {
     const n = num(unit.support?.lines?.[k]);
-    out[`sout_cap_${k}`] = `${n} / ${supportLineCap(k, unit.level)}`;
-    SUPPORT_RANKS.forEach((r, i) => { out[`sout_${k}_${r}`] = n ? `+${n * l.par * (i + 1)}` : "—"; });
+    SUPPORT_RANKS.forEach((r) => { out[`sout_${k}_${r}`] = n ? `+${Math.ceil(n * l.par * SUPPORT_MULTIPLIERS[r] - 1e-9)}` : "—"; });
   }
   return out;
 }
@@ -684,7 +813,7 @@ export function sheetSummary(unit) {
       if (a.points > 0) parts.push(`${a.pointsText} pt${a.points > 1 ? "s" : ""} de stats`);
       if (a.des > 0) parts.push(`${a.des} dé${a.des > 1 ? "s" : ""}`);
       if (a.pm > 0) parts.push(`${a.pm} PM`);
-      if (a.soutien > 0) parts.push(`${a.soutien} pt${a.soutien > 1 ? "s" : ""} de soutien`);
+      if (a.soutien > 0) parts.push(`${a.soutien} pt${a.soutien > 1 ? "s" : ""} de profil de soutien`);
       const alert = a.alerts.length ? `<span class="fe-alert">⚠ ${a.alerts.join(" · ")}</span>` : "";
       return {
         pts_libres: a.pointsText, des_libres: a.des, pm_restants: a.pm,
@@ -735,7 +864,7 @@ export function allocation(unit) {
   const sp = supportPoints(unit);
   out.soutien = sp.left;
   if (sp.left < 0) out.alerts.push(`${-sp.left} point(s) de soutien en trop`);
-  if (sp.over.length) out.alerts.push(`soutien au-delà du plafond en ${sp.over.map(k => SUPPORT_LINES[k].court).join(", ")}`);
+  if (sp.over.length) out.alerts.push(`plus de ${SUPPORT_LINE_MAX} points de soutien en ${sp.over.map(k => SUPPORT_LINES[k].court).join(", ")}`);
   if (out.overDice.length) out.alerts.push(`plus de ${limit}d6 en ${out.overDice.map(k => k.toUpperCase()).join(", ")}`);
   out.pointsText = fmt(out.points);
   return out;

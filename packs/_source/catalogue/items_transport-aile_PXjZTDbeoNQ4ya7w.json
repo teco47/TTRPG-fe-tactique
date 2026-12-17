@@ -10,6 +10,9 @@
     "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
     "equipe": false,
     "effet": "Prend un allié adjacent, se déplace de 2 cases par jeton Ailé dépensé (au plus son Mouvement), puis dépose l'allié sur une case adjacente. Sinon, l'allié va sur la case libre la plus proche et subit 5 dégâts par case d'écart. Compte comme son action"
   },

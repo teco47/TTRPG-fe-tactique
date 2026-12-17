@@ -10,6 +10,9 @@
     "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
     "equipe": false,
     "effet": "+10 Précision s'il est adjacent à un personnage principal"
   },

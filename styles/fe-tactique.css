@@ -367,3 +367,6 @@ table.fe-sout-list td, table.fe-sout-list th, table.fe-sout-edit td, table.fe-so
   #fe-phase-banner .fe-pb-band, #fe-phase-banner .fe-pb-text { animation: fe-pb-fade 2.6s ease both; }
   @keyframes fe-pb-fade { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
 }
+/* 0.6.0 : soutiens cumulés dans la prévision */
+.fe-traits ul.fe-support-list { margin: 2px 0; padding-left: 16px; font-size: 0.85em; }
+.fe-traits .fe-support-total { font-size: 0.85em; margin: 2px 0 6px; }

@@ -8,12 +8,12 @@
  * Les valeurs calculées viennent du moteur (system.calc, voir data-models.js).
  */
 import { FIELDS, TYPE_LABELS, BONUS_CHOIX, choicesOf } from "./schema.js";
-import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES, STATUS } from "../config.js";
+import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES, STATUS, SUPPORT_RANKS, SUPPORT_LINE_MAX } from "../config.js";
 import { itemCategory, readUnit, traitBoosts, woundMalus, effectiveStats } from "../engine.js";
 import { toggleEquip, useObject, BONUS_LABELS, unitCamp } from "../combat.js";
 import { levelUp, buyDie, computeLevelUp } from "../progression.js";
 import { classMacro } from "../classes.js";
-import { supportsDialog, buySupportPoint, supportListHtml } from "../supports.js";
+import { supportsDialog, supportRows, supportProfileRows, lockSupportProfile, resetSupportProfile } from "../supports.js";
 import { portraitDialog } from "../levelup-anim.js";
 import { timedEffectData } from "../status.js";
 import { toConvoy, fromConvoy } from "../convoi.js";
@@ -164,7 +164,8 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       buyDie: function () { return buyDie(this.document); },
       classe: function () { return classMacro({ actor: this.document }); },
       supports: function () { return supportsDialog(this.document); },
-      buySupport: function () { return buySupportPoint(this.document); },
+      lockProfile: function () { return lockSupportProfile(this.document); },
+      resetProfile: function () { return resetSupportProfile(this.document); },
       portrait: function () { return portraitDialog(this.document, { readUnit, computeLevelUp }); }
     }
   };
@@ -244,8 +245,15 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         options: RANKS.map(r => ({ value: r, label: r, selected: sys[`rang_${k}`] === r }))
       })),
       bonusOptions: BONUS_CHOIX.map(([value, label]) => ({ value, label })),
-      supportList: supportListHtml(actor),
-      soutienFields: fieldsContext("unite", sys, ["sout_esq", "sout_prec", "sout_crit", "sout_pui", "sout_pro", "sout_bonus"]),
+      isGM: !!game.user?.isGM,
+      isEnemy: sys.role === "ennemi",
+      supportRanks: SUPPORT_RANKS,
+      supportLineMax: SUPPORT_LINE_MAX,
+      supportLocked: !!actor.getFlag?.(MODULE_ID, "supportProfileLocked"),
+      supportProfileEditable: this.isEditable && (!actor.getFlag?.(MODULE_ID, "supportProfileLocked") || !!game.user?.isGM),
+      supportProfile: supportProfileRows(unit),
+      supportRelations: supportRows(actor),
+      soutienFields: fieldsContext("unite", sys, sys.role === "ennemi" ? ["sout_actifs"] : ["sout_bonus"]),
       profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "tags"]),
       jetonFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit"]),
       bonusFields: fieldsContext("unite", sys, ["bon_atq", "bon_prec", "bon_crit", "bon_esq", "bon_def"])

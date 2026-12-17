@@ -362,6 +362,8 @@ export const STAT_LABELS = { pv: "PV", for: "Force", mag: "Magie", def: "Défens
 /*  Traits des classes de base (version de Teco du 25/11/2026)         */
 /* ------------------------------------------------------------------ */
 // type : jetons (génère des jetons, automatisé), boost (automatisé), auto (automatisé par le moteur), manuel
+// requis : trait demandé (sinon +2 PM) ; remplace : trait remplacé sur la fiche (sinon on paie aussi son prix) ;
+// soutien : rang de soutien minimum avec au moins un allié.
 export const TRAITS = [
   { nom: "Bouclier", classes: "Soldat", prix: 0, type: "jetons", effet: "+1 jeton Bouclier par coup reçu (un double coup en donne 2), maximum 10" },
   { nom: "Garde ferme", classes: "Soldat", prix: 2, type: "manuel", effet: "+2 Déf s'il ne s'est pas déplacé ce tour" },
@@ -399,7 +401,10 @@ export const TRAITS = [
   { nom: "Esprit", classes: "Shaman", prix: 0, type: "jetons", effet: "+1 jeton Esprit par attaque magique qui inflige des dégâts, maximum 10" },
   { nom: "Hantise", classes: "Shaman", prix: 4, type: "manuel", effet: "Réaction : dès qu'un ennemi adjacent lui inflige des dégâts, le joueur peut dépenser 4 jetons Esprit : l'ennemi a −10 Esquive et −3 Rés jusqu'à la fin de la prochaine phase joueur" },
   { nom: "Siphon", classes: "Shaman", prix: 4, type: "manuel", effet: "Dépense 5 jetons Esprit : sa prochaine attaque qui touche le soigne de la moitié des dégâts infligés" },
-  { nom: "Spectre", classes: "Shaman", prix: 6, type: "manuel", effet: "Dépense 10 jetons Esprit : sa prochaine attaque est un critique garanti" }
+  { nom: "Spectre", classes: "Shaman", prix: 6, type: "manuel", effet: "Dépense 10 jetons Esprit : sa prochaine attaque est un critique garanti" },
+  // Traits communs (toutes classes) : plafond du bonus de soutien reçu (règle du 17/12/2026)
+  { nom: "Camaraderie", classes: "", prix: 4, type: "auto", soutien: "B", effet: "Le bonus de soutien reçu peut monter jusqu'à +25 en Esq, Préc et Crit et +7 en Atq, Déf et Rés (au lieu de +15 et +5)" },
+  { nom: "Amitié", classes: "", prix: 4, type: "auto", soutien: "A", remplace: "Camaraderie", effet: "Le bonus de soutien reçu peut monter jusqu'à +40 en Esq, Préc et Crit et +10 en Atq, Déf et Rés" }
 ];
 
 /** Traits activables avant un combat dans la fenêtre de prévision (coût en jetons). */
@@ -504,32 +509,46 @@ export const MAX_LEVEL = 40;
 export const FREE_POINTS = 3;
 export const FREE_DICE = 4;
 /* ------------------------------------------------------------------ */
-/*  Soutiens (règle du 02/12/2026)                                     */
+/*  Soutiens (règle du 17/12/2026)                                     */
 /* ------------------------------------------------------------------ */
-/** Rangs de soutien, du plus faible au plus fort ; le rang multiplie le bonus (C ×1 … S ×4). */
+/** Rangs de soutien, du plus faible au plus fort. */
 export const SUPPORT_RANKS = ["C", "B", "A", "S"];
+/** Multiplicateur du profil selon le rang de la relation. */
+export const SUPPORT_MULTIPLIERS = { C: 1, B: 1.5, A: 2, S: 2.5 };
 /**
- * Lignes du profil de soutien : ce que l'unité offre à son partenaire.
- * cout = points par amélioration, par = bonus par amélioration et par rang, plafond = améliorations au niveau 1
- * (+1 aux niveaux 10, 20 et 30).
+ * Lignes du profil de soutien : ce que l'unité offre à ses partenaires.
+ * par = bonus par point et par multiplicateur ; famille = plafond qui s'applique (taux : Esq/Préc/Crit, stat : Atq/Déf/Rés).
  */
 export const SUPPORT_LINES = {
-  esq: { label: "Esquive", court: "Esq", cout: 1, par: 3, plafond: 2, stats: ["esq"] },
-  prec: { label: "Précision", court: "Préc", cout: 1, par: 3, plafond: 2, stats: ["prec"] },
-  crit: { label: "Critique", court: "Crit", cout: 1, par: 3, plafond: 2, stats: ["crit"] },
-  pui: { label: "Puissance (For/Mag)", court: "Atq", cout: 2, par: 1, plafond: 1, stats: ["atq"] },
-  pro: { label: "Protection (Déf/Rés)", court: "Déf/Rés", cout: 2, par: 1, plafond: 1, stats: ["def", "res"] }
+  esq: { label: "Esquive", court: "Esq", par: 3, famille: "taux", stats: ["esq"] },
+  prec: { label: "Précision", court: "Préc", par: 3, famille: "taux", stats: ["prec"] },
+  crit: { label: "Critique", court: "Crit", par: 3, famille: "taux", stats: ["crit"] },
+  pui: { label: "Puissance (For/Mag)", court: "Atq", par: 1, famille: "stat", stats: ["atq"] },
+  pro: { label: "Protection (Déf/Rés)", court: "Déf/Rés", par: 1, famille: "stat", stats: ["def", "res"] }
 };
-/** Points de soutien au niveau 1 ; les suivants s'achètent avec des PM (réglage « Prix d'un point de soutien »). */
-export const SUPPORT_BASE_POINTS = 2;
-export const SUPPORT_POINT_COST = 3;
-/** Distance maximale (en cases) entre une unité et son partenaire de soutien. */
+/** Profil fixé à la création : 5 points, 3 au plus par ligne. */
+export const SUPPORT_PROFILE_POINTS = 5;
+export const SUPPORT_LINE_MAX = 3;
+/** Distance maximale (en cases) entre une unité et ses partenaires de soutien. */
 export const SUPPORT_RANGE = 2;
-/** Plafond d'améliorations d'une ligne au niveau donné (le dernier palier s'ouvre au niveau 30). */
-export function supportLineCap(line, level) {
-  const l = SUPPORT_LINES[line];
-  if (!l) return 0;
-  return l.plafond + Math.floor(Math.min(30, Math.max(1, Number(level) || 1)) / 10);
+/** Jauge : points pour passer au rang suivant (la jauge se vide à chaque rang ; réglage « Seuils des jauges »). */
+export const SUPPORT_THRESHOLDS = { C: 30, B: 45, A: 60, S: 75 };
+/** Gains de points : combat ou sceptre à 2 cases, fin de chapitre (partenaires déployés), groupe de soutien du MJ. */
+export const SUPPORT_GAINS = { action: 1, chapter: 5, group: 15 };
+/** Bonus maximum qu'une unité peut recevoir de tous ses partenaires réunis, selon ses traits. */
+export const SUPPORT_CAPS = [
+  { trait: "Amitié", taux: 40, stat: 10 },
+  { trait: "Camaraderie", taux: 25, stat: 7 },
+  { trait: null, taux: 15, stat: 5 }
+];
+/** Surcoût d'un trait « Requis » absent de la fiche. */
+export const TRAIT_REQUIRED_SURCHARGE = 2;
+
+/** Seuils de jauge lus dans un texte « 30/45/60/75 » (valeurs par défaut si le texte est invalide). */
+export function parseSupportThresholds(text) {
+  const n = String(text ?? "").split(/[\/,;\s]+/).map(Number).filter(v => Number.isFinite(v) && v > 0);
+  if (n.length !== SUPPORT_RANKS.length) return { ...SUPPORT_THRESHOLDS };
+  return Object.fromEntries(SUPPORT_RANKS.map((r, i) => [r, Math.round(n[i])]));
 }
 
 /** Référence de points de maîtrise par tranche de niveaux. */

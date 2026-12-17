@@ -29,7 +29,7 @@ import { portraitDialog, registerLevelHooks, playLevelAnim, levelAnimData, level
 import { registerPhaseBannerSettings, registerPhaseBannerHooks, showPhaseBanner } from "./phase-banner.js";
 import { registerBattleHudSettings, registerBattleHudHooks, advanceBattle, resetBattle, toggleBattleFloat } from "./battle-hud.js";
 import { registerVnHooks, vnStage } from "./vn.js";
-import { supportsDialog, buySupportPoint, supportOptions } from "./supports.js";
+import { supportsDialog, buySupportPoint, supportOptions, combatSupport, endOfChapterSupports, lockSupportProfile, resetSupportProfile } from "./supports.js";
 import { registerActionMenu, actionMenuMacro, openMenu, closeMenu } from "./action-menu.js";
 
 /* ------------------------------------------------------------------ */
@@ -60,7 +60,8 @@ function registerSettings() {
   reg("freeDice", { name: "Dés libres au niveau 1", hint: "Nombre de dés de stats que le joueur place librement à la création (en plus d'1 dé par stat et des 2 dés de classe).", type: Number, default: config.FREE_DICE });
   reg("traitCost", { name: "Déduire le prix des traits", hint: "Ajouter un trait à une unité retire son prix en PM ; le retirer les rembourse.", type: Boolean, default: true });
   reg("dieCost", { name: "Prix d'un dé de stat (PM)", type: Number, default: 3 });
-  reg("supportPointCost", { name: "Prix d'un point de soutien (PM)", hint: "Chaque unité a 2 points de soutien au niveau 1 ; les suivants s'achètent avec des PM.", type: Number, default: config.SUPPORT_POINT_COST });
+  reg("supportThresholds", { name: "Seuils des jauges de soutien", hint: "Points pour passer au rang C, B, A puis S (la jauge se vide à chaque rang). Format : 30/45/60/75.", type: String, default: Object.values(config.SUPPORT_THRESHOLDS).join("/") });
+  reg("supportUniqueS", { name: "Rang S unique", hint: "Coché : une unité n'a qu'un seul partenaire de rang S. À choisir en début de campagne.", type: Boolean, default: false });
   reg("levelAnim", { name: "Animation de montée de niveau", hint: "Après la macro FE – Montée de niveau (ou le bouton du chat à 100 EXP) : écran animé avec le portrait, les dés qui roulent et les gains, chez tous les joueurs. Cadrage du portrait : lien sous la barre de PV de la fiche, ou macro FE – Cadrer le portrait.", type: Boolean, default: true });
   reg("levelAnimHold", { name: "Durée d'affichage après l'animation (s)", hint: "Temps pendant lequel le résultat reste à l'écran une fois tous les dés tombés. 0 : jusqu'au clic.", type: Number, default: 4, range: { min: 0, max: 20, step: 1 } });
   reg("autoExp", { name: "EXP automatique des combats et sceptres", hint: "Après chaque combat et chaque sceptre, les unités des joueurs gagnent l'EXP de la règle : 10 + écart sans kill, 20 + 2 × écart pour un kill, 15 + écart pour un sceptre (écart avec le niveau moyen des ennemis de la scène).", type: Boolean, default: true });
@@ -120,7 +121,7 @@ Hooks.once("init", () => {
   registerVnHooks();
   config.fePackage().api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? config.feApi()), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? config.feApi()), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, combatSupport, endOfChapterSupports, lockSupportProfile, resetSupportProfile, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
     install: installAll, rules: openRules,
     // Fiche
