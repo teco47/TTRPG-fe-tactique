@@ -2,7 +2,7 @@
  * FE Tactique – Convoi : acteur partagé qui porte l'inventaire de réserve, l'or et les compteurs de l'équipe.
  * Les objets passent d'une unité au convoi (colonne 📦 de l'inventaire) et du convoi à l'unité sélectionnée (colonne 🎁).
  */
-import { MODULE_ID, TEMPLATE_IDS, isConvoi, propsOf, propPath, isSystemMode } from "./config.js";
+import { MODULE_ID, isConvoi, propsOf, propPath } from "./config.js";
 import { applyOperations } from "./socket.js";
 import { itemCategory } from "./engine.js";
 
@@ -23,28 +23,9 @@ export async function ensureConvoy({ open = false } = {}) {
   let convoy = findConvoy();
   if (!convoy) {
     if (!game.user.isGM) { ui.notifications.warn("Aucun convoi dans ce monde : le MJ doit le créer (macro « FE – Convoi »)."); return null; }
-    const common = {
-      name: "Convoi", img: "icons/svg/item-bag.svg",
-      ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
-      prototypeToken: { name: "Convoi", actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY },
-      flags: { [MODULE_ID]: { convoi: true } }
-    };
-    if (isSystemMode()) {
-      convoy = await Actor.create({ ...common, type: "convoi", system: { or: 0, chapitre: 1, renommee: 0 } });
-      if (open) convoy?.sheet.render(true);
-      return convoy;
-    }
-    const tpl = game.actors.get(TEMPLATE_IDS.convoi);
-    if (!tpl) { ui.notifications.error("Modèle « FE – Convoi » introuvable : relance l'installation du module."); return null; }
-    const s = tpl.system;
     convoy = await Actor.create({
-      name: "Convoi", type: "character", img: "icons/svg/item-bag.svg",
-      system: {
-        template: tpl.id, templateSystemUniqueVersion: s.templateSystemUniqueVersion,
-        header: foundry.utils.deepClone(s.header), body: foundry.utils.deepClone(s.body),
-        hidden: foundry.utils.deepClone(s.hidden ?? []), display: foundry.utils.deepClone(s.display),
-        attributeBar: {}, initiativeFormula: "", props: { or: 0, chapitre: 1, renommee: 0 }
-      },
+      name: "Convoi", type: "convoi", img: "icons/svg/item-bag.svg",
+      system: { or: 0, chapitre: 1, renommee: 0 },
       ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
       prototypeToken: { name: "Convoi", actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY },
       flags: { [MODULE_ID]: { convoi: true } }

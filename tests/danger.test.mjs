@@ -33,13 +33,10 @@ assert.ok(!occ.has("2,4"));
 assert.ok(D.threatCells({ rows: 5, cols: 5, moves, ranges: [], start: { i: 2, j: 2 } }).size === 0);
 console.log("danger OK");
 
-// Barre de PV au survol pour tous
+// Barre de PV au survol pour tous (barre_pv du système)
 globalThis.game = { settings: { get: () => false } };
 const S = await import("../scripts/setup.js");
 const M = CONST.TOKEN_DISPLAY_MODES;
-assert.deepEqual(S.barsHoverUpdate({ displayBars: M.OWNER_HOVER, bar1: { attribute: "attributeBar.pv" } }), { displayBars: M.HOVER });
-assert.deepEqual(S.barsHoverUpdate({ displayBars: M.NONE, bar1: { attribute: null } }), { displayBars: M.HOVER, "bar1.attribute": "attributeBar.pv" });
-assert.equal(S.barsHoverUpdate({ displayBars: M.HOVER, bar1: { attribute: "attributeBar.pv" } }), null);
-assert.equal(S.barsHoverUpdate({ displayBars: M.ALWAYS, bar1: { attribute: "attributeBar.pv" } }), null);
 assert.equal(S.tokenBars().displayBars, M.HOVER);
+assert.equal(S.tokenBars().bar1.attribute, "barre_pv");
 console.log("barres OK");

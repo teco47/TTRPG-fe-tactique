@@ -60,7 +60,7 @@ assert.equal(api.exportWorld, undefined);
 assert.equal(CONFIG.Actor.dataModels.unite?.name, "UniteData");
 assert.ok(registered.some(([, , cls]) => cls.name === "UniteSheet"));
 
-// Macros : celles du module CSB seulement sont retirées
+// Macros : pas de campagne test ni d’export vers le système
 const S = await import("../scripts/setup.js");
 const names = S.packageMacros().map(m => m[0]);
 assert.ok(!names.includes("FE – Préparer le chapitre 1"));

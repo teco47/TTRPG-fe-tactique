@@ -1,11 +1,11 @@
 /**
  * FE Tactique – point d'entrée du système autonome (sans Custom System Builder).
  *
- * Modèles de données, fiches, import depuis un monde CSB, et toutes les fonctions de jeu du module
+ * Modèles de données, fiches, import depuis un monde CSB, et toutes les fonctions de jeu
  * (../main.js) : combat, progression, plateau, catalogue et macros. Les scripts lisent et écrivent
  * les deux formats de fiche grâce à propsOf() / propPath() / itemCategory() (config.js, engine.js).
  */
-import "../main.js"; // fonctions de jeu communes au module et au système (combat, progression, plateau…)
+import "../main.js"; // fonctions de jeu (combat, progression, plateau…)
 import { MODULE_ID, MODULE_PATH } from "../config.js";
 import * as config from "../config.js";
 import * as engine from "../engine.js";
@@ -44,9 +44,6 @@ Hooks.once("init", () => {
 
   // L'API commune (macros) est posée par ../main.js sur game.system.api : on y ajoute l'import.
   game.system.api = Object.assign(game.system.api ?? {}, { config, engine, importCsb: importCsbDialog, convertExport, importConverted });
-  // La campagne test (chapitre 1) et l'export vers le système ne concernent que le module CSB.
-  delete game.system.api.setupChapter1;
-  delete game.system.api.exportWorld;
 });
 
 /** Bouton « Importer depuis CSB » en bas de l'onglet Acteurs (MJ). */

@@ -1,12 +1,12 @@
 /**
  * FE Tactique – point d'entrée commun.
- * Module pour Foundry VTT v14 + Custom System Builder 6.x, et cœur du système autonome
- * (importé par scripts/system/main.js : mêmes macros, hooks et réglages).
+ * Cœur du système autonome pour Foundry VTT v14
+ * (importé par scripts/system/main.js : macros, hooks et réglages).
  */
-import { MODULE_ID, WEAPON_TYPES, propsOf } from "./config.js";
+import { MODULE_ID } from "./config.js";
 import * as config from "./config.js";
 import * as engine from "./engine.js";
-import { readUnit, sheetSummary, itemCategory, readWeapon, readClass } from "./engine.js";
+import { readUnit } from "./engine.js";
 import { regionTerrain, registerMovementCosts, refreshPlannedPaths, terrainUnderToken, terrainAtPoint, regionsMacro, reportTerrainAtCursor, makeTerrainListApp, registerRegionConfigHook } from "./terrain.js";
 import { registerRangeHooks, toggleHoverRange, showRange, clearRange, toggleAnchor, reanchorAll, reanchorTokens, onAnchorSettingChange } from "./range.js";
 import { registerTerrainViewSettings, registerTerrainViewHooks, toggleTerrainView, drawTerrainView, clearTerrainView } from "./terrain-view.js";
@@ -16,11 +16,9 @@ import { registerStatusEffects, registerStatusHooks, syncCounters } from "./stat
 import { registerBadgeHooks } from "./badge.js";
 import { attackMacro, staffMacro, useObject, toggleEquip } from "./combat.js";
 import { levelUp, buyDie, endPhase, newUnitDialog, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
-import { installAll, installRules, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro, migrateBarsHover } from "./setup.js";
-import { buildTemplates } from "./csb-templates.js";
-import { classMacro, classTraitsHTML, registerClassHooks, applyClassChange } from "./classes.js";
-import { setupChapter1 } from "./chapter1.js";
-import { exportSceneMacro, buildSceneExport, exportWorldMacro } from "./export.js";
+import { installAll, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro } from "./setup.js";
+import { classMacro, registerClassHooks, applyClassChange } from "./classes.js";
+import { exportSceneMacro, buildSceneExport } from "./export.js";
 import { playSound, preloadSounds } from "./sounds.js";
 import { lootMacro, registerLootHooks } from "./loot.js";
 import { enemyMacro, createEnemy, registerEnemyHooks, behaviorMacro, setBehavior } from "./enemies.js";
@@ -31,83 +29,8 @@ import { portraitDialog, registerLevelHooks, playLevelAnim, levelAnimData, level
 import { registerPhaseBannerSettings, registerPhaseBannerHooks, showPhaseBanner } from "./phase-banner.js";
 import { registerBattleHudSettings, registerBattleHudHooks, advanceBattle, resetBattle, toggleBattleFloat } from "./battle-hud.js";
 import { registerVnHooks, vnStage } from "./vn.js";
-import { supportsDialog, buySupportPoint, supportListHtml, supportOptions } from "./supports.js";
+import { supportsDialog, buySupportPoint, supportOptions } from "./supports.js";
 import { registerActionMenu, actionMenuMacro, openMenu, closeMenu } from "./action-menu.js";
-
-/* ------------------------------------------------------------------ */
-/*  Valeurs affichées par la fiche CSB                                 */
-/* ------------------------------------------------------------------ */
-const cache = new Map();
-function summaryFor(actor) {
-  const key = actor?.uuid ?? actor?.id;
-  const now = Date.now();
-  const hit = cache.get(key);
-  if (hit && now - hit.t < 40) return hit.v;
-  const v = sheetSummary(readUnit(actor));
-  cache.set(key, { t: now, v });
-  return v;
-}
-
-/**
- * CSB entoure le résultat d'un script de guillemets simples puis le réévalue :
- * une apostrophe dans le texte casse la formule (affiche ERROR). On la remplace par l'apostrophe typographique.
- */
-const csbSafe = (v) => typeof v === "string" ? v.replace(/'/g, "’").replace(/\\/g, "/") : v;
-
-function sheet(actor, stat) {
-  return csbSafe(sheetRaw(actor, stat));
-}
-
-function sheetRaw(actor, stat) {
-  try {
-    if (!actor) return "?";
-    const s = summaryFor(actor);
-    if (stat === "slots_text") return `${s.slots_used} / ${s.slots}`;
-    if (stat === "pv_max") return s.pv_max;
-    if (stat === "sout_liste") return supportListHtml(actor);
-    return s[stat] ?? "?";
-  } catch (err) {
-    console.warn(`${MODULE_ID} | fiche`, err);
-    return "?";
-  }
-}
-
-function itemLabel(item, field) {
-  return csbSafe(itemLabelRaw(item, field));
-}
-
-function itemLabelRaw(item, field) {
-  try {
-    if (!item) return "";
-    const p = propsOf(item) ?? {};
-    const cat = itemCategory(item);
-    const on = (v) => v === true || v === "true";
-    switch (field) {
-      case "equip": return cat === "objet" ? "▶ Utiliser" : (cat === "trait" ? (on(p.equipe) ? "★" : "☆") : (on(p.equipee) ? "★" : "☆"));
-      case "type": return cat === "objet" ? "Objet" : (cat === "sceptre" ? "Sceptre" : (WEAPON_TYPES[p.type_arme]?.label ?? ""));
-      case "rang": return p.rang_req ?? "";
-      case "pui": return ["sceptre", "objet"].includes(cat) ? "—" : (p.pui ?? 0);
-      case "prec": return ["sceptre", "objet"].includes(cat) ? "—" : (p.prec ?? 0);
-      case "crit": return ["sceptre", "objet"].includes(cat) ? "—" : (on(p.sans_crit) ? Number(p.crit ?? 0) - config.BRONZE_CRIT_MALUS : (p.crit ?? 0));
-      case "poids": return ["sceptre", "objet"].includes(cat) ? "—" : (p.poids ?? 0);
-      case "portee": { const w = readWeapon(item); return w ? (w.porMin === w.porMax ? `${w.porMin}` : `${w.porMin}-${w.porMax}`) : ""; }
-      case "dur": return cat === "objet" ? `${p.uses ?? 0}/${p.uses_max ?? p.uses ?? 0}` : `${p.dur ?? 0}/${p.dur_max ?? p.dur ?? 0}`;
-      case "uses": return `${p.uses ?? 0}/${p.uses_max ?? p.uses ?? 0}`;
-      case "prix": return `${p.prix_pm ?? 0} PM`;
-      case "prix_or": return p.prix !== undefined ? `${p.prix} or` : "—";
-      case "categorie": return { arme: "Arme", tome: "Tome", sceptre: "Sceptre", objet: "Objet", trait: "Trait", classe: "Classe", motcle: "Mot-clé" }[cat] ?? "";
-      case "effet": return p.effet ?? "";
-      case "cl_palier": return config.TIERS[p.cl_palier] ?? "";
-      case "cl_profil": // avant 0.32.0
-      case "cl_deplacement": return config.PROFILES[readClass(item).profil] ?? "";
-      case "cl_armes": return String(p.cl_armes ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => WEAPON_TYPES[x]?.label ?? x).join(", ");
-      case "cl_mots": return String(p.cl_mots ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => config.KEYWORDS.find(k => k.cle === x)?.nom ?? x).join(", ");
-      default: return p[field] ?? "";
-    }
-  } catch (err) {
-    return "";
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /*  Paramètres                                                         */
@@ -146,7 +69,6 @@ function registerSettings() {
   registerUnitPanelSettings();
   registerBattleHudSettings();
   registerPhaseBannerSettings();
-  game.settings.register(MODULE_ID, "barsHover", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(MODULE_ID, "installedVersion", { scope: "world", config: false, type: String, default: "" });
 }
 
@@ -198,11 +120,11 @@ Hooks.once("init", () => {
   registerVnHooks();
   config.fePackage().api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, exportWorld: exportWorldMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? config.feApi()), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? config.feApi()), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
-    install: installAll, installRules, barsHover: () => migrateBarsHover({ force: true }), rules: openRules, templates: buildTemplates,
-    // Fiche CSB
-    sheet, itemLabel, toggleEquip, useObject, classTraits: (item) => csbSafe(classTraitsHTML(item)),
+    install: installAll, rules: openRules,
+    // Fiche
+    toggleEquip, useObject,
     // Outils
     createUnit, catalogItemData, ensureDefaults, regionTerrain, applyClassChange, readUnit, terrainUnderToken, terrainAtPoint, syncCounters, computeLevelUp, levelAnimData, levelUpReady, combatExp, staffExp, poolPrice, poolCost,
     engine, config
@@ -212,13 +134,9 @@ Hooks.once("init", () => {
 Hooks.once("setup", () => registerStatusEffects());
 
 Hooks.once("ready", async () => {
-  registerStatusEffects(); // CSB peut remplacer CONFIG.statusEffects à l'initialisation
+  registerStatusEffects();
   registerSocket();
   preloadSounds(); // chaque poste charge les sons du module (et les sons personnalisés) dès l'ouverture du monde
-  if (!config.isSystemMode() && game.system.id !== "custom-system-builder") {
-    ui.notifications.error("FE Tactique fonctionne avec le système Custom System Builder, ou comme système autonome.");
-    return;
-  }
   await offerInstall();
 });
 
