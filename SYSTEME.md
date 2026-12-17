@@ -1,9 +1,13 @@
-# FE Tactique – système autonome (0.4.0)
+# FE Tactique – système autonome (0.4.1)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB (`module.json`) reste dans le dépôt et continue de fonctionner, le temps de passer les mondes existants au système (macro d'export).
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.4.1 (retour de test)
+
+- Fiche d'unité, tableau « Modifier les stats » : la base des PV d'un personnage principal n'augmente plus à chaque validation du champ. Le bonus de PV du principal (+3) était affiché dans la base saisie, donc réenregistré à chaque fois ; il est maintenant affiché dans la colonne Classe (« +3 principal ») et dans le détail des jauges.
 
 ## 0.4.0 : catalogue, macros et règles en compendiums du système
 
@@ -79,7 +83,7 @@ Le système charge maintenant tout le code de jeu du module (`scripts/main.js`) 
 
 ## Installer et tester
 
-1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.4.0.zip` (le zip du dépôt est déjà à jour).
+1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.4.1.zip` (le zip du dépôt est déjà à jour).
 2. Dézippe-le dans `Data/systems/fe-tactique/` (tu dois obtenir `…/systems/fe-tactique/system.json`), ou installe par URL avec le manifeste `https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/system.json` une fois la PR fusionnée.
 3. Crée un **nouveau monde** avec le système *FE Tactique*.
 4. Pour reprendre un monde CSB existant : dans ce monde (module 0.34.0 ou plus), lance la macro **FE – Exporter le monde vers le système (JSON)**.

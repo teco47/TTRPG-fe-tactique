@@ -101,7 +101,10 @@ export function statRowsOf(unit) {
   const malus = woundMalus(unit);
   const eff = effectiveStats(unit);
   return STAT_KEYS.map(k => {
-    const base = Number(unit.parts.perso[k]) + Number(unit.parts.lord?.[k] ?? 0);
+    // Base saisie = valeur enregistrée (base_<stat>). Le bonus du personnage principal (+PV) est calculé
+    // à part : l'ajouter ici le ferait réenregistrer à chaque validation du champ (bug 0.3.0).
+    const base = Number(unit.parts.perso[k]);
+    const lord = Number(unit.parts.lord?.[k] ?? 0);
     const cls = Number(unit.parts.classe[k]);
     const niv = Number(unit.parts.niveau[k]);
     const boost = Number(boosts[k] ?? 0);
@@ -112,19 +115,20 @@ export function statRowsOf(unit) {
     const delta = shown - perm;
     const max = GAUGE_MAX[k] ?? 30;
     const parts = [`${base}`, `${cls < 0 ? "− " + (-cls) : "+ " + cls}`, `+ ${niv}`];
+    if (lord) parts.push(`+ ${lord} (principal)`);
     if (boost) parts.push(`+ ${boost} (trait)`);
     return {
       key: k, label: STAT_LABELS[k], short: STAT_SHORT[k],
-      base, cls: signed(cls), niv, boost, perm, temp, wound, shown, delta,
+      base, cls: signed(cls) + (lord ? ` (+${lord} principal)` : ""), niv, boost, lord, perm, temp, wound, shown, delta,
       deltaText: delta ? signed(delta) : "", up: delta > 0, down: delta < 0,
       tempText: temp ? signed(temp) : "", tempUp: temp > 0, tempDown: temp < 0,
       woundText: wound ? `−${wound}` : "",
       breakdown: parts.join(" "),
       dice: Number(unit.dice[k] ?? 1), pips: "●".repeat(Math.max(0, Number(unit.dice[k] ?? 1))),
       w: {
-        base: pct(Math.max(0, base), max), cls: pct(Math.max(0, cls), max), niv: pct(Math.max(0, niv + boost), max),
+        base: pct(Math.max(0, base + lord), max), cls: pct(Math.max(0, cls), max), niv: pct(Math.max(0, niv + boost), max),
         pos: pct(Math.max(0, delta), max), neg: pct(Math.max(0, -delta), max),
-        negLeft: Math.max(0, pct(Math.max(0, base) + Math.max(0, cls) + Math.max(0, niv + boost), max) - pct(Math.max(0, -delta), max))
+        negLeft: Math.max(0, pct(Math.max(0, base + lord) + Math.max(0, cls) + Math.max(0, niv + boost), max) - pct(Math.max(0, -delta), max))
       },
       tooltip: `${STAT_LABELS[k]} : ${perm} permanent${temp ? `, ${signed(temp)} temporaire` : ""}${wound ? `, −${wound} blessures` : ""}`
     };

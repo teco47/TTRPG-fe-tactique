@@ -76,6 +76,14 @@ const def = stats.find(s => s.key === "def");
 assert.ok(def.down && def.w.neg > 0);
 assert.equal(stats.find(s => s.key === "pv").delta, 0);
 
+// Personnage principal : la base affichée (et réenregistrée par le tableau) reste la valeur saisie
+const lordStats = S.statRowsOf(E.readUnit({ name: "L", type: "unite", system: { ...defaultsOf("unite"), role: "principal", base_pv: 17 }, items: [], effects: [], flags: {} }));
+const lordPv = lordStats.find(s => s.key === "pv");
+assert.equal(lordPv.base, 17, "pas de PV du principal dans la base saisie");
+assert.equal(lordPv.lord, 3);
+assert.equal(lordPv.perm, 20);
+assert.ok(lordPv.cls.includes("+3 principal"));
+
 // Éditeur d'objet : chaque champ court du schéma a un bloc
 const src = fs.readFileSync("scripts/system/sheets.js", "utf8");
 assert.ok(src.includes("tmp_stat") && src.includes("tmp_tours"));
