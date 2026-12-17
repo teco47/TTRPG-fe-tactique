@@ -45,6 +45,19 @@ export const propsOf = (doc) => doc?.system?.props ?? (isSystemDoc(doc) ? doc.sy
 /** Chemin de mise à jour d'un champ : `system.props.<clé>` en CSB, `system.<clé>` dans le système. */
 export const propPath = (key, doc = null) => (doc ? isSystemDoc(doc) : isSystemMode()) ? `system.${key}` : `system.props.${key}`;
 
+/** Vrai pour une fiche d'unité FE : modèle CSB « FE – Unité », ou acteur « unite » du système. */
+export const isUnitSheet = (actor) => (actor?.type === "unite" && !actor?.system?.props) || actor?.system?.template === TEMPLATE_IDS.unite;
+/** Champs modifiés d'une mise à jour (hooks updateActor/updateItem) : `changes.system.props` en CSB, `changes.system` dans le système. */
+export const changedProps = (changes) => changes?.system?.props ?? (isSystemMode() ? changes?.system : undefined);
+/** Paquet FE actif : le système autonome, sinon le module CSB. */
+export const fePackage = () => isSystemMode() ? globalThis.game?.system : globalThis.game?.modules?.get(MODULE_ID);
+/** API publique (macros, outils) : `game.system.api` ou `game.modules.get("fe-tactique").api`. */
+export const feApi = () => fePackage()?.api;
+/** Canal de socket du paquet FE (`system.fe-tactique` ou `module.fe-tactique`). */
+export const feChannel = () => `${isSystemMode() ? "system" : "module"}.${MODULE_ID}`;
+/** Expression à mettre dans le code des macros pour atteindre l'API, dans les deux paquets. */
+export const API_EXPR = `(game.system.id === "${MODULE_ID}" ? game.system : game.modules.get("${MODULE_ID}")).api`;
+
 /** Vrai pour un acteur Convoi (inventaire et compteurs de l'équipe), qui n'est pas une unité. */
 export const isConvoi = (actor) => actor?.type === "convoi" || actor?.system?.template === TEMPLATE_IDS.convoi;
 /** Vrai pour une unité FE (fiche CSB qui n'est pas un convoi, ou acteur « unite » du système). */

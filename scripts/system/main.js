@@ -1,11 +1,11 @@
 /**
  * FE Tactique – point d'entrée du système autonome (sans Custom System Builder).
  *
- * Étape 1 : modèles de données, fiches, import depuis un monde CSB.
- * Le moteur de règles (engine.js, config.js) est partagé avec le module CSB :
- * il lit les deux formats de fiche grâce à propsOf() / itemCategory().
- * Les fonctions de jeu du module (combat, cadre de bataille, terrain…) seront portées par étapes.
+ * Modèles de données, fiches, import depuis un monde CSB, et toutes les fonctions de jeu du module
+ * (../main.js) : combat, progression, plateau, catalogue et macros. Les scripts lisent et écrivent
+ * les deux formats de fiche grâce à propsOf() / propPath() / itemCategory() (config.js, engine.js).
  */
+import "../main.js"; // fonctions de jeu communes au module et au système (combat, progression, plateau…)
 import { MODULE_ID, MODULE_PATH } from "../config.js";
 import * as config from "../config.js";
 import * as engine from "../engine.js";
@@ -42,7 +42,11 @@ Hooks.once("init", () => {
 
   game.settings.register(MODULE_ID, "systemVersion", { scope: "world", config: false, type: String, default: "" });
 
-  game.system.api = { config, engine, importCsb: importCsbDialog, convertExport, importConverted };
+  // L'API commune (macros) est posée par ../main.js sur game.system.api : on y ajoute l'import.
+  game.system.api = Object.assign(game.system.api ?? {}, { config, engine, importCsb: importCsbDialog, convertExport, importConverted });
+  // La campagne test (chapitre 1) et l'export vers le système ne concernent que le module CSB.
+  delete game.system.api.setupChapter1;
+  delete game.system.api.exportWorld;
 });
 
 /** Bouton « Importer depuis CSB » en bas de l'onglet Acteurs (MJ). */

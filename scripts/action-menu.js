@@ -4,7 +4,7 @@
  * disponibles s'affiche à côté du jeton. Flèches haut/bas ou souris pour choisir, Alt+A, Entrée ou clic pour valider,
  * Échap ou clic droit pour revenir en arrière ou fermer.
  */
-import { MODULE_ID, TERRAINS, isUnitActor } from "./config.js";
+import { MODULE_ID, TERRAINS, isUnitActor, propsOf } from "./config.js";
 import { readUnit, weaponRestriction, weaponRange, effectiveStats, gridDistance, itemCategory } from "./engine.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { attackMacro, staffMacro, useObject, toggleEquip, camp } from "./combat.js";
@@ -89,7 +89,7 @@ function hostile(a, b) {
 function defeated(token) {
   const dead = CONFIG.specialStatusEffects?.DEFEATED ?? "dead";
   if (token.actor?.statuses?.has?.(dead)) return true;
-  const hp = Number(token.actor?.system?.props?.pv);
+  const hp = Number(propsOf(token.actor)?.pv);
   return Number.isFinite(hp) && hp <= 0;
 }
 
@@ -136,7 +136,7 @@ export function menuContext(token) {
   // Objet : objets à utiliser, armes à équiper
   const items = [];
   for (const item of unit.objects) {
-    const p = item.system.props ?? {};
+    const p = propsOf(item) ?? {};
     const uses = Number(p.uses ?? 0);
     if (uses > 0) items.push({ id: item.id, kind: "use", label: item.name, note: `${uses}/${p.uses_max ?? uses}`, img: item.img });
   }
@@ -372,7 +372,7 @@ function tradeItems(actor) {
 function tradeColumn(actor, key) {
   const items = tradeItems(actor);
   const rows = items.map(i => {
-    const p = i.system.props ?? {};
+    const p = propsOf(i) ?? {};
     const cat = itemCategory(i);
     const note = cat === "objet" ? `${p.uses ?? 0}/${p.uses_max ?? p.uses ?? 0}` : `${p.dur ?? 0}/${p.dur_max ?? p.dur ?? 0}`;
     const eq = p.equipee === true || p.equipee === "true" ? " ★" : "";
@@ -385,7 +385,7 @@ function tradeColumn(actor, key) {
 export function transferData(item) {
   const data = item.toObject();
   delete data._id;
-  if (data.system?.props && "equipee" in data.system.props) data.system.props.equipee = false;
+  if (propsOf(data) && "equipee" in propsOf(data)) propsOf(data).equipee = false;
   return data;
 }
 

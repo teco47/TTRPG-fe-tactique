@@ -121,7 +121,7 @@ assert.equal(folders.length, nF); assert.equal(items.length, nI);
   };
   await S.installMacroCompendium();
   assert.equal(pm.length, S.MACROS.length);
-  assert.ok(pm.every(m => m.type === "script" && m.command.includes('game.modules.get("fe-tactique").api')));
+  assert.ok(pm.every(m => m.type === "script" && m.command.includes('(game.system.id === "fe-tactique" ? game.system : game.modules.get("fe-tactique")).api')));
   assert.equal(conf.locked, true);
   pm.splice(pm.findIndex(m => m.name === "FE – Attaquer"), 1);
   await S.installMacroCompendium();

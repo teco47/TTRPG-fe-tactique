@@ -2,7 +2,7 @@
  * FE Tactique – montée de niveau (réserves de d6), fin de phase, nouvelle unité.
  */
 import { playSound } from "./sounds.js";
-import { MODULE_ID, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode } from "./config.js";
 import { readUnit, effectiveStats } from "./engine.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -39,7 +39,7 @@ export function computeLevelUp(level, dice) {
 export async function levelUp(actor) {
   actor ??= targetActors()[0];
   if (!isUnitActor(actor)) return ui.notifications.warn("Sélectionne une unité FE.");
-  const p = actor.system.props;
+  const p = propsOf(actor);
   const level = Number(p.niveau ?? 1);
   if (level >= MAX_LEVEL) return ui.notifications.warn(`${actor.name} est déjà au niveau maximum (${MAX_LEVEL}).`);
 
@@ -61,7 +61,7 @@ export async function levelUp(actor) {
   const upd = { niveau: res.newLevel, exp: Math.max(0, Number(p.exp ?? 0) - 100), pm: Number(p.pm ?? 0) + res.pm };
   for (const s of STATS) if (res.gains[s]) upd[`niv_${s}`] = Number(p[`niv_${s}`] ?? 0) + res.gains[s];
   if (res.gains.pv) upd.pv = Number(p.pv ?? 0) + res.gains.pv;
-  const data = Object.fromEntries(Object.entries(upd).map(([k, v]) => [`system.props.${k}`, v]));
+  const data = Object.fromEntries(Object.entries(upd).map(([k, v]) => [propPath(k), v]));
   await applyOperations([{ op: "update", uuid: actor.uuid, data }]);
   // L'animation joue le jingle sur chaque poste ; sans animation, le jingle est diffusé seul.
   if (!broadcastLevelAnim(anim)) playSound("niveau");
@@ -86,7 +86,7 @@ export async function levelUp(actor) {
 export async function buyDie(actor) {
   actor ??= targetActors()[0];
   if (!isUnitActor(actor)) return ui.notifications.warn("Sélectionne une unité FE.");
-  const p = actor.system.props;
+  const p = propsOf(actor);
   const level = Number(p.niveau ?? 1);
   const limit = maxDicePerStat(level);
   const cost = Number(game.settings.get(MODULE_ID, "dieCost") ?? 3);
@@ -103,7 +103,7 @@ export async function buyDie(actor) {
   if (!stat || stat === "cancel") return;
   if (Number(p.pm ?? 0) < cost) return ui.notifications.warn("Pas assez de PM.");
   await actor.update({
-    [`system.props.des_${stat}`]: Number(p[`des_${stat}`] ?? 1) + 1, "system.props.pm": Number(p.pm) - cost,
+    [propPath(`des_${stat}`)]: Number(p[`des_${stat}`] ?? 1) + 1, [propPath("pm")]: Number(p.pm) - cost,
     [`flags.${MODULE_ID}.diceBought`]: Number(actor.getFlag(MODULE_ID, "diceBought") ?? 0) + 1
   });
   ui.notifications.info(`${actor.name} : +1 dé de ${STAT_LABELS[stat]}.`);
@@ -157,7 +157,7 @@ export async function endPhase(endingCamp) {
         if (unit.hp > 0 && unit.hp < max) {
           const heal = Math.max(1, Math.floor(max * terrain.soin));
           const hp = Math.min(max, unit.hp + heal);
-          await actor.update({ "system.props.pv": hp });
+          await actor.update({ [propPath("pv")]: hp });
           lines.push(`${esc(actor.name)} récupère ${hp - unit.hp} PV (${terrain.label}).`);
         }
       }
@@ -226,8 +226,8 @@ export function registerDefaultHooks() {
   // Changement de type d'unité sur la fiche : camp et couleur d'anneau suivent.
   Hooks.on("updateActor", async (actor, change, options, userId) => {
     if (userId !== game.user.id || options?.feLook) return;
-    const role = change?.system?.props?.role;
-    if (!role || actor.system?.template !== TEMPLATE_IDS.unite) return;
+    const role = changedProps(change)?.role;
+    if (!role || !isUnitSheet(actor)) return;
     const { applyTokenLook } = await import("./setup.js");
     await applyTokenLook(actor);
     await syncLordHp(actor);
@@ -235,10 +235,10 @@ export function registerDefaultHooks() {
   // Un trait ne se débloque qu'une fois.
   Hooks.on("preCreateItem", (item, data, options, userId) => {
     const actor = item.parent;
-    if (!actor || actor.system?.template !== TEMPLATE_IDS.unite) return;
-    const p = item.system?.props ?? {};
+    if (!actor || !isUnitSheet(actor)) return;
+    const p = propsOf(item) ?? {};
     if (p.type_trait === undefined) return;
-    if (actor.items.some(i => i.name === item.name && i.system?.props?.type_trait !== undefined)) {
+    if (actor.items.some(i => i.name === item.name && propsOf(i)?.type_trait !== undefined)) {
       if (userId === game.user.id) ui.notifications.warn(`${actor.name} a déjà le trait ${item.name}.`);
       return false;
     }
@@ -247,39 +247,39 @@ export function registerDefaultHooks() {
   Hooks.on("createItem", async (item, options, userId) => {
     if (userId !== game.user.id || options?.feSkipClass || options?.feNoCost) return;
     const actor = item.parent;
-    if (!(actor instanceof Actor) || actor.system?.template !== TEMPLATE_IDS.unite) return;
+    if (!(actor instanceof Actor) || !isUnitSheet(actor)) return;
     if (!game.settings.get(MODULE_ID, "traitCost")) return;
     const { itemCategory } = await import("./engine.js");
     if (itemCategory(item) !== "trait") return;
-    const price = Number(item.system.props?.prix_pm ?? 0);
+    const price = Number(propsOf(item)?.prix_pm ?? 0);
     if (!price) return;
-    const pm = Number(actor.system.props?.pm ?? 0);
-    await actor.update({ "system.props.pm": pm - price });
+    const pm = Number(propsOf(actor)?.pm ?? 0);
+    await actor.update({ [propPath("pm")]: pm - price });
     if (pm < price) ui.notifications.warn(`${actor.name} : ${item.name} coûte ${price} PM, il n'en avait que ${pm}. PM négatifs : retire le trait ou corrige les PM.`);
     else ui.notifications.info(`${actor.name} débloque ${item.name} : −${price} PM (reste ${pm - price}).`);
   });
   Hooks.on("deleteItem", async (item, options, userId) => {
     if (userId !== game.user.id || options?.feNoCost) return;
     const actor = item.parent;
-    if (!(actor instanceof Actor) || actor.system?.template !== TEMPLATE_IDS.unite || !game.settings.get(MODULE_ID, "traitCost")) return;
+    if (!(actor instanceof Actor) || !isUnitSheet(actor) || !game.settings.get(MODULE_ID, "traitCost")) return;
     const { itemCategory } = await import("./engine.js");
     if (itemCategory(item) !== "trait") return;
-    const price = Number(item.system.props?.prix_pm ?? 0);
+    const price = Number(propsOf(item)?.prix_pm ?? 0);
     if (!price) return;
-    await actor.update({ "system.props.pm": Number(actor.system.props?.pm ?? 0) + price });
+    await actor.update({ [propPath("pm")]: Number(propsOf(actor)?.pm ?? 0) + price });
     ui.notifications.info(`${actor.name} : ${item.name} retiré, +${price} PM remboursés.`);
   });
   // Jeton d'une unité posé sans réglage de barre (fiche créée à la main) : barre de PV au survol pour tous.
   Hooks.on("preCreateToken", (doc, data, options, userId) => {
-    if (userId !== game.user.id || doc.actor?.system?.template !== TEMPLATE_IDS.unite) return;
+    if (userId !== game.user.id || !isUnitSheet(doc.actor)) return;
     const M = CONST.TOKEN_DISPLAY_MODES;
     if (doc.displayBars !== M.NONE) return;
     const upd = { displayBars: M.HOVER };
-    if (!doc.bar1?.attribute) upd["bar1.attribute"] = "attributeBar.pv";
+    if (!doc.bar1?.attribute) upd["bar1.attribute"] = isSystemMode() ? "barre_pv" : "attributeBar.pv";
     doc.updateSource(upd);
   });
   Hooks.on("createActor", async (actor, options, userId) => {
-    if (userId !== game.user.id || actor.type !== "character") return;
+    if (userId !== game.user.id || !isUnitActor(actor)) return;
     if (!actor.getFlag(MODULE_ID, "statModel")) await actor.setFlag(MODULE_ID, "statModel", 2);
     ensureDefaults(actor);
   });
@@ -314,19 +314,19 @@ export function missingDefaults(props = {}) {
 
 const pending = new Set();
 export async function ensureDefaults(actor) {
-  if (!actor || actor.type !== "character" || actor.system?.template !== TEMPLATE_IDS.unite) return;
+  if (!actor || !isUnitSheet(actor)) return;
   if (pending.has(actor.uuid)) return;
-  const miss = missingDefaults(actor.system.props);
+  const miss = missingDefaults(propsOf(actor));
   // PV actuels au-dessus du maximum (après un changement de classe ou une correction de stats)
   try {
     const max = effectiveStats(readUnit(actor)).pvMax;
-    const pv = Number(actor.system.props?.pv);
+    const pv = Number(propsOf(actor)?.pv);
     if (Number.isFinite(pv) && pv > max) miss.pv = max;
   } catch (e) { /* ignore */ }
   if (!Object.keys(miss).length) return;
   pending.add(actor.uuid);
   try {
-    await actor.update(Object.fromEntries(Object.entries(miss).map(([k, v]) => [`system.props.${k}`, v])));
+    await actor.update(Object.fromEntries(Object.entries(miss).map(([k, v]) => [propPath(k), v])));
   } finally {
     pending.delete(actor.uuid);
   }
@@ -337,11 +337,11 @@ export async function ensureDefaults(actor) {
  * (drapeau lordHp). Une unité qui perd ce statut redescend au nouveau maximum (ensureDefaults).
  */
 export async function syncLordHp(actor) {
-  if (!actor || actor.system?.template !== TEMPLATE_IDS.unite) return;
-  const lord = actor.system.props?.role === "principal";
+  if (!actor || !isUnitSheet(actor)) return;
+  const lord = propsOf(actor)?.role === "principal";
   const has = !!actor.getFlag(MODULE_ID, "lordHp");
   if (lord && !has) {
-    await actor.update({ "system.props.pv": Number(actor.system.props?.pv ?? 0) + LORD_BONUS.pv, [`flags.${MODULE_ID}.lordHp`]: true });
+    await actor.update({ [propPath("pv")]: Number(propsOf(actor)?.pv ?? 0) + LORD_BONUS.pv, [`flags.${MODULE_ID}.lordHp`]: true });
   } else if (!lord && has) {
     await actor.unsetFlag(MODULE_ID, "lordHp");
     await ensureDefaults(actor);

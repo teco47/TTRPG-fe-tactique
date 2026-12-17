@@ -7,7 +7,7 @@
  * Les réserves suivent la limite de dés du niveau (3, 6, 9, 12) : l'ennemi « achète » un dé de plus dans
  * ses stats de classe à chaque palier de 10 niveaux, comme un joueur qui dépense ses PM.
  */
-import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, propsOf, propPath } from "./config.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -324,7 +324,7 @@ export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "
   await actor.update({ [`flags.${MODULE_ID}`]: flags, "prototypeToken.name": name });
   if (carried && drop) {
     const it = actor.items.find(i => i.name === carried);
-    if (it) await it.update({ "system.props.lootable": true });
+    if (it) await it.update({ [propPath("lootable")]: true });
   }
 
   if (place && canvas?.scene) {
@@ -347,7 +347,7 @@ export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "
 export function lootableItems(actor) {
   const dropId = actor?.getFlag?.(MODULE_ID, "drop");
   return [...(actor?.items ?? [])].filter(i => {
-    const v = i.system?.props?.lootable;
+    const v = propsOf(i)?.lootable;
     return v === true || v === "true" || (dropId && i.id === dropId);
   });
 }
@@ -366,7 +366,7 @@ export async function dropOnDeath(actor) {
     });
     // L'objet n'est plus lootable : pas de second loot si l'unité retombe.
     const { applyOperations } = await import("./socket.js");
-    await applyOperations(items.map(i => ({ op: "update", uuid: i.uuid, data: { "system.props.lootable": false } })));
+    await applyOperations(items.map(i => ({ op: "update", uuid: i.uuid, data: { [propPath("lootable")]: false } })));
     if (actor.getFlag(MODULE_ID, "drop")) await actor.unsetFlag(MODULE_ID, "drop").catch(() => {});
   } catch (err) {
     console.warn(`${MODULE_ID} | objet lâché`, err);

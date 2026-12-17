@@ -4,7 +4,7 @@
   <tbody>
   {{#each rows}}
     <tr data-item-id="{{id}}" class="{{#if equipped}}fe-equipped{{/if}}">
-      <td>{{#if canEquip}}<a data-action="itemEquip" data-tooltip="Équiper">{{#if equipped}}★{{else}}☆{{/if}}</a>{{/if}}</td>
+      <td>{{#if canEquip}}<a data-action="itemEquip" data-tooltip="Équiper">{{#if equipped}}★{{else}}☆{{/if}}</a>{{/if}}{{#if canUse}}<a data-action="itemUse" data-tooltip="Utiliser">▶</a>{{/if}}</td>
       <td class="fe-left"><a data-action="itemEdit"><img class="fe-ico" src="{{img}}"> <span class="{{#if lootable}}fe-loot{{/if}}">{{name}}</span></a></td>
       <td>{{label}}</td>
       <td>{{usage}}{{detail}}</td>

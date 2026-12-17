@@ -2,8 +2,7 @@
  * FE Tactique – installation du contenu dans le monde : modèles CSB, catalogue d'objets, macros.
  */
 import {
-  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, WEAPON_RENAMES, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor, PROFILE_KEYWORDS
-} from "./config.js";
+  MODULE_ID, MODULE_PATH, TEMPLATE_IDS, TEMPLATE_NAMES, WEAPONS, WEAPON_RENAMES, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor, PROFILE_KEYWORDS, isSystemMode, propsOf, propPath, isUnitSheet, fePackage, API_EXPR } from "./config.js";
 import { ensureConvoy } from "./convoi.js";
 import { buildTemplates } from "./csb-templates.js";
 import { itemCategory, readClass, readUnit, keywordKey, STAT_BASELINE } from "./engine.js";
@@ -190,7 +189,7 @@ export function unitProfileMigration(props, keywords = []) {
 export function tokenBars() {
   return {
     displayBars: CONST.TOKEN_DISPLAY_MODES.HOVER, displayName: CONST.TOKEN_DISPLAY_MODES.HOVER,
-    bar1: { attribute: "attributeBar.pv" }
+    bar1: { attribute: isSystemMode() ? "barre_pv" : "attributeBar.pv" }
   };
 }
 
@@ -325,6 +324,7 @@ export async function migrateClassBalance(actor) {
 
 /** Données à recopier depuis un modèle dans un acteur/objet qui l'utilise (comme le bouton « Recharger » de CSB). */
 function appliedTemplateSystem(tplDoc) {
+  if (!tplDoc) return {}; // système autonome : pas de modèle CSB
   const s = tplDoc.system;
   const out = {
     template: tplDoc.id,
@@ -342,6 +342,7 @@ function appliedTemplateSystem(tplDoc) {
 }
 
 function requireTemplate(cat) {
+  if (isSystemMode()) return null;
   const doc = cat === "unite" ? game.actors.get(TEMPLATE_IDS.unite) : game.items.get(TEMPLATE_IDS[cat]);
   if (!doc) throw new Error(`Modèle ${TEMPLATE_NAMES[cat]} introuvable : lance d'abord l'installation du module.`);
   return doc;
@@ -351,11 +352,20 @@ function requireTemplate(cat) {
 /*  Données d'objets                                                   */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Données d'objet du catalogue au format du paquet actif : CSB (type equippableItem, champs dans system.props)
+ * ou système autonome (type = catégorie, champs dans system).
+ */
+export function asPackageItem(data, cat) {
+  if (!isSystemMode()) return data;
+  return { name: data.name, type: cat, img: data.img, system: { ...(data.system?.props ?? {}) }, flags: data.flags };
+}
+
 const icon = (type) => `${MODULE_PATH}/assets/icons/${WEAPON_TYPES[type]?.icon ?? "icone-ep.png"}`;
 
 export function weaponItemData(w) {
   const cat = WEAPON_TYPES[w.type]?.magic ? "tome" : "arme";
-  return {
+  return asPackageItem({
     name: w.nom, type: "equippableItem", img: icon(w.type),
     system: {
       ...appliedTemplateSystem(requireTemplate(cat)),
@@ -367,11 +377,11 @@ export function weaponItemData(w) {
       }
     },
     flags: { [MODULE_ID]: { catalog: cat } }
-  };
+  }, cat);
 }
 
 export function staffItemData(s) {
-  return {
+  return asPackageItem({
     name: s.nom, type: "equippableItem", img: icon("sceptre"),
     system: {
       ...appliedTemplateSystem(requireTemplate("sceptre")),
@@ -381,22 +391,22 @@ export function staffItemData(s) {
       }
     },
     flags: { [MODULE_ID]: { catalog: "sceptre" } }
-  };
+  }, "sceptre");
 }
 
 export function objectItemData(o) {
-  return {
+  return asPackageItem({
     name: o.nom, type: "equippableItem", img: "icons/svg/item-bag.svg",
     system: {
       ...appliedTemplateSystem(requireTemplate("objet")),
       props: { effet_objet: o.effetCle, valeur: o.valeur, uses: o.uses, uses_max: o.uses, prix: o.prix, effet: o.effet }
     },
     flags: { [MODULE_ID]: { catalog: "objet" } }
-  };
+  }, "objet");
 }
 
 export function traitItemData(t, { equipped = false } = {}) {
-  return {
+  return asPackageItem({
     name: t.nom, type: "equippableItem", img: "icons/svg/aura.svg",
     system: {
       ...appliedTemplateSystem(requireTemplate("trait")),
@@ -406,12 +416,12 @@ export function traitItemData(t, { equipped = false } = {}) {
       }
     },
     flags: { [MODULE_ID]: { catalog: "trait" } }
-  };
+  }, "trait");
 }
 
 export function classItemData(nom) {
   const c = CLASSES[nom];
-  return {
+  return asPackageItem({
     name: nom, type: "equippableItem", img: icon(c.armes?.[0] ?? "epee"),
     system: {
       ...appliedTemplateSystem(requireTemplate("classe")),
@@ -425,15 +435,15 @@ export function classItemData(nom) {
       }
     },
     flags: { [MODULE_ID]: { catalog: "classe" } }
-  };
+  }, "classe");
 }
 
 export function keywordItemData(k) {
-  return {
+  return asPackageItem({
     name: k.nom, type: "equippableItem", img: "icons/svg/target.svg",
     system: { ...appliedTemplateSystem(requireTemplate("motcle")), props: { mc_cle: k.cle, effet: k.effet } },
     flags: { [MODULE_ID]: { catalog: "motcle" } }
-  };
+  }, "motcle");
 }
 
 /** Données d'objet à partir d'un nom du catalogue (armes, tomes, sceptres, objets, traits). */
@@ -593,8 +603,8 @@ export async function installCatalog() {
     // Classes du module : mises à jour avec les données de cette version
     if (path.at(-1) === "Classes") {
       const upd = inFolder.filter(i => i.getFlag?.(MODULE_ID, "catalog") === "classe")
-        .map(i => ({ _id: i.id, "system.props": list.find(d => d.name === i.name)?.system.props, ownership }))
-        .filter(u => u["system.props"]);
+        .map(i => { const d = list.find(x => x.name === i.name); return d ? { _id: i.id, [isSystemMode() ? "system" : "system.props"]: propsOf(d), ownership } : null; })
+        .filter(Boolean);
       if (upd.length) await Item.updateDocuments(upd);
     }
   }
@@ -614,9 +624,9 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
   const c = CLASSES[classe];
   const allProps = unitPropsFromClass(classe, props);
   const actor = await Actor.create({
-    name, type: "character", folder: folder?.id ?? folder ?? null,
+    name, type: isSystemMode() ? "unite" : "character", folder: folder?.id ?? folder ?? null,
     img: img ?? undefined,
-    system: { ...appliedTemplateSystem(tpl), props: allProps },
+    system: isSystemMode() ? allProps : { ...appliedTemplateSystem(tpl), props: allProps },
     prototypeToken: {
       name, actorLink: link,
       ...tokenLook(allProps.role, { disposition }),
@@ -632,8 +642,8 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
     delete d.flags?.[MODULE_ID]?.catalog;
     itemData.push(d);
   }
-  const toEquip = equip ?? itemNames.find(n => catalogItemData(n)?.system?.props?.type_arme !== undefined || STAVES.some(s => s.nom === n));
-  for (const d of itemData) if (d.name === toEquip && "equipee" in d.system.props) d.system.props.equipee = true;
+  const toEquip = equip ?? itemNames.find(n => propsOf(catalogItemData(n))?.type_arme !== undefined || STAVES.some(s => s.nom === n));
+  for (const d of itemData) if (d.name === toEquip && "equipee" in propsOf(d)) propsOf(d).equipee = true;
   if (defaultTrait && c.traitDefaut && !itemData.some(d => d.name === c.traitDefaut)) {
     const t = TRAITS.find(x => x.nom === c.traitDefaut);
     if (t) itemData.push(traitItemData(t, { equipped: true }));
@@ -649,7 +659,7 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
 /*  Macros                                                             */
 /* ------------------------------------------------------------------ */
 
-const API = `game.modules.get("${MODULE_ID}").api`;
+const API = API_EXPR;
 export const MACROS = [
   ["FE – Règles du jeu", "icons/svg/book.svg", `${API}.rules();`],
   ["FE – Attaquer", "icons/svg/sword.svg", `${API}.attack();`],
@@ -687,9 +697,16 @@ export const MACROS = [
   ["FE – Mettre en scène (visual novel)", "icons/svg/mystery-man.svg", `${API}.vnStage();`]
 ];
 
+/** Macros propres au module CSB (campagne test, passage au système) : absentes du système autonome. */
+export const MODULE_ONLY_MACROS = new Set(["FE – Préparer le chapitre 1", "FE – Exporter le monde vers le système (JSON)"]);
+/** Macros du paquet actif. */
+export function packageMacros() {
+  return isSystemMode() ? MACROS.filter(([name]) => !MODULE_ONLY_MACROS.has(name)) : MACROS;
+}
+
 export async function installMacros() {
   const folder = await ensureFolder("FE Tactique", "Macro");
-  for (const [name, img, command] of MACROS) {
+  for (const [name, img, command] of packageMacros()) {
     const existing = game.macros.find(m => m.name === name);
     if (existing) await existing.update({ command, img });
     else await Macro.create({ name, type: "script", img, command, folder: folder.id, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER } });
@@ -698,7 +715,7 @@ export async function installMacros() {
 
 /** Données des macros du module, prêtes à créer (monde ou compendium). */
 export function macroData() {
-  return MACROS.map(([name, img, command], i) => ({
+  return packageMacros().map(([name, img, command], i) => ({
     name, type: "script", img, command, sort: (i + 1) * 100,
     flags: { [MODULE_ID]: { macro: true } }
   }));
@@ -749,7 +766,7 @@ export function rulesPageOps(existingPages, wanted) {
 
 /** Crée ou met à jour le journal des règles, dans le monde (folder) ou dans un compendium (pack). */
 async function upsertRulesJournal({ pack = null, folder = null } = {}) {
-  const data = rulesJournalData({ moduleId: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? "", observer: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER });
+  const data = rulesJournalData({ moduleId: MODULE_ID, version: fePackage()?.version ?? "", observer: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER });
   const pool = pack ? await pack.getDocuments() : (game.journal.contents ?? [...game.journal]);
   const entry = pool.find(j => j.getFlag?.(MODULE_ID, "rules"));
   const opts = pack ? { pack: pack.collection } : {};
@@ -791,10 +808,11 @@ export async function openRules() {
 
 export async function installAll({ silent = false } = {}) {
   if (!game.user.isGM) return ui.notifications.warn("Seul le MJ peut installer le contenu FE Tactique.");
-  if (game.system.id !== "custom-system-builder") return ui.notifications.error("FE Tactique demande le système Custom System Builder.");
-  ui.notifications.info("FE Tactique : installation des modèles, du catalogue et des macros…");
+  const sys = isSystemMode();
+  if (!sys && game.system.id !== "custom-system-builder") return ui.notifications.error("FE Tactique demande le système Custom System Builder.");
+  ui.notifications.info(sys ? "FE Tactique : installation du catalogue et des macros…" : "FE Tactique : installation des modèles, du catalogue et des macros…");
   try {
-    await installTemplates();
+    if (!sys) await installTemplates();
     await installCatalog();
     await installCompendium();
     await installWeaponCompendium();
@@ -802,7 +820,7 @@ export async function installAll({ silent = false } = {}) {
     await installMacroCompendium();
     await installRules();
     await ensureConvoy();
-    await game.settings.set(MODULE_ID, "installedVersion", game.modules.get(MODULE_ID).version);
+    await game.settings.set(MODULE_ID, "installedVersion", fePackage().version);
     ui.notifications.info("FE Tactique : installation terminée. Les macros sont dans le dossier « FE Tactique » (copie de secours dans le compendium « FE – Macros »).");
   } catch (err) {
     console.error(`${MODULE_ID} | installation`, err);
@@ -813,13 +831,15 @@ export async function installAll({ silent = false } = {}) {
 export async function offerInstall() {
   if (!game.user.isGM) return;
   const installed = game.settings.get(MODULE_ID, "installedVersion");
-  const current = game.modules.get(MODULE_ID).version;
-  if (installed === current && game.actors.get(TEMPLATE_IDS.unite)) return;
+  const current = fePackage().version;
+  if (installed === current && (isSystemMode() || game.actors.get(TEMPLATE_IDS.unite))) return;
   const ok = await DialogV2().confirm({
     window: { title: "FE Tactique" },
     content: installed
-      ? `<p>Le module est passé en version ${current}. Mettre à jour les modèles CSB, les macros et le journal des règles ?</p><p class="hint">Les fiches existantes sont rechargées depuis les nouveaux modèles et gardent leurs valeurs.</p>`
-      : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul><li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li><li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>journal des règles du jeu, lisible par les joueurs ;</li><li>compendiums « FE – Catalogue », « FE – Armes », « FE – Macros » et « FE – Règles » ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
+      ? (isSystemMode()
+        ? `<p>FE Tactique est passé en version ${current}. Mettre à jour le catalogue, les macros et le journal des règles ?</p>`
+        : `<p>Le module est passé en version ${current}. Mettre à jour les modèles CSB, les macros et le journal des règles ?</p><p class="hint">Les fiches existantes sont rechargées depuis les nouveaux modèles et gardent leurs valeurs.</p>`)
+      : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul>${isSystemMode() ? "" : "<li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li>"}<li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>journal des règles du jeu, lisible par les joueurs ;</li><li>compendiums « FE – Catalogue », « FE – Armes », « FE – Macros » et « FE – Règles » ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
     rejectClose: false
   }).catch(() => false);
   if (ok) await installAll();
@@ -862,8 +882,8 @@ export async function newChapter() {
   const ok = await DialogV2().confirm({ window: { title: "Nouveau chapitre" }, content: "<p>Remettre à zéro les jetons Bouclier, Ailé et Esprit de toutes les unités du monde, et repartir du tour 1 sur la scène affichée ?</p>", rejectClose: false }).catch(() => false);
   if (!ok) return;
   await resetBattle();
-  for (const a of game.actors.filter(a => a.type === "character" && isUnitActor(a))) {
-    await a.update({ "system.props.jet_bouclier": 0, "system.props.jet_aile": 0, "system.props.jet_esprit": 0 });
+  for (const a of game.actors.filter(a => isUnitActor(a))) {
+    await a.update({ [propPath("jet_bouclier")]: 0, [propPath("jet_aile")]: 0, [propPath("jet_esprit")]: 0 });
   }
   ui.notifications.info("Jetons remis à zéro.");
 }
@@ -884,7 +904,7 @@ export function tokenLook(role, { disposition = null } = {}) {
 
 /** Applique l'apparence au jeton prototype et aux jetons posés d'une unité. */
 export async function applyTokenLook(actor, { keepDisposition = false } = {}) {
-  const role = actor.system?.props?.role ?? "secondaire";
+  const role = propsOf(actor)?.role ?? "secondaire";
   const look = tokenLook(role, { disposition: keepDisposition ? actor.prototypeToken.disposition : null });
   await actor.update({ prototypeToken: look });
   for (const t of actor.getActiveTokens?.(false, true) ?? []) {
@@ -896,7 +916,7 @@ export async function applyTokenLook(actor, { keepDisposition = false } = {}) {
 export async function tokenLookMacro() {
   if (!game.user.isGM) return ui.notifications.warn("Réservé au MJ.");
   const selected = canvas.tokens?.controlled?.map(t => t.actor).filter(Boolean) ?? [];
-  const actors = selected.length ? [...new Set(selected)] : game.actors.filter(a => a.system?.template === TEMPLATE_IDS.unite);
+  const actors = selected.length ? [...new Set(selected)] : game.actors.filter(a => isUnitSheet(a));
   for (const a of actors) await applyTokenLook(a, { keepDisposition: true });
   ui.notifications.info(`Anneaux et échelle appliqués à ${actors.length} unité(s).`);
 }

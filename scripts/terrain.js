@@ -6,7 +6,7 @@
  *  2. par son nom : « Forêt », « Colline nord », « Maison du doyen »… (mots-clés de config.js).
  * Les cases sans Région sont des plaines.
  */
-import { MODULE_ID, TERRAINS, TERRAIN_KEYWORDS, MOVE_COSTS, PROFILES } from "./config.js";
+import { MODULE_ID, TERRAINS, TERRAIN_KEYWORDS, MOVE_COSTS, PROFILES, isUnitActor, propsOf } from "./config.js";
 import { readUnit } from "./engine.js";
 
 const normalize = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -64,10 +64,9 @@ export function reportTerrainAtCursor() {
   let msg = `Case : ${t.label} (Esq +${t.esq}, Déf +${t.def}).`;
   msg += regions.length ? ` Régions : ${regions.map(r => `${r.name} → ${r.terrain ? TERRAINS[r.terrain].label : "ignorée"}`).join(", ")}.` : " Aucune Région.";
   const token = canvas.tokens.controlled[0];
-  const props = token?.actor?.system?.props;
-  if (props) {
+  if (isUnitActor(token?.actor)) {
     const profil = readUnit(token.actor).profil;
-    const forestier = token.actor.items.some(i => i.name?.trim().toLowerCase() === "forestier" && (i.system?.props?.equipe === true || i.system?.props?.equipe === "true"));
+    const forestier = token.actor.items.some(i => i.name?.trim().toLowerCase() === "forestier" && (propsOf(i)?.equipe === true || propsOf(i)?.equipe === "true"));
     const c = moveCost(terrain, profil, { forestier });
     msg += ` ${token.name} (${PROFILES[profil] ?? profil}) : ${c === null ? "infranchissable" : `coût ${c}`}.`;
     if (!game.settings.get(MODULE_ID, "terrainCosts")) msg += " (Coûts par profil désactivés dans les réglages.)";
@@ -125,10 +124,9 @@ export function registerMovementCosts() {
       const fallback = original ? original.call(action, token, options) : (cost) => cost;
       if (!game.settings.get(MODULE_ID, "terrainCosts")) return fallback;
       const actor = token?.actor;
-      const props = actor?.system?.props;
-      if (!props) return fallback;
+      if (!isUnitActor(actor)) return fallback;
       const profil = readUnit(actor).profil;
-      const forestier = actor.items?.some(i => i.name?.trim().toLowerCase() === "forestier" && (i.system?.props?.equipe === true || i.system?.props?.equipe === "true"));
+      const forestier = actor.items?.some(i => i.name?.trim().toLowerCase() === "forestier" && (propsOf(i)?.equipe === true || propsOf(i)?.equipe === "true"));
       return (cost, from, to, distance, segment) => {
         try {
           const center = canvas.grid.getCenterPoint({ i: to.i, j: to.j });

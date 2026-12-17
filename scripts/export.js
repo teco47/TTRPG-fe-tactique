@@ -69,7 +69,7 @@ export function buildSceneExport(api) {
       disposition: DISP[td.disposition] ?? td.disposition, hidden: td.hidden, actorLink: td.actorLink,
       actor: a?.name ?? null, actorId: a?.id ?? null, terrain: api.terrainAtPoint({ ...center(c.i, c.j), elevation: td.elevation ?? 0 }, scene)
     };
-    if (!a?.system?.props) return out;
+    if (!C.isUnitActor(a)) return out;
     try {
       const u = api.readUnit(a, { token: td });
       const st = E.effectiveStats(u);
@@ -78,18 +78,18 @@ export function buildSceneExport(api) {
       out.unit = {
         classe: u.className, classes: Object.values(u.classes ?? {}).map(k => ({ nom: k.nom, palier: k.palier, mods: k.mods, des: k.des, armes: k.armes, rang: k.rang })),
         niveau: u.level, role: u.role, profil: u.profil, motsCles: u.keywords, palier: u.palier,
-        pv: u.hp, pvMax: st.pvMax, mvt: st.mvt, blessures: u.wounds, pm: u.pm, exp: Number(a.system.props.exp ?? 0),
+        pv: u.hp, pvMax: st.pvMax, mvt: st.mvt, blessures: u.wounds, pm: u.pm, exp: Number(C.propsOf(a).exp ?? 0),
         stats: { base: u.parts.perso, classe: u.parts.classe, niveau: u.parts.niveau, total: u.base, enCombat: st },
         des: u.dice, rangs: u.ranks, jetons: u.jetons, bonusManuels: u.manual, bonusTemporaires: u.temp, silence: u.silenced,
         armeEquipee: w?.name ?? null, portee: w ? E.weaponRange(u, w) : null,
         fiche: { atq: sum.atq, prec: sum.prec, esq: sum.esq, crit: sum.crit, vitAtt: sum.vit_att, esqCrit: sum.esq_crit, malus: sum.malus, emplacements: sum.slots_text ?? `${sum.slots_used} / ${sum.slots}` },
         aAttribuer: String(sum.a_attribuer ?? "").replace(/<[^>]+>/g, ""),
-        notes: a.system.props.notes ?? ""
+        notes: C.propsOf(a).notes ?? ""
       };
     } catch (err) {
       out.unitError = String(err?.message ?? err);
     }
-    out.items = a.items.contents.map(i => ({ name: i.name, categorie: E.itemCategory(i), props: i.system?.props ?? {} }));
+    out.items = a.items.contents.map(i => ({ name: i.name, categorie: E.itemCategory(i), props: { ...C.propsOf(i) } }));
     out.effects = a.effects.contents.map(e => ({ name: e.name, statuses: [...(e.statuses ?? [])], disabled: e.disabled, flags: e.flags?.[C.MODULE_ID] ?? null }));
     return out;
   });
@@ -114,7 +114,7 @@ export function buildSceneExport(api) {
 export async function exportSceneMacro() {
   if (!game.user.isGM) return ui.notifications.warn("Réservé au MJ : l'export lit les fiches ennemies et les jetons cachés.");
   try {
-    const api = game.modules.get("fe-tactique").api;
+    const api = (game.system.id === "fe-tactique" ? game.system : game.modules.get("fe-tactique")).api;
     const data = buildSceneExport(api);
     const name = `fe-export-${(canvas.scene.name || "scene").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.json`;
     const save = foundry.utils.saveDataToFile ?? globalThis.saveDataToFile;
@@ -158,7 +158,7 @@ export function buildWorldExport({ actors, items, folders, isUnitActor, isConvoi
 export async function exportWorldMacro() {
   if (!game.user.isGM) return ui.notifications.warn("Réservé au MJ.");
   try {
-    const api = game.modules.get("fe-tactique").api;
+    const api = (game.system.id === "fe-tactique" ? game.system : game.modules.get("fe-tactique")).api;
     const E = api.engine, C = api.config;
     const data = buildWorldExport({
       actors: game.actors.contents, items: game.items.contents, folders: game.folders.contents,

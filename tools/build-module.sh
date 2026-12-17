@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 version=$(node -p 'require("./module.json").version')
 out="$PWD/dist/fe-tactique-${version}.zip"
 tmp=$(mktemp -d)
-mkdir -p "$tmp/fe-tactique/scripts" "$tmp/fe-tactique/styles"
+mkdir -p dist "$tmp/fe-tactique/scripts" "$tmp/fe-tactique/styles"
 cp -r README.md assets data module.json "$tmp/fe-tactique/"
 cp scripts/*.js "$tmp/fe-tactique/scripts/"
 cp styles/fe-tactique.css "$tmp/fe-tactique/styles/"

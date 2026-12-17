@@ -1,8 +1,9 @@
 /**
- * FE Tactique – point d'entrée du module.
- * Module pour Foundry VTT v14 + Custom System Builder 6.x.
+ * FE Tactique – point d'entrée commun.
+ * Module pour Foundry VTT v14 + Custom System Builder 6.x, et cœur du système autonome
+ * (importé par scripts/system/main.js : mêmes macros, hooks et réglages).
  */
-import { MODULE_ID, WEAPON_TYPES } from "./config.js";
+import { MODULE_ID, WEAPON_TYPES, propsOf } from "./config.js";
 import * as config from "./config.js";
 import * as engine from "./engine.js";
 import { readUnit, sheetSummary, itemCategory, readWeapon, readClass } from "./engine.js";
@@ -78,7 +79,7 @@ function itemLabel(item, field) {
 function itemLabelRaw(item, field) {
   try {
     if (!item) return "";
-    const p = item.system?.props ?? {};
+    const p = propsOf(item) ?? {};
     const cat = itemCategory(item);
     const on = (v) => v === true || v === "true";
     switch (field) {
@@ -195,9 +196,9 @@ Hooks.once("init", () => {
   registerPhaseBannerHooks();
   registerLevelHooks(levelUp);
   registerVnHooks();
-  game.modules.get(MODULE_ID).api = {
+  config.fePackage().api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, exportWorld: exportWorldMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? game.modules.get(MODULE_ID).api), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
+    attack: attackMacro, staff: staffMacro, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, setupChapter1, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, exportWorld: exportWorldMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? config.feApi()), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
     install: installAll, installRules, barsHover: () => migrateBarsHover({ force: true }), rules: openRules, templates: buildTemplates,
     // Fiche CSB
@@ -214,8 +215,8 @@ Hooks.once("ready", async () => {
   registerStatusEffects(); // CSB peut remplacer CONFIG.statusEffects à l'initialisation
   registerSocket();
   preloadSounds(); // chaque poste charge les sons du module (et les sons personnalisés) dès l'ouverture du monde
-  if (game.system.id !== "custom-system-builder") {
-    ui.notifications.error("FE Tactique fonctionne avec le système Custom System Builder.");
+  if (!config.isSystemMode() && game.system.id !== "custom-system-builder") {
+    ui.notifications.error("FE Tactique fonctionne avec le système Custom System Builder, ou comme système autonome.");
     return;
   }
   await offerInstall();

@@ -2,7 +2,7 @@
  * FE Tactique – états sur les jetons : jetons Bouclier/Ailé/Esprit, blessures, Silence, bonus temporaires.
  * Les compteurs s'affichent avec Status Icon Counters (drapeau flags.statuscounter.value de l'effet).
  */
-import { MODULE_ID, STATUS } from "./config.js";
+import { MODULE_ID, STATUS, isUnitActor, propsOf, changedProps } from "./config.js";
 import { activeGM } from "./socket.js";
 
 export function registerStatusEffects() {
@@ -22,8 +22,8 @@ function findStatusEffect(actor, statusId) {
 
 /** Aligne les effets à compteur sur les valeurs de la fiche. */
 export async function syncCounters(actor) {
-  if (!actor?.system?.props) return;
-  const props = actor.system.props;
+  if (!isUnitActor(actor)) return;
+  const props = propsOf(actor);
   for (const key of COUNTED) {
     const s = STATUS[key];
     const value = Math.max(0, Number(props[s.prop] ?? 0) || 0);
@@ -49,7 +49,7 @@ export function registerStatusHooks() {
   const isSyncUser = () => game.user.id === activeGM()?.id;
   Hooks.on("updateActor", (actor, changes) => {
     if (!isSyncUser()) return;
-    const props = changes?.system?.props;
+    const props = changedProps(changes);
     if (!props) return;
     const keys = COUNTED.map(k => STATUS[k].prop);
     if (keys.some(k => k in props)) syncCounters(actor);

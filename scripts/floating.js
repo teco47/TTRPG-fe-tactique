@@ -4,9 +4,10 @@
  * Sans Sequencer, repli sur le texte défilant natif de Foundry (canvas.interface.createScrollingText).
  * Dans les deux cas, le texte est diffusé à tous les clients connectés par le socket du module.
  */
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, feChannel } from "./config.js";
 
-const CHANNEL = `module.${MODULE_ID}`;
+/** Canal de socket, lu à l'usage (module ou système). */
+const channel = () => feChannel();
 
 /** Styles par type de texte. */
 export const FLOAT_STYLES = {
@@ -191,7 +192,7 @@ export function showShake(token, strong = false) {
   const id = token?.id ?? token?.document?.id;
   if (!id) return;
   showShakeLocal(id, strong);
-  try { game.socket.emit(CHANNEL, { type: "shake", sceneId: canvas.scene?.id, tokenId: id, strong }); } catch (e) { /* ignore */ }
+  try { game.socket.emit(channel(), { type: "shake", sceneId: canvas.scene?.id, tokenId: id, strong }); } catch (e) { /* ignore */ }
 }
 
 /** Esquive visible par tout le monde. */
@@ -200,7 +201,7 @@ export function showDodge(token, from) {
   if (!id) return;
   const fromId = from?.id ?? from?.document?.id;
   showDodgeLocal(id, fromId);
-  try { game.socket.emit(CHANNEL, { type: "dodge", sceneId: canvas.scene?.id, tokenId: id, fromId }); } catch (e) { /* ignore */ }
+  try { game.socket.emit(channel(), { type: "dodge", sceneId: canvas.scene?.id, tokenId: id, fromId }); } catch (e) { /* ignore */ }
 }
 
 /** Affiche le texte chez tout le monde. */
@@ -208,7 +209,7 @@ export function showFloat(token, text, kind = "degats") {
   const id = token?.id ?? token?.document?.id;
   if (!id) return;
   showFloatLocal(id, text, kind);
-  try { game.socket.emit(CHANNEL, { type: "float", sceneId: canvas.scene?.id, tokenId: id, text, kind }); } catch (e) { /* ignore */ }
+  try { game.socket.emit(channel(), { type: "float", sceneId: canvas.scene?.id, tokenId: id, text, kind }); } catch (e) { /* ignore */ }
 }
 
 /** Réception d'un texte envoyé par un autre client. */

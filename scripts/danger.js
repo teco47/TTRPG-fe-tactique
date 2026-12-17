@@ -3,7 +3,7 @@
  * peuvent attaquer ce tour (déplacement avec les coûts de terrain de leur profil + portée de leurs armes).
  * Affichage local : chaque joueur et le MJ l'allument pour lui seul, comme le filtre de terrain.
  */
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, propsOf } from "./config.js";
 import { weaponRange, weaponRestriction } from "./engine.js";
 import { unitMoves } from "./range.js";
 
@@ -74,7 +74,7 @@ function enemyTokens() {
     const doc = t.document;
     if (doc.disposition !== H || doc.hidden || !t.actor) return false;
     if (!game.user.isGM && t.visible === false) return false; // caché par la vision ou le brouillard
-    const pv = Number(t.actor.system?.props?.pv);
+    const pv = Number(propsOf(t.actor)?.pv);
     return !(Number.isFinite(pv) && pv <= 0);
   });
 }
