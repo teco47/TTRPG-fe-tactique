@@ -2,7 +2,7 @@
  * FE Tactique – Convoi : acteur partagé qui porte l'inventaire de réserve, l'or et les compteurs de l'équipe.
  * Les objets passent d'une unité au convoi (colonne 📦 de l'inventaire) et du convoi à l'unité sélectionnée (colonne 🎁).
  */
-import { MODULE_ID, TEMPLATE_IDS, isConvoi } from "./config.js";
+import { MODULE_ID, TEMPLATE_IDS, isConvoi, propsOf, propPath, isSystemMode } from "./config.js";
 import { applyOperations } from "./socket.js";
 import { itemCategory } from "./engine.js";
 
@@ -23,6 +23,17 @@ export async function ensureConvoy({ open = false } = {}) {
   let convoy = findConvoy();
   if (!convoy) {
     if (!game.user.isGM) { ui.notifications.warn("Aucun convoi dans ce monde : le MJ doit le créer (macro « FE – Convoi »)."); return null; }
+    const common = {
+      name: "Convoi", img: "icons/svg/item-bag.svg",
+      ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
+      prototypeToken: { name: "Convoi", actorLink: true, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY },
+      flags: { [MODULE_ID]: { convoi: true } }
+    };
+    if (isSystemMode()) {
+      convoy = await Actor.create({ ...common, type: "convoi", system: { or: 0, chapitre: 1, renommee: 0 } });
+      if (open) convoy?.sheet.render(true);
+      return convoy;
+    }
     const tpl = game.actors.get(TEMPLATE_IDS.convoi);
     if (!tpl) { ui.notifications.error("Modèle « FE – Convoi » introuvable : relance l'installation du module."); return null; }
     const s = tpl.system;
@@ -53,8 +64,8 @@ export async function convoyMacro() {
 export async function addGold(delta, { reason = "" } = {}) {
   const convoy = findConvoy();
   if (!convoy || !delta) return null;
-  const total = goldAfter(convoy.system.props?.or, delta);
-  await applyOperations([{ op: "update", uuid: convoy.uuid, data: { "system.props.or": total } }]);
+  const total = goldAfter(propsOf(convoy)?.or, delta);
+  await applyOperations([{ op: "update", uuid: convoy.uuid, data: { [propPath("or")]: total } }]);
   console.debug(`${MODULE_ID} | or du convoi ${delta > 0 ? "+" : ""}${delta} (${reason}) = ${total}`);
   return total;
 }
@@ -67,8 +78,8 @@ export function convoyCount(actor) {
 async function moveItem(item, target, { equip = false } = {}) {
   const data = item.toObject();
   delete data._id;
-  if (data.system?.props && "equipee" in data.system.props) data.system.props.equipee = equip;
-  if (data.system?.props && "equipe" in data.system.props) data.system.props.equipe = false;
+  if (propsOf(data) && "equipee" in propsOf(data)) propsOf(data).equipee = equip;
+  if (propsOf(data) && "equipe" in propsOf(data)) propsOf(data).equipe = false;
   await applyOperations([
     { op: "createItems", uuid: target.uuid, data: [data] },
     { op: "delete", uuid: item.uuid }

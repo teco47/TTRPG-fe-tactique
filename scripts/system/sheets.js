@@ -7,6 +7,11 @@
 import { FIELDS, TYPE_LABELS, choicesOf } from "./schema.js";
 import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES } from "../config.js";
 import { itemCategory, readUnit } from "../engine.js";
+import { toggleEquip, useObject } from "../combat.js";
+import { levelUp, buyDie, computeLevelUp } from "../progression.js";
+import { classMacro } from "../classes.js";
+import { supportsDialog, buySupportPoint, supportListHtml } from "../supports.js";
+import { portraitDialog } from "../levelup-anim.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -47,7 +52,14 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       itemEdit: UniteSheet.#onItemEdit,
       itemDelete: UniteSheet.#onItemDelete,
       itemEquip: UniteSheet.#onItemEquip,
-      editImage: UniteSheet.#onEditImage
+      itemUse: UniteSheet.#onItemUse,
+      editImage: UniteSheet.#onEditImage,
+      levelUp: function () { return levelUp(this.document); },
+      buyDie: function () { return buyDie(this.document); },
+      classe: function () { return classMacro({ actor: this.document }); },
+      supports: function () { return supportsDialog(this.document); },
+      buySupport: function () { return buySupportPoint(this.document); },
+      portrait: function () { return portraitDialog(this.document, { readUnit, computeLevelUp }); }
     }
   };
 
@@ -86,6 +98,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         id: it.id, name: it.name, img: itemIcon(it), cat, label: TYPE_LABELS[cat] ?? cat,
         equipped: isWeapon ? !!s.equipee : cat === "trait" ? !!s.equipe : false,
         canEquip: isWeapon || cat === "trait",
+        canUse: cat === "objet",
         usage: isWeapon ? `${s.dur} / ${s.dur_max}` : cat === "objet" ? `${s.uses} / ${s.uses_max}` : "",
         lootable: !!s.lootable,
         detail: cat === "trait" ? `${s.prix_pm} PM` : cat === "classe" ? (FIELDS.classe[0][4].find(([v]) => v === s.cl_palier)?.[1] ?? "") : ""
@@ -112,6 +125,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         key: k, label: w.label, name: `system.rang_${k}`, value: sys[`rang_${k}`], effective: unit.ranks[k],
         options: FIELDS.unite.find(e => e[0] === `rang_${k}`)[4].map(r => ({ value: r, label: r, selected: sys[`rang_${k}`] === r }))
       })),
+      supportList: supportListHtml(actor),
       soutienFields: fieldsContext("unite", sys, ["sout_esq", "sout_prec", "sout_crit", "sout_pui", "sout_pro", "sout_bonus"]),
       profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "base_mvt", "tags"]),
       combatFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit", "bon_atq", "bon_prec", "bon_crit", "bon_esq", "bon_def"])
@@ -137,20 +151,16 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (ok) await item.delete();
   }
 
-  /** ☆ : équipe une arme (une seule à la fois, hors sceptres) ou un trait. */
+  /** ☆ : équipe une arme ou un trait (mêmes règles que le module : une arme à la fois, emplacements de traits). */
   static async #onItemEquip(event, target) {
     const item = this.document.items.get(target.closest("[data-item-id]")?.dataset.itemId);
-    if (!item) return;
-    if (item.type === "trait") return item.update({ "system.equipe": !item.system.equipe });
-    if (!["arme", "tome", "sceptre"].includes(item.type)) return;
-    const on = !item.system.equipee;
-    const updates = [{ _id: item.id, "system.equipee": on }];
-    if (on && item.type !== "sceptre") {
-      for (const o of this.document.items) {
-        if (o.id !== item.id && ["arme", "tome"].includes(o.type) && o.system.equipee) updates.push({ _id: o.id, "system.equipee": false });
-      }
-    }
-    return this.document.updateEmbeddedDocuments("Item", updates);
+    if (item) return toggleEquip(item);
+  }
+
+  /** ▶ : utilise un objet (soin, booster, Magister…). */
+  static async #onItemUse(event, target) {
+    const item = this.document.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+    if (item) return useObject(item);
   }
 
   static async #onEditImage(event, target) {

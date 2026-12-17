@@ -1,9 +1,19 @@
-# FE Tactique – système autonome (0.1.1)
+# FE Tactique – système autonome (0.2.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
-Le module CSB (`module.json`, 0.34.0) reste dans le dépôt et continue de fonctionner : il sert à finir la campagne test et à exporter le monde.
+Le module CSB (`module.json`) reste dans le dépôt et continue de fonctionner, le temps de passer les mondes existants au système (macro d'export).
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.2.0 : toutes les fonctions de jeu
+
+Le système charge maintenant tout le code de jeu du module (`scripts/main.js`) : prévision et combat, sceptres et objets, montée de niveau, dés et PM, classes et promotions (glisser une classe sur la fiche ou macro), EXP et pool, soutiens, menu d'action, terrain et coûts de déplacement, portée et zone ancrée, filtre de terrain, zone de danger, cadre de bataille, bannière de phase, panneau d'unité, badges, états à compteurs, sons, animations, loot, ennemis types, convoi, journal des règles et scènes visual novel.
+
+- Les scripts lisent et écrivent les deux formats de fiche (`propsOf`, `propPath`, `changedProps`, `isUnitSheet` dans `config.js`).
+- Socket `system.fe-tactique`, API sur `game.system.api` ; les macros appellent l'API des deux paquets.
+- Au premier lancement, le MJ peut **installer le contenu** : catalogue (dossier FE – Catalogue et compendiums du monde), macros, journal des règles, convoi. Pas de modèles CSB.
+- Fiche d'unité : boutons Montée de niveau, Acheter un dé, Classe et promotion, Cadrer le portrait ; ▶ pour utiliser un objet ; onglet Soutiens avec Gérer les soutiens, Acheter un point et la liste des relations.
+- La campagne test n'est pas reprise dans le système : pas de macro « Préparer le chapitre 1 » ni de carte du chapitre 1. Elle reste jouable avec le module.
 
 ## 0.1.1 (retours du premier test)
 
@@ -29,26 +39,21 @@ Le module CSB (`module.json`, 0.34.0) reste dans le dépôt et continue de fonct
 | Fiches Convoi et objets | Convoi : or, réserve d'EXP, chapitre, renommée, 6 compteurs, inventaire, journal. Objets : fiche générique construite depuis le schéma. |
 | Import depuis CSB | Bouton **Importer depuis CSB** en bas de l'onglet Acteurs (MJ). Accepte l'export du monde fait par le module 0.34.0 (macro *FE – Exporter le monde vers le système*) ou l'export d'un seul acteur/objet (clic droit > Exporter les données). Les identifiants sont conservés, donc les soutiens restent liés. La barre de PV des jetons importés est remise sur `barre_pv`. |
 
-## Plan de portage (étapes suivantes)
+## Suite du plan
 
-La plupart des fonctions de jeu n'utilisent que le moteur, des drapeaux et des réglages : elles passeront presque telles quelles. Le travail consiste surtout à remplacer les écritures `system.props.<clé>` par `propPath(clé)` et à brancher leurs crochets dans `scripts/system/main.js`.
-
-| Étape | Contenu | Fichiers du module concernés |
-|---|---|---|
-| 2. Combat et progression | Prévision et résolution du combat, sceptres, objets, montée de niveau, dés et PM, classes et promotions (glisser une classe sur la fiche), EXP et pool, soutiens (dialogue de gestion). | `combat.js`, `progression.js`, `classes.js`, `experience.js`, `supports.js`, `levelup-anim.js`, `action-menu.js` |
-| 3. Plateau | Terrain par Régions et coûts de déplacement, portée et zone ancrée, filtre de terrain, zone de danger, cadre de bataille, bannière de phase, panneau d'unité, badge et type d'unité sur les jetons, états à compteurs, sons. | `terrain.js`, `range.js`, `terrain-view.js`, `danger.js`, `battle-hud.js`, `phase-banner.js`, `unit-panel.js`, `badge.js`, `status.js`, `floating.js`, `sounds.js`, `socket.js` |
-| 4. Contenu | Catalogue (armes, objets, traits, classes, mots-clés) en **compendiums du système** livrés dans le paquet, macros, journal des règles, ennemis types, loot, convoi, chapitre 1, scènes VN. | `setup.js` (installeur), `rules.js`, `enemies.js`, `loot.js`, `convoi.js`, `chapter1.js`, `vn.js` |
-| 5. Retours de la campagne test | Ajustements de règles et d'ergonomie issus des parties. | selon les retours |
-| 6. Fin du module | Quand le système couvre tout : le module CSB est figé (dernière version taguée), `csb-templates.js` et l'installeur CSB sont retirés. | `module.json`, `csb-templates.js`, `data/` |
-
-Les canaux de socket (`module.fe-tactique` → `system.fe-tactique`) et l'API (`game.modules.get("fe-tactique").api` → `game.system.api`) seront adaptés à l'étape 2 ; `MODULE_PATH` est déjà déduit de l'emplacement des scripts (`modules/…` ou `systems/…`).
+| Étape | Contenu |
+|---|---|
+| ✓ 1. Fondation | Modèles de données, fiches, import depuis CSB (0.1.x). |
+| ✓ 2-3-4. Fonctions de jeu | Combat et progression, plateau, catalogue, macros et journal des règles, branchés dans le système (0.2.0). |
+| 5. Contenu livré dans le paquet | Catalogue en **compendiums du système** (au lieu d'être recopié dans chaque monde), fiche d'unité enrichie (prévision complète, inventaire avec rangs et portée). |
+| 6. Fin du module | Quand le système est validé en partie : le module CSB est figé (dernière version taguée), `csb-templates.js`, l'installeur CSB et les migrations CSB sont retirés. |
 
 ## Installer et tester
 
-1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.1.1.zip` (le zip du dépôt est déjà à jour).
+1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.2.0.zip` (le zip du dépôt est déjà à jour).
 2. Dézippe-le dans `Data/systems/fe-tactique/` (tu dois obtenir `…/systems/fe-tactique/system.json`), ou installe par URL avec le manifeste `https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/system.json` une fois la PR fusionnée.
 3. Crée un **nouveau monde** avec le système *FE Tactique*.
-4. Dans ton monde CSB (module 0.34.0), lance la macro **FE – Exporter le monde vers le système (JSON)**.
+4. Pour reprendre un monde CSB existant : dans ce monde (module 0.34.0 ou plus), lance la macro **FE – Exporter le monde vers le système (JSON)**.
 5. Dans le nouveau monde, onglet Acteurs > **Importer depuis CSB**, choisis le fichier.
 
 Les journaux et les scènes ne dépendent pas du système : passe-les par un compendium (dans le monde CSB, crée un compendium Journal ou Scène, glisses-y les documents, puis exporte-le ; ou réutilise les fichiers du dossier du monde).
@@ -59,7 +64,12 @@ Les journaux et les scènes ne dépendent pas du système : passe-les par un com
 - [ ] *Créer un acteur* propose Unité et Convoi ; *Créer un objet* propose les 7 types en français.
 - [ ] Une unité vide affiche 15 PV max, des stats à 5 et les points à attribuer sous la barre de PV.
 - [ ] Glisser une arme sur la fiche l'ajoute à l'inventaire ; ☆ l'équipe et la ligne Combat (Atq, Préc, Crit…) se met à jour.
-- [ ] Glisser une classe (après import) remplit la colonne Classe de l'onglet Stats. (Le changement de classe complet, avec mouvement, dés et trait par défaut, arrive à l'étape 2.)
+- [ ] Glisser une classe sur la fiche applique le changement de classe complet (modificateurs, dés, mouvement, trait par défaut).
 - [ ] Changer un champ (PV, base, rang) est sauvegardé immédiatement.
 - [ ] La barre du jeton montre PV / PV max ; la modifier depuis le HUD change les PV de la fiche.
 - [ ] Import : les unités, objets et convoi du monde CSB arrivent avec leurs valeurs, objets et dossiers ; les soutiens sont conservés.
+- [ ] 0.2.0 : au lancement, la fenêtre « Installer le contenu FE Tactique » crée le catalogue, les macros, le journal des règles et le convoi.
+- [ ] Macro FE – Nouvelle unité : l'unité a sa classe, son arme équipée et son trait par défaut.
+- [ ] FE – Attaquer entre deux unités : prévision, animation, PV et durabilité mis à jour sur les fiches.
+- [ ] Montée de niveau, achat d'un dé, changement de classe depuis les boutons de la fiche.
+- [ ] Filtre de terrain (Alt+F), zone de danger (Alt+D), cadre de bataille et bannière de phase.

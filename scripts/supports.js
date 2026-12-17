@@ -7,7 +7,7 @@
  *   ils reçoivent le bonus de ce seul partenaire, multiplié par le rang de leur relation.
  * Les relations sont stockées dans les drapeaux de l'acteur : flags.fe-tactique.supports = { idActeur: rang }.
  */
-import { MODULE_ID, SUPPORT_RANKS, SUPPORT_RANGE, SUPPORT_POINT_COST, isUnitActor } from "./config.js";
+import { MODULE_ID, SUPPORT_RANKS, SUPPORT_RANGE, SUPPORT_POINT_COST, isUnitActor, propsOf, propPath } from "./config.js";
 import { readUnit, readPartners, supportBonus, supportBonusText, supportMultiplier, supportPoints, gridDistance } from "./engine.js";
 import { tokenOffset } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -26,7 +26,7 @@ function isDefeated(token) {
   const actor = token.actor;
   const dead = CONFIG.specialStatusEffects?.DEFEATED ?? "dead";
   if (actor?.statuses?.has?.(dead)) return true;
-  const hp = Number(actor?.system?.props?.pv);
+  const hp = Number(propsOf(actor)?.pv);
   return Number.isFinite(hp) && hp <= 0;
 }
 
@@ -101,7 +101,7 @@ export async function buySupportPoint(actor) {
   actor = pickActor(actor);
   if (!isUnitActor(actor)) return ui.notifications.warn("Sélectionne une unité FE.");
   const cost = Number(game.settings.get(MODULE_ID, "supportPointCost") ?? SUPPORT_POINT_COST);
-  const pm = Number(actor.system.props.pm ?? 0);
+  const pm = Number(propsOf(actor).pm ?? 0);
   const sp = supportPoints(readUnit(actor));
   const ok = await DialogV2().confirm({
     window: { title: `Point de soutien – ${actor.name}` },
@@ -111,7 +111,7 @@ export async function buySupportPoint(actor) {
   if (!ok) return;
   if (pm < cost) return ui.notifications.warn("Pas assez de PM.");
   await actor.update({
-    "system.props.pm": pm - cost,
+    [propPath("pm")]: pm - cost,
     [`flags.${MODULE_ID}.supportBought`]: Number(actor.getFlag(MODULE_ID, "supportBought") ?? 0) + 1
   });
   ui.notifications.info(`${actor.name} : +1 point de soutien (à placer dans l'onglet Soutiens).`);
@@ -124,7 +124,7 @@ export async function buySupportPoint(actor) {
 /** Unités du monde qui peuvent avoir des soutiens (tout le monde sauf les ennemis). */
 function candidateActors() {
   return (game.actors?.contents ?? [...(game.actors ?? [])])
-    .filter(a => isUnitActor(a) && a.system?.props?.role !== "ennemi")
+    .filter(a => isUnitActor(a) && propsOf(a)?.role !== "ennemi")
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

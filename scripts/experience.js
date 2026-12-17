@@ -3,7 +3,7 @@
  * EXP à la fin de chaque action (combat, sceptre, action générique), +50 en fin de carte par unité déployée,
  * et un pool d'équipe (objectif principal) gardé au convoi et dépensé en intermède.
  */
-import { MODULE_ID, isUnitActor } from "./config.js";
+import { MODULE_ID, isUnitActor, propsOf, propPath } from "./config.js";
 import { applyOperations } from "./socket.js";
 import { findConvoy } from "./convoi.js";
 
@@ -75,8 +75,8 @@ export function maxAffordable(level, exp, budget, armyMean) {
 /*  Armée, niveau de référence                                         */
 /* ------------------------------------------------------------------ */
 
-const levelOf = (actor) => Math.max(1, Number(actor?.system?.props?.niveau ?? 1));
-const isArmyActor = (a) => isUnitActor(a) && !a.type?.startsWith?.("_") && ["principal", "secondaire"].includes(a.system.props?.role);
+const levelOf = (actor) => Math.max(1, Number(propsOf(actor)?.niveau ?? 1));
+const isArmyActor = (a) => isUnitActor(a) && !a.type?.startsWith?.("_") && ["principal", "secondaire"].includes(propsOf(a)?.role);
 
 /** Unités de l'armée des joueurs : acteurs du monde de rôle principal ou secondaire. */
 export function armyActors() {
@@ -112,12 +112,12 @@ function gainOps(gains) {
   const total = new Map();
   for (const { actor, amount } of gains) if (actor && amount > 0) total.set(actor, (total.get(actor) ?? 0) + amount);
   return [...total].map(([actor, amount]) => ({
-    op: "update", uuid: actor.uuid, data: { "system.props.exp": Math.max(0, Number(actor.system.props?.exp ?? 0)) + amount }
+    op: "update", uuid: actor.uuid, data: { [propPath("exp")]: Math.max(0, Number(propsOf(actor)?.exp ?? 0)) + amount }
   }));
 }
 
 function gainLine(actor, amount, why) {
-  const after = Math.max(0, Number(actor.system.props?.exp ?? 0)) + amount;
+  const after = Math.max(0, Number(propsOf(actor)?.exp ?? 0)) + amount;
   return `<li>${esc(actor.name)} : <b>+${amount} EXP</b>${why ? ` (${esc(why)})` : ""} → ${after}${after >= 100 ? " · <b>montée de niveau !</b>" : ""}</li>`;
 }
 
@@ -189,7 +189,7 @@ export async function expMacro() {
 export async function endOfMapMacro() {
   if (!game.user.isGM) return ui.notifications.warn("Seul le MJ termine une carte.");
   const scene = canvas?.scene;
-  const deployed = [...new Set((scene?.tokens ?? []).filter(t => isPlayerToken(t) && ["principal", "secondaire"].includes(t.actor.system.props?.role)).map(t => t.actor))];
+  const deployed = [...new Set((scene?.tokens ?? []).filter(t => isPlayerToken(t) && ["principal", "secondaire"].includes(propsOf(t.actor)?.role)).map(t => t.actor))];
   const army = armyActors();
   const size = Math.max(army.length, deployed.length);
   const res = await DialogV2().wait({
@@ -212,8 +212,8 @@ export async function endOfMapMacro() {
     const convoy = findConvoy();
     if (!convoy) ui.notifications.warn("Aucun convoi : crée-le avec la macro « FE – Convoi » pour garder le pool d'EXP.");
     else {
-      const total = Math.max(0, Number(convoy.system.props?.pool_exp ?? 0)) + add;
-      await applyOperations([{ op: "update", uuid: convoy.uuid, data: { "system.props.pool_exp": total } }]);
+      const total = Math.max(0, Number(propsOf(convoy)?.pool_exp ?? 0)) + add;
+      await applyOperations([{ op: "update", uuid: convoy.uuid, data: { [propPath("pool_exp")]: total } }]);
       poolLine = `<p>Objectif principal : <b>+${add} EXP</b> au pool du convoi (total ${total}).</p>`;
     }
   }
@@ -229,14 +229,14 @@ export async function poolMacro() {
   if (!convoy) return ui.notifications.warn("Aucun convoi dans ce monde : le MJ le crée avec la macro « FE – Convoi ».");
   const army = armyActors().filter(a => a.isOwner || game.user.isGM);
   if (!army.length) return ui.notifications.warn("Aucune unité de l'armée (rôle principal ou secondaire) que tu contrôles.");
-  const pool = Math.max(0, Number(convoy.system.props?.pool_exp ?? 0));
+  const pool = Math.max(0, Number(propsOf(convoy)?.pool_exp ?? 0));
   if (pool <= 0) return ui.notifications.info("Le pool d'EXP du convoi est vide.");
   const mean = armyMeanLevel();
   const selected = canvas?.tokens?.controlled?.[0]?.actor;
   const sorted = [...army].sort((a, b) => levelOf(a) - levelOf(b) || a.name.localeCompare(b.name));
   const opts = sorted.map(a => {
     const p = poolPrice(levelOf(a), mean);
-    return `<option value="${a.id}" ${a === selected ? "selected" : ""}>${esc(a.name)} – niv. ${levelOf(a)}, ${Number(a.system.props?.exp ?? 0)} EXP – prix ${p}</option>`;
+    return `<option value="${a.id}" ${a === selected ? "selected" : ""}>${esc(a.name)} – niv. ${levelOf(a)}, ${Number(propsOf(a)?.exp ?? 0)} EXP – prix ${p}</option>`;
   }).join("");
   const priceTable = `<table class="fe-log"><tr><th>Niveau de l'unité</th><th>Prix d'1 EXP</th></tr>
     <tr><td>Sous la moyenne</td><td>1</td></tr><tr><td>Moyenne à +1</td><td>2</td></tr><tr><td>+2 à +3</td><td>4</td></tr><tr><td>+4 à +5</td><td>8</td></tr><tr><td>+6 et plus</td><td>16</td></tr></table>`;
@@ -251,7 +251,7 @@ export async function poolMacro() {
       const amount = Math.floor(Number(el.querySelector("[name=amount]").value) || 0);
       const out = el.querySelector(".fe-pool-cost");
       if (!a || !out) return;
-      const exp = Number(a.system.props?.exp ?? 0);
+      const exp = Number(propsOf(a)?.exp ?? 0);
       const cost = poolCost(levelOf(a), exp, amount, mean);
       out.innerHTML = `Coût : <b>${cost}</b> / ${pool}${cost > pool ? " · <b>pool insuffisant</b>" : ""} · maximum achetable : ${maxAffordable(levelOf(a), exp, pool, mean)} EXP`;
     };
@@ -276,11 +276,11 @@ export async function poolMacro() {
   const actor = game.actors.get(res.unit);
   const amount = Math.floor(Number(res.amount) || 0);
   if (!actor || amount <= 0) return;
-  const fresh = Math.max(0, Number(findConvoy()?.system.props?.pool_exp ?? 0));
-  const cost = poolCost(levelOf(actor), Number(actor.system.props?.exp ?? 0), amount, mean);
+  const fresh = Math.max(0, Number(propsOf(findConvoy())?.pool_exp ?? 0));
+  const cost = poolCost(levelOf(actor), Number(propsOf(actor)?.exp ?? 0), amount, mean);
   if (cost > fresh) return ui.notifications.warn(`Pool insuffisant : ${cost} demandés, ${fresh} disponibles.`);
   await applyOperations([
-    { op: "update", uuid: convoy.uuid, data: { "system.props.pool_exp": fresh - cost } },
+    { op: "update", uuid: convoy.uuid, data: { [propPath("pool_exp")]: fresh - cost } },
     ...gainOps([{ actor, amount }])
   ]);
   return chat(`<h3>Pool d'EXP</h3><ul>${gainLine(actor, amount, `pool, coût ${cost}`)}</ul><p class="fe-sub">Pool restant : ${fresh - cost}.</p>`);

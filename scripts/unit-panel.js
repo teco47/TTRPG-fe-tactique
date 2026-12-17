@@ -4,7 +4,7 @@
  * portrait, PV, stats, stats de combat, traits et inventaire de l'unité sélectionnée (ou survolée).
  * Chaque joueur voit sa propre sélection ; rien n'est écrit dans le monde.
  */
-import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, isUnitActor, unitPortrait } from "./config.js";
+import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, isUnitActor, unitPortrait, propsOf } from "./config.js";
 import { readUnit, sheetSummary, itemCategory, readWeapon, woundMalus } from "./engine.js";
 
 const TABS = [["stats", "Stats"], ["traits", "Traits"], ["inv", "Inventaire"]];
@@ -21,7 +21,7 @@ const on = (v) => v === true || v === "true";
 
 /** Objet marqué « Lootable » (case MJ de la fiche), ou retenu comme objet lâché par le générateur. */
 export function isLootable(item) {
-  const v = item?.system?.props?.lootable;
+  const v = propsOf(item)?.lootable;
   if (v === true || v === "true") return true;
   const dropId = item?.parent?.getFlag?.(MODULE_ID, "drop");
   return !!dropId && dropId === item.id;
@@ -31,7 +31,7 @@ export function isLootable(item) {
 export function inventoryRow(item) {
   const cat = itemCategory(item);
   if (!INVENTORY_CATS.includes(cat)) return null;
-  const p = item.system?.props ?? {};
+  const p = propsOf(item) ?? {};
   if (cat === "objet") {
     return { name: item.name, cat, icon: null, equipped: false, count: `${p.uses ?? 0}/${p.uses_max ?? p.uses ?? 0}`, broken: false, loot: isLootable(item) };
   }

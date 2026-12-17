@@ -2,12 +2,13 @@
  * FE Tactique – exécution des modifications par le MJ.
  * Un joueur n'a pas le droit de modifier les PV d'un ennemi : ses demandes passent par le MJ connecté.
  */
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, feChannel } from "./config.js";
 import { handleFloatMessage } from "./floating.js";
 import { handleLootMessage } from "./loot.js";
 import { handleLevelAnimMessage } from "./levelup-anim.js";
 
-const CHANNEL = `module.${MODULE_ID}`;
+/** Canal de socket, lu à l'usage (module ou système). */
+const channel = () => feChannel();
 const pending = new Map();
 
 /**
@@ -71,18 +72,18 @@ export async function applyOperations(ops) {
     pending.set(requestId, resolve);
     setTimeout(() => { if (pending.delete(requestId)) resolve(false); }, 15000);
   });
-  game.socket.emit(CHANNEL, { type: "ops", requestId, gmId: gm.id, ops });
+  game.socket.emit(channel(), { type: "ops", requestId, gmId: gm.id, ops });
   return done;
 }
 
 export function registerSocket() {
-  game.socket.on(CHANNEL, async (msg) => {
+  game.socket.on(channel(), async (msg) => {
     if (handleFloatMessage(msg)) return;
     if (handleLootMessage(msg)) return;
     if (handleLevelAnimMessage(msg)) return;
     if (msg?.type === "ops" && game.user.id === msg.gmId) {
       await runOperations(msg.ops);
-      game.socket.emit(CHANNEL, { type: "done", requestId: msg.requestId });
+      game.socket.emit(channel(), { type: "done", requestId: msg.requestId });
     } else if (msg?.type === "done") {
       const resolve = pending.get(msg.requestId);
       if (resolve) { pending.delete(msg.requestId); resolve(true); }

@@ -42,3 +42,6 @@
 .fe-sheet .fe-convoy-items li { padding: 2px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
 .fe-sheet .fe-convoy-items a { cursor: pointer; }
 #actors .fe-import-csb { margin-top: 4px; }
+.fe-sheet .fe-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.fe-sheet .fe-actions button { flex: 0 0 auto; width: auto; height: 24px; line-height: 20px; padding: 0 8px; font-size: 0.9em; }
+.fe-sheet .fe-items a[data-action="itemUse"] { margin-left: 2px; }

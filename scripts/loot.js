@@ -4,12 +4,13 @@
  * de présentation. Le message de chat porte un bouton : le premier joueur qui clique donne le butin au jeton
  * qu'il a sélectionné. Le MJ connecté crée les objets (un seul gagnant, même si deux joueurs cliquent).
  */
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, propsOf, feChannel } from "./config.js";
 import { playSound } from "./sounds.js";
 import { activeGM } from "./socket.js";
 import { addGold } from "./convoi.js";
 
-const CHANNEL = `module.${MODULE_ID}`;
+/** Canal de socket, lu à l'usage (module ou système). */
+const channel = () => feChannel();
 const DialogV2 = () => foundry.applications.api.DialogV2;
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 
@@ -203,7 +204,7 @@ function requestClaim(message) {
   if (game.user.isGM) return runClaim(data);
   const gm = activeGM();
   if (!gm) return ui.notifications.error("Aucun MJ connecté pour distribuer le butin.");
-  game.socket.emit(CHANNEL, { type: "lootClaim", gmId: gm.id, ...data });
+  game.socket.emit(channel(), { type: "lootClaim", gmId: gm.id, ...data });
 }
 
 /** Côté MJ : distribue le butin au premier qui le demande. */
@@ -215,7 +216,7 @@ export async function runClaim({ messageId, actorUuid, userId }) {
   if (!actor) return;
   const user = game.users.get(userId);
   if (loot.claimedBy) {
-    if (user && user.id !== game.user.id) game.socket.emit(CHANNEL, { type: "lootTaken", userId, by: loot.claimedBy });
+    if (user && user.id !== game.user.id) game.socket.emit(channel(), { type: "lootTaken", userId, by: loot.claimedBy });
     else ui.notifications.info(`Ce butin a déjà été récupéré par ${loot.claimedBy}.`);
     return;
   }
@@ -229,7 +230,7 @@ export async function runClaim({ messageId, actorUuid, userId }) {
     if (!src) { missing.push(entry.name); continue; }
     const data = src.toObject();
     delete data._id;
-    if (data.system?.props && "equipee" in data.system.props) data.system.props.equipee = false;
+    if (propsOf(data) && "equipee" in propsOf(data)) propsOf(data).equipee = false;
     for (let i = 0; i < Math.max(1, entry.qty); i++) toCreate.push(foundry.utils.deepClone(data));
     created.push(entry);
   }

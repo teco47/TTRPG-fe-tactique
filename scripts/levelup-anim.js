@@ -5,10 +5,11 @@
  * Jouée chez tous les joueurs (socket), cadrage du portrait réglé par acteur (flag levelPortrait).
  * Message de chat avec bouton quand une unité atteint 100 EXP.
  */
-import { MODULE_ID, STATS, STAT_LABELS, isUnitActor } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, isUnitActor, propsOf, propPath, feChannel } from "./config.js";
 import { playSound, preloadSounds } from "./sounds.js";
 
-const CHANNEL = `module.${MODULE_ID}`;
+/** Canal de socket, lu à l'usage (module ou système). */
+const channel = () => feChannel();
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const DialogV2 = () => foundry.applications.api.DialogV2;
 
@@ -190,7 +191,7 @@ function roll(stage, data, later, sound, close) {
 /** Joue l'animation chez tous les joueurs connectés. */
 export function broadcastLevelAnim(data) {
   try { if (!game.settings.get(MODULE_ID, "levelAnim")) return; } catch (e) { /* réglage absent */ }
-  game.socket.emit(CHANNEL, { type: "levelAnim", data });
+  game.socket.emit(channel(), { type: "levelAnim", data });
   return playLevelAnim(data);
 }
 
@@ -313,7 +314,7 @@ export function levelUpReady(oldExp, newExp, levelChanged = false) {
 }
 
 async function announce(actor) {
-  const exp = Number(actor.system.props?.exp ?? 0);
+  const exp = Number(propsOf(actor)?.exp ?? 0);
   const content = `<div class="fe-chat fe-exp fe-levelup-ready">
     <h3>${esc(actor.name)} peut monter de niveau !</h3>
     <p>EXP : <b>${exp}</b> / 100.</p>
@@ -327,13 +328,13 @@ const running = new Set();
 export function registerLevelHooks(levelUp) {
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     if (!isUnitActor(actor)) return;
-    options.feOldExp = Number(actor.system.props?.exp ?? 0);
+    options.feOldExp = Number(propsOf(actor)?.exp ?? 0);
   });
   Hooks.on("updateActor", (actor, changes, options, userId) => {
     if (userId !== game.user.id || !isUnitActor(actor)) return;
-    const exp = foundry.utils.getProperty(changes, "system.props.exp");
+    const exp = foundry.utils.getProperty(changes, propPath("exp"));
     if (exp === undefined || options.feOldExp === undefined) return;
-    const lvlChanged = foundry.utils.getProperty(changes, "system.props.niveau") !== undefined;
+    const lvlChanged = foundry.utils.getProperty(changes, propPath("niveau")) !== undefined;
     if (levelUpReady(options.feOldExp, exp, lvlChanged)) announce(actor);
   });
   globalThis.document?.addEventListener("click", async (ev) => {
@@ -343,7 +344,7 @@ export function registerLevelHooks(levelUp) {
     const actor = await fromUuid(btn.dataset.actor);
     if (!actor) return ui.notifications.warn("Unité introuvable.");
     if (!actor.isOwner && !game.user.isGM) return ui.notifications.warn(`Seul le joueur de ${actor.name} ou le MJ peut lancer la montée de niveau.`);
-    if (Number(actor.system.props?.exp ?? 0) < 100) return ui.notifications.info(`${actor.name} n'a plus 100 EXP : la montée de niveau a déjà été faite.`);
+    if (Number(propsOf(actor)?.exp ?? 0) < 100) return ui.notifications.info(`${actor.name} n'a plus 100 EXP : la montée de niveau a déjà été faite.`);
     if (running.has(actor.uuid)) return;
     running.add(actor.uuid);
     try { await levelUp(actor); } finally { running.delete(actor.uuid); }

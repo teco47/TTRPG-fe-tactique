@@ -2,7 +2,7 @@
  * FE Tactique – fenêtre de prévision façon tactical RPG, résolution du combat, sceptres et objets.
  */
 import { combatExpAfter, staffExpAfter } from "./experience.js";
-import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE, isUnitActor } from "./config.js";
+import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE, isUnitActor, propsOf, propPath } from "./config.js";
 import {
   readUnit, buildForecast, resolveCombat, weaponRestriction, weaponRange, equippedWeapon, effectiveStats,
   hasTrait, gridDistance, itemCategory, strikeCount
@@ -40,7 +40,7 @@ function situational(unit, token, terrain, foeToken) {
   const notes = [];
   if (hasTrait(unit, "Être des bois") && terrain === "foret") { s.prec += 10; s.esq += 10; notes.push("Être des bois"); }
   if (hasTrait(unit, "Serment")) {
-    const lord = adjacentTokens(token).some(t => camp(t) === camp(token) && t.actor?.system?.props?.role === "principal");
+    const lord = adjacentTokens(token).some(t => camp(t) === camp(token) && propsOf(t.actor)?.role === "principal");
     if (lord) { s.prec += 10; notes.push("Serment"); }
   }
   if (hasTrait(unit, "Duelliste") && foeToken) {
@@ -276,7 +276,7 @@ async function rollPool(n) {
 }
 
 function propsUpdate(actor, data) {
-  return { op: "update", uuid: actor.uuid, data: Object.fromEntries(Object.entries(data).map(([k, v]) => [`system.props.${k}`, v])) };
+  return { op: "update", uuid: actor.uuid, data: Object.fromEntries(Object.entries(data).map(([k, v]) => [propPath(k), v])) };
 }
 
 async function executeCombat(attTok, defTok, f) {
@@ -288,7 +288,7 @@ async function executeCombat(attTok, defTok, f) {
   const A = f.A.unit;
   for (const w of A.weapons) {
     const shouldEquip = w.id === f.A.weapon.id;
-    if (w.equipped !== shouldEquip && w.cat !== "sceptre") ops.push({ op: "update", uuid: w.uuid, data: { "system.props.equipee": shouldEquip } });
+    if (w.equipped !== shouldEquip && w.cat !== "sceptre") ops.push({ op: "update", uuid: w.uuid, data: { [propPath("equipee")]: shouldEquip } });
   }
   await applyOperations(ops.splice(0));
 
@@ -315,7 +315,7 @@ async function executeCombat(attTok, defTok, f) {
     const side = f[k];
     const st = result.state[k];
     const actor = tok[k].actor;
-    if (side.weapon && st.dur !== side.weapon.dur) ops.push({ op: "update", uuid: side.weapon.uuid, data: { "system.props.dur": st.dur } });
+    if (side.weapon && st.dur !== side.weapon.dur) ops.push({ op: "update", uuid: side.weapon.uuid, data: { [propPath("dur")]: st.dur } });
     const j = side.unit.jetons;
     const jUpd = {};
     if (st.jetons.bouclier !== j.bouclier) jUpd.jet_bouclier = st.jetons.bouclier;
@@ -586,8 +586,8 @@ export async function staffMacro(srcTok, tgtTok) {
   }
   const dur = Math.max(0, w.dur - 1);
   // Le sceptre utilisé devient l'arme équipée : les autres armes sont déséquipées
-  for (const o of S.weapons) if (o.id !== w.id && o.equipped) ops.push({ op: "update", uuid: o.uuid, data: { "system.props.equipee": false } });
-  ops.push({ op: "update", uuid: w.uuid, data: { "system.props.dur": dur, "system.props.equipee": true } });
+  for (const o of S.weapons) if (o.id !== w.id && o.equipped) ops.push({ op: "update", uuid: o.uuid, data: { [propPath("equipee")]: false } });
+  ops.push({ op: "update", uuid: w.uuid, data: { [propPath("dur")]: dur, [propPath("equipee")]: true } });
   const acted = actedOperation(srcTok);
   if (acted) ops.push(acted);
   await applyOperations(ops);
@@ -605,7 +605,7 @@ export async function staffMacro(srcTok, tgtTok) {
 export async function useObject(item) {
   const actor = item?.parent;
   if (!actor) return;
-  const p = item.system.props ?? {};
+  const p = propsOf(item) ?? {};
   const uses = Number(p.uses ?? 0);
   if (uses <= 0) return ui.notifications.warn(`${item.name} n'a plus d'utilisation.`);
   const unit = readUnit(actor);
@@ -633,7 +633,7 @@ export async function useObject(item) {
     if (!stat || stat === "cancel") return;
     const gain = stat === "pv" ? 5 : (stat === "mvt" ? 1 : 2);
     const key = `base_${stat}`;
-    const current = Number(actor.system.props[key] ?? 0);
+    const current = Number(propsOf(actor)[key] ?? 0);
     const upd = { [key]: current + gain };
     if (stat === "pv") upd.pv = unit.hp + gain;
     ops.push(propsUpdate(actor, upd));
@@ -642,7 +642,7 @@ export async function useObject(item) {
   } else {
     text = `${esc(actor.name)} utilise ${esc(item.name)} : ${esc(p.effet ?? "effet à appliquer par le MJ")}.`;
   }
-  ops.push({ op: "update", uuid: item.uuid, data: { "system.props.uses": uses - 1 } });
+  ops.push({ op: "update", uuid: item.uuid, data: { [propPath("uses")]: uses - 1 } });
   await applyOperations(ops);
   ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><h3>${esc(item.name)}</h3><p>${text}</p><p class="fe-sub">Utilisations restantes : ${uses - 1}</p></div>` });
   return true;
@@ -655,7 +655,7 @@ export async function toggleEquip(item) {
   const cat = itemCategory(item);
   if (cat === "objet") return useObject(item);
   if (cat === "trait") {
-    const on = !(item.system.props?.equipe === true || item.system.props?.equipe === "true");
+    const on = !(propsOf(item)?.equipe === true || propsOf(item)?.equipe === "true");
     if (on) {
       const unit = readUnit(actor);
       const used = unit.traits.filter(t => t.equipped).length;
@@ -665,11 +665,11 @@ export async function toggleEquip(item) {
         return ui.notifications.warn("Deux emplacements ne peuvent pas porter le même trait.");
       }
     }
-    return item.update({ "system.props.equipe": on });
+    return item.update({ [propPath("equipe")]: on });
   }
   if (!["arme", "tome", "sceptre"].includes(cat)) return;
-  const updates = actor.items.filter(i => ["arme", "tome", "sceptre"].includes(itemCategory(i)) && i.id !== item.id && (i.system.props?.equipee === true))
-    .map(i => ({ _id: i.id, "system.props.equipee": false }));
-  updates.push({ _id: item.id, "system.props.equipee": true });
+  const updates = actor.items.filter(i => ["arme", "tome", "sceptre"].includes(itemCategory(i)) && i.id !== item.id && (propsOf(i)?.equipee === true))
+    .map(i => ({ _id: i.id, [propPath("equipee")]: false }));
+  updates.push({ _id: item.id, [propPath("equipee")]: true });
   return actor.updateEmbeddedDocuments("Item", updates);
 }

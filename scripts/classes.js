@@ -6,7 +6,7 @@
  * la nouvelle, ajuste les PV actuels et le Mouvement. Le niveau, les stats gagnées, les points libres, les dés achetés,
  * les rangs d'arme et les traits débloqués ne bougent pas.
  */
-import { MODULE_ID, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc } from "./config.js";
 import { readClass, classFromConfig, itemCategory } from "./engine.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -125,7 +125,7 @@ export function classTraitList(className, worldTraits = []) {
   const out = new Map();
   for (const t of TRAITS) if (hit(t.classes)) out.set(t.nom, { nom: t.nom, prix: t.prix, effet: t.effet, uuid: null });
   for (const i of worldTraits) {
-    const p = i.system?.props ?? {};
+    const p = propsOf(i) ?? {};
     if (hit(p.classes) && !out.has(i.name)) out.set(i.name, { nom: i.name, prix: n(p.prix_pm), effet: p.effet ?? "", uuid: i.uuid ?? null });
   }
   return [...out.values()].sort((a, b) => a.prix - b.prix || a.nom.localeCompare(b.nom));
@@ -169,7 +169,7 @@ export function classTraitsHTML(item) {
 /* ------------------------------------------------------------------ */
 
 function findUsable(actor, name) {
-  return actor.items.find(i => itemCategory(i) === "objet" && i.name.toLowerCase() === name.toLowerCase() && n(i.system.props?.uses) > 0) ?? null;
+  return actor.items.find(i => itemCategory(i) === "objet" && i.name.toLowerCase() === name.toLowerCase() && n(propsOf(i)?.uses) > 0) ?? null;
 }
 
 function classDocData(source) {
@@ -185,7 +185,7 @@ function classDocData(source) {
  */
 export async function applyClassChange(actor, source, { mode = null, existingItemId = null, consume = true } = {}) {
   const cls = readClass(source);
-  const props = actor.system.props ?? {};
+  const props = propsOf(actor) ?? {};
   const slots = classSlots(actor.items, props, { exclude: existingItemId });
   const has = (name) => !!findUsable(actor, name);
   const elig = classEligibility(cls, slots, props, has);
@@ -204,14 +204,14 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
     if (d) toCreate.push(classDocData(d));
   }
   if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate, { feSkipClass: true });
-  await actor.update(Object.fromEntries(Object.entries(plan.updates).map(([k, v]) => [`system.props.${k}`, v])));
+  await actor.update(Object.fromEntries(Object.entries(plan.updates).map(([k, v]) => [propPath(k), v])));
 
   // Objet consommé (Magister…)
   let consumed = null;
   if (consume && elig.item) {
     const it = findUsable(actor, elig.item);
     if (it) {
-      await it.update({ "system.props.uses": n(it.system.props.uses) - 1 });
+      await it.update({ [propPath("uses")]: n(propsOf(it).uses) - 1 });
       consumed = it.name;
     }
   }
@@ -221,7 +221,7 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
     const t = catalogItemData(cls.traitDefaut);
     if (t) {
       delete t.flags?.[MODULE_ID]?.catalog;
-      t.system.props.equipe = true;
+      propsOf(t).equipe = true;
       await actor.createEmbeddedDocuments("Item", [t], { feNoCost: true });
     }
   }
@@ -244,7 +244,7 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
 function worldClasses() {
   const seen = new Map();
   for (const i of game.items.contents) {
-    if (itemCategory(i) !== "classe" || i.system?.template === undefined || i.type.startsWith("_")) continue;
+    if (itemCategory(i) !== "classe" || (i.system?.template === undefined && !isSystemDoc(i)) || i.type.startsWith("_")) continue;
     if (!seen.has(i.name)) seen.set(i.name, i);
   }
   return [...seen.values()].sort((a, b) => readClass(a).palier - readClass(b).palier || a.name.localeCompare(b.name));
@@ -252,8 +252,8 @@ function worldClasses() {
 
 export async function classMacro({ actor = null } = {}) {
   actor ??= canvas?.tokens?.controlled?.[0]?.actor ?? game.user.character;
-  if (!actor || actor.system?.template !== TEMPLATE_IDS.unite) return ui.notifications.warn("Sélectionne le jeton d'une unité FE (ou définis ton personnage).");
-  const props = actor.system.props ?? {};
+  if (!actor || !isUnitSheet(actor)) return ui.notifications.warn("Sélectionne le jeton d'une unité FE (ou définis ton personnage).");
+  const props = propsOf(actor) ?? {};
   const slots = classSlots(actor.items, props);
   const has = (name) => !!findUsable(actor, name);
   const candidates = worldClasses();
@@ -322,10 +322,10 @@ export function registerClassHooks() {
   Hooks.on("createItem", async (item, options, userId) => {
     if (userId !== game.user.id || options?.feSkipClass) return;
     const actor = item.parent;
-    if (!(actor instanceof Actor) || actor.system?.template !== TEMPLATE_IDS.unite) return;
+    if (!(actor instanceof Actor) || !isUnitSheet(actor)) return;
     if (itemCategory(item) !== "classe") return;
-    const slots = classSlots(actor.items, actor.system.props, { exclude: item.id });
-    const elig = classEligibility(readClass(item), slots, actor.system.props);
+    const slots = classSlots(actor.items, propsOf(actor), { exclude: item.id });
+    const elig = classEligibility(readClass(item), slots, propsOf(actor));
     if (elig.blocking) {
       ui.notifications.warn(`${item.name} : ${elig.reasons.join(", ")}.`);
       return actor.deleteEmbeddedDocuments("Item", [item.id]);
