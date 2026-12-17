@@ -1,0 +1,39 @@
+{
+  "_key": "!items!REvyFDmmiELtG73L",
+  "_id": "REvyFDmmiELtG73L",
+  "name": "Épée runique",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "A",
+    "pui": 10,
+    "prec": 65,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 15,
+    "dur_max": 15,
+    "prix": 1980,
+    "efficace": "",
+    "special": "runique",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Magique (For/2 + Pui contre la Rés, pas de critique), rend en PV les dégâts infligés"
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 1600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

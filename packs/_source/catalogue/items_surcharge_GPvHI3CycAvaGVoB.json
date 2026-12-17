@@ -1,0 +1,27 @@
+{
+  "_key": "!items!GPvHI3CycAvaGVoB",
+  "_id": "GPvHI3CycAvaGVoB",
+  "name": "Surcharge",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Apprentie",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Pendant tout le combat : +1 portée maximale et +5 Mag, et −5 durabilité du tome par coup porté"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

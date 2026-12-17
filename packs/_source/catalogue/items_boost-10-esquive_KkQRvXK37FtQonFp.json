@@ -1,0 +1,27 @@
+{
+  "_key": "!items!KkQRvXK37FtQonFp",
+  "_id": "KkQRvXK37FtQonFp",
+  "name": "Boost [+10 Esquive]",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Coursier",
+    "prix_pm": 4,
+    "type_trait": "boost",
+    "boost_stat": "esq",
+    "boost_val": 10,
+    "equipe": false,
+    "effet": "+10 Esquive"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

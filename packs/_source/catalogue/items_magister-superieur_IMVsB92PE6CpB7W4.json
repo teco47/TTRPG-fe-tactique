@@ -1,0 +1,26 @@
+{
+  "_key": "!items!IMVsB92PE6CpB7W4",
+  "_id": "IMVsB92PE6CpB7W4",
+  "name": "Magister supérieur",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "magister",
+    "valeur": 0,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 1400,
+    "effet": "Promotion d'une classe avancée vers une classe d'élite, à partir du niveau 20"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

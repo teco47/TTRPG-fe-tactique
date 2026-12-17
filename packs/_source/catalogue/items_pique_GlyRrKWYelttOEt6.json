@@ -1,0 +1,27 @@
+{
+  "_key": "!items!GlyRrKWYelttOEt6",
+  "_id": "GlyRrKWYelttOEt6",
+  "name": "Piqué",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Coursier",
+    "prix_pm": 2,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Dépense 2 jetons Ailé avant un combat : +10 Critique"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

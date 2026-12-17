@@ -1,0 +1,26 @@
+{
+  "_key": "!items!gLXQuIcpjkdcn93m",
+  "_id": "gLXQuIcpjkdcn93m",
+  "name": "Magister d'équivalence",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "magister",
+    "valeur": 0,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 1400,
+    "effet": "Passe dans la classe d'un allié avec qui l'unité a un soutien de rang A ou plus (voir règles)"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

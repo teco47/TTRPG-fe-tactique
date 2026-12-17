@@ -1,0 +1,39 @@
+{
+  "_key": "!items!viXDNAYjr0uoq6X6",
+  "_id": "viXDNAYjr0uoq6X6",
+  "name": "Baliste létale",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "E",
+    "pui": 10,
+    "prec": 65,
+    "crit": 10,
+    "sans_crit": false,
+    "poids": 9,
+    "por_min": 3,
+    "por_max": 10,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 0,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": true,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Baliste : portée 3-10, pas de riposte"
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 1100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

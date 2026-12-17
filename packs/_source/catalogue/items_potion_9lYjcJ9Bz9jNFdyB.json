@@ -1,0 +1,26 @@
+{
+  "_key": "!items!9lYjcJ9Bz9jNFdyB",
+  "_id": "9lYjcJ9Bz9jNFdyB",
+  "name": "Potion",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "soin",
+    "valeur": 10,
+    "uses": 3,
+    "uses_max": 3,
+    "prix": 200,
+    "effet": "Soigne 10 PV"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

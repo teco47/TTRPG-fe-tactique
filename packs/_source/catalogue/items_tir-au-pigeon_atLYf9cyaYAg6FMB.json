@@ -1,0 +1,27 @@
+{
+  "_key": "!items!atLYf9cyaYAg6FMB",
+  "_id": "atLYf9cyaYAg6FMB",
+  "name": "Tir au pigeon",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chasseur",
+    "prix_pm": 4,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Ses arcs sont efficaces contre les unités volantes"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

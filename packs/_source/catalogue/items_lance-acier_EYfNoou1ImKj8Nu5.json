@@ -1,0 +1,39 @@
+{
+  "_key": "!items!EYfNoou1ImKj8Nu5",
+  "_id": "EYfNoou1ImKj8Nu5",
+  "name": "Lance acier",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "type_arme": "lance",
+    "rang_req": "C",
+    "pui": 8,
+    "prec": 70,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 400,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "ebG26XVWcxxcdNfy",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

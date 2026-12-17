@@ -1,0 +1,39 @@
+{
+  "_key": "!items!B7qfWmRKQskuUwtZ",
+  "_id": "B7qfWmRKQskuUwtZ",
+  "name": "Flux",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "type_arme": "tenebres",
+    "rang_req": "D",
+    "pui": 6,
+    "prec": 75,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 2,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 45,
+    "dur_max": 45,
+    "prix": 390,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "heLSSUECrDgcVKaO",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

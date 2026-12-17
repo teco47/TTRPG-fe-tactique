@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!cCb6Rxnpemi2P159",
+  "_id": "cCb6Rxnpemi2P159",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Générer un ennemi",
+  "type": "script",
+  "img": "icons/svg/skull.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.enemy();",
+  "sort": 2800,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

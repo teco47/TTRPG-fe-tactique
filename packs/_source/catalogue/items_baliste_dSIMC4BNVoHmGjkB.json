@@ -1,0 +1,39 @@
+{
+  "_key": "!items!dSIMC4BNVoHmGjkB",
+  "_id": "dSIMC4BNVoHmGjkB",
+  "name": "Baliste",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "E",
+    "pui": 6,
+    "prec": 70,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 9,
+    "por_min": 3,
+    "por_max": 10,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 0,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": true,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Baliste : portée 3-10, pas de riposte"
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

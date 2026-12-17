@@ -1,0 +1,39 @@
+{
+  "_key": "!items!rc0IzWx46F49ZLUR",
+  "_id": "rc0IzWx46F49ZLUR",
+  "name": "Éclair",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "E",
+    "pui": 3,
+    "prec": 90,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 35,
+    "dur_max": 35,
+    "prix": 270,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

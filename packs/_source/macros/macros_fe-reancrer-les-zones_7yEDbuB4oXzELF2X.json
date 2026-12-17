@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!7yEDbuB4oXzELF2X",
+  "_id": "7yEDbuB4oXzELF2X",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Réancrer les zones",
+  "type": "script",
+  "img": "icons/svg/regen.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.reanchorAll();",
+  "sort": 1600,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

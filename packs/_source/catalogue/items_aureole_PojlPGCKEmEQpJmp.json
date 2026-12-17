@@ -1,0 +1,39 @@
+{
+  "_key": "!items!PojlPGCKEmEQpJmp",
+  "_id": "PojlPGCKEmEQpJmp",
+  "name": "Auréole",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "Perso",
+    "pui": 12,
+    "prec": 85,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 0,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 5,
+    "equipee": false,
+    "effet": "+5 Rés"
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

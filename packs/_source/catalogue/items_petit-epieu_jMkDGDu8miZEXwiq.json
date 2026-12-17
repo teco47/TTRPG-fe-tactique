@@ -1,0 +1,39 @@
+{
+  "_key": "!items!jMkDGDu8miZEXwiq",
+  "_id": "jMkDGDu8miZEXwiq",
+  "name": "Petit épieu",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "type_arme": "lance",
+    "rang_req": "B",
+    "pui": 7,
+    "prec": 60,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 18,
+    "dur_max": 18,
+    "prix": 540,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Portée 1-2"
+  },
+  "folder": "ebG26XVWcxxcdNfy",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

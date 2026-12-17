@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!R18PQc1KxotPGOcw",
+  "_id": "R18PQc1KxotPGOcw",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Pool d'EXP",
+  "type": "script",
+  "img": "icons/svg/item-bag.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.expPool();",
+  "sort": 1000,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

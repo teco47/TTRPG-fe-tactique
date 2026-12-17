@@ -1,0 +1,27 @@
+{
+  "_key": "!items!Kt7WLGxuw4vpWmal",
+  "_id": "Kt7WLGxuw4vpWmal",
+  "name": "Duelliste",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Mercenaire",
+    "prix_pm": 4,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "+10 Précision et +10 Esquive si aucun allié de la cible ne lui est adjacent"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

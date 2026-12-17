@@ -1,0 +1,27 @@
+{
+  "_key": "!items!MOKGYIea6IEbteTA",
+  "_id": "MOKGYIea6IEbteTA",
+  "name": "Fracas",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Brute",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Pendant tout le combat : −10 Précision et +5 For, et −5 durabilité de la hache par coup porté. Si une attaque touche, la cible recule d'une case et perd 3 Déf jusqu'à la fin de la prochaine phase ennemie"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "_key": "!items!YCQtfjKXtQji4o2Z",
+  "_id": "YCQtfjKXtQji4o2Z",
+  "name": "Brise-lame",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "type_arme": "hache",
+    "rang_req": "B",
+    "pui": 9,
+    "prec": 65,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 15,
+    "dur_max": 15,
+    "prix": 1260,
+    "efficace": "",
+    "special": "inverse",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Inverse le triangle et double son effet : avantage contre les épées, désavantage contre les lances"
+  },
+  "folder": "6CnIWbgUFA5KI3r3",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

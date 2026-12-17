@@ -1,0 +1,27 @@
+{
+  "_key": "!items!1zrvycDdIcGPcaPu",
+  "_id": "1zrvycDdIcGPcaPu",
+  "name": "Vétéran",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Mercenaire",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Paye 200 or pour relancer un jet de toucher"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

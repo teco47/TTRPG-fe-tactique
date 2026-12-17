@@ -1,0 +1,39 @@
+{
+  "_key": "!items!gCXHbxLNt2hzstNF",
+  "_id": "gCXHbxLNt2hzstNF",
+  "name": "Arc bronze",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "E",
+    "pui": 2,
+    "prec": 85,
+    "crit": 0,
+    "sans_crit": true,
+    "poids": 0,
+    "por_min": 2,
+    "por_max": 2,
+    "dur": 50,
+    "dur_max": 50,
+    "prix": 120,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

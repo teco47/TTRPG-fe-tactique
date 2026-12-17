@@ -1,0 +1,39 @@
+{
+  "_key": "!items!96sq79R9oqO2C7G8",
+  "_id": "96sq79R9oqO2C7G8",
+  "name": "Javelot",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "type_arme": "lance",
+    "rang_req": "D",
+    "pui": 4,
+    "prec": 65,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 240,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Portée 1-2"
+  },
+  "folder": "ebG26XVWcxxcdNfy",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

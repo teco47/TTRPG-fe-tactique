@@ -1,0 +1,27 @@
+{
+  "_key": "!items!3yq5KB6sHAxrAENW",
+  "_id": "3yq5KB6sHAxrAENW",
+  "name": "Siphon",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Shaman",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Dépense 5 jetons Esprit : sa prochaine attaque qui touche le soigne de la moitié des dégâts infligés"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

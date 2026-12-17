@@ -1,0 +1,30 @@
+{
+  "_key": "!items!0XqghaJKdorGPyFn",
+  "_id": "0XqghaJKdorGPyFn",
+  "name": "Silence",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "C",
+    "effet_sceptre": "silence",
+    "soin_base": 0,
+    "por_min": 2,
+    "por_max": 6,
+    "dur": 10,
+    "dur_max": 10,
+    "prix": 900,
+    "equipee": false,
+    "effet": "La cible ne peut plus utiliser de tome jusqu'à la fin de sa prochaine phase. Touche automatiquement"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}

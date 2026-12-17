@@ -1,0 +1,39 @@
+{
+  "_key": "!items!EXF2x8HQNN4JAF6g",
+  "_id": "EXF2x8HQNN4JAF6g",
+  "name": "Excalibur",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "type_arme": "anima",
+    "rang_req": "S",
+    "pui": 14,
+    "prec": 85,
+    "crit": 10,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 25,
+    "dur_max": 25,
+    "prix": 10800,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "Z29Cn30UutmWmOGf",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

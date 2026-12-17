@@ -1,0 +1,27 @@
+{
+  "_key": "!items!BvotR61EF9BBEixz",
+  "_id": "BvotR61EF9BBEixz",
+  "name": "Esprit",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Shaman",
+    "prix_pm": 0,
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "+1 jeton Esprit par attaque magique qui inflige des dégâts, maximum 10"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_key": "!items!WKWF6AFgXjS2koba",
+  "_id": "WKWF6AFgXjS2koba",
+  "name": "Serment",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Écuyer",
+    "prix_pm": 2,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "+10 Précision s'il est adjacent à un personnage principal"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

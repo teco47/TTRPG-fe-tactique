@@ -1,0 +1,27 @@
+{
+  "_key": "!items!3NfBLUgp4DwQrPGS",
+  "_id": "3NfBLUgp4DwQrPGS",
+  "name": "Bouclier",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Soldat",
+    "prix_pm": 0,
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "+1 jeton Bouclier par coup reçu (un double coup en donne 2), maximum 10"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

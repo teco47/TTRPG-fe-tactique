@@ -1,0 +1,39 @@
+{
+  "_key": "!items!vuzbmklA2SBfAP5M",
+  "_id": "vuzbmklA2SBfAP5M",
+  "name": "Arc long",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "D",
+    "pui": 4,
+    "prec": 65,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 2,
+    "por_max": 3,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 1200,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Portée 2-3"
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

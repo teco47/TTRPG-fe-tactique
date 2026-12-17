@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!3A1IWyedqhaD1Onx",
+  "_id": "3A1IWyedqhaD1Onx",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Fin de phase",
+  "type": "script",
+  "img": "icons/svg/clockwork.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.endPhase();",
+  "sort": 1400,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

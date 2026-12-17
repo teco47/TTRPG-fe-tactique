@@ -1,0 +1,39 @@
+{
+  "_key": "!items!vQW4oD87M8X6Z97D",
+  "_id": "vQW4oD87M8X6Z97D",
+  "name": "Brasier",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "type_arme": "anima",
+    "rang_req": "Perso",
+    "pui": 11,
+    "prec": 80,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 0,
+    "efficace": "dragon",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 5,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "+5 Esquive, efficace contre les dragons"
+  },
+  "folder": "Z29Cn30UutmWmOGf",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

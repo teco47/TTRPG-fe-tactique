@@ -1,0 +1,39 @@
+{
+  "_key": "!items!jCUjQoKyNaUnyzez",
+  "_id": "jCUjQoKyNaUnyzez",
+  "name": "Lance létale",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "type_arme": "lance",
+    "rang_req": "B",
+    "pui": 8,
+    "prec": 70,
+    "crit": 30,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 720,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "ebG26XVWcxxcdNfy",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

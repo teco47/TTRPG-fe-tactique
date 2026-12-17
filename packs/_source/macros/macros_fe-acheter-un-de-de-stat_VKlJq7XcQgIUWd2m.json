@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!VKlJq7XcQgIUWd2m",
+  "_id": "VKlJq7XcQgIUWd2m",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Acheter un dé de stat",
+  "type": "script",
+  "img": "icons/svg/d20-grey.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.buyDie();",
+  "sort": 1100,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

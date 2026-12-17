@@ -1,0 +1,27 @@
+{
+  "_key": "!items!a65TGrkEkMABqJY3",
+  "_id": "a65TGrkEkMABqJY3",
+  "name": "Spectre",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Shaman",
+    "prix_pm": 6,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Dépense 10 jetons Esprit : sa prochaine attaque est un critique garanti"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

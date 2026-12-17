@@ -1,0 +1,27 @@
+{
+  "_key": "!items!VDPAPRvWZhFxfFHo",
+  "_id": "VDPAPRvWZhFxfFHo",
+  "name": "Miracle",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Scribe, Moine",
+    "prix_pm": 6,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "S'il a au moins 50 % de ses PV et qu'un coup devrait le tuer, il survit à 1 PV"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

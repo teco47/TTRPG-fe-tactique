@@ -1,0 +1,39 @@
+{
+  "_key": "!items!qCwlejkGyykKkEx2",
+  "_id": "qCwlejkGyykKkEx2",
+  "name": "Arc fer",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "E",
+    "pui": 4,
+    "prec": 80,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 2,
+    "por_max": 2,
+    "dur": 40,
+    "dur_max": 40,
+    "prix": 200,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

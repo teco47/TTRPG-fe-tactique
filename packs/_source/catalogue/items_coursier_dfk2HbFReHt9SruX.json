@@ -1,0 +1,38 @@
+{
+  "_key": "!items!dfk2HbFReHt9SruX",
+  "_id": "dfk2HbFReHt9SruX",
+  "name": "Coursier",
+  "type": "classe",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "cl_palier": "1",
+    "cl_mvt": 6,
+    "cl_mod_pv": 6,
+    "cl_mod_for": 0,
+    "cl_mod_mag": -2,
+    "cl_mod_def": -1,
+    "cl_mod_res": -1,
+    "cl_mod_tech": 2,
+    "cl_mod_vit": 2,
+    "cl_promos": "",
+    "cl_de1": "vit",
+    "cl_de2": "vit",
+    "cl_armes": "lance",
+    "cl_depart": "Lance bronze",
+    "cl_trait": "Ailé",
+    "cl_mots": "volant",
+    "cl_rang": "D",
+    "effet": ""
+  },
+  "folder": "ie2HXCFw22oXvH2G",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

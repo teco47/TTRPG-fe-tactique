@@ -1,0 +1,39 @@
+{
+  "_key": "!items!1loSX1wdlLGXOyV2",
+  "_id": "1loSX1wdlLGXOyV2",
+  "name": "Éclipse",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "type_arme": "tenebres",
+    "rang_req": "B",
+    "pui": 0,
+    "prec": 25,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 3,
+    "por_max": 10,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 1700,
+    "efficace": "",
+    "special": "eclipse",
+    "sans_riposte": true,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Portée 3-10, pas de riposte ; réduit les PV de la cible de moitié"
+  },
+  "folder": "heLSSUECrDgcVKaO",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

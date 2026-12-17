@@ -1,0 +1,22 @@
+{
+  "_key": "!items!iMtoSPv8WUOnfVl8",
+  "_id": "iMtoSPv8WUOnfVl8",
+  "name": "Blindé",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "blinde",
+    "effet": "Unité en armure lourde : se déplace au profil Lourd (Monté lourd si elle est aussi Cavalier)"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

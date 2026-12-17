@@ -1,0 +1,39 @@
+{
+  "_key": "!items!LfOsVCHEonilYFiF",
+  "_id": "LfOsVCHEonilYFiF",
+  "name": "Épée fine",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "D",
+    "pui": 3,
+    "prec": 95,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 0,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 290,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

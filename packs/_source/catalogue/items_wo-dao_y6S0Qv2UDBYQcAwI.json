@@ -1,0 +1,39 @@
+{
+  "_key": "!items!y6S0Qv2UDBYQcAwI",
+  "_id": "y6S0Qv2UDBYQcAwI",
+  "name": "Wo Dao",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "D",
+    "pui": 6,
+    "prec": 75,
+    "crit": 35,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 720,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

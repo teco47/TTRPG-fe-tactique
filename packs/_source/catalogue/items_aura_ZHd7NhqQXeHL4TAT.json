@@ -1,0 +1,39 @@
+{
+  "_key": "!items!ZHd7NhqQXeHL4TAT",
+  "_id": "ZHd7NhqQXeHL4TAT",
+  "name": "Aura",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "A",
+    "pui": 10,
+    "prec": 80,
+    "crit": 15,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 3400,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

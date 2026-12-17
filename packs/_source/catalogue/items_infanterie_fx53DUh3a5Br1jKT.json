@@ -1,0 +1,22 @@
+{
+  "_key": "!items!fx53DUh3a5Br1jKT",
+  "_id": "fx53DUh3a5Br1jKT",
+  "name": "Infanterie",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "infanterie",
+    "effet": "Unité à pied. Mot-clé par défaut : toute unité qui n'est ni Cavalier, ni Blindé, ni Volant l'a d'office"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

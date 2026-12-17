@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!128y8giXVnRwsI77",
+  "_id": "128y8giXVnRwsI77",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Terrain des Régions",
+  "type": "script",
+  "img": "icons/svg/terrain.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.regions();",
+  "sort": 2200,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

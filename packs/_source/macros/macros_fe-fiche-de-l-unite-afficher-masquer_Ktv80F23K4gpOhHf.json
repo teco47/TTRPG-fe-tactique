@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!Ktv80F23K4gpOhHf",
+  "_id": "Ktv80F23K4gpOhHf",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Fiche de l'unité (afficher/masquer)",
+  "type": "script",
+  "img": "icons/svg/eye.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.unitPanel();",
+  "sort": 3000,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

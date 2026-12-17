@@ -1,0 +1,39 @@
+{
+  "_key": "!items!ohdFZtGRRiHBJv8p",
+  "_id": "ohdFZtGRRiHBJv8p",
+  "name": "Purge",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "B",
+    "pui": 8,
+    "prec": 70,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 7,
+    "por_min": 3,
+    "por_max": 10,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 1300,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": true,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Portée 3-10, pas de riposte"
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_key": "!items!D9sUiY8bgWIfPw6e",
+  "_id": "D9sUiY8bgWIfPw6e",
+  "name": "Boost [+10 PV]",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Brute",
+    "prix_pm": 4,
+    "type_trait": "boost",
+    "boost_stat": "pv",
+    "boost_val": 10,
+    "equipe": false,
+    "effet": "+10 PV max"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

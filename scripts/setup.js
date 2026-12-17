@@ -798,7 +798,7 @@ export async function installRules() {
 export async function openRules() {
   let entry = game.journal.find(j => j.getFlag(MODULE_ID, "rules") && j.testUserPermission(game.user, "OBSERVER"));
   if (!entry) {
-    const pack = game.packs.get(`world.${RULES_PACK_NAME}`);
+    const pack = game.packs.get(`${MODULE_ID}.regles`) ?? game.packs.get(`world.${RULES_PACK_NAME}`);
     const docs = pack ? await pack.getDocuments() : [];
     entry = docs.find(j => j.getFlag(MODULE_ID, "rules")) ?? docs.find(j => j.name === RULES_JOURNAL_NAME);
   }
@@ -810,18 +810,26 @@ export async function installAll({ silent = false } = {}) {
   if (!game.user.isGM) return ui.notifications.warn("Seul le MJ peut installer le contenu FE Tactique.");
   const sys = isSystemMode();
   if (!sys && game.system.id !== "custom-system-builder") return ui.notifications.error("FE Tactique demande le système Custom System Builder.");
-  ui.notifications.info(sys ? "FE Tactique : installation du catalogue et des macros…" : "FE Tactique : installation des modèles, du catalogue et des macros…");
+  ui.notifications.info(sys ? "FE Tactique : installation des macros et du convoi…" : "FE Tactique : installation des modèles, du catalogue et des macros…");
   try {
-    if (!sys) await installTemplates();
-    await installCatalog();
-    await installCompendium();
-    await installWeaponCompendium();
-    await installMacros();
-    await installMacroCompendium();
-    await installRules();
-    await ensureConvoy();
+    if (sys) {
+      // Système autonome : catalogue, macros et règles sont livrés dans les compendiums du système.
+      await installMacros();
+      await ensureConvoy();
+    } else {
+      await installTemplates();
+      await installCatalog();
+      await installCompendium();
+      await installWeaponCompendium();
+      await installMacros();
+      await installMacroCompendium();
+      await installRules();
+      await ensureConvoy();
+    }
     await game.settings.set(MODULE_ID, "installedVersion", fePackage().version);
-    ui.notifications.info("FE Tactique : installation terminée. Les macros sont dans le dossier « FE Tactique » (copie de secours dans le compendium « FE – Macros »).");
+    ui.notifications.info(sys
+      ? "FE Tactique : installation terminée. Macros dans le dossier « FE Tactique » ; catalogue, macros et règles dans les compendiums du système (dossier FE Tactique)."
+      : "FE Tactique : installation terminée. Les macros sont dans le dossier « FE Tactique » (copie de secours dans le compendium « FE – Macros »).");
   } catch (err) {
     console.error(`${MODULE_ID} | installation`, err);
     ui.notifications.error(`FE Tactique : échec de l'installation (${err.message}). Détails dans la console (F12).`);
@@ -839,7 +847,9 @@ export async function offerInstall() {
       ? (isSystemMode()
         ? `<p>FE Tactique est passé en version ${current}. Mettre à jour le catalogue, les macros et le journal des règles ?</p>`
         : `<p>Le module est passé en version ${current}. Mettre à jour les modèles CSB, les macros et le journal des règles ?</p><p class="hint">Les fiches existantes sont rechargées depuis les nouveaux modèles et gardent leurs valeurs.</p>`)
-      : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul>${isSystemMode() ? "" : "<li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li>"}<li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>journal des règles du jeu, lisible par les joueurs ;</li><li>compendiums « FE – Catalogue », « FE – Armes », « FE – Macros » et « FE – Règles » ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
+      : isSystemMode()
+        ? `<p>Préparer ce monde pour FE Tactique ?</p><ul><li>macros de combat, de progression et de scène (dossier « FE Tactique ») ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul><p class="hint">Le catalogue, les macros et le journal des règles sont aussi dans les compendiums du système (onglet Compendiums, dossier FE Tactique).</p>`
+        : `<p>Installer le contenu FE Tactique dans ce monde ?</p><ul><li>modèles CSB : Unité, Convoi, Arme, Tome, Sceptre, Objet, Trait, Classe, Mot-clé ;</li><li>catalogue des armes, tomes, sceptres, objets, traits, classes et mots-clés ;</li><li>macros de combat, de progression et de scène ;</li><li>journal des règles du jeu, lisible par les joueurs ;</li><li>compendiums « FE – Catalogue », « FE – Armes », « FE – Macros » et « FE – Règles » ;</li><li>un acteur Convoi (or, inventaire et compteurs de l'équipe).</li></ul>`,
     rejectClose: false
   }).catch(() => false);
   if (ok) await installAll();

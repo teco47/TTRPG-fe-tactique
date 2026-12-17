@@ -1,0 +1,39 @@
+{
+  "_key": "!items!yU6QpdkF5HdYlTRC",
+  "_id": "yU6QpdkF5HdYlTRC",
+  "name": "Basilikos",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "type_arme": "hache",
+    "rang_req": "S",
+    "pui": 18,
+    "prec": 75,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 25,
+    "dur_max": 25,
+    "prix": 9000,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "6CnIWbgUFA5KI3r3",
+  "sort": 1300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

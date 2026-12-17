@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!q5nq2cS8AHlGXNtK",
+  "_id": "q5nq2cS8AHlGXNtK",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Règles du jeu",
+  "type": "script",
+  "img": "icons/svg/book.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.rules();",
+  "sort": 100,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "_key": "!items!CavFtJcIH1ABbnSw",
+  "_id": "CavFtJcIH1ABbnSw",
+  "name": "Lame argent",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "A",
+    "pui": 11,
+    "prec": 60,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 15,
+    "dur_max": 15,
+    "prix": 1080,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 1500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

@@ -1,9 +1,17 @@
-# FE Tactique – système autonome (0.3.0)
+# FE Tactique – système autonome (0.4.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB (`module.json`) reste dans le dépôt et continue de fonctionner, le temps de passer les mondes existants au système (macro d'export).
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.4.0 : catalogue, macros et règles en compendiums du système
+
+- Le système livre trois compendiums (onglet Compendiums, dossier **FE Tactique**) : **FE – Catalogue** (armes par catégorie, objets, traits, classes, mots-clés), **FE – Macros** et **FE – Règles** (le journal des règles). Lisibles par les joueurs, mis à jour avec le système.
+- Un nouveau monde ne recopie plus le catalogue : l'installation crée seulement le dossier de macros « FE Tactique » et le convoi. Les mondes déjà installés en 0.2.0/0.3.0 gardent leur dossier « FE – Catalogue » et leurs compendiums du monde (tu peux les supprimer).
+- Classe et promotion : la liste des classes vient du monde **et** du compendium du système (une classe du monde au même nom l'emporte).
+- FE – Règles du jeu ouvre le journal du compendium du système s'il n'y en a pas dans le monde.
+- Fabrication : `node tools/build-packs.mjs` régénère les sources `packs/_source/` depuis les données du jeu et compile les bases `packs/` (CLI officielle `@foundryvtt/foundryvtt-cli`). Un test vérifie que les sources sont à jour.
 
 ## 0.3.0 : fiches « style A »
 
@@ -66,12 +74,12 @@ Le système charge maintenant tout le code de jeu du module (`scripts/main.js`) 
 |---|---|
 | ✓ 1. Fondation | Modèles de données, fiches, import depuis CSB (0.1.x). |
 | ✓ 2-3-4. Fonctions de jeu | Combat et progression, plateau, catalogue, macros et journal des règles, branchés dans le système (0.2.0). |
-| 5. Contenu livré dans le paquet | Catalogue en **compendiums du système** (au lieu d'être recopié dans chaque monde), fiche d'unité enrichie (prévision complète, inventaire avec rangs et portée). |
+| ✓ 5. Contenu livré dans le paquet | Fiches style A (0.3.0), catalogue, macros et règles en **compendiums du système** (0.4.0). |
 | 6. Fin du module | Quand le système est validé en partie : le module CSB est figé (dernière version taguée), `csb-templates.js`, l'installeur CSB et les migrations CSB sont retirés. |
 
 ## Installer et tester
 
-1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.3.0.zip` (le zip du dépôt est déjà à jour).
+1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.4.0.zip` (le zip du dépôt est déjà à jour).
 2. Dézippe-le dans `Data/systems/fe-tactique/` (tu dois obtenir `…/systems/fe-tactique/system.json`), ou installe par URL avec le manifeste `https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/system.json` une fois la PR fusionnée.
 3. Crée un **nouveau monde** avec le système *FE Tactique*.
 4. Pour reprendre un monde CSB existant : dans ce monde (module 0.34.0 ou plus), lance la macro **FE – Exporter le monde vers le système (JSON)**.
@@ -89,7 +97,9 @@ Les journaux et les scènes ne dépendent pas du système : passe-les par un com
 - [ ] Changer un champ (PV, base, rang) est sauvegardé immédiatement.
 - [ ] La barre du jeton montre PV / PV max ; la modifier depuis le HUD change les PV de la fiche.
 - [ ] Import : les unités, objets et convoi du monde CSB arrivent avec leurs valeurs, objets et dossiers ; les soutiens sont conservés.
-- [ ] 0.2.0 : au lancement, la fenêtre « Installer le contenu FE Tactique » crée le catalogue, les macros, le journal des règles et le convoi.
+- [ ] 0.4.0 : onglet Compendiums, dossier FE Tactique : Catalogue (dossiers Armes > Épées…, Objets, Traits, Classes, Mots-clés), Macros, Règles. Un joueur peut les ouvrir.
+- [ ] 0.4.0 : dans un nouveau monde, la fenêtre d'installation crée seulement les macros et le convoi ; glisser une arme du compendium sur une fiche l'ajoute.
+- [ ] 0.4.0 : FE – Classe et promotion propose les 12 classes sans catalogue dans le monde ; FE – Règles du jeu ouvre le journal.
 - [ ] Macro FE – Nouvelle unité : l'unité a sa classe, son arme équipée et son trait par défaut.
 - [ ] FE – Attaquer entre deux unités : prévision, animation, PV et durabilité mis à jour sur les fiches.
 - [ ] Montée de niveau, achat d'un dé, changement de classe depuis les boutons de la fiche.

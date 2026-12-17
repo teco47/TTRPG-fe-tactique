@@ -1,0 +1,38 @@
+{
+  "_key": "!items!HBPgN04Gx3eT4i2E",
+  "_id": "HBPgN04Gx3eT4i2E",
+  "name": "Sauvage",
+  "type": "classe",
+  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "cl_palier": "1",
+    "cl_mvt": 5,
+    "cl_mod_pv": 8,
+    "cl_mod_for": 2,
+    "cl_mod_mag": -2,
+    "cl_mod_def": 0,
+    "cl_mod_res": -1,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 2,
+    "cl_promos": "",
+    "cl_de1": "for",
+    "cl_de2": "vit",
+    "cl_armes": "hache",
+    "cl_depart": "Hache bronze",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": ""
+  },
+  "folder": "ie2HXCFw22oXvH2G",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

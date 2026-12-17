@@ -1,0 +1,27 @@
+{
+  "_key": "!items!acDQWJdE5Ky6TzID",
+  "_id": "acDQWJdE5Ky6TzID",
+  "name": "Lecture",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Scribe, Apprentie",
+    "prix_pm": 2,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "S'il n'a fait aucune action au tour précédent : +5 Mag jusqu'à la fin de la phase joueur"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

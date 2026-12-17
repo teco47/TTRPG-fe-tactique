@@ -2,14 +2,23 @@
   "id": "fe-tactique",
   "title": "FE Tactique",
   "description": "JDR tactique inspiré de Fire Emblem : unités, classes et promotions, triangle des armes, 2RN, soutiens et blessures. Système autonome (sans Custom System Builder). Projet personnel de Teco.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.365"
   },
-  "authors": [{ "name": "Teco" }],
-  "esmodules": ["scripts/system/main.js"],
-  "styles": ["styles/fe-tactique.css", "styles/fe-systeme.css"],
+  "authors": [
+    {
+      "name": "Teco"
+    }
+  ],
+  "esmodules": [
+    "scripts/system/main.js"
+  ],
+  "styles": [
+    "styles/fe-tactique.css",
+    "styles/fe-systeme.css"
+  ],
   "languages": [],
   "socket": true,
   "documentTypes": {
@@ -27,6 +36,51 @@
       "motcle": {}
     }
   },
+  "packs": [
+    {
+      "name": "catalogue",
+      "label": "FE – Catalogue",
+      "path": "packs/catalogue",
+      "type": "Item",
+      "system": "fe-tactique",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "macros",
+      "label": "FE – Macros",
+      "path": "packs/macros",
+      "type": "Macro",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "regles",
+      "label": "FE – Règles",
+      "path": "packs/regles",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "FE Tactique",
+      "sorting": "m",
+      "color": "#7a1f1f",
+      "packs": [
+        "catalogue",
+        "macros",
+        "regles"
+      ]
+    }
+  ],
   "grid": {
     "type": 1,
     "distance": 1,
@@ -35,5 +89,5 @@
   "primaryTokenAttribute": "barre_pv",
   "url": "https://github.com/teco47/TTRPG-fe-tactique",
   "manifest": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/system.json",
-  "download": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/dist/fe-tactique-systeme-0.3.0.zip"
+  "download": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/dist/fe-tactique-systeme-0.4.0.zip"
 }

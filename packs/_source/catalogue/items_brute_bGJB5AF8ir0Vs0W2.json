@@ -1,0 +1,38 @@
+{
+  "_key": "!items!bGJB5AF8ir0Vs0W2",
+  "_id": "bGJB5AF8ir0Vs0W2",
+  "name": "Brute",
+  "type": "classe",
+  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "cl_palier": "1",
+    "cl_mvt": 5,
+    "cl_mod_pv": 10,
+    "cl_mod_for": 3,
+    "cl_mod_mag": -2,
+    "cl_mod_def": 2,
+    "cl_mod_res": -1,
+    "cl_mod_tech": -2,
+    "cl_mod_vit": 0,
+    "cl_promos": "",
+    "cl_de1": "for",
+    "cl_de2": "pv",
+    "cl_armes": "hache",
+    "cl_depart": "Hache bronze",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": ""
+  },
+  "folder": "ie2HXCFw22oXvH2G",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

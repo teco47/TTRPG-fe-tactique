@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!5yqYMIfVFxtyle50",
+  "_id": "5yqYMIfVFxtyle50",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Cadrer le portrait",
+  "type": "script",
+  "img": "icons/svg/mystery-man.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.levelPortrait();",
+  "sort": 700,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

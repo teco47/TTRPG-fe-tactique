@@ -1,0 +1,39 @@
+{
+  "_key": "!items!dxKjkpoTvhunja0X",
+  "_id": "dxKjkpoTvhunja0X",
+  "name": "Épée longue",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "D",
+    "pui": 5,
+    "prec": 85,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 18,
+    "dur_max": 18,
+    "prix": 760,
+    "efficace": "cavalier",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Efficace contre les cavaliers"
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

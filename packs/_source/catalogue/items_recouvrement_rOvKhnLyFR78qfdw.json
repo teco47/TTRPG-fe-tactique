@@ -1,0 +1,30 @@
+{
+  "_key": "!items!rOvKhnLyFR78qfdw",
+  "_id": "rOvKhnLyFR78qfdw",
+  "name": "Recouvrement",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "A",
+    "effet_sceptre": "recouvrement",
+    "soin_base": 0,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 10,
+    "dur_max": 10,
+    "prix": 1200,
+    "equipee": false,
+    "effet": "Soin complet"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}
