@@ -42,17 +42,6 @@ assert.equal(data.pages[0].type, "text");
 assert.equal(data.pages[0].text.format, 1);
 assert.ok(data.pages.every(p => p.flags["fe-tactique"].rules));
 
-// Mise à jour d'un journal existant : seules les pages du module bougent
 const S = await import("../scripts/setup.js");
-const existing = [
-  { id: "a", name: "Introduction", flags: { "fe-tactique": { rules: true } } },
-  { id: "b", name: "Ancienne page", flags: { "fe-tactique": { rules: true } } },
-  { id: "c", name: "Notes du MJ", flags: {} }
-];
-const ops = S.rulesPageOps(existing, data.pages);
-assert.deepEqual(ops.remove, ["b"]);
-assert.equal(ops.update.length, 1); assert.equal(ops.update[0]._id, "a");
-assert.equal(ops.create.length, data.pages.length - 1);
-assert.ok(!ops.create.some(p => p.name === "Introduction"));
 assert.ok(S.MACROS.some(([n, , c]) => n === "FE – Règles du jeu" && c.includes(".rules()")));
 console.log("rules.test ok");

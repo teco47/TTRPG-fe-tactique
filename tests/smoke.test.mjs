@@ -4,19 +4,22 @@ const hooks = {};
 globalThis.Hooks = { once: (h, f) => (hooks[h] ??= []).push(f), on: (h, f) => (hooks[h] ??= []).push(f), off() {}, call() {}, callAll() {} };
 globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIENDLY: 1, HOSTILE: -1, NEUTRAL: 0 }, REGION_VISIBILITY: { LAYER: 0 }, TOKEN_DISPLAY_MODES: { OWNER_HOVER: 20, HOVER: 30 }, DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2 } };
 const settings = new Map();
-const mod = { version: "0.1.0" };
+const sys = { id: "fe-tactique", version: "0.5.0" };
 globalThis.CONFIG = { Token: { movement: { actions: { walk: { getCostFunction: () => c => c }, blink: { teleport: true } } } }, statusEffects: [{ id: "dead" }] };
 globalThis.foundry = { utils: { deepClone: x => structuredClone(x), escapeHTML: s => s } };
 globalThis.game = {
-  modules: { get: () => mod },
+  modules: { get: () => undefined },
   settings: { registerMenu() {}, register: (m, k, d) => settings.set(k, d.default), get: (m, k) => settings.get(k), set: (m, k, v) => settings.set(k, v) },
   keybindings: { register() {} },
-  system: { id: "custom-system-builder" }, user: { isGM: true, id: "gm" }, users: { activeGM: { id: "gm" } }
+  system: sys, user: { isGM: true, id: "gm" }, users: { activeGM: { id: "gm" } }
 };
 await import("../scripts/main.js");
 hooks.init.forEach(f => f()); hooks.setup.forEach(f => f());
-const api = mod.api;
-assert.ok(api.attack && api.sheet && api.install);
+const api = sys.api;
+assert.ok(api.attack && api.install && api.rules);
+assert.equal(api.sheet, undefined); assert.equal(api.exportWorld, undefined); assert.equal(api.setupChapter1, undefined);
+// Valeurs calculées affichées par la fiche
+const sheet = (a, k) => { const s = api.engine.sheetSummary(api.readUnit(a)); return k === "slots_text" ? `${s.slots_used} / ${s.slots}` : s[k]; };
 assert.ok(CONFIG.statusEffects.some(s => s.id === "fe-bouclier"));
 // Acteur simulé
 const mkItem = (id, tpl, props, name) => ({ id, uuid: "I." + id, name, system: { template: tpl, props } });
@@ -27,14 +30,11 @@ const actor = {
   items: [mkItem("w", C.TEMPLATE_IDS.arme, { type_arme: "epee", rang_req: "E", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true }, "Épée bronze"),
           mkItem("t", C.TEMPLATE_IDS.trait, { type_trait: "boost", boost_stat: "esq", boost_val: 10, equipe: true }, "Boost [+10 Esquive]")]
 };
-assert.equal(api.sheet(actor, "atq"), 11); // rang D offert par la classe : +2 Pui
-assert.equal(api.sheet(actor, "prec"), 109);
-assert.equal(api.sheet(actor, "esq"), 24);
-assert.equal(api.sheet(actor, "crit"), 3); // Bronze : −5 au critique
-assert.equal(api.sheet(actor, "slots_text"), "1 / 4");
-assert.equal(api.itemLabel(actor.items[0], "equip"), "★");
-assert.equal(api.itemLabel(actor.items[0], "crit"), -5);
-assert.equal(api.itemLabel(actor.items[0], "dur"), "50/50");
+assert.equal(sheet(actor, "atq"), 11); // rang D offert par la classe : +2 Pui
+assert.equal(sheet(actor, "prec"), 109);
+assert.equal(sheet(actor, "esq"), 24);
+assert.equal(sheet(actor, "crit"), 3); // Bronze : −5 au critique
+assert.equal(sheet(actor, "slots_text"), "1 / 4");
 // Terrain
 const { regionTerrain, moveCost } = await import("../scripts/terrain.js");
 assert.equal(regionTerrain({ name: "Forêt du nord" }), "foret");
@@ -57,14 +57,6 @@ assert.equal(costFn(1, { i: 0, j: 0 }, { i: 0, j: 1 }, 1, {}), 1);
 assert.equal(costFn(1, { i: 0, j: 1 }, { i: 0, j: 2 }, 1, {}), 2);
 assert.equal(costFn(1, { i: 0, j: 4 }, { i: 0, j: 5 }, 1, {}), Infinity);
 assert.equal(costFn(5, { i: 0, j: 1 }, { i: 0, j: 2 }, 5, {}), 10);
-// Chapitre 1
-const ch = await import("../scripts/chapter1.js");
-const regions = ch.buildRegions({ x: 0, y: 0, size: 100 });
-const byName = Object.fromEntries(regions.map(r => [r.name, r]));
-assert.equal(byName["Forêt"].shapes.length, 15);
-assert.ok(byName["Fort – Grenier (M2)"].shapes[0].x === 1200 && byName["Fort – Grenier (M2)"].shapes[0].y === 100);
-assert.deepEqual(ch.cell("M2"), { i: 1, j: 12 });
-console.log(regions.map(r => `${r.name}:${r.shapes.length}`).join(", "));
 console.log("smoke OK");
 // Zone de déplacement / portée
 const R = await import("../scripts/range.js");
@@ -103,43 +95,11 @@ assert.equal(R.validAnchor(fl, "4-joueurs"), null);
 assert.equal(R.validAnchor({ "fe-tactique": { anchor: null } }, "3-ennemis"), null);
 assert.equal(settings.get("rangeAnchor"), true);
 console.log("range OK");
-// Apostrophes : CSB réévalue le texte entre guillemets simples
-{
-  const it = mkItem("t2", C.TEMPLATE_IDS.trait, { type_trait: "manuel", effet: "S'il n'a fait aucune action" }, "Lecture");
-  assert.ok(!api.itemLabel(it, "effet").includes("'"));
-}
-console.log("apostrophes OK");
-{
-  const potion = mkItem("o", C.TEMPLATE_IDS.objet, { effet_objet: "soin", uses: 2, uses_max: 3 }, "Potion");
-  assert.equal(api.itemLabel(potion, "dur"), "2/3"); assert.equal(api.itemLabel(potion, "type"), "Objet"); assert.equal(api.itemLabel(potion, "pui"), "—");
-}
-console.log("inventaire OK");
-// 0.10.1 : Ysaline aux stats de Moine + 3 points, ennemis sans « À attribuer »
-{
-  const P = await import("../scripts/progression.js");
-  const ys = ch.UNITS.find(u => u.name === "Ysaline");
-  const props = P.unitPropsFromClass(ys.classe, ys.props);
-  const cls = { id: "c", name: "Moine", system: { template: C.TEMPLATE_IDS.classe, props: { cl_palier: "1", cl_mod_pv: 4, cl_mod_for: -2, cl_mod_mag: 3, cl_mod_def: -2, cl_mod_res: 3, cl_mod_tech: 0, cl_mod_vit: 1, cl_de1: "res", cl_de2: "pv", cl_armes: "sceptre", cl_mvt: 5, cl_rang: "D" } } };
-  const a = { uuid: "A.ys", id: "ys", name: "Ysaline", effects: [], system: { props }, items: [cls], flags: {} };
-  const s = api.engine.sheetSummary(api.readUnit(a));
-  assert.equal(s.pts_libres, "0"); assert.equal(s.tot_mag, 9); assert.equal(s.pv_max, 21);
-  const e = { ...a, uuid: "A.en", system: { props: { ...props, role: "ennemi" } } };
-  assert.equal(api.engine.sheetSummary(api.readUnit(e)).a_attribuer, "");
-}
-console.log("chapitre 1 OK");
 // 0.10.1 : l'arc frappe à 2 cases, pas au contact
 {
   const S = await import("../scripts/setup.js");
   assert.ok(C.WEAPONS.filter(w => w.type === "arc" && w.base).every(w => w.porMin === 2 && w.porMax === 2));
-  assert.equal(S.bowRangeFix({ name: "Arc fer", system: { props: { type_arme: "arc", por_min: 1, por_max: 2 } } }), true);
-  assert.equal(S.bowRangeFix({ name: "Arc maison", system: { props: { type_arme: "arc", por_min: 1, por_max: 2 } } }), false);
-  assert.equal(S.bowRangeFix({ name: "Arc fer", system: { props: { type_arme: "arc", por_min: 2, por_max: 2 } } }), false);
-  assert.equal(S.bowRangeFix({ name: "Arc de fer", system: { props: { type_arme: "arc", por_min: 1, por_max: 2 } } }), true);
   // 0.19.0 : renommage des armes de base
-  assert.equal(S.renamedWeapon({ name: "Lance d'acier", system: { props: { type_arme: "lance" } } }), "Lance acier");
-  assert.equal(S.renamedWeapon({ name: "Épée de bronze", system: { props: { type_arme: "epee" } } }), "Épée bronze");
-  assert.equal(S.renamedWeapon({ name: "Épée de fer", system: { props: { type_arme: "hache" } } }), null);
-  assert.equal(S.renamedWeapon({ name: "Épée fine", system: { props: { type_arme: "epee" } } }), null);
 }
 console.log("arcs OK");
 // Export de la scène
@@ -203,11 +163,6 @@ console.log("flottants OK");
   assert.equal(Cv.goldAfter(100, 25), 125);
   assert.equal(Cv.goldAfter(10, -50), 0);
   assert.equal(Cv.goldAfter("", 7), 7);
-  const { buildTemplates } = await import("../scripts/csb-templates.js");
-  const tpl = buildTemplates().actors.find(t => t.id === C.TEMPLATE_IDS.convoi);
-  assert.ok(tpl, "modèle Convoi");
-  const json = JSON.stringify(tpl);
-  for (const k of ["cv_tout", "cv_armes", "cv_tomes", "cv_sceptres", "cv_objets", "cv_suivi", '"key":"or"']) assert.ok(json.includes(k), k);
   assert.ok(C.isConvoi({ system: { template: C.TEMPLATE_IDS.convoi } }));
   assert.ok(!C.isUnitActor({ system: { template: C.TEMPLATE_IDS.convoi, props: {} } }));
   assert.ok(C.isUnitActor({ system: { template: C.TEMPLATE_IDS.unite, props: {} } }));
@@ -289,7 +244,7 @@ console.log("flottants OK");
   const UP = await import("../scripts/unit-panel.js");
   const unit = api.readUnit(actor);
   const d = UP.panelData(unit, { img: "a.png" });
-  assert.equal(d.pvMax, Number(api.sheet(actor, "pv_max")));
+  assert.equal(d.pvMax, Number(sheet(actor, "pv_max")));
   assert.equal(d.combat.find(c => c.k === "atq").value, 11);
   assert.equal(d.stats.length, 7);
   assert.deepEqual(d.inventory.map(i => [i.name, i.equipped, i.count]), [["Épée bronze", true, "50/50"]]);
@@ -322,13 +277,6 @@ console.log("flottants OK");
   const G2 = await import("../scripts/enemies.js");
   const loots = G2.lootableItems({ getFlag: () => "old", items: [{ id: "a", system: { props: { lootable: true } } }, { id: "b", system: { props: {} } }, { id: "old", system: { props: {} } }] });
   assert.deepEqual(loots.map(i => i.id), ["a", "old"]);
-  // Case Lootable dans les fiches d'objets, visible du MJ seulement
-  const TT = await import("../scripts/csb-templates.js");
-  const findKey = (node, key) => { if (!node || typeof node !== "object") return null; if (node.key === key) return node; for (const v of Object.values(node)) { const f = findKey(v, key); if (f) return f; } return null; };
-  for (const t of TT.buildTemplates().items.filter(t => ["arme", "tome", "sceptre", "objet"].some(c => t.id === C.TEMPLATE_IDS[c]))) {
-    const f = findKey(t.data, "lootable");
-    assert.ok(f, t.name); assert.equal(f.type, "checkbox"); assert.equal(f.role, 4);
-  }
 }
 
 // Cadre de bataille (parties pures)

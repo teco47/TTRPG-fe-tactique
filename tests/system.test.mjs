@@ -6,33 +6,6 @@ const { FIELDS, ACTOR_TYPES, ITEM_TYPES, defaultsOf, choicesOf } = await import(
 const C = await import("../scripts/config.js");
 const E = await import("../scripts/engine.js");
 const { convertExport, convertActor, csbType } = await import("../scripts/system/import-csb.js");
-const { buildWorldExport } = await import("../scripts/export.js");
-
-/* 1. Le schéma couvre tous les champs des modèles CSB, avec les mêmes valeurs par défaut. */
-const csb = JSON.parse(fs.readFileSync("data/fe-tactique-csb-templates.json", "utf8"));
-const NAMES = { "FE – Unité": "unite", "FE – Convoi": "convoi", "FE – Arme": "arme", "FE – Tome": "tome", "FE – Sceptre": "sceptre", "FE – Objet": "objet", "FE – Trait": "trait", "FE – Classe": "classe", "FE – Mot-clé": "motcle" };
-const KINDS = new Set(["numberField", "textField", "select", "checkbox", "textArea"]);
-const walk = (c, out) => {
-  if (Array.isArray(c)) c.forEach(v => walk(v, out));
-  else if (c && typeof c === "object") {
-    if (KINDS.has(c.type) && c.key) out.push(c);
-    Object.values(c).forEach(v => walk(v, out));
-  }
-  return out;
-};
-for (const tpl of [...csb.actors, ...csb.items]) {
-  const type = NAMES[tpl.name];
-  assert.ok(type, `modèle inconnu ${tpl.name}`);
-  const defs = defaultsOf(type);
-  for (const comp of walk(tpl.system, [])) {
-    assert.ok(comp.key in defs, `${type}.${comp.key} manque dans schema.js`);
-    const entry = FIELDS[type].find(e => e[0] === comp.key);
-    if (comp.type === "checkbox") assert.equal(defs[comp.key], !!comp.defaultChecked, `${type}.${comp.key} défaut`);
-    else if (comp.type === "numberField") assert.equal(defs[comp.key], type === "unite" && comp.key === "pv" ? 15 : Number(comp.defaultValue), `${type}.${comp.key} défaut`);
-    else assert.equal(String(defs[comp.key]), String(comp.defaultValue ?? ""), `${type}.${comp.key} défaut`);
-    if (comp.type === "select") assert.deepEqual(Object.keys(choicesOf(entry)), comp.options.map(o => o.key), `${type}.${comp.key} choix`);
-  }
-}
 
 /* 2. Le moteur lit une fiche du système comme une fiche CSB. */
 const { unitPropsFromClass } = await import("../scripts/progression.js");
@@ -97,18 +70,6 @@ assert.deepEqual(bundle.items.map(i => i.type), ["motcle"]);
 assert.deepEqual(bundle.skipped, ["Autre chose"]);
 assert.deepEqual(bundle.folders.map(f => [f._id, f.folder]), [["fold1", null]]);
 assert.equal(bundle.actors[0].folder, "fold1");
-
-/* 4. Export du monde côté module : seulement les fiches FE et leurs dossiers (parents compris). */
-const doc = (o) => ({ ...o, toObject: () => ({ ...o }) });
-const world = buildWorldExport({
-  actors: [doc({ _id: "a", type: "character", folder: "f2", system: { template: C.TEMPLATE_IDS.unite, props: {} } }), doc({ _id: "b", type: "character", system: {} })],
-  items: [doc({ _id: "i", type: "equippableItem", system: { template: C.TEMPLATE_IDS.arme, props: {} } })],
-  folders: [doc({ id: "f1", _id: "f1", folder: null }), doc({ id: "f2", _id: "f2", folder: "f1" }), doc({ id: "f3", _id: "f3", folder: null })],
-  isUnitActor: C.isUnitActor, isConvoi: C.isConvoi, itemCategory: E.itemCategory, version: "test"
-});
-assert.deepEqual(world.actors.map(a => a._id), ["a"]);
-assert.deepEqual(world.items.map(i => i._id), ["i"]);
-assert.deepEqual(world.folders.map(f => f._id).sort(), ["f1", "f2"]);
 
 /* 5. Manifeste : types, scripts, styles et gabarits présents. */
 const manifest = JSON.parse(fs.readFileSync("system.json", "utf8"));
