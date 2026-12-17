@@ -1,0 +1,19 @@
+<header class="fe-header">
+  <img class="fe-portrait" src="{{actor.img}}" data-action="editImage" data-tooltip="Changer le portrait">
+  <div class="fe-header-main">
+    <input class="fe-name" type="text" name="name" value="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
+    <div class="fe-subtitle">{{calc.classe}} · {{roleLabel}}</div>
+    <table class="fe-table fe-head-table">
+      <tr><th>Niveau</th><th>EXP</th><th>PM</th><th>PV</th><th>Blessures</th></tr>
+      <tr>
+        <td><input type="number" name="system.niveau" value="{{system.niveau}}" {{#unless editable}}disabled{{/unless}}></td>
+        <td><input type="number" name="system.exp" value="{{system.exp}}" {{#unless editable}}disabled{{/unless}}></td>
+        <td><input type="number" name="system.pm" value="{{system.pm}}" {{#unless editable}}disabled{{/unless}}></td>
+        <td class="fe-hp"><input type="number" name="system.pv" value="{{system.pv}}" {{#unless editable}}disabled{{/unless}}> / {{calc.pv_max}}</td>
+        <td><input type="number" name="system.blessures" value="{{system.blessures}}" {{#unless editable}}disabled{{/unless}}> / {{calc.blessures_max}}{{#if calc.malus}} <span class="fe-alert">(−{{calc.malus}})</span>{{/if}}</td>
+      </tr>
+    </table>
+    <div class="fe-hpbar"><div style="width: {{hpPct}}%"></div></div>
+    {{#if calc.a_attribuer}}<div class="fe-allocation">{{{calc.a_attribuer}}}</div>{{/if}}
+  </div>
+</header>

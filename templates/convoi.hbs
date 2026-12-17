@@ -1,0 +1,25 @@
+<section class="fe-convoi-body">
+  <header class="fe-header">
+    <img class="fe-portrait" src="{{actor.img}}">
+    <input class="fe-name" type="text" name="name" value="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
+  </header>
+  <div class="fe-grid">{{#each mainFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
+  <h3>Compteurs</h3>
+  <table class="fe-table">
+    <tr><th class="fe-left">Nom</th><th>Valeur</th><th>Max</th></tr>
+    {{#each trackers}}
+    <tr>
+      <td class="fe-left"><input type="text" name="{{nom.name}}" value="{{nom.value}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+      <td><input type="number" name="{{val.name}}" value="{{val.value}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+      <td><input type="number" name="{{max.name}}" value="{{max.value}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+    </tr>
+    {{/each}}
+  </table>
+  <h3>Inventaire du convoi</h3>
+  <ul class="fe-convoy-items">
+    {{#each items}}<li data-uuid="{{uuid}}"><a data-action="itemEdit"><img class="fe-ico" src="{{img}}"> {{name}}</a> <em>{{label}}</em></li>{{else}}<li class="fe-empty">Vide</li>{{/each}}
+  </ul>
+  <label class="fe-field fe-field-t"><span>Journal de l'équipe</span>
+    <textarea name="system.notes" rows="6" {{#unless editable}}disabled{{/unless}}>{{system.notes}}</textarea>
+  </label>
+</section>

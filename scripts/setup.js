@@ -677,6 +677,7 @@ export const MACROS = [
   ["FE – Nouveau chapitre (jetons à zéro)", "icons/svg/book.svg", `${API}.newChapter();`],
   ["FE – Préparer le chapitre 1", "icons/svg/village.svg", `${API}.setupChapter1();`],
   ["FE – Exporter la scène (JSON)", "icons/svg/down.svg", `${API}.exportScene();`],
+  ["FE – Exporter le monde vers le système (JSON)", "icons/svg/down.svg", `${API}.exportWorld();`],
   ["FE – Loot", "icons/svg/chest.svg", `${API}.loot();`],
   ["FE – Convoi", "icons/svg/item-bag.svg", `${API}.convoi();`],
   ["FE – Générer un ennemi", "icons/svg/skull.svg", `${API}.enemy();`],

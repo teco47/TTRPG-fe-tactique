@@ -1,0 +1,17 @@
+{{!-- Liste d'objets : rows = lignes préparées par UniteSheet --}}
+<table class="fe-table fe-items">
+  <thead><tr><th></th><th class="fe-left">Nom</th><th>Type</th><th>{{usageLabel}}</th><th></th></tr></thead>
+  <tbody>
+  {{#each rows}}
+    <tr data-item-id="{{id}}" class="{{#if equipped}}fe-equipped{{/if}}">
+      <td>{{#if canEquip}}<a data-action="itemEquip" data-tooltip="Équiper">{{#if equipped}}★{{else}}☆{{/if}}</a>{{/if}}</td>
+      <td class="fe-left"><a data-action="itemEdit"><img class="fe-ico" src="{{img}}"> <span class="{{#if lootable}}fe-loot{{/if}}">{{name}}</span></a></td>
+      <td>{{label}}</td>
+      <td>{{usage}}{{detail}}</td>
+      <td>{{#if @root.editable}}<a data-action="itemDelete" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></a>{{/if}}</td>
+    </tr>
+  {{else}}
+    <tr><td colspan="5" class="fe-empty">{{empty}}</td></tr>
+  {{/each}}
+  </tbody>
+</table>

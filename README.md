@@ -1,4 +1,4 @@
-# FE Tactique 0.33.0 – guide d'installation et de test
+# FE Tactique 0.34.0 – guide d'installation et de test
 
 Module pour **Foundry VTT v14** (testé sur le papier pour le build 365) et **Custom System Builder 6.1.2**.
 Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/traits, la fenêtre de prévision de combat, la montée de niveau, les états à compteurs, le badge d'arme et le type d'unité sur les jetons, le terrain par Régions avec les coûts de déplacement par profil, et la scène du chapitre 1.
@@ -9,7 +9,7 @@ Il ajoute à un monde CSB : la fiche d'unité, les armes/tomes/sceptres/objets/t
 
 ### Foundry installé sur ton PC
 1. Ferme le monde.
-2. Dézippe `fe-tactique-0.33.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
+2. Dézippe `fe-tactique-0.34.0.zip` dans `%LOCALAPPDATA%\FoundryVTT\Data\modules\` : tu dois obtenir `...\modules\fe-tactique\module.json`.
 3. Relance Foundry, ouvre ton monde CSB, active **FE Tactique** dans *Gérer les modules*.
 
 ### The Forge (ou installation par URL)
@@ -26,6 +26,10 @@ Une fenêtre propose **« Installer le contenu FE Tactique »**. Accepte. Le mod
 - le dossier de macros **FE Tactique** ;
 - les compendiums du monde **FE – Catalogue** (tout le catalogue), **FE – Armes** (armes, tomes et sceptres, un dossier par catégorie), **FE – Macros** (toutes les macros du module) et **FE – Règles** (le journal des règles) ;
 - le journal **FE – Règles du jeu** dans le dossier de journaux **FE Tactique**, lisible par tous les joueurs (voir plus bas).
+
+### Vers le système autonome (0.34.0)
+
+Un **système Foundry FE Tactique** (sans Custom System Builder) est en préparation dans ce dépôt : voir [SYSTEME.md](SYSTEME.md). Pour y passer ton monde, la macro **FE – Exporter le monde vers le système (JSON)** (MJ) télécharge les unités, convois, objets FE et leurs dossiers. Le système les importe avec le bouton *Importer depuis CSB* de l'onglet Acteurs. Le module continue de fonctionner comme avant.
 
 ### Journal des règles (0.27.0)
 
@@ -112,6 +116,7 @@ Une macro supprimée par erreur : ouvre le compendium **FE – Macros** (onglet 
 | FE – Fiche de l'unité (afficher/masquer) | Affiche ou masque le panneau de l'unité sélectionnée (raccourci **Alt+U**). Pratique comme bouton dans un cadre Landing Page Maker. |
 | FE – Cadre de bataille (fenêtre) | Affiche ou masque le cadre de bataille dans une fenêtre flottante, **pour toi seulement** (même effet que le bouton échiquier des outils des jetons ou **Alt+B**). |
 | FE – Mettre en scène (visual novel) | Place les unités sélectionnées (ou ton personnage) sur la scène de Visual Novel Maker. Un joueur ne peut mettre en scène que ses unités. |
+| FE – Exporter le monde vers le système (JSON) | (MJ) Télécharge les unités, convois et objets FE du monde (avec leurs dossiers) pour les importer dans le système autonome FE Tactique. Voir [SYSTEME.md](SYSTEME.md). |
 | FE – Exporter la scène (JSON) | (MJ) Télécharge un fichier JSON de la scène affichée : grille, terrain case par case, Régions, murs et portes, jetons avec la fiche complète de chaque unité. Pour faire analyser une carte hors de Foundry. |
 
 ## 3. La fiche d'unité

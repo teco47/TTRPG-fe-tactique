@@ -1,0 +1,165 @@
+/**
+ * FE Tactique (système) – description des champs de chaque type d'acteur et d'objet.
+ *
+ * Les clés sont exactement celles des modèles Custom System Builder du module (0.33.0) :
+ * en CSB elles vivent dans `system.props.<clé>`, dans le système dans `system.<clé>`.
+ * Le moteur lit les deux grâce à `propsOf()` (config.js), et l'import d'un monde CSB
+ * n'a qu'à déplacer `props` d'un cran.
+ *
+ * Format d'une entrée : [clé, sorte, valeur par défaut, libellé, choix?]
+ *   sorte : n = nombre, s = texte court, t = texte long (texte brut, pas de HTML), b = case à cocher, c = liste de choix
+ *   choix : tableau de valeurs, ou de paires [valeur, libellé]
+ * Ce fichier ne dépend pas de Foundry : il est lu par les tests.
+ */
+
+const RANG = ["E", "D", "C", "B", "A", "S"];
+const RANG_ARME = [...RANG, "Perso"];
+const STATS_CHOIX = [["aucun", "—"], ["pv", "PV"], ["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"]];
+const PALIER = [["1", "Base"], ["2", "Avancée"], ["3", "Élite"]];
+const SPECIAL = [["aucun", "Aucun"], ["luna", "Luna"], ["nosferatu", "Nosferatu"], ["eclipse", "Éclipse"], ["brave", "Brave (frappe deux fois)"], ["inverse", "Inverse le triangle"], ["lumiere", "Lumière"], ["runique", "Runique (magique à distance)"], ["diabolique", "Diabolique"]];
+
+const STAT_NOMS = { pv: "PV", for: "Force", mag: "Magie", def: "Défense", res: "Résistance", tech: "Technique", vit: "Vitesse" };
+const statFields = Object.entries(STAT_NOMS).flatMap(([k, nom]) => [
+  [`base_${k}`, "n", k === "pv" ? 15 : 5, `${nom} : base`],
+  [`niv_${k}`, "n", 0, `${nom} : niveaux`],
+  [`des_${k}`, "n", 1, `${nom} : dés`]
+]);
+const ARMES = { epee: "Épée", lance: "Lance", hache: "Hache", arc: "Arc", lumiere: "Lumière", anima: "Anima", tenebres: "Ténèbres", sceptre: "Sceptre" };
+
+const combatFields = (types, porMax) => [
+  ["type_arme", "c", types[0][0], "Type", types],
+  ["rang_req", "c", "E", "Rang requis", RANG_ARME],
+  ["pui", "n", 0, "Puissance"],
+  ["prec", "n", 80, "Précision"],
+  ["crit", "n", 0, "Critique"],
+  ["sans_crit", "b", false, "Ne peut pas faire de critique"],
+  ["poids", "n", 0, "Poids"],
+  ["prix", "n", 0, "Prix"],
+  ["por_min", "n", 1, "Portée min"],
+  ["por_max", "n", porMax, "Portée max"],
+  ["dur", "n", 40, "Durabilité"],
+  ["dur_max", "n", 40, "Durabilité max"],
+  ["special", "c", "aucun", "Spécial", SPECIAL],
+  ["sans_riposte", "b", false, "L'adversaire ne riposte pas"],
+  ["bonus_esq", "n", 0, "Bonus d'esquive"],
+  ["bonus_res", "n", 0, "Bonus de résistance"],
+  ["efficace", "s", "", "Efficace contre (mots-clés)"],
+  ["equipee", "b", false, "Équipée"],
+  ["lootable", "b", false, "Lâchée à la mort"],
+  ["effet", "t", "", "Effet"]
+];
+
+export const FIELDS = {
+  unite: [
+    ["niveau", "n", 1, "Niveau"],
+    ["exp", "n", 0, "EXP"],
+    ["pm", "n", 5, "PM"],
+    ["pv", "n", 10, "PV actuels"],
+    ["blessures", "n", 0, "Blessures"],
+    ["jet_bouclier", "n", 0, "Jetons Bouclier"],
+    ["jet_aile", "n", 0, "Jetons Ailé"],
+    ["jet_esprit", "n", 0, "Jetons Esprit"],
+    ["bon_prec", "n", 0, "Bonus Précision"],
+    ["bon_esq", "n", 0, "Bonus Esquive"],
+    ["bon_crit", "n", 0, "Bonus Critique"],
+    ["bon_atq", "n", 0, "Bonus Attaque"],
+    ["bon_def", "n", 0, "Bonus Défense"],
+    ...statFields,
+    ["base_mvt", "n", 5, "Mouvement"],
+    ...Object.entries(ARMES).map(([k, nom]) => [`rang_${k}`, "c", "E", `Rang ${nom}`, RANG]),
+    ["sout_bonus", "n", 0, "Points de soutien en plus"],
+    ["sout_esq", "n", 0, "Soutien : Esquive"],
+    ["sout_prec", "n", 0, "Soutien : Précision"],
+    ["sout_crit", "n", 0, "Soutien : Critique"],
+    ["sout_pui", "n", 0, "Soutien : Puissance"],
+    ["sout_pro", "n", 0, "Soutien : Protection"],
+    ["role", "c", "secondaire", "Type d'unité", [["principal", "Personnage principal (joueur)"], ["secondaire", "Personnage secondaire (joueur)"], ["neutre", "Neutre ou allié"], ["ennemi", "Ennemi"]]],
+    ["palier", "c", "1", "Palier", PALIER],
+    ["classe", "s", "", "Classe (texte, si pas d'objet Classe)"],
+    ["tags", "s", "", "Autres mots-clés (séparés par des virgules)"],
+    ["notes", "t", "", "Notes"]
+  ],
+  convoi: [
+    ["or", "n", 0, "Or"],
+    ["pool_exp", "n", 0, "Réserve d'EXP"],
+    ["chapitre", "n", 1, "Chapitre"],
+    ["renommee", "n", 0, "Renommée"],
+    ...[1, 2, 3, 4, 5, 6].flatMap(i => [
+      [`trk_nom_${i}`, "s", ["Vivres", "Jours de marche", "Réputation (village)"][i - 1] ?? "", `Compteur ${i}`],
+      [`trk_val_${i}`, "n", 0, `Compteur ${i} : valeur`],
+      [`trk_max_${i}`, "n", 0, `Compteur ${i} : max`]
+    ]),
+    ["notes", "t", "", "Journal de l'équipe"]
+  ],
+  arme: combatFields([["epee", "Épée"], ["lance", "Lance"], ["hache", "Hache"], ["arc", "Arc"]], 1),
+  tome: combatFields([["lumiere", "Lumière"], ["anima", "Anima"], ["tenebres", "Ténèbres"]], 2),
+  sceptre: [
+    ["rang_req", "c", "E", "Rang requis", RANG],
+    ["effet_sceptre", "c", "soin", "Effet", [["soin", "Soin"], ["recouvrement", "Recouvrement"], ["silence", "Silence"], ["autre", "Autre"]]],
+    ["soin_base", "n", 10, "Soin de base"],
+    ["prix", "n", 0, "Prix"],
+    ["por_min", "n", 1, "Portée min"],
+    ["por_max", "n", 1, "Portée max"],
+    ["dur", "n", 20, "Utilisations"],
+    ["dur_max", "n", 20, "Utilisations max"],
+    ["equipee", "b", false, "Équipé"],
+    ["lootable", "b", false, "Lâché à la mort"],
+    ["effet", "t", "", "Description"]
+  ],
+  objet: [
+    ["effet_objet", "c", "autre", "Effet", [["soin", "Soin"], ["cle", "Clé"], ["booster", "Booster"], ["magister", "Magister"], ["autre", "Autre"]]],
+    ["valeur", "n", 0, "Valeur"],
+    ["uses", "n", 1, "Utilisations"],
+    ["uses_max", "n", 1, "Utilisations max"],
+    ["prix", "n", 0, "Prix"],
+    ["lootable", "b", false, "Lâché à la mort"],
+    ["effet", "t", "", "Description"]
+  ],
+  trait: [
+    ["prix_pm", "n", 2, "Prix (PM)"],
+    ["type_trait", "c", "manuel", "Type", [["manuel", "Manuel"], ["auto", "Automatique"], ["boost", "Boost"], ["jetons", "Jetons"]]],
+    ["classes", "s", "", "Classe(s)"],
+    ["boost_stat", "c", "aucun", "Stat boostée", [...STATS_CHOIX, ["prec", "Précision"], ["esq", "Esquive"], ["crit", "Critique"]]],
+    ["boost_val", "n", 0, "Valeur du boost"],
+    ["equipe", "b", false, "Équipé"],
+    ["effet", "t", "", "Effet"]
+  ],
+  classe: [
+    ["cl_palier", "c", "1", "Palier", PALIER],
+    ["cl_mvt", "n", 5, "Mouvement"],
+    ...Object.entries(STAT_NOMS).map(([k, nom]) => [`cl_mod_${k}`, "n", 0, `Modificateur ${nom}`]),
+    ["cl_de1", "c", "aucun", "Dé de classe 1", STATS_CHOIX],
+    ["cl_de2", "c", "aucun", "Dé de classe 2", STATS_CHOIX],
+    ["cl_rang", "c", "D", "Rang offert", RANG],
+    ["cl_armes", "s", "", "Armes (types séparés par des virgules)"],
+    ["cl_depart", "s", "", "Équipement de départ"],
+    ["cl_trait", "s", "", "Trait par défaut"],
+    ["cl_mots", "s", "", "Mots-clés"],
+    ["cl_promos", "s", "", "Promotions possibles"],
+    ["effet", "t", "", "Description"]
+  ],
+  motcle: [
+    ["mc_cle", "s", "", "Clé"],
+    ["effet", "t", "", "Effet"]
+  ]
+};
+
+export const ACTOR_TYPES = ["unite", "convoi"];
+export const ITEM_TYPES = ["arme", "tome", "sceptre", "objet", "trait", "classe", "motcle"];
+
+export const TYPE_LABELS = {
+  unite: "Unité", convoi: "Convoi",
+  arme: "Arme", tome: "Tome", sceptre: "Sceptre", objet: "Objet", trait: "Trait", classe: "Classe", motcle: "Mot-clé"
+};
+
+/** Choix d'une entrée sous forme { valeur: libellé }. */
+export function choicesOf(entry) {
+  const opts = entry[4];
+  if (!opts) return null;
+  return Object.fromEntries(opts.map(o => Array.isArray(o) ? o : [o, o]));
+}
+
+/** Données par défaut d'un type (utile aux tests et à la création d'unités). */
+export function defaultsOf(type) {
+  return Object.fromEntries((FIELDS[type] ?? []).map(([k, , def]) => [k, def]));
+}
