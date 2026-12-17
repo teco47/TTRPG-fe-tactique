@@ -32,7 +32,7 @@ globalThis.Actor = class {
   }
 };
 globalThis.Item = class {};
-const sys = { id: "fe-tactique", version: "0.2.0" };
+const sys = { id: "fe-tactique", version: "0.3.0" };
 globalThis.game = {
   modules: { get: () => undefined },
   settings: { registerMenu() {}, register: (m, k, d) => settings.set(k, d.default), get: (m, k) => settings.get(k), set: (m, k, v) => settings.set(k, v) },

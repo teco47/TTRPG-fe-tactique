@@ -602,6 +602,14 @@ export async function staffMacro(srcTok, tgtTok) {
 /*  Objets                                                             */
 /* ================================================================== */
 
+/** Libellés courts des bonus temporaires. */
+export const BONUS_LABELS = { for: "For", mag: "Mag", def: "Déf", res: "Rés", tech: "Tech", vit: "Vit", atq: "Atq", prec: "Préc", esq: "Esq", crit: "Crit" };
+
+/** Camp d'une unité d'après son type (pour l'expiration des effets) : les ennemis ont leur phase, tous les autres jouent en phase joueurs. */
+export function unitCamp(actor) {
+  return String(propsOf(actor)?.role ?? "secondaire") === "ennemi" ? "ennemis" : "joueurs";
+}
+
 export async function useObject(item) {
   const actor = item?.parent;
   if (!actor) return;
@@ -639,6 +647,18 @@ export async function useObject(item) {
     ops.push(propsUpdate(actor, upd));
     if (stat !== "mvt") ops.push({ op: "update", uuid: actor.uuid, data: { [`flags.${MODULE_ID}.boosts.${stat}`]: Number(actor.getFlag(MODULE_ID, "boosts")?.[stat] ?? 0) + gain } });
     text = `${esc(actor.name)} gagne +${gain} ${stat.toUpperCase()} de façon permanente.`;
+  } else if (effet === "bonus") {
+    // 0.3.0 : bonus temporaire (Eau bénite…), qui expire à la fin de la N-ième phase du camp de l'unité.
+    const stat = String(p.tmp_stat ?? "res");
+    const value = Number(p.valeur ?? 0);
+    const turns = Math.max(1, Number(p.tmp_tours ?? 1) || 1);
+    if (!value) return ui.notifications.warn(`${item.name} : la valeur du bonus est à 0.`);
+    const data = timedEffectData({
+      kind: value < 0 ? "malus" : "bonus", name: item.name, bonus: { [stat]: value },
+      expireCamp: unitCamp(actor), phases: turns, origin: item.uuid
+    });
+    ops.push({ op: "createEffect", uuid: actor.uuid, data });
+    text = `${esc(actor.name)} utilise ${esc(item.name)} : ${value > 0 ? "+" : ""}${value} ${BONUS_LABELS[stat] ?? stat} pendant ${turns} tour${turns > 1 ? "s" : ""}.`;
   } else {
     text = `${esc(actor.name)} utilise ${esc(item.name)} : ${esc(p.effet ?? "effet à appliquer par le MJ")}.`;
   }

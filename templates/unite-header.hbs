@@ -1,26 +1,34 @@
-<header class="fe-header">
-  <img class="fe-portrait" src="{{actor.img}}" data-action="editImage" data-tooltip="Changer le portrait">
-  <div class="fe-header-main">
-    <input class="fe-name" type="text" name="name" value="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
-    <div class="fe-subtitle">{{calc.classe}} · {{roleLabel}}</div>
-    <table class="fe-table fe-head-table">
-      <tr><th>Niveau</th><th>EXP</th><th>PM</th><th>PV</th><th>Blessures</th></tr>
-      <tr>
-        <td><input type="number" name="system.niveau" value="{{system.niveau}}" {{#unless editable}}disabled{{/unless}}></td>
-        <td><input type="number" name="system.exp" value="{{system.exp}}" {{#unless editable}}disabled{{/unless}}></td>
-        <td><input type="number" name="system.pm" value="{{system.pm}}" {{#unless editable}}disabled{{/unless}}></td>
-        <td class="fe-hp"><input type="number" name="system.pv" value="{{system.pv}}" {{#unless editable}}disabled{{/unless}}> / {{calc.pv_max}}</td>
-        <td><input type="number" name="system.blessures" value="{{system.blessures}}" {{#unless editable}}disabled{{/unless}}> / {{calc.blessures_max}}{{#if calc.malus}} <span class="fe-alert">(−{{calc.malus}})</span>{{/if}}</td>
-      </tr>
-    </table>
-    <div class="fe-hpbar"><div style="width: {{hpPct}}%"></div></div>
-    {{#if calc.a_attribuer}}<div class="fe-allocation">{{{calc.a_attribuer}}}</div>{{/if}}
+<header class="fe-a-top">
+  <div class="fe-a-pic">
+    <img src="{{actor.img}}" alt="" data-action="editImage" data-tooltip="Changer le portrait">
+    {{#if editable}}<button type="button" class="fe-a-crop" data-action="portrait" data-tooltip="Cadrer le portrait"><i class="fa-solid fa-crop"></i></button>{{/if}}
+  </div>
+  <div class="fe-a-pn fe-a-id">
+    <input class="fe-a-name" type="text" name="name" value="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
+    <div class="fe-a-cls">{{calc.classe}} · {{roleLabel}}</div>
+    <div class="fe-a-row">
+      <label class="fe-a-bdg">Niv<input type="number" name="system.niveau" value="{{system.niveau}}" {{#unless editable}}disabled{{/unless}}></label>
+      <label class="fe-a-bdg">EXP<input type="number" name="system.exp" value="{{system.exp}}" {{#unless editable}}disabled{{/unless}}></label>
+      <label class="fe-a-bdg">PM<input type="number" name="system.pm" value="{{system.pm}}" {{#unless editable}}disabled{{/unless}}></label>
+      <span class="fe-a-bdg">Mvt<b>{{calc.mvt}}</b></span>
+      {{#each effects}}<span class="fe-a-chipfx {{#if negative}}neg{{/if}} {{#if disabled}}off{{/if}}" data-tooltip="{{name}} : {{duration}}">{{text}}</span>{{/each}}
+    </div>
+    <div class="fe-a-hp {{#if hpLow}}low{{/if}}">
+      <em>PV</em>
+      <div class="fe-a-bar"><div style="width: {{hpPct}}%"></div></div>
+      <strong><input type="number" name="system.pv" value="{{system.pv}}" {{#unless editable}}disabled{{/unless}}><small> / {{calc.pv_max}}</small></strong>
+    </div>
+    <div class="fe-a-row fe-a-wounds">
+      Blessures
+      <span class="fe-a-pips">{{#each woundPips}}<i class="{{#if on}}on{{/if}}" data-action="setWounds" data-n="{{n}}"></i>{{/each}}</span>
+      {{#if calc.malus}}<span class="fe-a-neg">−{{calc.malus}} aux stats</span>{{/if}}
+    </div>
+    {{#if calc.a_attribuer}}<div class="fe-a-alloc">{{{calc.a_attribuer}}}</div>{{/if}}
     {{#if editable}}
-    <nav class="fe-actions">
+    <nav class="fe-a-acts">
       <button type="button" data-action="levelUp"><i class="fa-solid fa-arrow-up"></i> Montée de niveau</button>
       <button type="button" data-action="buyDie"><i class="fa-solid fa-dice-d6"></i> Acheter un dé</button>
       <button type="button" data-action="classe"><i class="fa-solid fa-chess-knight"></i> Classe et promotion</button>
-      <button type="button" data-action="portrait"><i class="fa-solid fa-crop"></i> Cadrer le portrait</button>
     </nav>
     {{/if}}
   </div>

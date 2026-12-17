@@ -15,6 +15,8 @@
 const RANG = ["E", "D", "C", "B", "A", "S"];
 const RANG_ARME = [...RANG, "Perso"];
 const STATS_CHOIX = [["aucun", "—"], ["pv", "PV"], ["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"]];
+/** Stats qu'un bonus temporaire peut modifier (mêmes clés que les effets « bonus » du moteur). */
+export const BONUS_CHOIX = [["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"], ["atq", "Attaque"], ["prec", "Précision"], ["esq", "Esquive"], ["crit", "Critique"]];
 const PALIER = [["1", "Base"], ["2", "Avancée"], ["3", "Élite"]];
 const SPECIAL = [["aucun", "Aucun"], ["luna", "Luna"], ["nosferatu", "Nosferatu"], ["eclipse", "Éclipse"], ["brave", "Brave (frappe deux fois)"], ["inverse", "Inverse le triangle"], ["lumiere", "Lumière"], ["runique", "Runique (magique à distance)"], ["diabolique", "Diabolique"]];
 
@@ -107,8 +109,11 @@ export const FIELDS = {
     ["effet", "t", "", "Description"]
   ],
   objet: [
-    ["effet_objet", "c", "autre", "Effet", [["soin", "Soin"], ["cle", "Clé"], ["booster", "Booster"], ["magister", "Magister"], ["autre", "Autre"]]],
+    ["effet_objet", "c", "autre", "Effet", [["soin", "Soin"], ["cle", "Clé"], ["booster", "Booster"], ["magister", "Magister"], ["bonus", "Bonus temporaire"], ["autre", "Autre"]]],
     ["valeur", "n", 0, "Valeur"],
+    // 0.3.0 : objet « Bonus temporaire » (ex. Eau bénite : +10 Rés pendant 3 tours)
+    ["tmp_stat", "c", "res", "Bonus : stat", BONUS_CHOIX],
+    ["tmp_tours", "n", 1, "Bonus : durée (tours)"],
     ["uses", "n", 1, "Utilisations"],
     ["uses_max", "n", 1, "Utilisations max"],
     ["prix", "n", 0, "Prix"],

@@ -1,17 +1,18 @@
-{{!-- Liste d'objets : rows = lignes préparées par UniteSheet --}}
-<table class="fe-table fe-items">
-  <thead><tr><th></th><th class="fe-left">Nom</th><th>Type</th><th>{{usageLabel}}</th><th></th></tr></thead>
-  <tbody>
+{{!-- Liste d'objets style A : rows = lignes préparées par UniteSheet --}}
+<div class="fe-a-items">
   {{#each rows}}
-    <tr data-item-id="{{id}}" class="{{#if equipped}}fe-equipped{{/if}}">
-      <td>{{#if canEquip}}<a data-action="itemEquip" data-tooltip="Équiper">{{#if equipped}}★{{else}}☆{{/if}}</a>{{/if}}{{#if canUse}}<a data-action="itemUse" data-tooltip="Utiliser">▶</a>{{/if}}</td>
-      <td class="fe-left"><a data-action="itemEdit"><img class="fe-ico" src="{{img}}"> <span class="{{#if lootable}}fe-loot{{/if}}">{{name}}</span></a></td>
-      <td>{{label}}</td>
-      <td>{{usage}}{{detail}}</td>
-      <td>{{#if @root.editable}}<a data-action="itemDelete" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></a>{{/if}}</td>
-    </tr>
+  <div class="fe-a-it {{#if equipped}}eq{{/if}}" data-item-id="{{id}}">
+    <img src="{{img}}" alt="">
+    <a class="fe-a-it-n" data-action="itemEdit">{{name}}{{#if equipped}} <span class="fe-a-tag">É</span>{{/if}}{{#if lootable}} <span class="fe-a-loot" data-tooltip="Lâché à la mort">◆</span>{{/if}}<small>{{#if line}}{{line}}{{else}}{{label}}{{/if}}</small></a>
+    <span class="fe-a-u">{{usage}}{{detail}}</span>
+    <span class="fe-a-ctl">
+      {{#if canEquip}}<a data-action="itemEquip" data-tooltip="Équiper">{{#if equipped}}★{{else}}☆{{/if}}</a>{{/if}}
+      {{#if canUse}}<a data-action="itemUse" data-tooltip="Utiliser">▶</a>{{/if}}
+      {{#if @root.editable}}{{#if ../convoy}}<a data-action="itemConvoy" data-tooltip="Envoyer au convoi">📦</a>{{/if}}
+      <a data-action="itemDelete" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></a>{{/if}}
+    </span>
+  </div>
   {{else}}
-    <tr><td colspan="5" class="fe-empty">{{empty}}</td></tr>
+  <div class="fe-a-empty">{{empty}}</div>
   {{/each}}
-  </tbody>
-</table>
+</div>

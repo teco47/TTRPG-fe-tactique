@@ -1,12 +1,45 @@
-<section class="fe-item-body">
-  <header class="fe-header">
-    <img class="fe-portrait fe-small" src="{{item.img}}">
-    <div class="fe-header-main">
-      <input class="fe-name" type="text" name="name" value="{{item.name}}" {{#unless editable}}disabled{{/unless}}>
-      <div class="fe-subtitle">{{typeLabel}}</div>
+{{#if editing}}
+<section class="fe-a-edit">
+  <div class="fe-a-edit-main">
+    <div class="fe-a-edit-nm">
+      <img src="{{item.img}}" alt="" data-action="editImage" data-tooltip="Changer l'image">
+      <input type="text" name="name" value="{{item.name}}">
+      <span>{{typeLabel}}</span>
     </div>
-  </header>
-  <div class="fe-grid">{{#each shortFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
-  <div class="fe-checks">{{#each boolFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
-  {{#each longFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}
+    {{#each groups}}
+    <fieldset><legend>{{legend}}</legend><div class="fe-a-g3">{{#each fields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div></fieldset>
+    {{/each}}
+    {{#if boolFields.length}}<fieldset><legend>Options</legend><div class="fe-a-g3 fe-a-checks">{{#each boolFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div></fieldset>{{/if}}
+    {{#each longFields}}<fieldset><legend>{{@root.descLabel}}</legend><textarea name="{{name}}" rows="3">{{value}}</textarea></fieldset>{{/each}}
+  </div>
+  <aside class="fe-a-edit-pv">
+    <h6>Aperçu</h6>
+    <div class="fe-a-tip" data-fe-preview>{{{preview}}}</div>
+    <p class="fe-a-note">L'aperçu suit la saisie. Chaque champ est enregistré dès qu'on le quitte.</p>
+    <button type="button" class="fe-a-btn fe-a-done" data-action="toggleEdit"><i class="fa-solid fa-check"></i> Terminer</button>
+  </aside>
 </section>
+{{else}}
+<section class="fe-a-iv">
+  <div class="fe-a-pn">
+    <div class="fe-a-iv-hd">
+      <img src="{{img}}" alt="">
+      <div class="fe-a-iv-t"><div class="fe-a-iv-name">{{item.name}}</div><div class="fe-a-cls">{{view.sub}}</div></div>
+      {{#if editable}}<button type="button" class="fe-a-btn" data-action="toggleEdit"><i class="fa-solid fa-pen"></i> Modifier</button>{{/if}}
+      {{#if view.pm}}<div class="fe-a-pm"><b>{{view.pm}}</b>PM</div>{{/if}}
+      {{#if view.rank}}<div class="fe-a-rank"><b>{{view.rank}}</b><span>{{view.rankLabel}}</span></div>{{/if}}
+    </div>
+    {{#if view.mods}}
+    <div class="fe-a-mods">{{#each view.mods}}<div class="{{#if die}}die{{/if}}"><span>{{label}}</span><b class="{{#if up}}up{{/if}}{{#if down}}dn{{/if}}">{{value}}</b></div>{{/each}}</div>
+    <div class="fe-a-note">Encadré d'or : dé de classe.</div>
+    {{#if view.promos.length}}<div class="fe-a-chips">Promotions {{#each view.promos}}<b>{{this}}</b>{{/each}}</div>{{/if}}
+    {{else}}
+    <div class="fe-a-strip">{{#each view.stats}}<div><span>{{this.[0]}}</span><b>{{this.[1]}}</b></div>{{/each}}</div>
+    {{/if}}
+    {{#if view.use}}<div class="fe-a-use">{{view.use.label}}<div class="fe-a-bar"><i style="width: {{view.use.pct}}%"></i></div><b>{{view.use.cur}} / {{view.use.max}}</b></div>{{/if}}
+    {{#if view.chips.length}}<div class="fe-a-fl">{{#each view.chips}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+    {{#if view.flags.length}}<div class="fe-a-fl">{{#each view.flags}}<span class="{{#unless on}}off{{/unless}}">{{#if on}}✓ {{/if}}{{label}}</span>{{/each}}</div>{{/if}}
+    {{#if view.desc}}<div class="fe-a-desc">{{view.desc}}</div>{{/if}}
+  </div>
+</section>
+{{/if}}
