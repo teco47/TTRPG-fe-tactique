@@ -1,12 +1,17 @@
-<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="combat">
-  <table class="fe-table fe-sheet-forecast">
-    <tr><th>Arme</th><th>Portée</th><th>Atq</th><th>Préc</th><th>Crit</th><th>Esq</th><th>Vit. att.</th><th>Esq. crit</th></tr>
-    <tr><td>{{calc.weapon}}</td><td>{{calc.portee}}</td><td>{{calc.atq}}</td><td>{{calc.prec}}</td><td>{{calc.crit}}</td><td>{{calc.esq}}</td><td>{{calc.vit_att}}</td><td>{{calc.esq_crit}}</td></tr>
-  </table>
-  <h3>Inventaire</h3>
-  {{> "systems/fe-tactique/templates/_items.hbs" rows=inventory usageLabel="Dur. / util." empty="Glisse une arme ou un objet ici."}}
-  <details class="fe-collapsible">
-    <summary>Jetons et bonus manuels</summary>
-    <div class="fe-grid">{{#each combatFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
-  </details>
+<section class="tab fe-a-pn fe-a-body {{tab.cssClass}}" data-group="primary" data-tab="combat">
+  <div class="fe-a-two">
+    <div>
+      <h4>Inventaire</h4>
+      {{> "systems/fe-tactique/templates/_items.hbs" rows=inventory convoy=true empty="Glisse une arme ou un objet ici."}}
+    </div>
+    <div>
+      <h4>Au combat <span class="fe-a-h4-sub">{{calc.weapon}}</span></h4>
+      <div class="fe-a-cg">{{#each combatGrid}}<div><span>{{label}}</span><b>{{value}}</b></div>{{/each}}</div>
+      <div class="fe-a-tok">{{#each jetonFields}}<label>{{label}}<input type="number" name="{{name}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}</div>
+      <details class="fe-a-details">
+        <summary>Bonus manuels</summary>
+        <div class="fe-a-grid3">{{#each bonusFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
+      </details>
+    </div>
+  </div>
 </section>

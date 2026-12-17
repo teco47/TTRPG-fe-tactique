@@ -1,4 +1,16 @@
-<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="traits">
-  <p>Emplacements : <b>{{calc.slots_used}} / {{calc.slots}}</b></p>
-  {{> "systems/fe-tactique/templates/_items.hbs" rows=traits usageLabel="Prix" empty="Aucun trait. Glisse un trait du catalogue ici."}}
+<section class="tab fe-a-pn fe-a-body {{tab.cssClass}}" data-group="primary" data-tab="traits">
+  <div class="fe-a-slots">Emplacements {{#each slotPips}}<i>{{#if on}}★{{/if}}</i>{{/each}}<span>{{calc.slots_used}} / {{calc.slots}} équipés</span></div>
+  {{#each traits}}
+  <div class="fe-a-tr {{#if equipped}}eq{{/if}}" data-item-id="{{id}}">
+    <header>
+      <a class="fe-a-tr-n" data-action="itemEdit">{{name}}</a>
+      <span class="fe-a-bdg sm">{{traitType}}</span><span class="fe-a-bdg sm">{{pm}} PM</span>
+      {{#if @root.editable}}<a class="fe-a-star" data-action="itemEquip" data-tooltip="Équiper">{{#if equipped}}★{{else}}☆{{/if}}</a>
+      <a data-action="itemDelete" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></a>{{else}}<span class="fe-a-star">{{#if equipped}}★{{else}}☆{{/if}}</span>{{/if}}
+    </header>
+    {{#if effet}}<p>{{effet}}</p>{{/if}}
+  </div>
+  {{else}}
+  <div class="fe-a-empty">Aucun trait. Glisse un trait du catalogue ici.</div>
+  {{/each}}
 </section>

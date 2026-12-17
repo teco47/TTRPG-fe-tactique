@@ -1,28 +1,60 @@
-<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="stats">
-  <div class="fe-allocation">Points libres : <b>{{calc.pts_libres}}</b> · Dés libres : <b>{{calc.des_libres}}</b> · PM : <b>{{calc.pm_restants}}</b> — {{{calc.alerte}}}</div>
-  <table class="fe-table fe-stats">
-    <tr><th class="fe-left">Stat</th><th>Base</th><th>Classe</th><th>Niveau</th><th>Total</th><th>En combat</th><th>Dés</th></tr>
+<section class="tab fe-a-pn fe-a-body {{tab.cssClass}}" data-group="primary" data-tab="stats">
+  <div class="fe-a-tl">
+    Points libres <b>{{calc.pts_libres}}</b> · Dés libres <b>{{calc.des_libres}}</b> · PM <b>{{calc.pm_restants}}</b>
+    <span class="fe-a-tl-alert">{{{calc.alerte}}}</span>
+    {{#if editable}}<span class="fe-a-sp">{{#if editStats}}<button type="button" class="fe-a-btn" data-action="toggleStats"><i class="fa-solid fa-check"></i> Terminer</button>{{else}}<button type="button" class="fe-a-btn ghost" data-action="toggleStats"><i class="fa-solid fa-pen"></i> Modifier les stats</button>{{/if}}</span>{{/if}}
+  </div>
+  {{#if editStats}}
+  <table class="fe-a-ed">
+    <tr><th>Stat</th><th>Base</th><th>Classe</th><th>Niveaux</th><th data-tooltip="Effets temporaires et malus de blessures">Temporaire</th><th>Total</th><th>Dés</th></tr>
     {{#each statRows}}
     <tr>
-      <td class="fe-left">{{label}}</td>
-      <td><input type="number" name="system.base_{{key}}" value="{{base}}" {{#unless @root.editable}}disabled{{/unless}}></td>
-      <td>{{classe}}</td>
-      <td><input type="number" name="system.niv_{{key}}" value="{{niv}}" {{#unless @root.editable}}disabled{{/unless}}></td>
-      <td>{{total}}</td>
-      <td><b>{{combat}}</b></td>
-      <td><input type="number" name="system.des_{{key}}" value="{{des}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+      <td>{{short}}</td>
+      <td><input type="number" name="system.base_{{key}}" value="{{base}}"></td>
+      <td class="ro" data-tooltip="Vient des classes">{{cls}}</td>
+      <td><input class="lv" type="number" name="system.niv_{{key}}" value="{{niv}}"></td>
+      <td class="{{#if up}}tp{{/if}}{{#if down}}tn{{/if}}">{{#if deltaText}}{{deltaText}}{{else}}—{{/if}}</td>
+      <td class="tot">{{shown}}</td>
+      <td><span class="fe-a-dz"><button type="button" data-action="diceAdj" data-key="{{key}}" data-delta="-1">−</button><i>{{pips}}</i><button type="button" data-action="diceAdj" data-key="{{key}}" data-delta="1">+</button></span></td>
     </tr>
     {{/each}}
-    <tr><td class="fe-left">Mouvement</td><td colspan="4"></td><td><b>{{calc.mvt}}</b></td><td></td></tr>
+    <tr><td>Mvt</td><td><input type="number" name="system.base_mvt" value="{{system.base_mvt}}"></td><td class="ro">—</td><td></td><td>—</td><td class="tot">{{calc.mvt}}</td><td></td></tr>
   </table>
-  <h3>Rangs d'arme</h3>
-  <div class="fe-ranks">
-    {{#each ranks}}
-    <label class="fe-rank" data-tooltip="Rang effectif (avec la classe) : {{effective}}">
-      <span>{{label}}</span>
-      <select name="{{name}}" {{#unless @root.editable}}disabled{{/unless}}>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-      <em>{{effective}}</em>
-    </label>
-    {{/each}}
+  <p class="fe-a-note">Base : création et points libres. Niveaux : remplis par « Montée de niveau », modifiables à la main. Classe et Temporaire (effets et blessures) sont calculés. Les dés se règlent avec − et +.</p>
+  <h4>Rangs d'arme appris</h4>
+  <div class="fe-a-rk">{{#each ranks}}<label><img src="{{icon}}" alt="">{{label}}<select name="{{name}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/each}}</div>
+  {{else}}
+  <div class="fe-a-lg"><span><i class="b"></i>Base</span><span><i class="c"></i>Classe</span><span><i class="l"></i>Niveaux</span><span><i class="tp"></i>Bonus temporaire</span><span><i class="tn"></i>Malus (effets, blessures)</span></div>
+  {{#each statRows}}
+  <div class="fe-a-st" data-tooltip="{{tooltip}}">
+    <span>{{short}}</span>
+    <b class="{{#if up}}up{{/if}}{{#if down}}dn{{/if}}">{{shown}}{{#if deltaText}}<sup>{{deltaText}}</sup>{{/if}}</b>
+    <div class="fe-a-g"><i class="b" style="width: {{w.base}}%"></i><i class="c" style="width: {{w.cls}}%"></i><i class="l" style="width: {{w.niv}}%"></i>{{#if w.pos}}<i class="tp" style="width: {{w.pos}}%"></i>{{/if}}{{#if w.neg}}<i class="tn" style="left: {{w.negLeft}}%; width: {{w.neg}}%"></i>{{/if}}</div>
+    <small>{{breakdown}}{{#if tempText}} <em class="{{#if tempUp}}tp{{else}}tn{{/if}}">{{tempText}}</em>{{/if}}{{#if woundText}} <em class="tn">{{woundText}}</em>{{/if}} · {{pips}}</small>
   </div>
+  {{/each}}
+  <h4>Effets temporaires</h4>
+  {{#each effects}}
+  <div class="fe-a-fx {{#if negative}}neg{{/if}} {{#if disabled}}off{{/if}}" data-effect-id="{{id}}">
+    <img src="{{img}}" alt="">
+    <b>{{name}}</b>
+    <span class="v">{{text}}</span>
+    <small>{{duration}}</small>
+    {{#if @root.editable}}<a data-action="effectToggle" data-tooltip="{{#if disabled}}Réactiver{{else}}Suspendre{{/if}}"><i class="fa-solid {{#if disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i></a><a data-action="effectDelete" data-tooltip="Retirer"><i class="fa-solid fa-xmark"></i></a>{{/if}}
+  </div>
+  {{else}}
+  <div class="fe-a-empty">Aucun effet en cours.</div>
+  {{/each}}
+  {{#if editable}}
+  <div class="fe-fx-add">
+    <label>Effet<input type="text" data-fx="nom" placeholder="ex. Eau bénite"></label>
+    <label>Stat<select data-fx="stat">{{#each bonusOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+    <label>Valeur<input type="number" data-fx="val" value="1"></label>
+    <label data-tooltip="Expire à la fin de la phase de son camp, ce nombre de fois. 0 = jusqu'au retrait.">Tours<input type="number" data-fx="tours" value="1" min="0"></label>
+    <button type="button" class="fe-a-btn" data-action="effectAdd"><i class="fa-solid fa-plus"></i> Ajouter</button>
+  </div>
+  {{/if}}
+  <h4>Rangs d'arme</h4>
+  <div class="fe-a-rk">{{#each ranks}}<div data-tooltip="Appris : {{value}} · avec la classe : {{effective}}"><img src="{{icon}}" alt="">{{label}}<b class="{{#if dim}}dim{{/if}}">{{effective}}</b></div>{{/each}}</div>
+  {{/if}}
 </section>

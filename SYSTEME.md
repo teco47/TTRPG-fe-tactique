@@ -1,9 +1,30 @@
-# FE Tactique – système autonome (0.2.0)
+# FE Tactique – système autonome (0.3.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB (`module.json`) reste dans le dépôt et continue de fonctionner, le temps de passer les mondes existants au système (macro d'export).
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.3.0 : fiches « style A »
+
+Les trois fiches reprennent les maquettes validées (écran de statut Fire Emblem, bleu royal et or, polices Alegreya Sans livrées dans `assets/fonts`).
+
+- **Fiche d'unité** : grand portrait (clic pour le changer, bouton au survol pour le cadrer), niveau, EXP et PM en pastilles modifiables, barre de PV, blessures en pastilles cliquables, et rappel des effets en cours dans l'en-tête. L'onglet Combat montre l'inventaire (★ équiper, ▶ utiliser, 📦 envoyer au convoi), la ligne de combat, les jetons et les bonus manuels.
+- **Stats** : des jauges en trois couleurs (base, classe, niveaux). Le bouton **Modifier les stats** passe en tableau : on y saisit la base et les niveaux, on règle les dés avec − et + et les rangs d'arme appris. Les colonnes Classe et Temporaire sont calculées. **Terminer** revient aux jauges.
+- **Effets temporaires** : ce sont les effets actifs déjà utilisés par la macro *FE – Bonus temporaire* (drapeau `bonus`, expiration à la fin de la N-ième phase du camp). Un bonus ajoute un segment **cyan** à la jauge et met le total en cyan ; un malus (effet ou blessures) hachure la jauge en **rouge**. La liste sous les stats montre la durée restante, permet de suspendre ou retirer un effet, et une ligne permet d'en ajouter un (nom, stat, valeur, tours ; 0 tour = jusqu'au retrait).
+- **Objet « Bonus temporaire »** : nouvel effet d'objet avec `tmp_stat` et `tmp_tours`. Exemple : Eau bénite, valeur 10, stat Résistance, 3 tours. ▶ sur la fiche pose l'effet et retire une utilisation.
+- **Fiche de convoi** : or, réserve d'EXP, chapitre et renommée, colonne de filtres par type d'arme, bouton *Donner ▸* (au jeton sélectionné), compteurs en jauges et journal.
+- **Fiches d'objet** : une fiche de lecture par type (icône, rang, ligne de stats, usure, options, description). Le bouton **Modifier** ouvre un éditeur par blocs avec l'aperçu de l'infobulle en direct ; **Terminer** revient à la fiche.
+
+### Checklist 0.3.0
+
+- [ ] Les fiches s'ouvrent en bleu et or, avec les polices Alegreya Sans (pas de police de secours).
+- [ ] Modifier les stats : changer une base ou un niveau met le total à jour ; − et + changent les dés ; Terminer revient aux jauges.
+- [ ] Ajouter un effet (ex. Résistance +10, 3 tours) : la jauge de Rés gagne un segment cyan, le total passe en cyan, une pastille apparaît dans l'en-tête ; la fin de phase des joueurs fait baisser le compteur.
+- [ ] Un malus (Défense −3) hachure la jauge en rouge ; ✕ le retire.
+- [ ] Objet Eau bénite (Bonus temporaire) : ▶ pose l'effet et passe les utilisations à 0.
+- [ ] Fiche d'objet : Modifier, changer la puissance, l'aperçu suit ; Terminer revient à la lecture.
+- [ ] Convoi : les filtres par type d'arme, Donner ▸ avec un jeton sélectionné.
 
 ## 0.2.0 : toutes les fonctions de jeu
 
@@ -50,7 +71,7 @@ Le système charge maintenant tout le code de jeu du module (`scripts/main.js`) 
 
 ## Installer et tester
 
-1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.2.0.zip` (le zip du dépôt est déjà à jour).
+1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.3.0.zip` (le zip du dépôt est déjà à jour).
 2. Dézippe-le dans `Data/systems/fe-tactique/` (tu dois obtenir `…/systems/fe-tactique/system.json`), ou installe par URL avec le manifeste `https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/system.json` une fois la PR fusionnée.
 3. Crée un **nouveau monde** avec le système *FE Tactique*.
 4. Pour reprendre un monde CSB existant : dans ce monde (module 0.34.0 ou plus), lance la macro **FE – Exporter le monde vers le système (JSON)**.

@@ -1,25 +1,52 @@
-<section class="fe-convoi-body">
-  <header class="fe-header">
-    <img class="fe-portrait" src="{{actor.img}}">
-    <input class="fe-name" type="text" name="name" value="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
+<section class="fe-a-cv">
+  <header class="fe-a-cv-head">
+    <img src="{{actor.img}}" alt="">
+    <input class="fe-a-name" type="text" name="name" value="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
   </header>
-  <div class="fe-grid">{{#each mainFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
-  <h3>Compteurs</h3>
-  <table class="fe-table">
-    <tr><th class="fe-left">Nom</th><th>Valeur</th><th>Max</th></tr>
-    {{#each trackers}}
-    <tr>
-      <td class="fe-left"><input type="text" name="{{nom.name}}" value="{{nom.value}}" {{#unless @root.editable}}disabled{{/unless}}></td>
-      <td><input type="number" name="{{val.name}}" value="{{val.value}}" {{#unless @root.editable}}disabled{{/unless}}></td>
-      <td><input type="number" name="{{max.name}}" value="{{max.value}}" {{#unless @root.editable}}disabled{{/unless}}></td>
-    </tr>
-    {{/each}}
-  </table>
-  <h3>Inventaire du convoi</h3>
-  <ul class="fe-convoy-items">
-    {{#each items}}<li data-uuid="{{uuid}}"><a data-action="itemEdit"><img class="fe-ico" src="{{img}}"> {{name}}</a> <em>{{label}}</em></li>{{else}}<li class="fe-empty">Vide</li>{{/each}}
-  </ul>
-  <label class="fe-field fe-field-t"><span>Journal de l'équipe</span>
-    <textarea name="system.notes" rows="6" {{#unless editable}}disabled{{/unless}}>{{system.notes}}</textarea>
-  </label>
+  <div class="fe-a-kp">
+    {{#each resources}}<label class="fe-a-pn"><span>{{label}}</span><span class="fe-a-kp-v"><input type="number" name="{{name}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}>{{#if suffix}}<em>{{suffix}}</em>{{/if}}</span></label>{{/each}}
+  </div>
+  <div class="fe-a-cv-main">
+    <nav class="fe-a-rail">
+      {{#each filters}}<button type="button" class="{{#if active}}on{{/if}}" data-action="filter" data-filter="{{id}}" data-tooltip="{{label}} ({{count}})">{{#if icon}}<img src="{{icon}}" alt="">{{else}}{{glyph}}{{/if}}</button>{{/each}}
+    </nav>
+    <div class="fe-a-pn fe-cv-list">
+      <h4>{{filterLabel}} <span class="fe-a-h4-sub">{{items.length}} objet(s)</span></h4>
+      <div class="fe-a-cv-hd"><i></i><span>Nom</span><span>Usure</span><span>Prix</span><span></span></div>
+      {{#each items}}
+      <div class="fe-a-cv-it" data-item-id="{{id}}">
+        <img src="{{img}}" alt="">
+        <a data-action="itemEdit">{{name}}<small>{{#if line}}{{line}}{{else}}{{label}}{{/if}}</small></a>
+        <span class="fe-a-u">{{usage}}</span>
+        <small>{{#if prix}}{{prix}} G{{/if}}</small>
+        <span class="fe-a-ctl">
+          <button type="button" class="fe-a-give" data-action="itemGive" data-tooltip="Donner au jeton sélectionné">Donner ▸</button>
+          {{#if @root.editable}}<a data-action="itemDelete" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></a>{{/if}}
+        </span>
+      </div>
+      {{else}}
+      <div class="fe-a-empty">Rien ici. Glisse un objet sur la fiche pour le ranger au convoi.</div>
+      {{/each}}
+    </div>
+  </div>
+  {{#if namedTrackers.length}}
+  <div class="fe-a-pn fe-a-trk">
+    {{#each namedTrackers}}<div><span>{{nomValue}}</span><b>{{val}}{{#if hasMax}} / {{max}}{{/if}}</b><div class="fe-a-trk-bar"><i style="width: {{pct}}%"></i></div></div>{{/each}}
+  </div>
+  {{/if}}
+  <details class="fe-a-pn fe-a-details">
+    <summary>Compteurs</summary>
+    <table class="fe-a-ed fe-a-trk-ed">
+      <tr><th>Nom</th><th>Valeur</th><th>Max (0 = sans)</th></tr>
+      {{#each trackers}}<tr>
+        <td><input type="text" name="{{nom}}" value="{{nomValue}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+        <td><input type="number" name="{{valName}}" value="{{val}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+        <td><input type="number" name="{{maxName}}" value="{{max}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+      </tr>{{/each}}
+    </table>
+  </details>
+  <details class="fe-a-pn fe-a-details" open>
+    <summary>Journal de l'équipe</summary>
+    <textarea name="system.notes" rows="5" {{#unless editable}}disabled{{/unless}}>{{system.notes}}</textarea>
+  </details>
 </section>
