@@ -1,0 +1,28 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="stats">
+  <div class="fe-allocation">Points libres : <b>{{calc.pts_libres}}</b> · Dés libres : <b>{{calc.des_libres}}</b> · PM : <b>{{calc.pm_restants}}</b> — {{{calc.alerte}}}</div>
+  <table class="fe-table fe-stats">
+    <tr><th class="fe-left">Stat</th><th>Base</th><th>Classe</th><th>Niveau</th><th>Total</th><th>En combat</th><th>Dés</th></tr>
+    {{#each statRows}}
+    <tr>
+      <td class="fe-left">{{label}}</td>
+      <td><input type="number" name="system.base_{{key}}" value="{{base}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+      <td>{{classe}}</td>
+      <td><input type="number" name="system.niv_{{key}}" value="{{niv}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+      <td>{{total}}</td>
+      <td><b>{{combat}}</b></td>
+      <td><input type="number" name="system.des_{{key}}" value="{{des}}" {{#unless @root.editable}}disabled{{/unless}}></td>
+    </tr>
+    {{/each}}
+    <tr><td class="fe-left">Mouvement</td><td colspan="4"></td><td><b>{{calc.mvt}}</b></td><td></td></tr>
+  </table>
+  <h3>Rangs d'arme</h3>
+  <div class="fe-ranks">
+    {{#each ranks}}
+    <label class="fe-rank" data-tooltip="Rang effectif (avec la classe) : {{effective}}">
+      <span>{{label}}</span>
+      <select name="{{name}}" {{#unless @root.editable}}disabled{{/unless}}>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <em>{{effective}}</em>
+    </label>
+    {{/each}}
+  </div>
+</section>

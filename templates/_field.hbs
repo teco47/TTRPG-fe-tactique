@@ -1,0 +1,9 @@
+{{!-- Un champ de schema.js (voir fieldsContext dans sheets.js) --}}
+<label class="fe-field fe-field-{{kind}}">
+  <span>{{label}}</span>
+  {{#if isNumber}}<input type="number" name="{{name}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}>{{/if}}
+  {{#if isText}}<input type="text" name="{{name}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}>{{/if}}
+  {{#if isLong}}<textarea name="{{name}}" rows="4" {{#unless @root.editable}}disabled{{/unless}}>{{value}}</textarea>{{/if}}
+  {{#if isBool}}<input type="checkbox" name="{{name}}" {{checked value}} {{#unless @root.editable}}disabled{{/unless}}>{{/if}}
+  {{#if isChoice}}<select name="{{name}}" {{#unless @root.editable}}disabled{{/unless}}>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+</label>

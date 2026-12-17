@@ -1,0 +1,12 @@
+<section class="fe-item-body">
+  <header class="fe-header">
+    <img class="fe-portrait fe-small" src="{{item.img}}">
+    <div class="fe-header-main">
+      <input class="fe-name" type="text" name="name" value="{{item.name}}" {{#unless editable}}disabled{{/unless}}>
+      <div class="fe-subtitle">{{typeLabel}}</div>
+    </div>
+  </header>
+  <div class="fe-grid">{{#each shortFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
+  <div class="fe-checks">{{#each boolFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
+  {{#each longFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}
+</section>

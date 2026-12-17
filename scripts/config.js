@@ -4,7 +4,17 @@
  */
 
 export const MODULE_ID = "fe-tactique";
-export const MODULE_PATH = `modules/${MODULE_ID}`;
+/**
+ * Dossier du paquet : `modules/fe-tactique` pour le module CSB, `systems/fe-tactique` pour le système autonome.
+ * Déduit de l'adresse de ce fichier, pour que les mêmes scripts servent aux deux paquets.
+ */
+export const MODULE_PATH = (() => {
+  try {
+    const m = new URL(import.meta.url).pathname.match(new RegExp(`/(modules|systems)/${MODULE_ID}/`));
+    if (m) return `${m[1]}/${MODULE_ID}`;
+  } catch (e) { /* hors navigateur */ }
+  return `modules/${MODULE_ID}`;
+})();
 
 /* ------------------------------------------------------------------ */
 /*  Identifiants fixes des modèles CSB créés par le module             */
@@ -21,10 +31,24 @@ export const TEMPLATE_IDS = {
   motcle: "feTplMotCle00001"
 };
 
+/* ------------------------------------------------------------------ */
+/*  Deux formats de fiche : module CSB et système autonome             */
+/* ------------------------------------------------------------------ */
+/** Types d'acteur et d'objet du système autonome (system.json). */
+export const SYSTEM_TYPES = new Set(["unite", "convoi", "arme", "tome", "sceptre", "objet", "trait", "classe", "motcle"]);
+/** Vrai si le document vient du système autonome (son type est un type FE), faux pour une fiche CSB. */
+export const isSystemDoc = (doc) => SYSTEM_TYPES.has(doc?.type) && !doc?.system?.props;
+/** Vrai si le monde tourne sur le système autonome FE Tactique plutôt que sur CSB. */
+export const isSystemMode = () => globalThis.game?.system?.id === MODULE_ID;
+/** Champs d'une fiche : `system.props` en CSB, `system` dans le système autonome (mêmes clés). */
+export const propsOf = (doc) => doc?.system?.props ?? (isSystemDoc(doc) ? doc.system : {}) ?? {};
+/** Chemin de mise à jour d'un champ : `system.props.<clé>` en CSB, `system.<clé>` dans le système. */
+export const propPath = (key, doc = null) => (doc ? isSystemDoc(doc) : isSystemMode()) ? `system.${key}` : `system.props.${key}`;
+
 /** Vrai pour un acteur Convoi (inventaire et compteurs de l'équipe), qui n'est pas une unité. */
-export const isConvoi = (actor) => actor?.system?.template === TEMPLATE_IDS.convoi;
-/** Vrai pour une unité FE (fiche CSB qui n'est pas un convoi). */
-export const isUnitActor = (actor) => !!actor?.system?.props && !isConvoi(actor);
+export const isConvoi = (actor) => actor?.type === "convoi" || actor?.system?.template === TEMPLATE_IDS.convoi;
+/** Vrai pour une unité FE (fiche CSB qui n'est pas un convoi, ou acteur « unite » du système). */
+export const isUnitActor = (actor) => (actor?.type === "unite" || !!actor?.system?.props) && !isConvoi(actor);
 
 /** Images par défaut de Foundry : un acteur qui en porte une n'a pas de vrai portrait. */
 const DEFAULT_IMGS = new Set(["icons/svg/mystery-man.svg", "icons/svg/mystery-man-black.svg", "icons/svg/cowled.svg", "icons/svg/item-bag.svg"]);

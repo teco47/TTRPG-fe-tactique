@@ -7,7 +7,7 @@ import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
   TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE,
   SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_BASE_POINTS, supportLineCap,
-  PROFILE_KEYWORDS, PROFILES, profileFromKeywords, withDefaultKeyword
+  PROFILE_KEYWORDS, PROFILES, profileFromKeywords, withDefaultKeyword, propsOf, isSystemDoc
 } from "./config.js";
 
 /* ================================================================== */
@@ -24,9 +24,11 @@ const str = (v, d = "") => (v === null || v === undefined) ? d : String(v);
 
 /** Catégorie d'un objet CSB : arme, tome, sceptre, objet, trait (ou null). */
 export function itemCategory(item) {
+  // Système autonome : le type de l'objet est la catégorie.
+  if (isSystemDoc(item)) return item.type === "unite" || item.type === "convoi" ? null : item.type;
   const tpl = item?.system?.template;
   for (const [cat, id] of Object.entries(TEMPLATE_IDS)) if (tpl === id && cat !== "unite") return cat;
-  const p = item?.system?.props ?? {};
+  const p = propsOf(item);
   if (p.cl_mvt !== undefined) return "classe";
   if (p.mc_cle !== undefined) return "motcle";
   if (p.type_trait !== undefined) return "trait";
@@ -40,7 +42,7 @@ export function itemCategory(item) {
 export function readWeapon(item) {
   const cat = itemCategory(item);
   if (!["arme", "tome", "sceptre"].includes(cat)) return null;
-  const p = item.system.props ?? {};
+  const p = propsOf(item);
   const type = cat === "sceptre" ? "sceptre" : str(p.type_arme, cat === "tome" ? "anima" : "epee");
   return {
     id: item.id, uuid: item.uuid, name: item.name, cat, type,
@@ -59,7 +61,7 @@ export function readWeapon(item) {
 }
 
 export function readTrait(item) {
-  const p = item.system.props ?? {};
+  const p = propsOf(item);
   return {
     id: item.id, name: item.name, equipped: bool(p.equipe),
     type: str(p.type_trait, "manuel"), stat: str(p.boost_stat, "aucun"), valeur: num(p.boost_val)
@@ -94,7 +96,7 @@ const CLASS_STATS = Object.keys(STAT_BASELINE);
  * Les objets créés en 0.2.0 stockaient des stats absolues (cl_pv…) : on les convertit.
  */
 export function readClass(item) {
-  const p = item.system?.props ?? {};
+  const p = propsOf(item);
   const mods = {};
   for (const k of CLASS_STATS) {
     if (p[`cl_mod_${k}`] !== undefined && p[`cl_mod_${k}`] !== null && p[`cl_mod_${k}`] !== "") mods[k] = num(p[`cl_mod_${k}`]);
@@ -142,7 +144,7 @@ function readTemporaryEffects(actor) {
 
 /** Construit l'objet « unité » utilisé par tout le moteur. */
 export function readUnit(actor, { token = null } = {}) {
-  const p = actor?.system?.props ?? {};
+  const p = propsOf(actor);
   const traits = [];
   const weapons = [];
   const objects = [];
@@ -151,7 +153,7 @@ export function readUnit(actor, { token = null } = {}) {
   for (const item of actor?.items ?? []) {
     const cat = itemCategory(item);
     if (cat === "classe") { const c = readClass(item); classes[c.palier] ??= c; continue; }
-    if (cat === "motcle") { keywordItems.push(keywordKey(item.system.props?.mc_cle || item.name)); continue; }
+    if (cat === "motcle") { keywordItems.push(keywordKey(propsOf(item).mc_cle || item.name)); continue; }
     if (cat === "trait") traits.push(readTrait(item));
     else if (cat === "objet") objects.push(item);
     else if (cat) { const w = readWeapon(item); if (w) weapons.push(w); }

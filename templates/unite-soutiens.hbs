@@ -1,0 +1,5 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="soutiens">
+  <p>Points de soutien : <b>{{calc.sout_used}} / {{calc.sout_total}}</b> placés, {{calc.sout_left}} à placer {{{calc.sout_alerte}}}</p>
+  <div class="fe-grid">{{#each soutienFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
+  <p class="fe-hint">La gestion des partenaires (dialogue « Gérer les soutiens ») sera portée à l'étape suivante.</p>
+</section>

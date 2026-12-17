@@ -1,0 +1,11 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="profil">
+  <div class="fe-grid">{{#each profilFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
+  <p>Déplacement : <b>{{calc.deplacement}}</b> · Mots-clés : <b>{{calc.mots_cles}}</b></p>
+  <p>Classes : Base <b>{{calc.classe_1}}</b> · Avancée <b>{{calc.classe_2}}</b> · Élite <b>{{calc.classe_3}}</b></p>
+  <h3>Classes et mots-clés (objets)</h3>
+  {{> "systems/fe-tactique/templates/_items.hbs" rows=classes usageLabel="Palier" empty="Glisse une classe du catalogue ici."}}
+  {{> "systems/fe-tactique/templates/_items.hbs" rows=keywords usageLabel="" empty="Aucun objet Mot-clé."}}
+  <label class="fe-field fe-field-t"><span>Notes</span>
+    <textarea name="system.notes" rows="6" {{#unless editable}}disabled{{/unless}}>{{system.notes}}</textarea>
+  </label>
+</section>
