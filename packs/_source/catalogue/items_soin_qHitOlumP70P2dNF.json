@@ -1,0 +1,30 @@
+{
+  "_key": "!items!qHitOlumP70P2dNF",
+  "_id": "qHitOlumP70P2dNF",
+  "name": "Soin",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "E",
+    "effet_sceptre": "soin",
+    "soin_base": 10,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 300,
+    "equipee": false,
+    "effet": "Soigne 10 + Mag/2 PV"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}

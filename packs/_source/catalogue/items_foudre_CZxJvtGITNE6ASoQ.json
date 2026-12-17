@@ -1,0 +1,39 @@
+{
+  "_key": "!items!CZxJvtGITNE6ASoQ",
+  "_id": "CZxJvtGITNE6ASoQ",
+  "name": "Foudre",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "type_arme": "anima",
+    "rang_req": "D",
+    "pui": 6,
+    "prec": 75,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 35,
+    "dur_max": 35,
+    "prix": 300,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "Z29Cn30UutmWmOGf",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

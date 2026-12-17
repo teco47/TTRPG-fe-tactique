@@ -1,0 +1,22 @@
+{
+  "_key": "!items!wYbeYpXVrNWzlsut",
+  "_id": "wYbeYpXVrNWzlsut",
+  "name": "Dragon",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "dragon",
+    "effet": "Dragon ou unité draconique"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

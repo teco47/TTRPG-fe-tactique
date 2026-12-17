@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!4y6tUuKYbJfdOP7u",
+  "_id": "4y6tUuKYbJfdOP7u",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Exporter la scène (JSON)",
+  "type": "script",
+  "img": "icons/svg/down.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.exportScene();",
+  "sort": 2500,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

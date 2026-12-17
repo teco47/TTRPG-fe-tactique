@@ -1,0 +1,26 @@
+{
+  "_key": "!items!rrrVBs9SoHr9w18T",
+  "_id": "rrrVBs9SoHr9w18T",
+  "name": "Élixir",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "soin",
+    "valeur": 20,
+    "uses": 3,
+    "uses_max": 3,
+    "prix": 400,
+    "effet": "Soigne 20 PV"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

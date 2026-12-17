@@ -1,0 +1,39 @@
+{
+  "_key": "!items!JqObunx06Q3Pd6tE",
+  "_id": "JqObunx06Q3Pd6tE",
+  "name": "Lance fine",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "type_arme": "lance",
+    "rang_req": "D",
+    "pui": 3,
+    "prec": 85,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 0,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 270,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "ebG26XVWcxxcdNfy",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

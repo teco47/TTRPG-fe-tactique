@@ -1,0 +1,27 @@
+{
+  "_key": "!items!lCdqLJ948QAbGiQe",
+  "_id": "lCdqLJ948QAbGiQe",
+  "name": "Larcin",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Voleur",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Vole 10 or × l'écart de Vitesse avec la cible"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

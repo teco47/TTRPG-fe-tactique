@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!4lzC6FiGYOTdon7E",
+  "_id": "4lzC6FiGYOTdon7E",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Nouvelle unité",
+  "type": "script",
+  "img": "icons/svg/mystery-man.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.newUnit();",
+  "sort": 1900,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

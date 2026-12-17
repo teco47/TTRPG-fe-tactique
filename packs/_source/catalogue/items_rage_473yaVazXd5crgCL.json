@@ -1,0 +1,27 @@
+{
+  "_key": "!items!473yaVazXd5crgCL",
+  "_id": "473yaVazXd5crgCL",
+  "name": "Rage",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Brute",
+    "prix_pm": 6,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Sous la moitié de ses PV : +3 For et +15 Critique"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "_key": "!items!IR7AAVoxvK7Y7xL2",
+  "_id": "IR7AAVoxvK7Y7xL2",
+  "name": "Nosferatu",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "type_arme": "tenebres",
+    "rang_req": "C",
+    "pui": 8,
+    "prec": 65,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 1400,
+    "efficace": "",
+    "special": "nosferatu",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Rend en PV les dégâts infligés"
+  },
+  "folder": "heLSSUECrDgcVKaO",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

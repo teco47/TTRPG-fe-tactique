@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!m2bQqu73XS9CPcAX",
+  "_id": "m2bQqu73XS9CPcAX",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Bonus temporaire",
+  "type": "script",
+  "img": "icons/svg/aura.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.bonusDialog();",
+  "sort": 1800,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

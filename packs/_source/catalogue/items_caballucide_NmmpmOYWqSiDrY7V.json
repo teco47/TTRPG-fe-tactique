@@ -1,0 +1,39 @@
+{
+  "_key": "!items!NmmpmOYWqSiDrY7V",
+  "_id": "NmmpmOYWqSiDrY7V",
+  "name": "Caballucide",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "type_arme": "lance",
+    "rang_req": "D",
+    "pui": 6,
+    "prec": 70,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 16,
+    "dur_max": 16,
+    "prix": 620,
+    "efficace": "cavalier",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Efficace contre les cavaliers"
+  },
+  "folder": "ebG26XVWcxxcdNfy",
+  "sort": 800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

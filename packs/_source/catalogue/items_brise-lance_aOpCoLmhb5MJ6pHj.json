@@ -1,0 +1,39 @@
+{
+  "_key": "!items!aOpCoLmhb5MJ6pHj",
+  "_id": "aOpCoLmhb5MJ6pHj",
+  "name": "Brise-lance",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "B",
+    "pui": 7,
+    "prec": 75,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 15,
+    "dur_max": 15,
+    "prix": 1080,
+    "efficace": "",
+    "special": "inverse",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Inverse le triangle et double son effet : avantage contre les lances, désavantage contre les haches"
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 1200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

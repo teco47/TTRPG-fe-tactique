@@ -1,0 +1,22 @@
+{
+  "_key": "!items!8zLC76vv6UvaFOes",
+  "_id": "8zLC76vv6UvaFOes",
+  "name": "Monstre",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "monstre",
+    "effet": "Créature monstrueuse"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

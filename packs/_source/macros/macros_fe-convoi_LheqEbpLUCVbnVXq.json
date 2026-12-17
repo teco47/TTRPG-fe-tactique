@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!LheqEbpLUCVbnVXq",
+  "_id": "LheqEbpLUCVbnVXq",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Convoi",
+  "type": "script",
+  "img": "icons/svg/item-bag.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.convoi();",
+  "sort": 2700,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

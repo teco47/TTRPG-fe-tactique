@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!uK3xOmf1lTP2adUG",
+  "_id": "uK3xOmf1lTP2adUG",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Classe et promotion",
+  "type": "script",
+  "img": "icons/svg/statue.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.classe();",
+  "sort": 500,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

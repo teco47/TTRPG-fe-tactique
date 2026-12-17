@@ -6,7 +6,7 @@
  * la nouvelle, ajuste les PV actuels et le Mouvement. Le niveau, les stats gagnées, les points libres, les dés achetés,
  * les rangs d'arme et les traits débloqués ne bougent pas.
  */
-import { MODULE_ID, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc, isSystemMode } from "./config.js";
 import { readClass, classFromConfig, itemCategory } from "./engine.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -241,9 +241,12 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
 /*  Macro « Classe / promotion »                                       */
 /* ------------------------------------------------------------------ */
 
-function worldClasses() {
+/** Classes disponibles : objets Classe du monde, puis ceux du compendium du système (le monde l'emporte à nom égal). */
+async function worldClasses() {
   const seen = new Map();
-  for (const i of game.items.contents) {
+  const pack = isSystemMode() ? game.packs?.get(`${MODULE_ID}.catalogue`) : null;
+  const packed = pack ? (await pack.getDocuments({ type: "classe" }).catch(() => pack.getDocuments())) : [];
+  for (const i of [...game.items.contents, ...packed]) {
     if (itemCategory(i) !== "classe" || (i.system?.template === undefined && !isSystemDoc(i)) || i.type.startsWith("_")) continue;
     if (!seen.has(i.name)) seen.set(i.name, i);
   }
@@ -256,7 +259,7 @@ export async function classMacro({ actor = null } = {}) {
   const props = propsOf(actor) ?? {};
   const slots = classSlots(actor.items, props);
   const has = (name) => !!findUsable(actor, name);
-  const candidates = worldClasses();
+  const candidates = await worldClasses();
   if (!candidates.length) return ui.notifications.warn("Aucun objet Classe dans le monde : relance l'installation du module (catalogue).");
 
   const modeLabel = { initial: "classe de départ", promotion: "promotion", equivalence: "Magister d'équivalence" };

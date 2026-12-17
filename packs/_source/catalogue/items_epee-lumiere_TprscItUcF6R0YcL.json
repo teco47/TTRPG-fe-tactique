@@ -1,0 +1,39 @@
+{
+  "_key": "!items!TprscItUcF6R0YcL",
+  "_id": "TprscItUcF6R0YcL",
+  "name": "Épée-lumière",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "B",
+    "pui": 7,
+    "prec": 70,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 25,
+    "dur_max": 25,
+    "prix": 750,
+    "efficace": "",
+    "special": "lumiere",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "À 2 cases : magique (For/2 + Pui contre la Rés, pas de critique)"
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 1300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

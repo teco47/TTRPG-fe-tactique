@@ -1,0 +1,27 @@
+{
+  "_key": "!items!UwvMrZDtWp8yl8lq",
+  "_id": "UwvMrZDtWp8yl8lq",
+  "name": "Barrel Roll",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Coursier",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "S'il sort d'un combat après avoir esquivé un coup, dépense 4 jetons Ailé pour se déplacer de 3 cases"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

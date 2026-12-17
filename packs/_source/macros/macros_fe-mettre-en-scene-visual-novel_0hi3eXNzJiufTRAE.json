@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!0hi3eXNzJiufTRAE",
+  "_id": "0hi3eXNzJiufTRAE",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Mettre en scène (visual novel)",
+  "type": "script",
+  "img": "icons/svg/mystery-man.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.vnStage();",
+  "sort": 3200,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

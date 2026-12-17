@@ -1,0 +1,27 @@
+{
+  "_key": "!items!NIqut2d6kTkmCpRB",
+  "_id": "NIqut2d6kTkmCpRB",
+  "name": "Garde ferme",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Soldat",
+    "prix_pm": 2,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "+2 Déf s'il ne s'est pas déplacé ce tour"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

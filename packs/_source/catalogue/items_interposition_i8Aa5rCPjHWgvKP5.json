@@ -1,0 +1,27 @@
+{
+  "_key": "!items!i8Aa5rCPjHWgvKP5",
+  "_id": "i8Aa5rCPjHWgvKP5",
+  "name": "Interposition",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Soldat",
+    "prix_pm": 6,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Dépense 10 jetons Bouclier : prend les coups reçus par un allié adjacent pendant tout un combat"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

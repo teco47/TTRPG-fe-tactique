@@ -1,0 +1,27 @@
+{
+  "_key": "!items!54blrjOGfvVjVBRG",
+  "_id": "54blrjOGfvVjVBRG",
+  "name": "Forestier",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chasseur, Sauvage",
+    "prix_pm": 2,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "La forêt coûte 1 Mouvement de moins"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

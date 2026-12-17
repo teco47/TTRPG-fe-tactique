@@ -1,0 +1,27 @@
+{
+  "_key": "!items!4GqmP28Br4k8A1Hc",
+  "_id": "4GqmP28Br4k8A1Hc",
+  "name": "Méditation",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Moine",
+    "prix_pm": 2,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Au début de sa phase, s'il n'a eu aucun combat depuis le début de sa phase précédente : soigne 10 % de ses PV max"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

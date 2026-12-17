@@ -1,0 +1,39 @@
+{
+  "_key": "!items!EsKxcUfLQ5v7VKNV",
+  "_id": "EsKxcUfLQ5v7VKNV",
+  "name": "Divin",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "C",
+    "pui": 6,
+    "prec": 80,
+    "crit": 10,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 25,
+    "dur_max": 25,
+    "prix": 1100,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

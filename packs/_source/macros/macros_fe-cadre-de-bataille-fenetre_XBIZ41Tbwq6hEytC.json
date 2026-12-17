@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!XBIZ41Tbwq6hEytC",
+  "_id": "XBIZ41Tbwq6hEytC",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Cadre de bataille (fenêtre)",
+  "type": "script",
+  "img": "icons/svg/book.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.battleFloat();",
+  "sort": 3100,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

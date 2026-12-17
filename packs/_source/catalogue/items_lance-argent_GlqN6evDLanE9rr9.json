@@ -1,0 +1,39 @@
+{
+  "_key": "!items!GlqN6evDLanE9rr9",
+  "_id": "GlqN6evDLanE9rr9",
+  "name": "Lance argent",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "type_arme": "lance",
+    "rang_req": "A",
+    "pui": 11,
+    "prec": 75,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 1000,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "ebG26XVWcxxcdNfy",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

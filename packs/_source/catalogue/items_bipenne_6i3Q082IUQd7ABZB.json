@@ -1,0 +1,39 @@
+{
+  "_key": "!items!6i3Q082IUQd7ABZB",
+  "_id": "6i3Q082IUQd7ABZB",
+  "name": "Bipenne",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "type_arme": "hache",
+    "rang_req": "D",
+    "pui": 5,
+    "prec": 60,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 180,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Portée 1-2"
+  },
+  "folder": "6CnIWbgUFA5KI3r3",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

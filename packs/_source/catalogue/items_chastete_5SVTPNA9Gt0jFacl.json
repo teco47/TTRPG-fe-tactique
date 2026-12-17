@@ -1,0 +1,27 @@
+{
+  "_key": "!items!5SVTPNA9Gt0jFacl",
+  "_id": "5SVTPNA9Gt0jFacl",
+  "name": "Chasteté",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Scribe",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Si aucun personnage du sexe opposé (ou du même sexe, au choix du MJ) ne lui est adjacent : +10 Précision et +3 Mag"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

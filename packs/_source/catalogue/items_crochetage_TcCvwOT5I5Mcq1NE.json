@@ -1,0 +1,27 @@
+{
+  "_key": "!items!TcCvwOT5I5Mcq1NE",
+  "_id": "TcCvwOT5I5Mcq1NE",
+  "name": "Crochetage",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Voleur",
+    "prix_pm": 2,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Ouvre portes et coffres sans clé"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

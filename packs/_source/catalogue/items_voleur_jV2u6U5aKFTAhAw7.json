@@ -1,0 +1,38 @@
+{
+  "_key": "!items!jV2u6U5aKFTAhAw7",
+  "_id": "jV2u6U5aKFTAhAw7",
+  "name": "Voleur",
+  "type": "classe",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "cl_palier": "1",
+    "cl_mvt": 5,
+    "cl_mod_pv": 4,
+    "cl_mod_for": 1,
+    "cl_mod_mag": -2,
+    "cl_mod_def": -2,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 3,
+    "cl_mod_vit": 3,
+    "cl_promos": "",
+    "cl_de1": "tech",
+    "cl_de2": "vit",
+    "cl_armes": "epee",
+    "cl_depart": "Épée bronze",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": ""
+  },
+  "folder": "ie2HXCFw22oXvH2G",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

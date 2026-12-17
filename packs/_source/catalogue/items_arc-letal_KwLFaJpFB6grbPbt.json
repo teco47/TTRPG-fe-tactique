@@ -1,0 +1,39 @@
+{
+  "_key": "!items!KwLFaJpFB6grbPbt",
+  "_id": "KwLFaJpFB6grbPbt",
+  "name": "Arc létal",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "B",
+    "pui": 7,
+    "prec": 75,
+    "crit": 30,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 2,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 840,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

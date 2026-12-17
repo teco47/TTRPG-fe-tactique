@@ -1,0 +1,27 @@
+{
+  "_key": "!items!bB4mCRl8dB1mok3r",
+  "_id": "bB4mCRl8dB1mok3r",
+  "name": "Ailé",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Coursier",
+    "prix_pm": 0,
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "+1 jeton Ailé par coup esquivé, maximum 10"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

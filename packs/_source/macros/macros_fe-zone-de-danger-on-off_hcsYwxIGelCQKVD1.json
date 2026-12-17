@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!hcsYwxIGelCQKVD1",
+  "_id": "hcsYwxIGelCQKVD1",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Zone de danger (on/off)",
+  "type": "script",
+  "img": "icons/svg/skull.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.dangerZone();",
+  "sort": 2100,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

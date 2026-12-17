@@ -1,0 +1,39 @@
+{
+  "_key": "!items!p5uHEQTLF4q0yEgQ",
+  "_id": "p5uHEQTLF4q0yEgQ",
+  "name": "Hache noire",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "type_arme": "hache",
+    "rang_req": "D",
+    "pui": 14,
+    "prec": 55,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 8,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 540,
+    "efficace": "",
+    "special": "diabolique",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": "Quand elle touche : 30 % de chances que le coup frappe son porteur"
+  },
+  "folder": "6CnIWbgUFA5KI3r3",
+  "sort": 800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

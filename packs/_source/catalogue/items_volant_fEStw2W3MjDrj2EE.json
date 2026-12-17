@@ -1,0 +1,22 @@
+{
+  "_key": "!items!fEStw2W3MjDrj2EE",
+  "_id": "fEStw2W3MjDrj2EE",
+  "name": "Volant",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "volant",
+    "effet": "Unité volante : se déplace au profil Volant ; les arcs avec Tir au pigeon sont efficaces contre elle"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

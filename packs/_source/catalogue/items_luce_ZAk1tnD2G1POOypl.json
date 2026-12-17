@@ -1,0 +1,39 @@
+{
+  "_key": "!items!ZAk1tnD2G1POOypl",
+  "_id": "ZAk1tnD2G1POOypl",
+  "name": "Luce",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "S",
+    "pui": 13,
+    "prec": 90,
+    "crit": 25,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 25,
+    "dur_max": 25,
+    "prix": 13000,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

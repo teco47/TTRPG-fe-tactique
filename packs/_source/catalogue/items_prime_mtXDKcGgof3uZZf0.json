@@ -1,0 +1,27 @@
+{
+  "_key": "!items!mtXDKcGgof3uZZf0",
+  "_id": "mtXDKcGgof3uZZf0",
+  "name": "Prime",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Mercenaire",
+    "prix_pm": 2,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Chaque ennemi tué rapporte 25 or"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

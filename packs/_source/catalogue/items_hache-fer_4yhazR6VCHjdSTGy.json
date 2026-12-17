@@ -1,0 +1,39 @@
+{
+  "_key": "!items!4yhazR6VCHjdSTGy",
+  "_id": "4yhazR6VCHjdSTGy",
+  "name": "Hache fer",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "type_arme": "hache",
+    "rang_req": "E",
+    "pui": 6,
+    "prec": 70,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 40,
+    "dur_max": 40,
+    "prix": 200,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "6CnIWbgUFA5KI3r3",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

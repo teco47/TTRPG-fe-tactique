@@ -1,0 +1,27 @@
+{
+  "_key": "!items!6srYlvF2pA1uYtTV",
+  "_id": "6srYlvF2pA1uYtTV",
+  "name": "Insaisissable",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Voleur",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Traverse les cases ennemies"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 1700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

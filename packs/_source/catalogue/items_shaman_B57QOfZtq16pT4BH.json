@@ -1,0 +1,38 @@
+{
+  "_key": "!items!B57QOfZtq16pT4BH",
+  "_id": "B57QOfZtq16pT4BH",
+  "name": "Shaman",
+  "type": "classe",
+  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "cl_palier": "1",
+    "cl_mvt": 5,
+    "cl_mod_pv": 4,
+    "cl_mod_for": -2,
+    "cl_mod_mag": 4,
+    "cl_mod_def": -1,
+    "cl_mod_res": 2,
+    "cl_mod_tech": 1,
+    "cl_mod_vit": -1,
+    "cl_promos": "",
+    "cl_de1": "mag",
+    "cl_de2": "pv",
+    "cl_armes": "tenebres",
+    "cl_depart": "Ombre",
+    "cl_trait": "Esprit",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": ""
+  },
+  "folder": "ie2HXCFw22oXvH2G",
+  "sort": 1200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

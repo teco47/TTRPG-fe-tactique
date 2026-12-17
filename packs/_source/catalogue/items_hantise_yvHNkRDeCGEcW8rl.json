@@ -1,0 +1,27 @@
+{
+  "_key": "!items!yvHNkRDeCGEcW8rl",
+  "_id": "yvHNkRDeCGEcW8rl",
+  "name": "Hantise",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Shaman",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Réaction : dès qu'un ennemi adjacent lui inflige des dégâts, le joueur peut dépenser 4 jetons Esprit : l'ennemi a −10 Esquive et −3 Rés jusqu'à la fin de la prochaine phase joueur"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

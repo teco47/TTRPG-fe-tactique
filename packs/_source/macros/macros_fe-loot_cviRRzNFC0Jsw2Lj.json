@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!cviRRzNFC0Jsw2Lj",
+  "_id": "cviRRzNFC0Jsw2Lj",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Loot",
+  "type": "script",
+  "img": "icons/svg/chest.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.loot();",
+  "sort": 2600,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

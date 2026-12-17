@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!OgE9Qrf0bOEJCHcW",
+  "_id": "OgE9Qrf0bOEJCHcW",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Montée de niveau",
+  "type": "script",
+  "img": "icons/svg/upgrade.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.levelUp();",
+  "sort": 600,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

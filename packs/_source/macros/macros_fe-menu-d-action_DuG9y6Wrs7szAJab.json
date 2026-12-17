@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!DuG9y6Wrs7szAJab",
+  "_id": "DuG9y6Wrs7szAJab",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Menu d'action",
+  "type": "script",
+  "img": "icons/svg/combat.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.actionMenu();",
+  "sort": 300,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!sFHJ1vNjVBwRvoEu",
+  "_id": "sFHJ1vNjVBwRvoEu",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Attaquer",
+  "type": "script",
+  "img": "icons/svg/sword.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.attack();",
+  "sort": 200,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!eMDXCghGjkmBd2pF",
+  "_id": "eMDXCghGjkmBd2pF",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Utiliser un sceptre",
+  "type": "script",
+  "img": "icons/svg/heal.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.staff();",
+  "sort": 400,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

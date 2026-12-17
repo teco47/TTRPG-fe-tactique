@@ -1,0 +1,27 @@
+{
+  "_key": "!items!c0Iartm8ILEfZqYD",
+  "_id": "c0Iartm8ILEfZqYD",
+  "name": "Désespoir",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Sauvage",
+    "prix_pm": 6,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "S'il engage un combat avec 50 % de ses PV ou moins, il porte toutes ses attaques avant la riposte de la cible"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

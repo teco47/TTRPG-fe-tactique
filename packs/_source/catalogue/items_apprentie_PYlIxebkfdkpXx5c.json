@@ -1,0 +1,38 @@
+{
+  "_key": "!items!PYlIxebkfdkpXx5c",
+  "_id": "PYlIxebkfdkpXx5c",
+  "name": "Apprentie",
+  "type": "classe",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "cl_palier": "1",
+    "cl_mvt": 5,
+    "cl_mod_pv": 4,
+    "cl_mod_for": -2,
+    "cl_mod_mag": 3,
+    "cl_mod_def": -2,
+    "cl_mod_res": 1,
+    "cl_mod_tech": 2,
+    "cl_mod_vit": 1,
+    "cl_promos": "",
+    "cl_de1": "mag",
+    "cl_de2": "tech",
+    "cl_armes": "anima",
+    "cl_depart": "Feu",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": ""
+  },
+  "folder": "ie2HXCFw22oXvH2G",
+  "sort": 1100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

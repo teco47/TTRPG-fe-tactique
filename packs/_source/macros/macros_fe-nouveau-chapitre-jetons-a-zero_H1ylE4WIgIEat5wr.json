@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!H1ylE4WIgIEat5wr",
+  "_id": "H1ylE4WIgIEat5wr",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Nouveau chapitre (jetons à zéro)",
+  "type": "script",
+  "img": "icons/svg/book.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.newChapter();",
+  "sort": 2400,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

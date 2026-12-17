@@ -1,0 +1,27 @@
+{
+  "_key": "!items!crBjaiP6NWaFH2sS",
+  "_id": "crBjaiP6NWaFH2sS",
+  "name": "Être des bois",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Sauvage",
+    "prix_pm": 4,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "En forêt : +10 Précision et +10 Esquive"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 2800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

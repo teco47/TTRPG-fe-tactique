@@ -1,0 +1,39 @@
+{
+  "_key": "!items!LY721qIoquWjYCUu",
+  "_id": "LY721qIoquWjYCUu",
+  "name": "Arc court",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "D",
+    "pui": 4,
+    "prec": 85,
+    "crit": 10,
+    "sans_crit": false,
+    "poids": 0,
+    "por_min": 2,
+    "por_max": 2,
+    "dur": 22,
+    "dur_max": 22,
+    "prix": 1060,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_res": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

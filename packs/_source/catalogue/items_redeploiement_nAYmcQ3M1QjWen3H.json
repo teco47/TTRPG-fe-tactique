@@ -1,0 +1,27 @@
+{
+  "_key": "!items!nAYmcQ3M1QjWen3H",
+  "_id": "nAYmcQ3M1QjWen3H",
+  "name": "Redéploiement",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Écuyer",
+    "prix_pm": 6,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Après une action (attaque, objet, dialogue, etc.), il peut utiliser le reste de son déplacement"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

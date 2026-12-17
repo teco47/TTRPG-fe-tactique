@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!yxJD71RrhuPq0tfK",
+  "_id": "yxJD71RrhuPq0tfK",
+  "folder": null,
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Filtre de terrain (on/off)",
+  "type": "script",
+  "img": "icons/svg/terrain.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.terrainView();",
+  "sort": 2000,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  }
+}

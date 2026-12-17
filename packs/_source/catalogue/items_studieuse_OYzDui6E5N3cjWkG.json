@@ -1,0 +1,27 @@
+{
+  "_key": "!items!OYzDui6E5N3cjWkG",
+  "_id": "OYzDui6E5N3cjWkG",
+  "name": "Studieuse",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Apprentie",
+    "prix_pm": 2,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "+5 EXP par tour sans agir"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

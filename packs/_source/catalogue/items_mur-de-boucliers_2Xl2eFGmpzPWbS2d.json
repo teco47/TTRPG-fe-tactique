@@ -1,0 +1,27 @@
+{
+  "_key": "!items!2Xl2eFGmpzPWbS2d",
+  "_id": "2Xl2eFGmpzPWbS2d",
+  "name": "Mur de boucliers",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Soldat",
+    "prix_pm": 4,
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "equipe": false,
+    "effet": "Dépense 4 jetons Bouclier : +3 Déf à chaque allié adjacent jusqu'à sa prochaine phase"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

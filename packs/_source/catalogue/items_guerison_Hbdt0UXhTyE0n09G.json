@@ -1,0 +1,30 @@
+{
+  "_key": "!items!Hbdt0UXhTyE0n09G",
+  "_id": "Hbdt0UXhTyE0n09G",
+  "name": "Guérison",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "D",
+    "effet_sceptre": "soin",
+    "soin_base": 15,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 600,
+    "equipee": false,
+    "effet": "Soigne 15 + Mag/2 PV"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}
