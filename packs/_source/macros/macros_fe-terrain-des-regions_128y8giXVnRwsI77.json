@@ -10,7 +10,7 @@
   "type": "script",
   "img": "icons/svg/terrain.svg",
   "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.regions();",
-  "sort": 2200,
+  "sort": 2100,
   "flags": {
     "fe-tactique": {
       "macro": true

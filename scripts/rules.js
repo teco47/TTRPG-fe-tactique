@@ -1,5 +1,5 @@
 /**
- * FE Tactique – journal des règles (0.27.0).
+ * FE Tactique – journal des règles (0.27.0, soutiens revus le 17/12/2026).
  * Règles du jeu écrites pour les joueurs, une page par chapitre. Les tableaux chiffrés (classes, armes, terrain,
  * traits, soutiens, progression) sont générés depuis config.js : le journal suit les valeurs du moteur.
  * Pur : aucune dépendance à Foundry, testable hors Foundry.
@@ -7,7 +7,8 @@
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, HACHE_NOIRE_CHANCE,
   WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
-  MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_BASE_POINTS, SUPPORT_POINT_COST, SUPPORT_RANGE,
+  MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
+  SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
   masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX
 } from "./config.js";
 import { EXP_RULES } from "./experience.js";
@@ -47,7 +48,7 @@ ${ul([
     "<b>Traits</b> : emplacements, prix en PM, jetons Bouclier, Ailé et Esprit, liste des traits des classes de base.",
     "<b>Blessures et mort</b> : ce qui arrive quand une unité tombe.",
     "<b>Expérience et niveaux</b> : gains d'EXP, montée de niveau aux d6, points de maîtrise.",
-    "<b>Soutiens</b> : relations, rangs, profil de soutien et bonus en combat.",
+    "<b>Soutiens</b> : relations, jauges, rangs, profil de soutien et bonus en combat.",
     "<b>Convoi, or et butin</b> : inventaire commun, loot, primes.",
     "<b>Catalogue des armes</b> : toutes les armes, tomes, sceptres et objets.",
     "<b>Aide-mémoire Foundry</b> : raccourcis et macros utiles aux joueurs."
@@ -64,7 +65,7 @@ ${table(["Terme", "Sens"], [
     ["Phase", "Moment où un camp joue toutes ses unités (phase joueur, puis phase ennemie)."],
     ["Tour", "Une phase de chaque camp."],
     ["Case", "Une case de la grille. Les distances se comptent sans diagonale (comme dans les tactical RPG)."],
-    ["PM", "Points de maîtrise : la monnaie de progression (traits, dés de stat, points de soutien)."],
+    ["PM", "Points de maîtrise : la monnaie de progression (traits et dés de stat)."],
     ["EXP", "Expérience : 100 EXP font un niveau."],
     ["Prévision", "La fenêtre qui affiche les chiffres d'un combat avant de le lancer."]
   ])}`;
@@ -90,8 +91,10 @@ ${ul([
 ${ul([
     "L'arme de départ de ta classe (une arme de bronze, ou le premier tome ou sceptre de ton école).",
     "Le <b>trait par défaut</b> de ta classe s'il en a un (Bouclier, Ailé ou Esprit), gratuit.",
-    "Les 5 PM de départ servent à débloquer d'autres traits, acheter des dés ou des points de soutien."
+    "Les 5 PM de départ servent à débloquer d'autres traits ou à acheter des dés."
   ])}
+<h2>Profil de soutien</h2>
+<p>Répartis <b>${SUPPORT_PROFILE_POINTS} points</b> dans ton profil de soutien (${SUPPORT_LINE_MAX} au plus par ligne), puis valide-le : il ne change plus ensuite (voir <i>Soutiens</i>).</p>
 <h2>5. Personnage principal ou secondaire</h2>
 <p>Le <b>type d'unité</b> se choisit dans l'onglet Profil de la fiche :</p>
 ${table(["Type", "Effet"], [
@@ -142,7 +145,7 @@ ${ul([
     "Les <b>traits</b> Boost (permanents tant qu'ils sont équipés) et les traits de combat.",
     "Les <b>bonus et malus temporaires</b> posés par le MJ, qui expirent en fin de phase.",
     "Les <b>blessures</b> : un malus à toutes les stats sauf les PV (voir <i>Blessures et mort</i>).",
-    "Le <b>soutien</b> d'un partenaire proche pendant un combat."
+    "Le <b>soutien</b> des partenaires proches pendant un combat."
   ])}`;
 }
 
@@ -280,7 +283,7 @@ ${ul([
 ${ul([
     "Le <b>terrain</b> sous chaque unité (Esquive et Défense/Résistance).",
     "Le <b>triangle des armes</b> selon les rangs.",
-    "Le <b>soutien</b> : chaque camp choisit un partenaire à 2 cases ou moins (voir <i>Soutiens</i>).",
+    `Le <b>soutien</b> : chaque unité reçoit le bonus de tous ses partenaires à ${SUPPORT_RANGE} cases ou moins (voir <i>Soutiens</i>).`,
     "Les <b>traits automatiques</b> (Rage, Duelliste, Être des bois, Serment, Miracle, Désespoir…).",
     "Les <b>traits à activer</b>, de chaque côté : Piqué, Spectre, Siphon (payés en jetons), Fracas, Surcharge, et les traits à condition (Garde ferme, Charge, Lecture, Chasteté) à cocher quand leur condition est remplie.",
     "Les <b>bonus et malus temporaires</b> et les <b>blessures</b>."
@@ -365,7 +368,7 @@ ${table(["Action", "Quand", "Termine l'action ?"], [
 ${ul([
     "Chaque chapitre a un <b>objectif principal</b> et souvent un <b>objectif secondaire</b>.",
     "À la fin de la carte, chaque unité déployée gagne +50 EXP, et l'objectif principal remplit le pool d'EXP du convoi.",
-    "L'armée gagne des rangs de soutien à répartir (voir <i>Soutiens</i>).",
+    `Les paires déployées ensemble gagnent +${SUPPORT_GAINS.chapter} points de soutien, le MJ offre un groupe de soutien (+${SUPPORT_GAINS.group}) et les jauges pleines font monter leur paire d'un rang (voir <i>Soutiens</i>).`,
     "Au chapitre suivant, les jetons Bouclier, Ailé et Esprit repartent de zéro."
   ])}`;
 }
@@ -383,6 +386,9 @@ ${ul([
     `<b>Emplacements</b> : ${slots}. On ne peut pas équiper deux fois le même trait.`,
     "<b>Débloquer</b> : le prix en PM est retiré quand le trait arrive sur la fiche (glisse-le depuis l'objet Classe ou le catalogue). Le retirer rembourse ses PM.",
     "Un trait débloqué reste acquis même après un changement de classe.",
+    `<b>Requis</b> : le trait demande un autre trait. Si l'unité ne l'a pas, elle peut quand même l'acheter en payant <b>+${TRAIT_REQUIRED_SURCHARGE} PM</b>.`,
+    "<b>Remplace</b> : le trait remplace un autre trait sur la fiche (sans remboursement). Si l'unité ne l'a pas, elle paie aussi <b>le prix du trait remplacé</b>.",
+    "Les surcoûts se cumulent : on remonte la chaîne des traits manquants (Requis et Remplace, dans l'ordre) pour connaître le prix réel. Les autres conditions (rang de soutien, niveau, classe) restent obligatoires.",
     "<b>Application</b> : « auto » = le module l'applique tout seul ; « à activer » = case à cocher dans la prévision ; « à annoncer » = tu le signales au MJ au bon moment."
   ])}
 <h2>Les jetons</h2>
@@ -393,7 +399,11 @@ ${table(["Jeton", "Classe", "Se gagne"], [
     ["Esprit", "Shaman", "+1 par attaque magique qui inflige des dégâts"]
   ])}
 <h2>Traits des classes de base</h2>
-${sections}`;
+${sections}
+<h2>Traits communs</h2>
+<p>Toutes les classes peuvent les débloquer.</p>
+${table(["Trait", "Prix", "Condition", "Effet"], TRAITS.filter(t => !t.classes).map(t => [`<b>${esc(t.nom)}</b>`, `${t.prix} PM`,
+    [t.soutien ? `un soutien de rang ${t.soutien}` : "", t.requis ? `Requis : ${esc(t.requis)}` : "", t.remplace ? `Remplace : ${esc(t.remplace)}` : ""].filter(Boolean).join(" · ") || "—", esc(t.effet)]))}`;
 }
 
 function pageWounds() {
@@ -447,39 +457,60 @@ ${table(["Niveau", "Dés max par stat"], dice)}
 <h2>Dépenser ses PM</h2>
 ${table(["Achat", "Prix"], [
     ["Débloquer un trait", "Son prix (2, 4 ou 6 PM pour les classes de base)"],
-    ["Un dé de stat", "3 PM (dans la limite de dés par stat)"],
-    ["Un point de soutien", `${SUPPORT_POINT_COST} PM`]
+    ["Un dé de stat", "3 PM (dans la limite de dés par stat)"]
   ])}`;
 }
 
 function pageSupports() {
-  const lines = Object.values(SUPPORT_LINES).map(l => [`<b>${esc(l.label)}</b>`, `${l.cout} point${l.cout > 1 ? "s" : ""}`,
-    l.stats.length > 1 ? `+${l.par} Déf et +${l.par} Rés` : `+${l.par} ${l.court}`, l.plafond, l.plafond + 3]);
+  const fmt = (v) => String(v).replace(".", ",");
+  const ceil = (v) => Math.ceil(v - 1e-9);
+  const lines = Object.values(SUPPORT_LINES).map(l => [`<b>${esc(l.label)}</b>`,
+    l.stats.length > 1 ? `+${l.par} Déf et +${l.par} Rés` : `+${l.par} ${l.court}`]);
+  const grid = Object.values(SUPPORT_LINES).filter((l, i, all) => all.findIndex(x => x.par === l.par) === i).flatMap(l =>
+    [1, 2, 3].map(n => [`${l.par === 3 ? "Esq / Préc / Crit" : "Puissance ou Protection"}, ${n} point${n > 1 ? "s" : ""}`,
+      ...SUPPORT_RANKS.map(r => `+${ceil(n * l.par * SUPPORT_MULTIPLIERS[r])}`)]));
+  const caps = [...SUPPORT_CAPS].reverse().map(c => [c.trait ? `<b>${esc(c.trait)}</b>` : "De base", `+${c.taux}`, `+${c.stat}`]);
+  const t = SUPPORT_THRESHOLDS;
   return `
-<p>Deux unités liées par un soutien se renforcent quand elles combattent côte à côte. Chaque unité offre <b>le même bonus à tous ses partenaires</b> : c'est son <b>profil de soutien</b>, multiplié par le rang de la relation.</p>
+<p>Deux unités liées par un soutien se renforcent quand elles combattent côte à côte. Chaque unité offre <b>le même bonus à tous ses partenaires</b> : c'est son <b>profil de soutien</b>, multiplié par le rang de la relation. Une unité reçoit le bonus de <b>tous</b> ses partenaires proches, dans la limite de son plafond.</p>
 <h2>Relations et rangs</h2>
 ${ul([
     "Le MJ définit qui peut se lier avec qui. Une relation commence « possible » (pas encore de bonus).",
-    `Rangs : ${SUPPORT_RANKS.map((r, i) => `<b>${r}</b> (×${i + 1})`).join(", ")}.`,
-    "Le rang <b>S</b> est unique : une unité n'a qu'un seul partenaire S.",
+    `Rangs : ${SUPPORT_RANKS.map(r => `<b>${r}</b> (×${fmt(SUPPORT_MULTIPLIERS[r])})`).join(", ")}.`,
+    "Le MJ décide en début de campagne si le rang <b>S</b> est unique (un seul partenaire S par unité).",
     "Le rang <b>A</b> permet le Magister d'équivalence (passer dans la classe du partenaire)."
   ])}
-<h2>Monter un rang</h2>
+<h2>La jauge de soutien</h2>
+<p>Chaque relation a sa jauge, visible dans l'onglet Soutiens des deux fiches. Elle se remplit ainsi :</p>
+${table(["Source", "Points"], [
+    [`Combat (en attaque ou en défense) ou sceptre, avec un allié lié à ${SUPPORT_RANGE} cases ou moins`, `+${SUPPORT_GAINS.action} avec chacun`],
+    ["Fin de chapitre, si les deux unités étaient déployées", `+${SUPPORT_GAINS.chapter}`],
+    ["Groupe de soutien : le MJ l'offre à une paire en fin de chapitre", `+${SUPPORT_GAINS.group}`]
+  ])}
+<p>Échanger, parler, utiliser le convoi ou attendre ne rapporte pas de points. Tout est compté par Foundry.</p>
+${table(["Rang visé", "C", "B", "A", "S"], [["Points de la jauge", t.C, t.B, t.A, t.S], ["Total cumulé", t.C, t.C + t.B, t.C + t.B + t.A, t.C + t.B + t.A + t.S]])}
 ${ul([
-    "À la fin de chaque chapitre, l'armée gagne <b>1 rang de soutien</b>, <b>+1 si l'objectif secondaire est rempli</b>. Les joueurs choisissent les paires qui montent d'un cran : possible → C → B → A → S.",
-    "Une paire monte d'<b>au plus un rang par chapitre</b>, et seulement si <b>ses deux unités étaient déployées</b> au dernier chapitre.",
-    "Chaque rang gagné donne lieu à une <b>conversation</b> jouée au camp."
+    "La jauge se <b>vide à chaque rang</b> ; le surplus est reporté.",
+    "On monte d'<b>au plus un rang par chapitre</b>, au camp, en fin de chapitre. Chaque rang gagné donne lieu à une <b>conversation</b>.",
+    "Le MJ peut <b>bloquer la progression</b> d'une relation (🔒) pour des raisons d'histoire.",
+    "Les seuils se règlent dans les paramètres du système (« Seuils des jauges de soutien »)."
   ])}
 <h2>Profil de soutien</h2>
-<p>Tu as <b>${SUPPORT_BASE_POINTS} points de soutien au niveau 1</b> ; les suivants s'achètent ${SUPPORT_POINT_COST} PM pièce. Tu les places dans les lignes de l'onglet Soutiens de la fiche :</p>
-${table(["Ligne", "Coût d'une amélioration", "Bonus par amélioration et par rang", "Plafond au niveau 1", "Plafond au niveau 30"], lines)}
-<p>Le plafond de chaque ligne augmente de 1 aux niveaux 10, 20 et 30.</p>
-<p>Exemple : un Soldat avec 2 améliorations d'Esquive et 1 de Protection offre +6 Esq et +1 Déf/Rés au rang C, et +18 Esq et +3 Déf/Rés au rang A.</p>
+<p>À la création, tu répartis <b>${SUPPORT_PROFILE_POINTS} points</b> dans les lignes de l'onglet Soutiens, <b>${SUPPORT_LINE_MAX} au plus par ligne</b>, puis tu valides le profil. Il ne change plus ensuite (seul le MJ peut le remettre à zéro) : la progression vient des rangs et des traits.</p>
+${table(["Ligne", "Bonus d'un point au rang C"], lines)}
+<p>Bonus offert par <b>un partenaire</b>, selon les points de la ligne et le rang :</p>
+${table(["Ligne", ...SUPPORT_RANKS], grid)}
+<p>Exemple : un Soldat avec 2 points d'Esquive et 1 de Protection offre +6 Esq et +1 Déf/Rés au rang C, et +12 Esq et +2 Déf/Rés au rang A.</p>
 <h2>En combat</h2>
 ${ul([
-    `Chaque camp choisit <b>un seul partenaire</b> parmi ses alliés <b>à ${SUPPORT_RANGE} cases ou moins</b> (debout, relation de rang C ou plus). Le plus haut rang est proposé d'office ; « Aucun » est possible.`,
+    `Chaque unité reçoit le bonus de <b>tous ses partenaires</b> à <b>${SUPPORT_RANGE} cases ou moins</b> (debout, relation de rang C ou plus), en attaque comme en défense.`,
+    "On additionne les bonus exacts de tous les partenaires, puis on <b>arrondit le total au supérieur</b>.",
+    "Le total est ensuite <b>plafonné</b> selon les traits de l'unité qui reçoit :"
+  ])}
+${table(["Plafond", "Esq, Préc, Crit", "Atq, Déf, Rés"], caps)}
+${ul([
     "Le bonus s'affiche sous le terrain (🤝) dans la prévision et s'ajoute aux chiffres du combat.",
-    "Les soutiens ne se cumulent pas : une unité ne reçoit que le bonus de son partenaire choisi."
+    "Les ennemis n'ont pas de soutiens, sauf ceux pour qui le MJ coche « Soutiens actifs »."
   ])}`;
 }
 
@@ -543,7 +574,6 @@ ${table(["Macro", "Usage"], [
     ["FE – Utiliser un sceptre", "Soin, Recouvrement ou Silence sur l'unité ciblée."],
     ["FE – Montée de niveau", "Lance les réserves de d6 de l'unité sélectionnée (aussi via le bouton du chat)."],
     ["FE – Acheter un dé de stat", "3 PM le dé."],
-    ["FE – Acheter un point de soutien", `${SUPPORT_POINT_COST} PM le point.`],
     ["FE – Soutiens", "Voir les soutiens de l'unité sélectionnée."],
     ["FE – Classe et promotion", "Choisir sa classe de départ ou se promouvoir."],
     ["FE – Pool d'EXP", "Dépenser le pool d'EXP du convoi."],
@@ -555,7 +585,7 @@ ${table(["Onglet", "Contenu"], [
     ["Combat", "Stats de combat avec l'arme équipée, jetons, inventaire (☆ équiper, ▶ utiliser, 📦 envoyer au convoi)."],
     ["Stats", "Reste à attribuer, stats (Base, Classe, Niveau, Total, En combat), dés, rangs d'arme."],
     ["Traits", "Emplacements et traits (☆ pour équiper)."],
-    ["Soutiens", "Relations, points et profil de soutien."],
+    ["Soutiens", "Profil de soutien (ce que tu offres, par rang), plafond de ce que tu reçois, relations et jauges."],
     ["Profil", "Type d'unité, classes, déplacement, mots-clés, notes."]
   ])}`;
 }

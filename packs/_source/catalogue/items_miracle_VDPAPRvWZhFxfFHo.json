@@ -10,6 +10,9 @@
     "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
     "equipe": false,
     "effet": "S'il a au moins 50 % de ses PV et qu'un coup devrait le tuer, il survit à 1 PV"
   },

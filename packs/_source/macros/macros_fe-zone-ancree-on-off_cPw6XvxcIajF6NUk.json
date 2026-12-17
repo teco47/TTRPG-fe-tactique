@@ -10,7 +10,7 @@
   "type": "script",
   "img": "icons/svg/target.svg",
   "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.toggleAnchor();",
-  "sort": 1500,
+  "sort": 1400,
   "flags": {
     "fe-tactique": {
       "macro": true

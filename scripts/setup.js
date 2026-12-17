@@ -82,6 +82,7 @@ export function traitItemData(t, { equipped = false } = {}) {
     system: {
       props: {
         classes: t.classes, prix_pm: t.prix, type_trait: t.type, boost_stat: t.stat ?? "aucun", boost_val: t.valeur ?? 0,
+        requis: t.requis ?? "", remplace: t.remplace ?? "", requis_soutien: t.soutien ?? "aucun",
         equipe: equipped, effet: t.effet
       }
     },
@@ -219,7 +220,6 @@ export const MACROS = [
   ["FE – Pool d'EXP", "icons/svg/item-bag.svg", `${API}.expPool();`],
   ["FE – Acheter un dé de stat", "icons/svg/d20-grey.svg", `${API}.buyDie();`],
   ["FE – Soutiens", "icons/svg/regen.svg", `${API}.supports();`],
-  ["FE – Acheter un point de soutien", "icons/svg/upgrade.svg", `${API}.buySupportPoint();`],
   ["FE – Fin de phase", "icons/svg/clockwork.svg", `${API}.endPhase();`],
   ["FE – Zone ancrée (on/off)", "icons/svg/target.svg", `${API}.toggleAnchor();`],
   ["FE – Réancrer les zones", "icons/svg/regen.svg", `${API}.reanchorAll();`],

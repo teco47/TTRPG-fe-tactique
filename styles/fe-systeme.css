@@ -281,3 +281,20 @@
 .fe-sheet.fe-a .fe-a-done { margin-top: auto; width: 100%; padding: 6px; font-size: 14px; }
 
 #actors .fe-import-csb { margin-top: 4px; }
+
+/* 0.6.0 : onglet Soutiens (profil par rang, plafond reçu, relations et jauges) */
+.fe-sheet.fe-a table.fe-sout-profile, .fe-sheet.fe-a table.fe-sout-rel { width: 100%; border-collapse: collapse; margin: 0 0 6px; background: none; border: 0; font-size: 13px; }
+.fe-sheet.fe-a table.fe-sout-profile th, .fe-sheet.fe-a table.fe-sout-rel th { font: 800 12px var(--fe-sc); color: var(--fe-gl); text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--fe-g); background: none; }
+.fe-sheet.fe-a table.fe-sout-profile td, .fe-sheet.fe-a table.fe-sout-rel td { padding: 3px 6px; border-bottom: 1px solid var(--fe-line); color: #fff; }
+.fe-sheet.fe-a table.fe-sout-profile th:not(:first-child), .fe-sheet.fe-a table.fe-sout-profile td:not(:first-child) { text-align: center; }
+.fe-sheet.fe-a table.fe-sout-profile input { width: 3.5em; text-align: center; }
+.fe-sheet.fe-a .fe-sout-val { color: var(--fe-soft); font-weight: 700; }
+.fe-sheet.fe-a .fe-sout-lock { color: var(--fe-gl); font-weight: 700; }
+.fe-sheet.fe-a .fe-sout-caps { color: var(--fe-soft); font-size: 13px; margin: 0 0 6px; }
+.fe-sheet.fe-a .fe-sout-caps b { color: var(--fe-gl); }
+.fe-sheet.fe-a .fe-sout-rank { font: 800 15px var(--fe-sc); color: var(--fe-gl); text-align: center; }
+.fe-sheet.fe-a .fe-sout-gauge { white-space: nowrap; }
+.fe-sheet.fe-a .fe-sout-bar { display: inline-block; width: 70px; height: 8px; vertical-align: middle; border: 1px solid var(--fe-g); border-radius: 4px; background: var(--fe-ink); overflow: hidden; }
+.fe-sheet.fe-a .fe-sout-bar > span { display: block; height: 100%; background: var(--fe-tp); }
+.fe-sheet.fe-a .fe-sout-bar.full > span { background: var(--fe-gl); }
+.fe-sheet.fe-a .fe-sout-gauge small { color: var(--fe-mute); }

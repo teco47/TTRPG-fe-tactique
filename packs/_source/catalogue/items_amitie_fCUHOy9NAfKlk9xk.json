@@ -1,0 +1,30 @@
+{
+  "_key": "!items!fCUHOy9NAfKlk9xk",
+  "_id": "fCUHOy9NAfKlk9xk",
+  "name": "Amitié",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "",
+    "prix_pm": 4,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "Camaraderie",
+    "requis_soutien": "A",
+    "equipe": false,
+    "effet": "Le bonus de soutien reçu peut monter jusqu'à +40 en Esq, Préc et Crit et +10 en Atq, Déf et Rés"
+  },
+  "folder": "JHHDBHsgySkQS7wv",
+  "sort": 3900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

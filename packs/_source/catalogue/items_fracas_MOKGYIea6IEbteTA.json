@@ -10,6 +10,9 @@
     "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
     "equipe": false,
     "effet": "Pendant tout le combat : −10 Précision et +5 For, et −5 durabilité de la hache par coup porté. Si une attaque touche, la cible recule d'une case et perd 3 Déf jusqu'à la fin de la prochaine phase ennemie"
   },

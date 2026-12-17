@@ -10,6 +10,9 @@
     "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
     "equipe": false,
     "effet": "Dépense 5 jetons Esprit : sa prochaine attaque qui touche le soigne de la moitié des dégâts infligés"
   },

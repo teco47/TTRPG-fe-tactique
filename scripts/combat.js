@@ -15,7 +15,7 @@ import { playSound, strikeSound } from "./sounds.js";
 import { addGold } from "./convoi.js";
 import { dropOnDeath } from "./enemies.js";
 import { actedOperation } from "./battle-hud.js";
-import { supportOptions, chosenSupport } from "./supports.js";
+import { combatSupport, awardSupportPoints } from "./supports.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -64,9 +64,9 @@ function computeForecast(attTok, defTok, choice) {
   const wD = equippedWeapon(D);
   const sitA = situational(A, attTok, terrainA, defTok);
   const sitD = situational(D, defTok, terrainD, attTok);
-  // Soutien : un seul partenaire par unité, choisi dans la prévision (bonus × rang de la relation)
-  const supA = chosenSupport(attTok, choice.supportA, [defTok]);
-  const supD = chosenSupport(defTok, choice.supportD, [attTok]);
+  // Soutien : tous les partenaires à 2 cases ou moins, additionnés puis plafonnés (règle du 17/12/2026)
+  const supA = combatSupport(attTok, [defTok]);
+  const supD = combatSupport(defTok, [attTok]);
   for (const [sit, sup] of [[sitA, supA], [sitD, supD]]) {
     if (!sup) continue;
     for (const [k, v] of Object.entries(sup.bonus)) sit.s[k] = (sit.s[k] ?? 0) + v;
@@ -131,7 +131,7 @@ function sideHtml(side, f, key) {
       <tr><th>Critique</th><td>${show ? Math.min(100, side.crit) + " %" : "—"}</td></tr>
     </table>
     <div class="fe-terrain">${esc(tTxt)}</div>
-    ${f.support?.[key] ? `<div class="fe-support-bonus">🤝 ${esc(f.support[key].name)} (${f.support[key].rank}) : ${esc(f.support[key].text)}</div>` : ""}
+    ${f.support?.[key] ? `<div class="fe-support-bonus">🤝 ${esc(f.support[key].names)} : ${esc(f.support[key].text)}</div>` : ""}
     ${tags.length ? `<div class="fe-tags">${tags.map(esc).join(" · ")}</div>` : ""}
     ${!show && side.restriction ? `<div class="fe-warn">${esc(key === "D" ? "Pas de riposte : " : "")}${esc(side.restriction)}</div>` : ""}
   </div>`;
@@ -158,15 +158,14 @@ function controlsHtml(attTok, defTok, choice) {
 const TRAIT_TYPE_LABEL = { auto: "auto", boost: "auto", jetons: "jetons" };
 
 /** Panneau latéral des traits d'une unité : traits à activer (cases à cocher), automatiques et manuels. */
-function supportSelectHtml(token, key, other, selected) {
-  const opts = supportOptions(token, { exclude: [other] });
-  if (!opts.length) return `<div class="fe-tsec">Soutien</div><p class="fe-none">Aucun partenaire de soutien à ${SUPPORT_RANGE} cases.</p>`;
-  const options = [`<option value="">Aucun</option>`, ...opts.map(o =>
-    `<option value="${o.id}" ${o.id === selected ? "selected" : ""}>${esc(o.name)} (${o.rank}) : ${esc(o.text)}</option>`)].join("");
-  return `<div class="fe-tsec">Soutien</div><select class="fe-support" name="sup_${key}">${options}</select>`;
+function supportPanelHtml(token, other) {
+  const sup = combatSupport(token, [other]);
+  if (!sup) return `<div class="fe-tsec">Soutien</div><p class="fe-none">Aucun partenaire de soutien à ${SUPPORT_RANGE} cases.</p>`;
+  const list = sup.partners.map(p => `<li>${esc(p.name)} (${p.rank}) : ${esc(p.text)}</li>`).join("");
+  return `<div class="fe-tsec">Soutien</div><ul class="fe-support-list">${list}</ul><p class="fe-support-total">Total : <b>${esc(sup.text)}</b><br><small>Plafond : +${sup.caps.taux} Esq/Préc/Crit, +${sup.caps.stat} Atq/Déf/Rés${sup.caps.trait ? ` (${esc(sup.caps.trait)})` : ""}</small></p>`;
 }
 
-function traitPanelHtml(token, key, active = {}, support = "", other = null) {
+function traitPanelHtml(token, key, active = {}, other = null) {
   const U = readUnit(token.actor, { token: token.document });
   const equipped = U.traits.filter(t => t.equipped);
   const acts = equipped.filter(t => COMBAT_ACTIVATIONS[t.name]).map(t => {
@@ -182,7 +181,7 @@ function traitPanelHtml(token, key, active = {}, support = "", other = null) {
   <aside class="fe-traits fe-traits-${key}">
     <h4>${key === "A" ? "Attaquant" : "Défenseur"} : ${esc(U.name)}</h4>
     ${jetons ? `<div class="fe-jetons">${jetons}</div>` : ""}
-    ${supportSelectHtml(token, key, other, support)}
+    ${supportPanelHtml(token, other)}
     <div class="fe-tsec">À activer</div>
     ${acts || `<p class="fe-none">Aucun trait activable équipé.</p>`}
     ${autos ? `<div class="fe-tsec">Automatiques</div><ul>${autos}</ul>` : ""}
@@ -198,7 +197,7 @@ function readChoice(form) {
     if (m) (m[1] === "A" ? activations : activationsD)[m[2]] = true;
   }
   const field = (n) => form?.elements?.namedItem?.(n)?.value;
-  return { weaponId: field("weaponId") ?? null, activations, activationsD, supportA: field("sup_A") ?? "", supportD: field("sup_D") ?? "" };
+  return { weaponId: field("weaponId") ?? null, activations, activationsD };
 }
 
 /** Point d'entrée : jeton contrôlé = attaquant, jeton ciblé (touche T) = défenseur. */
@@ -221,12 +220,9 @@ export async function attackMacro(opts = {}) {
   const choices = weaponChoices(attTok, defTok);
   const first = choices.find(c => c.w.id === eq?.id && c.ok) ?? choices.find(c => c.ok) ?? choices[0];
   if (!first) return ui.notifications.warn(`${A.name} n'a aucune arme.`);
-  // Soutien proposé par défaut : le partenaire au rang le plus élevé (modifiable dans chaque panneau)
-  const supportA = supportOptions(attTok, { exclude: [defTok] })[0]?.id ?? "";
-  const supportD = supportOptions(defTok, { exclude: [attTok] })[0]?.id ?? "";
-  let choice = { weaponId: first.w.id, activations: {}, activationsD: {}, supportA, supportD };
+  let choice = { weaponId: first.w.id, activations: {}, activationsD: {} };
 
-  const content = `<div class="fe-forecast-root">${controlsHtml(attTok, defTok, choice)}<div class="fe-forecast-layout">${traitPanelHtml(attTok, "A", {}, supportA, defTok)}<div class="fe-forecast-body">${forecastBodyHtml(computeForecast(attTok, defTok, choice))}</div>${traitPanelHtml(defTok, "D", {}, supportD, attTok)}</div></div>`;
+  const content = `<div class="fe-forecast-root">${controlsHtml(attTok, defTok, choice)}<div class="fe-forecast-layout">${traitPanelHtml(attTok, "A", {}, defTok)}<div class="fe-forecast-body">${forecastBodyHtml(computeForecast(attTok, defTok, choice))}</div>${traitPanelHtml(defTok, "D", {}, attTok)}</div></div>`;
 
   let bound = false;
   const bind = (root) => {
@@ -335,7 +331,10 @@ async function executeCombat(attTok, defTok, f) {
   // Prime : l'or va au convoi
   if (result.fallen.D && hasTrait(f.A.unit, "Prime") && camp(defTok) === "ennemis") await addGold(25, { reason: "Prime" });
 
-  const expHtml = await combatExpAfter(tok, f, result.fallen);
+  let expHtml = await combatExpAfter(tok, f, result.fallen);
+  // Jauges de soutien : +1 entre chaque combattant et ses alliés liés à 2 cases ou moins
+  const supportLine = await awardSupportPoints([attTok, defTok], [attTok, defTok]);
+  if (supportLine) expHtml += `<li class="fe-support-gain">🤝 ${supportLine}</li>`;
   await postCombatMessage(attTok, defTok, f, result, roll, expHtml);
 }
 
@@ -369,7 +368,7 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
   <div class="fe-chat">
     <h3>${esc(f.A.unit.name)} ⚔ ${esc(f.D.unit.name)}</h3>
     <p class="fe-sub">${esc(f.A.weapon?.name ?? "")} contre ${esc(f.D.weapon?.name ?? "aucune arme")} · ${f.distance} case(s)${f.D.can ? "" : ` · pas de riposte (${esc(f.D.restriction ?? "")})`}</p>
-    ${["A", "D"].filter(k => f.support?.[k]).map(k => `<p class="fe-sub">🤝 ${esc(f[k].unit.name)} soutenu par ${esc(f.support[k].name)} (${f.support[k].rank}) : ${esc(f.support[k].text)}</p>`).join("")}
+    ${["A", "D"].filter(k => f.support?.[k]).map(k => `<p class="fe-sub">🤝 ${esc(f[k].unit.name)} soutenu par ${esc(f.support[k].names)} : ${esc(f.support[k].text)}</p>`).join("")}
     <table class="fe-log"><tr><th>Attaquant</th><th>Toucher (2RN)</th><th>Résultat</th></tr>${rows}</table>
     <p class="fe-final">${esc(f.A.unit.name)} : ${result.state.A.hp}/${f.A.pvMax} PV · ${esc(f.D.unit.name)} : ${result.state.D.hp}/${f.D.pvMax} PV</p>
     ${fallLine("A", attTok)}${fallLine("D", defTok)}${prime}${expHtml ? `<ul class="fe-exp">${expHtml}</ul>` : ""}
@@ -591,7 +590,10 @@ export async function staffMacro(srcTok, tgtTok) {
   const acted = actedOperation(srcTok);
   if (acted) ops.push(acted);
   await applyOperations(ops);
-  const expHtml = await staffExpAfter(srcTok);
+  let expHtml = await staffExpAfter(srcTok);
+  // Jauges de soutien : +1 entre l'unité au sceptre et ses alliés liés à 2 cases ou moins
+  const supportLine = await awardSupportPoints([srcTok], [srcTok]);
+  if (supportLine) expHtml += `<li class="fe-support-gain">🤝 ${supportLine}</li>`;
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token: srcTok.document }),
     content: `<div class="fe-chat"><h3>${esc(S.name)} utilise ${esc(w.name)}</h3><p>${text}</p><p class="fe-sub">Durabilité ${dur}/${w.durMax}${dur === 0 ? " : le sceptre se brise !" : ""}</p>${expHtml ? `<ul class="fe-exp">${expHtml}</ul>` : ""}</div>`

@@ -10,6 +10,9 @@
     "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
     "equipe": false,
     "effet": "Après une action (attaque, objet, dialogue, etc.), il peut utiliser le reste de son déplacement"
   },

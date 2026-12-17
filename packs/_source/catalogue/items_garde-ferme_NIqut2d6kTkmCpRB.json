@@ -10,6 +10,9 @@
     "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
     "equipe": false,
     "effet": "+2 Déf s'il ne s'est pas déplacé ce tour"
   },

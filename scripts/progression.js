@@ -2,8 +2,8 @@
  * FE Tactique – montée de niveau (réserves de d6), fin de phase, nouvelle unité.
  */
 import { playSound } from "./sounds.js";
-import { MODULE_ID, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode } from "./config.js";
-import { readUnit, effectiveStats } from "./engine.js";
+import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode } from "./config.js";
+import { readUnit, effectiveStats, readTrait, traitPrice, bestSupportRank, supportRankIndex } from "./engine.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 import { advanceBattle } from "./battle-hud.js";
@@ -222,6 +222,17 @@ export async function newUnitDialog() {
   actor?.sheet?.render(true);
 }
 
+/** Recherche d'un trait par nom pour le calcul des surcoûts : catalogue du système, objets du monde, puis fiche. */
+function traitLookup(actor) {
+  return (name) => {
+    const n = String(name ?? "").trim().toLowerCase();
+    const c = TRAITS.find(x => x.nom.toLowerCase() === n);
+    if (c) return { nom: c.nom, prix: c.prix, requis: c.requis ?? "", remplace: c.remplace ?? "" };
+    const it = [...(game.items ?? []), ...(actor?.items ?? [])].find(i => i.name.trim().toLowerCase() === n && propsOf(i)?.type_trait !== undefined);
+    return it ? { nom: it.name, ...readTrait(it) } : null;
+  };
+}
+
 export function registerDefaultHooks() {
   // Changement de type d'unité sur la fiche : camp et couleur d'anneau suivent.
   Hooks.on("updateActor", async (actor, change, options, userId) => {
@@ -242,21 +253,49 @@ export function registerDefaultHooks() {
       if (userId === game.user.id) ui.notifications.warn(`${actor.name} a déjà le trait ${item.name}.`);
       return false;
     }
+    // Soutien requis (ex. Amitié : un soutien de rang A) : bloqué pour un joueur, simple avertissement pour le MJ.
+    const need = String(p.requis_soutien ?? "");
+    if (["C", "B", "A", "S"].includes(need) && !options?.feSkipClass) {
+      const best = bestSupportRank(readUnit(actor));
+      if (supportRankIndex(best) < supportRankIndex(need)) {
+        if (userId === game.user.id) ui.notifications.warn(`${item.name} demande un soutien de rang ${need} ou plus (${actor.name} : ${best || "aucun"}).`);
+        if (!game.users.get(userId)?.isGM) return false;
+      }
+    }
+  });
+  // Profil de soutien verrouillé : seul le MJ le modifie.
+  Hooks.on("preUpdateActor", (actor, change, options, userId) => {
+    if (!isUnitSheet(actor) || game.users.get(userId)?.isGM || !actor.getFlag?.(MODULE_ID, "supportProfileLocked")) return;
+    const ch = changedProps(change) ?? {};
+    if (Object.keys(SUPPORT_LINES).some(k => `sout_${k}` in ch)) {
+      if (userId === game.user.id) ui.notifications.warn("Profil de soutien validé : seul le MJ peut le modifier.");
+      return false;
+    }
   });
   // Trait ajouté à une unité : son prix en PM est déduit (réglage « traitCost »).
   Hooks.on("createItem", async (item, options, userId) => {
     if (userId !== game.user.id || options?.feSkipClass || options?.feNoCost) return;
     const actor = item.parent;
     if (!(actor instanceof Actor) || !isUnitSheet(actor)) return;
-    if (!game.settings.get(MODULE_ID, "traitCost")) return;
     const { itemCategory } = await import("./engine.js");
     if (itemCategory(item) !== "trait") return;
-    const price = Number(propsOf(item)?.prix_pm ?? 0);
-    if (!price) return;
+    const t = readTrait(item);
+    const owned = actor.items.filter(i => i.id !== item.id && itemCategory(i) === "trait").map(i => i.name);
+    const { total: price, detail } = traitPrice(t, owned, traitLookup(actor));
+    // « Remplace » : le trait remplacé quitte la fiche, sans remboursement ; le nouveau reprend son emplacement.
+    const replaced = t.remplace ? actor.items.find(i => i.id !== item.id && itemCategory(i) === "trait" && i.name.trim().toLowerCase() === t.remplace.toLowerCase()) : null;
+    if (replaced) {
+      const wasEquipped = readTrait(replaced).equipped;
+      await replaced.delete({ feNoCost: true });
+      if (wasEquipped && !t.equipped) await item.update({ [propPath("equipe")]: true });
+    }
+    if (!game.settings.get(MODULE_ID, "traitCost") || !price) return;
+    await item.setFlag(MODULE_ID, "paid", price);
     const pm = Number(propsOf(actor)?.pm ?? 0);
     await actor.update({ [propPath("pm")]: pm - price });
-    if (pm < price) ui.notifications.warn(`${actor.name} : ${item.name} coûte ${price} PM, il n'en avait que ${pm}. PM négatifs : retire le trait ou corrige les PM.`);
-    else ui.notifications.info(`${actor.name} débloque ${item.name} : −${price} PM (reste ${pm - price}).`);
+    const why = detail.length ? ` (${detail.join(", ")})` : "";
+    if (pm < price) ui.notifications.warn(`${actor.name} : ${item.name} coûte ${price} PM${why}, il n'en avait que ${pm}. PM négatifs : retire le trait ou corrige les PM.`);
+    else ui.notifications.info(`${actor.name} débloque ${item.name} : −${price} PM${why} (reste ${pm - price}).${replaced ? ` ${replaced.name} est remplacé.` : ""}`);
   });
   Hooks.on("deleteItem", async (item, options, userId) => {
     if (userId !== game.user.id || options?.feNoCost) return;
@@ -264,7 +303,8 @@ export function registerDefaultHooks() {
     if (!(actor instanceof Actor) || !isUnitSheet(actor) || !game.settings.get(MODULE_ID, "traitCost")) return;
     const { itemCategory } = await import("./engine.js");
     if (itemCategory(item) !== "trait") return;
-    const price = Number(propsOf(item)?.prix_pm ?? 0);
+    // Rembourse ce qui a été payé (surcoûts compris), sinon le prix du trait.
+    const price = Number(item.getFlag?.(MODULE_ID, "paid") ?? propsOf(item)?.prix_pm ?? 0);
     if (!price) return;
     await actor.update({ [propPath("pm")]: Number(propsOf(actor)?.pm ?? 0) + price });
     ui.notifications.info(`${actor.name} : ${item.name} retiré, +${price} PM remboursés.`);

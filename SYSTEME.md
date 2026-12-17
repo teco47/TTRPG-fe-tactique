@@ -1,9 +1,35 @@
-# FE Tactique – système autonome (0.5.0)
+# FE Tactique – système autonome (0.6.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.6.0 : nouveau système de soutien (retours des joueurs)
+
+Règles validées par Teco le 17/12/2026, appliquées par le moteur et décrites dans la page **Soutiens** du journal.
+
+- **Jauge par relation** : +1 point avec chaque allié lié à 2 cases ou moins à chaque combat (en attaque ou en défense) et à chaque sceptre, compté automatiquement. Échanger, parler, le convoi ou attendre ne comptent pas.
+- **Fin de carte** (macro *FE – Fin de carte*) : +5 aux paires déployées ensemble, +15 au **groupe de soutien** choisi par le MJ dans la fenêtre, puis chaque jauge pleine fait monter sa paire d'**un rang au plus** (surplus reporté). Le résumé du chat liste les conversations à jouer au camp.
+- **Seuils** : C 30, B 45, A 60, S 75 (la jauge se vide à chaque rang). Réglage du monde « Seuils des jauges de soutien ».
+- **Rang S unique** : réglage du monde, décoché par défaut.
+- **Profil de soutien fixe** : 5 points à la création, 3 au plus par ligne, 1 point par ligne (Puissance et Protection comprises). Bouton **Valider le profil** (ensuite seul le MJ le modifie ou le remet à zéro). Les points de soutien ne s'achètent plus avec des PM : la macro *FE – Acheter un point de soutien* et le réglage de son prix sont retirés (l'ancienne macro d'un monde affiche juste un message).
+- **Multiplicateurs** : C ×1, B ×1,5, A ×2, S ×2,5.
+- **Cumul en combat** : tous les partenaires à 2 cases ou moins comptent (plus de choix dans la prévision). Les bonus exacts sont additionnés, arrondis au supérieur une fois, puis plafonnés : +15 en Esq/Préc/Crit et +5 en Atq/Déf/Rés, +25/+7 avec **Camaraderie**, +40/+10 avec **Amitié**.
+- **Traits communs** Camaraderie (4 PM, un soutien de rang B) et Amitié (4 PM, un soutien de rang A, remplace Camaraderie), dans le catalogue.
+- **Requis / Remplace** : nouveaux champs des traits. Un trait « Requis » absent coûte +2 PM ; un trait « Remplace » absent coûte aussi son prix ; les surcoûts se cumulent le long de la chaîne. Le trait remplacé quitte la fiche sans remboursement (le nouveau reprend son emplacement s'il était équipé). Retirer un trait rembourse ce qui a été payé. Le soutien requis bloque l'achat pour un joueur (simple avertissement pour le MJ).
+- **Ennemis** : pas de soutiens, sauf si « Soutiens actifs » est coché sur leur fiche (le MJ les lie entre eux, sans jauge).
+- **Fiche, onglet Soutiens** : tableau du profil (une ligne par stat, une colonne par rang), plafond reçu, relations avec jauge (🔒 si la progression est bloquée). **Gérer les soutiens** (MJ) règle le rang, les points et le blocage de chaque relation.
+- Les profils existants sont gardés, non validés : chaque joueur vérifie ses 5 points puis valide.
+
+### Checklist 0.6.0
+
+- [ ] Onglet Soutiens : changer un point met à jour les colonnes C, B, A, S ; 4 points dans une ligne affichent une alerte ; Valider le profil verrouille les champs pour un joueur.
+- [ ] Gérer les soutiens (MJ) : ajouter une relation, régler rang, points et 🔒 ; les deux fiches suivent.
+- [ ] Prévision : avec deux partenaires à 2 cases, la liste montre les deux et le total ; avec Camaraderie équipée, le plafond passe à +25/+7.
+- [ ] Après un combat ou un sceptre, la ligne 🤝 du chat montre les points gagnés et les jauges avancent.
+- [ ] Fin de carte : choisir un groupe de soutien ; le chat liste les gains et les nouveaux rangs.
+- [ ] Glisser Amitié sur une unité qui a Camaraderie : 4 PM, Camaraderie disparaît ; sans Camaraderie : 8 PM.
 
 ## 0.5.0 : fin du module CSB
 
@@ -91,7 +117,7 @@ Le système charge maintenant tout le code de jeu du module (`scripts/main.js`) 
 
 ## Installer et tester
 
-1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.5.0.zip` (le zip du dépôt est déjà à jour).
+1. Construis le paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-0.6.0.zip` (le zip du dépôt est déjà à jour).
 2. Dézippe-le dans `Data/systems/fe-tactique/` (tu dois obtenir `…/systems/fe-tactique/system.json`), ou installe par URL avec le manifeste `https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/system.json`.
 3. Crée un **nouveau monde** avec le système *FE Tactique*.
 4. Pour reprendre un monde CSB existant : dans ce monde (module 0.34.0 ou 0.35.0, voir `archive/`), lance la macro **FE – Exporter le monde vers le système (JSON)**.

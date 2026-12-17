@@ -3,9 +3,10 @@
  * EXP à la fin de chaque action (combat, sceptre, action générique), +50 en fin de carte par unité déployée,
  * et un pool d'équipe (objectif principal) gardé au convoi et dépensé en intermède.
  */
-import { MODULE_ID, isUnitActor, propsOf, propPath } from "./config.js";
+import { MODULE_ID, SUPPORT_GAINS, isUnitActor, propsOf, propPath } from "./config.js";
 import { applyOperations } from "./socket.js";
 import { findConvoy } from "./convoi.js";
+import { armyPairs, endOfChapterSupports } from "./supports.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -192,14 +193,20 @@ export async function endOfMapMacro() {
   const deployed = [...new Set((scene?.tokens ?? []).filter(t => isPlayerToken(t) && ["principal", "secondaire"].includes(propsOf(t.actor)?.role)).map(t => t.actor))];
   const army = armyActors();
   const size = Math.max(army.length, deployed.length);
+  // Groupe de soutien : +15 points à une paire au choix
+  const pairs = armyPairs().filter(p => !p.frozen && p.rank !== "S");
+  const groupOpts = pairs.map(p => `<option value="${[p.a.id, p.b.id].sort().join("|")}">${esc(p.a.name)} & ${esc(p.b.name)} (${p.rank || "possible"}, ${p.points} pts)</option>`).join("");
   const res = await DialogV2().wait({
     window: { title: "Fin de carte", icon: "fa-solid fa-flag-checkered" },
     content: `<p>Unités déployées sur la scène : <b>${deployed.length}</b> (${deployed.map(a => esc(a.name)).join(", ") || "aucune"}). Chacune gagne <b>+${EXP_RULES.endOfMap} EXP</b>.</p>
       <p><label><input type="checkbox" name="main" checked> Objectif principal accompli</label></p>
-      <p><label><input type="checkbox" name="second"> Objectif secondaire accompli (+1 rang de soutien)</label></p>
-      <p>Taille de l'armée : <input type="number" name="size" value="${size}" min="0" style="width:5em"> → pool de ${EXP_RULES.poolPerUnit} × taille au convoi.</p>`,
+      <p><label><input type="checkbox" name="second"> Objectif secondaire accompli</label></p>
+      <p>Taille de l'armée : <input type="number" name="size" value="${size}" min="0" style="width:5em"> → pool de ${EXP_RULES.poolPerUnit} × taille au convoi.</p>
+      <p>Soutiens : +${SUPPORT_GAINS.chapter} points à chaque paire déployée ensemble.<br>
+        Groupe de soutien (+${SUPPORT_GAINS.group} points) : <select name="group"><option value="">—</option>${groupOpts}</select></p>
+      <p class="hint">Les jauges pleines font ensuite monter leur paire d'un rang (surplus reporté).</p>`,
     buttons: [
-      { action: "ok", label: "Valider", default: true, callback: (e, b) => ({ main: b.form.elements.main.checked, second: b.form.elements.second.checked, size: b.form.elements.size.value }) },
+      { action: "ok", label: "Valider", default: true, callback: (e, b) => ({ main: b.form.elements.main.checked, second: b.form.elements.second.checked, size: b.form.elements.size.value, group: b.form.elements.group.value }) },
       { action: "cancel", label: "Annuler" }
     ],
     rejectClose: false
@@ -217,10 +224,9 @@ export async function endOfMapMacro() {
       poolLine = `<p>Objectif principal : <b>+${add} EXP</b> au pool du convoi (total ${total}).</p>`;
     }
   }
-  // Soutiens (règle du 02/12/2026) : 1 rang à distribuer, +1 si l'objectif secondaire est rempli
-  const ranks = 1 + (res.second ? 1 : 0);
-  const supportLine = `<p>Soutiens : <b>${ranks} rang${ranks > 1 ? "s" : ""} de soutien</b> à distribuer (macro « FE – Soutiens »). Une paire monte d'au plus un rang, et seulement si ses deux unités étaient déployées sur cette carte.</p>`;
-  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}${supportLine}`);
+  // Soutiens (règle du 17/12/2026) : +5 aux paires déployées, groupe de soutien, puis montées de rang
+  const supportHtml = await endOfChapterSupports(deployed, res.group ?? "");
+  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}${supportHtml}`);
 }
 
 /** Macro « FE – Pool d'EXP » : dépense le pool du convoi pour une unité de l'armée, au prix relatif à l'armée. */

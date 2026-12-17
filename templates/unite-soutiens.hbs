@@ -1,10 +1,39 @@
 <section class="tab fe-a-pn fe-a-body {{tab.cssClass}}" data-group="primary" data-tab="soutiens">
-  <div class="fe-a-tl">Points de soutien <b>{{calc.sout_used}} / {{calc.sout_total}}</b> placés, {{calc.sout_left}} à placer <span class="fe-a-tl-alert">{{{calc.sout_alerte}}}</span></div>
-  <div class="fe-a-sout">{{{supportList}}}</div>
-  <h4>Bonus de soutien</h4>
-  <div class="fe-a-grid3">{{#each soutienFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>
+  <h4>Ce que j'offre à mes partenaires</h4>
+  <div class="fe-a-tl">Profil : <b>{{calc.sout_used}} / {{calc.sout_total}}</b> points placés ({{supportLineMax}} max par ligne)
+    {{#if supportLocked}}<span class="fe-sout-lock">🔒 validé</span>{{else}}<span class="fe-a-tl-alert">{{{calc.sout_alerte}}}</span>{{/if}}</div>
+  <table class="fe-sout-profile">
+    <thead><tr><th>Ligne</th><th>Points</th>{{#each supportRanks}}<th>{{this}}</th>{{/each}}</tr></thead>
+    <tbody>{{#each supportProfile}}<tr>
+      <td>{{label}}</td>
+      <td>{{#if @root.supportProfileEditable}}<input type="number" name="{{name}}" value="{{points}}" min="0" max="{{@root.supportLineMax}}" step="1">{{else}}<b>{{points}}</b>{{/if}}</td>
+      {{#each ranks}}<td class="fe-sout-val">{{value}}</td>{{/each}}
+    </tr>{{/each}}</tbody>
+  </table>
   {{#if editable}}<nav class="fe-a-acts">
-    <button type="button" data-action="supports"><i class="fa-solid fa-handshake"></i> Gérer les soutiens</button>
-    <button type="button" data-action="buySupport"><i class="fa-solid fa-plus"></i> Acheter un point de soutien</button>
+    {{#unless supportLocked}}<button type="button" data-action="lockProfile"><i class="fa-solid fa-lock"></i> Valider le profil</button>{{/unless}}
+    {{#if isGM}}<button type="button" data-action="resetProfile"><i class="fa-solid fa-rotate-left"></i> Remettre le profil à zéro (MJ)</button>{{/if}}
   </nav>{{/if}}
+
+  <h4>Ce que je peux recevoir</h4>
+  <p class="fe-sout-caps">Plafond du bonus reçu de tous mes partenaires : <b>+{{calc.sout_cap_taux}}</b> en Esq, Préc et Crit, <b>+{{calc.sout_cap_stat}}</b> en Atq, Déf et Rés
+    {{#if calc.sout_cap_trait}}(trait {{calc.sout_cap_trait}}){{else}}(de base ; Camaraderie et Amitié le relèvent){{/if}}.</p>
+
+  <h4>Mes relations</h4>
+  {{#if supportRelations.length}}
+  <table class="fe-sout-rel">
+    <thead><tr><th>Partenaire</th><th>Rang</th><th>Jauge</th><th>Il m'offre</th><th>Je lui offre</th></tr></thead>
+    <tbody>{{#each supportRelations}}<tr>
+      <td>{{name}}</td>
+      <td class="fe-sout-rank">{{rank}}</td>
+      <td class="fe-sout-gauge">{{#if frozen}}<span title="Progression bloquée par le MJ">🔒</span> {{/if}}<span class="fe-sout-bar {{#if full}}full{{/if}}"><span style="width:{{pct}}%"></span></span> <small>{{gauge}}{{#if full}} · monte en fin de chapitre{{/if}}</small></td>
+      <td>{{gives}}</td>
+      <td>{{takes}}</td>
+    </tr>{{/each}}</tbody>
+  </table>
+  {{else}}<p><i>Aucune relation. Le MJ les ajoute avec « Gérer les soutiens ».</i></p>{{/if}}
+  {{#if isGM}}<nav class="fe-a-acts">
+    <button type="button" data-action="supports"><i class="fa-solid fa-handshake"></i> Gérer les soutiens</button>
+  </nav>{{/if}}
+  {{#if isGM}}<div class="fe-a-grid3">{{#each soutienFields}}{{> "systems/fe-tactique/templates/_field.hbs"}}{{/each}}</div>{{/if}}
 </section>
