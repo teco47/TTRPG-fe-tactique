@@ -28,7 +28,7 @@ for (const tpl of [...csb.actors, ...csb.items]) {
     assert.ok(comp.key in defs, `${type}.${comp.key} manque dans schema.js`);
     const entry = FIELDS[type].find(e => e[0] === comp.key);
     if (comp.type === "checkbox") assert.equal(defs[comp.key], !!comp.defaultChecked, `${type}.${comp.key} défaut`);
-    else if (comp.type === "numberField") assert.equal(defs[comp.key], Number(comp.defaultValue), `${type}.${comp.key} défaut`);
+    else if (comp.type === "numberField") assert.equal(defs[comp.key], type === "unite" && comp.key === "pv" ? 15 : Number(comp.defaultValue), `${type}.${comp.key} défaut`);
     else assert.equal(String(defs[comp.key]), String(comp.defaultValue ?? ""), `${type}.${comp.key} défaut`);
     if (comp.type === "select") assert.deepEqual(Object.keys(choicesOf(entry)), comp.options.map(o => o.key), `${type}.${comp.key} choix`);
   }
@@ -126,13 +126,14 @@ assert.equal(manifest.download.endsWith(`fe-tactique-systeme-${manifest.version}
 /* 6. Modèles de données : schéma construit et nettoyage des valeurs CSB (Foundry simulé). */
 class Field { constructor(o) { this.options = o; } }
 globalThis.foundry = {
-  data: { fields: { NumberField: class extends Field {}, BooleanField: class extends Field {}, StringField: class extends Field {} } },
+  data: { fields: { NumberField: class extends Field {}, BooleanField: class extends Field {}, StringField: class extends Field {}, SchemaField: class extends Field { constructor(fields, o) { super(o); this.fields = fields; } } } },
   abstract: { TypeDataModel: class { static migrateData(s) { return s; } } },
   utils: { escapeHTML: s => s }
 };
 const DM = await import("../scripts/system/data-models.js");
 const schema = DM.UniteData.defineSchema();
-assert.deepEqual(Object.keys(schema), FIELDS.unite.map(e => e[0]));
+assert.deepEqual(Object.keys(schema), [...FIELDS.unite.map(e => e[0]), "barre_pv"]);
+assert.deepEqual(Object.keys(schema.barre_pv.fields), ["value", "max"]);
 assert.equal(schema.role.options.initial, "secondaire");
 const cleaned = DM.UniteData.migrateData({ pv: "18", niveau: "", palier: 2, rang_epee: "Z", role: "ennemi" });
 assert.equal(cleaned.pv, "18"); // texte numérique : laissé à NumberField, qui le convertit

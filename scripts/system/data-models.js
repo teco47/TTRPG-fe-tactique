@@ -45,6 +45,19 @@ const modelFor = (type) => class extends foundry.abstract.TypeDataModel {
 
 /** Unité : les valeurs calculées par le moteur sont rangées dans `system.calc` (lecture seule, non sauvegardées). */
 export class UniteData extends modelFor("unite") {
+  static defineSchema() {
+    const f = foundry.data.fields;
+    return {
+      ...super.defineSchema(),
+      // Barre de jeton PV / PV max. Recalculée à chaque préparation (voir prepareDerivedData) ;
+      // déclarée dans le schéma pour que Foundry la propose comme barre et la rende modifiable depuis le HUD.
+      barre_pv: new f.SchemaField({
+        value: new f.NumberField({ required: true, nullable: false, initial: 15 }),
+        max: new f.NumberField({ required: true, nullable: false, initial: 15 })
+      }, { label: "PV (barre)" })
+    };
+  }
+
   prepareDerivedData() {
     super.prepareDerivedData();
     try {
@@ -55,7 +68,8 @@ export class UniteData extends modelFor("unite") {
     }
     const max = Number(this.calc.pv_max) || this.pv;
     // Barre de jeton : PV / PV max (modifiée via FeActor.modifyTokenAttribute).
-    this.barre_pv = { value: this.pv, max };
+    this.barre_pv.value = this.pv;
+    this.barre_pv.max = max;
   }
 }
 

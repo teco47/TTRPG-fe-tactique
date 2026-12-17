@@ -54,7 +54,7 @@ export const FIELDS = {
     ["niveau", "n", 1, "Niveau"],
     ["exp", "n", 0, "EXP"],
     ["pm", "n", 5, "PM"],
-    ["pv", "n", 10, "PV actuels"],
+    ["pv", "n", 15, "PV actuels"], // CSB : 10 ; ici = PV max d'une unité neuve (base 15)
     ["blessures", "n", 0, "Blessures"],
     ["jet_bouclier", "n", 0, "Jetons Bouclier"],
     ["jet_aile", "n", 0, "Jetons Ailé"],

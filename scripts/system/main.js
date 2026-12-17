@@ -32,13 +32,15 @@ Hooks.once("init", () => {
   }
 
   // Barre de PV des jetons.
-  CONFIG.Actor.trackableAttributes = { unite: { bar: ["barre_pv"], value: ["pv", "blessures", "exp", "pm"] } };
+  CONFIG.Actor.trackableAttributes = { unite: { bar: ["barre_pv"], value: ["pv", "blessures", "exp", "pm"] }, convoi: { bar: [], value: ["or", "pool_exp"] } };
 
   registerSheets();
   foundry.applications.handlebars.loadTemplates([
     `${MODULE_PATH}/templates/_field.hbs`,
     `${MODULE_PATH}/templates/_items.hbs`
   ]);
+
+  game.settings.register(MODULE_ID, "systemVersion", { scope: "world", config: false, type: String, default: "" });
 
   game.system.api = { config, engine, importCsb: importCsbDialog, convertExport, importConverted };
 });
@@ -55,4 +57,33 @@ Hooks.on("renderActorDirectory", (app, html) => {
   btn.innerHTML = `<i class="fa-solid fa-file-import"></i> Importer depuis CSB`;
   btn.addEventListener("click", () => importCsbDialog());
   footer.append(btn);
+});
+
+/**
+ * Mise à jour du monde (MJ, une fois par version) :
+ * 0.1.1 : barre 1 = PV et affichage au survol pour les unités et jetons existants sans barre.
+ */
+Hooks.once("ready", async () => {
+  if (!game.user.isGM || game.user !== game.users.activeGM) return;
+  const done = game.settings.get(MODULE_ID, "systemVersion");
+  if (done === game.system.version) return;
+  const HOVER = CONST.TOKEN_DISPLAY_MODES.HOVER;
+  const fixBars = (t) => {
+    const changes = {};
+    if (!t.bar1?.attribute) changes["bar1.attribute"] = "barre_pv";
+    if (!t.displayBars) changes.displayBars = HOVER;
+    return changes;
+  };
+  if (foundry.utils.isNewerVersion("0.1.1", done || "0.0.0")) {
+    const actors = game.actors.filter(a => a.type === "unite")
+      .map(a => ({ _id: a.id, ...Object.fromEntries(Object.entries(fixBars(a.prototypeToken)).map(([k, v]) => [`prototypeToken.${k}`, v])) }))
+      .filter(u => Object.keys(u).length > 1);
+    if (actors.length) await Actor.updateDocuments(actors);
+    for (const scene of game.scenes) {
+      const tokens = scene.tokens.filter(t => t.actor?.type === "unite")
+        .map(t => ({ _id: t.id, ...fixBars(t) })).filter(u => Object.keys(u).length > 1);
+      if (tokens.length) await scene.updateEmbeddedDocuments("Token", tokens);
+    }
+  }
+  await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
