@@ -3,7 +3,7 @@
   "_id": "7eaU1gYQS6vOUXZH",
   "name": "Flamme",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "img": "systems/fe-tactique/assets/icons/icone-an.png",
   "system": {
     "type_arme": "anima",
     "rang_req": "E",

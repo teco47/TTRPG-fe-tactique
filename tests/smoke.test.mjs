@@ -143,7 +143,7 @@ console.log("export OK");
   assert.equal(Snd.strikeSound({ hit: true }), "touche");
   assert.equal(Snd.strikeSound({ hit: true, crit: true }), "critique");
   for (const list of Object.values(Snd.DEFAULT_SOUNDS)) for (const f of list) {
-    assert.ok(fs.existsSync(new URL("../" + f.replace(/^modules\/fe-tactique\//, ""), import.meta.url)), f);
+    assert.ok(fs.existsSync(new URL("../" + f.replace(/^(modules|systems)\/fe-tactique\//, ""), import.meta.url)), f);
   }
 }
 console.log("flottants OK");

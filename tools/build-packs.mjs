@@ -66,12 +66,20 @@ function catalogueDocs() {
   return docs;
 }
 
-/** Documents du compendium Macros. */
+/** Documents du compendium Macros : un dossier par thème (0.7.1), puis les macros. */
 function macroDocs() {
-  return S.macroData().map(m => {
+  const labels = [...S.MACRO_FOLDERS.map(([l]) => l), "Divers"];
+  const folderId = (label) => stableId(`macro-folder:${label}`);
+  const macros = S.macroData().map(m => {
     const id = stableId(`macro:${m.name}`);
-    return { _key: `!macros!${id}`, _id: id, folder: null, scope: "global", ownership: { default: 0 }, ...m };
+    return { _key: `!macros!${id}`, _id: id, scope: "global", ownership: { default: 0 }, ...m, folder: folderId(S.macroFolder(m.name)) };
   });
+  const used = new Set(macros.map(m => m.folder));
+  const folders = labels.filter(l => used.has(folderId(l))).map((label, i) => ({
+    _key: `!folders!${folderId(label)}`, _id: folderId(label), name: label, type: "Macro", folder: null, sorting: "m",
+    sort: (i + 1) * 100, color: "#7a1f1f", description: "", flags: {}
+  }));
+  return [...folders, ...macros];
 }
 
 /** Documents du compendium Règles : le journal et ses pages. */

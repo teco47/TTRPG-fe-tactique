@@ -3,7 +3,7 @@
   "_id": "ebhy2blDNt1fkaCw",
   "name": "Chasseur",
   "type": "classe",
-  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ar.png",
   "system": {
     "cl_palier": "1",
     "cl_mvt": 5,

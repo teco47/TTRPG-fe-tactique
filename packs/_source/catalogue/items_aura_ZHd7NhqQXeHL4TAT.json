@@ -3,7 +3,7 @@
   "_id": "ZHd7NhqQXeHL4TAT",
   "name": "Aura",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "img": "systems/fe-tactique/assets/icons/icone-lu.png",
   "system": {
     "type_arme": "lumiere",
     "rang_req": "C",

@@ -246,16 +246,34 @@ export const MACROS = [
   ["FE – Mettre en scène (visual novel)", "icons/svg/mystery-man.svg", `${API}.vnStage();`]
 ];
 
+/** Dossiers des macros (compendium FE – Macros et dossier « FE Tactique » du monde), dans l'ordre d'affichage. */
+export const MACRO_FOLDERS = [
+  ["Combat", ["FE – Attaquer", "FE – Menu d'action", "FE – Utiliser un sceptre", "FE – Bonus temporaire", "FE – Fin de phase", "FE – Comportement"]],
+  ["Unités et progression", ["FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Acheter un dé de stat", "FE – Soutiens"]],
+  ["Carte et affichage", ["FE – Zone ancrée (on/off)", "FE – Réancrer les zones", "FE – Réinitialiser le mouvement (sélection)", "FE – Filtre de terrain (on/off)", "FE – Zone de danger (on/off)", "FE – Terrain des Régions", "FE – Couleurs des jetons", "FE – Fiche de l'unité (afficher/masquer)", "FE – Cadre de bataille (fenêtre)"]],
+  ["Campagne et MJ", ["FE – Règles du jeu", "FE – Convoi", "FE – Loot", "FE – Générer un ennemi", "FE – Nouveau chapitre (jetons à zéro)", "FE – Mettre en scène (visual novel)", "FE – Exporter la scène (JSON)"]]
+];
+/** Dossier d'une macro (« Divers » si elle n'est rangée nulle part). */
+export function macroFolder(name) {
+  return MACRO_FOLDERS.find(([, list]) => list.includes(name))?.[0] ?? "Divers";
+}
+
 /** Macros du système (gardé pour les appels existants). */
 export function packageMacros() {
   return MACROS;
 }
 
 export async function installMacros() {
-  const folder = await ensureFolder("FE Tactique", "Macro");
+  const root = await ensureFolder("FE Tactique", "Macro");
+  const sub = {};
   for (const [name, img, command] of packageMacros()) {
+    const label = macroFolder(name);
+    sub[label] ??= await ensureFolder(label, "Macro", root);
+    const folder = sub[label];
     const existing = game.macros.find(m => m.name === name);
-    if (existing) await existing.update({ command, img });
+    // 0.7.1 : les macros du dossier « FE Tactique » sont rangées dans ses sous-dossiers
+    const move = existing && existing.folder?.id === root.id ? { folder: folder.id } : {};
+    if (existing) await existing.update({ command, img, ...move });
     else await Macro.create({ name, type: "script", img, command, folder: folder.id, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER } });
   }
 }

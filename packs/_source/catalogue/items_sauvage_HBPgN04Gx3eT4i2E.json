@@ -3,7 +3,7 @@
   "_id": "HBPgN04Gx3eT4i2E",
   "name": "Sauvage",
   "type": "classe",
-  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
   "system": {
     "cl_palier": "1",
     "cl_mvt": 5,

@@ -3,7 +3,7 @@
   "_id": "D0O1nz4AHeKoi665",
   "name": "Épée argent",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "type_arme": "epee",
     "rang_req": "A",

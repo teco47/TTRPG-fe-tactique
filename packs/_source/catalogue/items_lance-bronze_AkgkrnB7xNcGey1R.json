@@ -3,7 +3,7 @@
   "_id": "AkgkrnB7xNcGey1R",
   "name": "Lance bronze",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "img": "systems/fe-tactique/assets/icons/icone-la.png",
   "system": {
     "type_arme": "lance",
     "rang_req": "E",

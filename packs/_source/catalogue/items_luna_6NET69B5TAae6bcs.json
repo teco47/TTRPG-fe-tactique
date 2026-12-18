@@ -3,7 +3,7 @@
   "_id": "6NET69B5TAae6bcs",
   "name": "Luna",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "img": "systems/fe-tactique/assets/icons/icone-te.png",
   "system": {
     "type_arme": "tenebres",
     "rang_req": "C",

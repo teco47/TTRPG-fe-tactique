@@ -3,7 +3,7 @@
   "_id": "1loSX1wdlLGXOyV2",
   "name": "Éclipse",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "img": "systems/fe-tactique/assets/icons/icone-te.png",
   "system": {
     "type_arme": "tenebres",
     "rang_req": "B",

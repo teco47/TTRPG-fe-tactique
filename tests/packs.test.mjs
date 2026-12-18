@@ -46,8 +46,16 @@ assert.deepEqual(pathOf(items.find(i => i.name === "Épée bronze").folder), ["A
 assert.ok(items.filter(i => i.type === "classe").length >= 12);
 const ids = new Set(cat.map(d => d._id));
 assert.equal(ids.size, cat.length, "identifiants en double");
-const macros = read("macros");
+const macroPack = read("macros");
+const macroFolders = new Map(macroPack.filter(d => d._key.startsWith("!folders!")).map(d => [d._id, d]));
+const macros = macroPack.filter(d => d._key.startsWith("!macros!"));
 assert.ok(macros.every(m => m.type === "script" && m.command.includes("game.system")));
+// 0.7.1 : macros rangées par dossier
+assert.ok(macros.every(m => macroFolders.has(m.folder)), "macro sans dossier");
+assert.deepEqual([...macroFolders.values()].sort((a, b) => a.sort - b.sort).map(f => f.name), ["Combat", "Unités et progression", "Carte et affichage", "Campagne et MJ"]);
+assert.equal(macroFolders.get(macros.find(m => m.name === "FE – Attaquer").folder).name, "Combat");
+// 0.7.1 : les images du catalogue pointent vers le système, pas vers l'ancien module
+assert.ok(cat.every(d => !String(d.img ?? "").startsWith("modules/")), "image en modules/");
 assert.ok(!macros.some(m => m.name.includes("chapitre 1")));
 const [journal] = read("regles");
 assert.ok(journal.pages.length > 5 && journal.pages.every(p => p._key.startsWith(`!journal.pages!${journal._id}.`)));

@@ -3,7 +3,7 @@
   "_id": "IR7AAVoxvK7Y7xL2",
   "name": "Nosferatu",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "img": "systems/fe-tactique/assets/icons/icone-te.png",
   "system": {
     "type_arme": "tenebres",
     "rang_req": "C",

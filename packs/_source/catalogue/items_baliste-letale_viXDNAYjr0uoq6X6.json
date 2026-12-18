@@ -3,7 +3,7 @@
   "_id": "viXDNAYjr0uoq6X6",
   "name": "Baliste létale",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ar.png",
   "system": {
     "type_arme": "arc",
     "rang_req": "E",

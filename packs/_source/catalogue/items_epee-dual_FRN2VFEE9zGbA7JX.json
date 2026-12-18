@@ -3,7 +3,7 @@
   "_id": "FRN2VFEE9zGbA7JX",
   "name": "Épée dual",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "type_arme": "epee",
     "rang_req": "A",

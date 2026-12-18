@@ -1,7 +1,6 @@
 {
   "_key": "!macros!4lzC6FiGYOTdon7E",
   "_id": "4lzC6FiGYOTdon7E",
-  "folder": null,
   "scope": "global",
   "ownership": {
     "default": 0
@@ -15,5 +14,6 @@
     "fe-tactique": {
       "macro": true
     }
-  }
+  },
+  "folder": "sIVeuNxP74V8X2t6"
 }

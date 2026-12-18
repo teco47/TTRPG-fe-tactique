@@ -3,7 +3,7 @@
   "_id": "Imvhzc49TtW0tyM8",
   "name": "Hache acier",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
   "system": {
     "type_arme": "hache",
     "rang_req": "C",

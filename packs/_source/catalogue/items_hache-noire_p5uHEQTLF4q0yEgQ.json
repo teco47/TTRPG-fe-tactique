@@ -3,7 +3,7 @@
   "_id": "p5uHEQTLF4q0yEgQ",
   "name": "Hache noire",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
   "system": {
     "type_arme": "hache",
     "rang_req": "D",

@@ -3,7 +3,7 @@
   "_id": "zfjiBJ1eTW8hwI60",
   "name": "Téléporte",
   "type": "sceptre",
-  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "img": "systems/fe-tactique/assets/icons/icone-sc.png",
   "system": {
     "rang_req": "A",
     "effet_sceptre": "teleporte",

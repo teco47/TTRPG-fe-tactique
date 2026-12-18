@@ -3,7 +3,7 @@
   "_id": "hPWhseC7gER8nycA",
   "name": "Fenrir",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "img": "systems/fe-tactique/assets/icons/icone-te.png",
   "system": {
     "type_arme": "tenebres",
     "rang_req": "A",

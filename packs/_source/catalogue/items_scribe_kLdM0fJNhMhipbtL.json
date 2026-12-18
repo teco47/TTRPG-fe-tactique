@@ -3,7 +3,7 @@
   "_id": "kLdM0fJNhMhipbtL",
   "name": "Scribe",
   "type": "classe",
-  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "img": "systems/fe-tactique/assets/icons/icone-lu.png",
   "system": {
     "cl_palier": "1",
     "cl_mvt": 5,
