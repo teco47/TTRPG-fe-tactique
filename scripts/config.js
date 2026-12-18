@@ -246,7 +246,6 @@ export const WEAPON_RENAMES = Object.fromEntries(["epee", "lance", "hache", "arc
 }));
 
 const UNTIL_NEXT = "jusqu'au début de la prochaine phase du lanceur";
-const MORT_VIVANT = { efficace: "mort-vivant", effet: "Efficace contre les morts-vivants" };
 // [nom, école, rang, pui, préc, crit, poids, dur, prix, options] (portée 1-2 par défaut)
 export const TOMES = [
   // Anima : trois lignes (Feu = puissance, Vent = précision et critique, Foudre = critique et portée)
@@ -263,10 +262,10 @@ export const TOMES = [
   ["Thoron", "anima", "C", 9, 75, 15, 3, 30, 650, { portee: P13, effet: "Portée 1-3" }],
   ["Fulguration", "anima", "A", 12, 60, 20, 7, 5, 1350, { ...SIEGE, effet: "Siège : portée 3-10, pas de riposte" }],
   // Lumière
-  ["Éclat", "lumiere", "E", 3, 100, 0, 2, 50, 250, MORT_VIVANT],
-  ["Rayon", "lumiere", "D", 6, 95, 0, 3, 40, 450, MORT_VIVANT],
-  ["Aura", "lumiere", "C", 9, 90, 0, 4, 30, 650, MORT_VIVANT],
-  ["Divin", "lumiere", "A", 12, 85, 0, 5, 20, 1250, MORT_VIVANT],
+  ["Éclat", "lumiere", "E", 3, 100, 0, 2, 50, 250],
+  ["Rayon", "lumiere", "D", 6, 95, 0, 3, 40, 450],
+  ["Aura", "lumiere", "C", 9, 90, 0, 4, 30, 650],
+  ["Divin", "lumiere", "A", 12, 85, 0, 5, 20, 1250],
   ["Flash", "lumiere", "D", 3, 90, 0, 2, 30, 600, { special: "malus", malus: ["prec", -20], effet: `La cible touchée a −20 Préc ${UNTIL_NEXT}` }],
   ["Dôme", "lumiere", "D", 0, 0, 0, 2, 10, 450, {
     portee: P13, special: "dome", bonusDef: 5, bonusRes: 5,
@@ -360,13 +359,13 @@ export const CLASSES = {
 // cle : valeur à écrire dans « Efficace contre » d'une arme
 export const KEYWORDS = [
   { nom: "Infanterie", cle: "infanterie", effet: "Unité à pied. Mot-clé par défaut : toute unité qui n'est ni Cavalier, ni Blindé, ni Volant l'a d'office" },
-  { nom: "Volant", cle: "volant", effet: "Unité volante : se déplace au profil Volant ; les arcs avec Tir au pigeon sont efficaces contre elle" },
+  { nom: "Volant", cle: "volant", effet: "Unité volante : se déplace au profil Volant ; les arts Tir au pigeon et Tornade sont efficaces contre elle" },
   { nom: "Cavalier", cle: "cavalier", effet: "Unité montée : se déplace au profil Monté (Monté lourd si elle est aussi Blindée)" },
   { nom: "Blindé", cle: "blinde", effet: "Unité en armure lourde : se déplace au profil Lourd (Monté lourd si elle est aussi Cavalier)" },
   { nom: "Dragon", cle: "dragon", effet: "Dragon ou unité draconique" },
   { nom: "Monstre", cle: "monstre", effet: "Créature monstrueuse" },
-  { nom: "Bête", cle: "bete", effet: "Animal ou bête sauvage (pas encore d'effet en jeu)" },
-  { nom: "Mort-vivant", cle: "mort-vivant", effet: "Mort-vivant : les tomes de Lumière de base (Éclat, Rayon, Aura, Divin) sont efficaces contre lui" },
+  { nom: "Bête", cle: "bete", effet: "Animal ou bête sauvage : l'art Dépeçage est efficace contre elle" },
+  { nom: "Mort-vivant", cle: "mort-vivant", effet: "Mort-vivant : l'art Séraphin (tomes de Lumière) est efficace contre lui" },
   { nom: "Insensible", cle: "insensible", effet: "Insensible aux altérations : Silence, Sommeil, Folie et poison n'ont aucun effet. Pour une seule altération : insensible-silence, insensible-sommeil, insensible-folie ou insensible-poison dans les mots-clés" }
 ];
 /** Altérations dont un mot-clé Insensible protège. */
@@ -424,66 +423,134 @@ export const STATS = ["pv", "for", "mag", "def", "res", "tech", "vit"];
 export const STAT_LABELS = { pv: "PV", for: "Force", mag: "Magie", def: "Défense", res: "Résistance", tech: "Technique", vit: "Vitesse", mvt: "Mouvement" };
 
 /* ------------------------------------------------------------------ */
-/*  Traits des classes de base (version de Teco du 25/11/2026)         */
+/*  Traits des classes de base (révision de Teco du 18/12/2026)        */
 /* ------------------------------------------------------------------ */
-// type : jetons (génère des jetons, automatisé), boost (automatisé), auto (automatisé par le moteur), manuel
+// type : jetons (génère des jetons, automatisé), boost (automatisé), auto (automatisé par le moteur),
+//        art (art de combat, choisi dans la prévision), special (capacité spéciale : compte comme l'action), manuel
 // requis : trait demandé (sinon +2 PM) ; remplace : trait remplacé sur la fiche (sinon on paie aussi son prix) ;
 // soutien : rang de soutien minimum avec au moins un allié.
+// art : { arme (type d'arme), portee [min, max] (distance à laquelle l'art s'utilise, null = celle de l'arme),
+//         bonus { atq, prec, esq, crit }, efficace [mots-clés], porteeBonus, tomes [noms] (tomes autorisés) }
+export const ART_DUR_COST = 5;
+/** Tomes d'Anima de la ligne du Vent (art Tornade). */
+export const VENT_TOMES = ["Bourrasque", "Vent", "Tempête", "Excalibur"];
+const art = (arme, portee, effet, opts = {}) => ({ arme, portee, ...opts, effetArt: effet });
+const ARME_LABEL = { epee: "épée", lance: "lance", hache: "hache", arc: "arc", lumiere: "tome de Lumière", anima: "tome d'Anima" };
+function artText(a) {
+  const where = a.portee ? (a.portee[1] >= 99 ? `à ${a.portee[0]} cases ou plus` : a.portee[0] === a.portee[1] ? `à ${a.portee[0]} case${a.portee[0] > 1 ? "s" : ""}` : `à ${a.portee[0]}-${a.portee[1]} cases`) : "";
+  const arme = a.tomes ? "tome d'Anima du Vent" : ARME_LABEL[a.arme];
+  return `Art de combat (${[arme, where, `−${ART_DUR_COST} Dur`].filter(Boolean).join(", ")}) : ${a.effetArt}`;
+}
+const T = (nom, classes, prix, type, effet, extra = {}) => ({ nom, classes, prix, type, effet, ...extra });
+const A = (nom, classes, a) => ({ nom, classes, prix: 4, type: "art", art: a, effet: artText(a) });
+
 export const TRAITS = [
-  { nom: "Bouclier", classes: "Soldat", prix: 0, type: "jetons", effet: "+1 jeton Bouclier par coup reçu (un double coup en donne 2), maximum 10" },
-  { nom: "Garde ferme", classes: "Soldat", prix: 2, type: "manuel", effet: "+2 Déf s'il ne s'est pas déplacé ce tour" },
-  { nom: "Mur de boucliers", classes: "Soldat", prix: 4, type: "manuel", effet: "Dépense 4 jetons Bouclier : +3 Déf à chaque allié adjacent jusqu'à sa prochaine phase" },
-  { nom: "Interposition", classes: "Soldat", prix: 6, type: "manuel", effet: "Dépense 10 jetons Bouclier : prend les coups reçus par un allié adjacent pendant tout un combat" },
-  { nom: "Serment", classes: "Écuyer", prix: 2, type: "auto", effet: "+10 Précision s'il est adjacent à un personnage principal" },
-  { nom: "Charge", classes: "Écuyer", prix: 4, type: "manuel", effet: "S'il s'est déplacé d'au moins 6 cases : +2 For et +5 Précision jusqu'à la fin de son activation" },
-  { nom: "Redéploiement", classes: "Écuyer", prix: 6, type: "manuel", effet: "Après une action (attaque, objet, dialogue, etc.), il peut utiliser le reste de son déplacement" },
-  { nom: "Ailé", classes: "Coursier", prix: 0, type: "jetons", effet: "+1 jeton Ailé par coup esquivé, maximum 10" },
-  { nom: "Boost [+10 Esquive]", classes: "Coursier", prix: 4, type: "boost", stat: "esq", valeur: 10, effet: "+10 Esquive" },
-  { nom: "Piqué", classes: "Coursier", prix: 2, type: "manuel", effet: "Dépense 2 jetons Ailé avant un combat : +10 Critique" },
-  { nom: "Barrel Roll", classes: "Coursier", prix: 4, type: "manuel", effet: "S'il sort d'un combat après avoir esquivé un coup, dépense 4 jetons Ailé pour se déplacer de 3 cases" },
-  { nom: "Transport ailé", classes: "Coursier", prix: 6, type: "manuel", effet: "Prend un allié adjacent, se déplace de 2 cases par jeton Ailé dépensé (au plus son Mouvement), puis dépose l'allié sur une case adjacente. Sinon, l'allié va sur la case libre la plus proche et subit 5 dégâts par case d'écart. Compte comme son action" },
-  { nom: "Forestier", classes: "Chasseur, Sauvage", prix: 2, type: "auto", effet: "La forêt coûte 1 Mouvement de moins" },
-  { nom: "Tir au pigeon", classes: "Chasseur", prix: 4, type: "auto", effet: "Ses arcs sont efficaces contre les unités volantes" },
-  { nom: "Grande corde", classes: "Chasseur", prix: 6, type: "auto", effet: "+1 portée maximale avec un arc" },
-  { nom: "Crochetage", classes: "Voleur", prix: 2, type: "manuel", effet: "Ouvre portes et coffres sans clé" },
-  { nom: "Insaisissable", classes: "Voleur", prix: 4, type: "manuel", effet: "Traverse les cases ennemies" },
-  { nom: "Larcin", classes: "Voleur", prix: 4, type: "manuel", effet: "Vole 10 or × l'écart de Vitesse avec la cible" },
-  { nom: "Boost [+10 PV]", classes: "Brute", prix: 4, type: "boost", stat: "pv", valeur: 10, effet: "+10 PV max" },
-  { nom: "Fracas", classes: "Brute", prix: 4, type: "manuel", effet: "Pendant tout le combat : −10 Précision et +5 For, et −5 durabilité de la hache par coup porté. Si une attaque touche, la cible recule d'une case et perd 3 Déf jusqu'à la fin de la prochaine phase ennemie" },
-  { nom: "Rage", classes: "Brute", prix: 6, type: "auto", effet: "Sous la moitié de ses PV : +3 For et +15 Critique" },
-  { nom: "Prime", classes: "Mercenaire", prix: 2, type: "auto", effet: "Chaque ennemi tué rapporte 25 or" },
-  { nom: "Duelliste", classes: "Mercenaire", prix: 4, type: "auto", effet: "+10 Précision et +10 Esquive si aucun allié de la cible ne lui est adjacent" },
-  { nom: "Vétéran", classes: "Mercenaire", prix: 4, type: "manuel", effet: "Paye 200 or pour relancer un jet de toucher" },
-  { nom: "Lecture", classes: "Scribe, Apprentie", prix: 2, type: "manuel", effet: "S'il n'a fait aucune action au tour précédent : +5 Mag jusqu'à la fin de la phase joueur" },
-  { nom: "Chasteté", classes: "Scribe", prix: 4, type: "manuel", effet: "Si aucun personnage du sexe opposé (ou du même sexe, au choix du MJ) ne lui est adjacent : +10 Précision et +3 Mag" },
-  { nom: "Miracle", classes: "Scribe, Moine", prix: 6, type: "auto", effet: "S'il a au moins 50 % de ses PV et qu'un coup devrait le tuer, il survit à 1 PV" },
-  { nom: "Être des bois", classes: "Sauvage", prix: 4, type: "auto", effet: "En forêt : +10 Précision et +10 Esquive" },
-  { nom: "Désespoir", classes: "Sauvage", prix: 6, type: "auto", effet: "S'il engage un combat avec 50 % de ses PV ou moins, il porte toutes ses attaques avant la riposte de la cible" },
-  { nom: "Méditation", classes: "Moine", prix: 2, type: "manuel", effet: "Au début de sa phase, s'il n'a eu aucun combat depuis le début de sa phase précédente : soigne 10 % de ses PV max" },
-  { nom: "Bénédiction", classes: "Moine", prix: 4, type: "manuel", effet: "Au début de chaque phase joueur, soigne 2 PV à chaque allié adjacent" },
-  { nom: "Studieuse", classes: "Apprentie", prix: 2, type: "manuel", effet: "+5 EXP par tour sans agir" },
-  { nom: "Surcharge", classes: "Apprentie", prix: 4, type: "manuel", effet: "Pendant tout le combat : +1 portée maximale et +5 Mag, et −5 durabilité du tome par coup porté" },
-  { nom: "Esprit", classes: "Shaman", prix: 0, type: "jetons", effet: "+1 jeton Esprit par attaque magique qui inflige des dégâts, maximum 10" },
-  { nom: "Hantise", classes: "Shaman", prix: 4, type: "manuel", effet: "Réaction : dès qu'un ennemi adjacent lui inflige des dégâts, le joueur peut dépenser 4 jetons Esprit : l'ennemi a −10 Esquive et −3 Rés jusqu'à la fin de la prochaine phase joueur" },
-  { nom: "Siphon", classes: "Shaman", prix: 4, type: "manuel", effet: "Dépense 5 jetons Esprit : sa prochaine attaque qui touche le soigne de la moitié des dégâts infligés" },
-  { nom: "Spectre", classes: "Shaman", prix: 6, type: "manuel", effet: "Dépense 10 jetons Esprit : sa prochaine attaque est un critique garanti" },
+  // Voleur
+  T("Crochetage", "Voleur", 2, "manuel", "Ouvre portes et coffres sans clé"),
+  T("Insaisissable", "Voleur", 4, "auto", "Traverse les cases ennemies"),
+  T("Larcin", "Voleur", 4, "auto", "Après un combat qu'il a initié et où il a touché au moins une fois : gagne 5 or × l'écart de Vitesse avec la cible"),
+  A("Coup de poignard", "Voleur", art("epee", [1, 1], "+10 Critique", { bonus: { crit: 10 } })),
+  // Mercenaire
+  T("Duelliste", "Mercenaire", 4, "auto", "+10 Précision et +10 Esquive si aucun allié de la cible ne lui est adjacent"),
+  T("Prime", "Mercenaire", 2, "auto", "Chaque ennemi tué rapporte 25 or"),
+  A("Lame puissante", "Mercenaire", art("epee", [1, 1], "+5 Puissance", { bonus: { atq: 5 } })),
+  // Soldat
+  T("Bouclier", "Soldat", 0, "jetons", "+1 jeton Bouclier par coup reçu (un double coup en donne 2), maximum 10"),
+  T("Garde ferme", "Soldat", 2, "auto", "S'il n'a pas utilisé son Mouvement : +2 Déf jusqu'au début de sa prochaine phase (un déplacement subi ne compte pas)"),
+  T("Interposition", "Soldat", 6, "auto", "Dépense 10 jetons Bouclier : prend les coups reçus par un allié adjacent pendant tout un combat"),
+  T("Mur de boucliers", "Soldat", 4, "auto", "Tant qu'il a au moins 8 jetons Bouclier : +3 Déf à chaque allié adjacent"),
+  // Écuyer
+  T("Charge", "Écuyer", 4, "manuel", "S'il a utilisé au moins 6 de Mouvement : +2 For et +5 Précision pour son prochain combat de la phase"),
+  T("Canto", "Écuyer", 6, "manuel", "Après une action (attaque, objet, dialogue…), il peut utiliser le reste de son Mouvement"),
+  T("Serment", "Écuyer", 2, "auto", "+10 Précision s'il est adjacent à un personnage principal (un autre que lui s'il en est un)"),
+  T("Transport", "Écuyer, Coursier", 6, "special", "Débloque les actions « Récupérer un allié » (un allié adjacent est porté) et « Placer l'allié » (sur une case libre adjacente)"),
+  // Coursier
+  T("Ailé", "Coursier", 0, "jetons", "+1 jeton Ailé par coup esquivé, maximum 10"),
+  T("Barrel Roll", "Coursier", 4, "auto", "Après un combat où il a esquivé au moins une attaque : dépense 4 jetons Ailé pour se déplacer de 3 cases"),
+  T("Plumage", "Coursier", 4, "auto", "+1 Esquive par jeton Ailé"),
+  A("Piqué", "Coursier", art("lance", [1, 1], "+5 Précision et +5 Esquive", { bonus: { prec: 5, esq: 5 } })),
+  // Brute
+  A("Fente", "Brute", art("hache", null, "+5 Puissance, −5 Précision", { bonus: { atq: 5, prec: -5 } })),
+  T("Rage", "Brute", 6, "auto", "Si PV ≤ 50 % : +3 For et +15 Critique, mais −3 Déf"),
+  T("Boost [+10 PV]", "Brute", 4, "boost", "+10 PV max", { stat: "pv", valeur: 10 }),
+  // Sauvage
+  T("Désespoir", "Sauvage", 6, "auto", "S'il initie un combat avec 50 % de ses PV ou moins : son double coup part juste après sa première attaque, avant la riposte"),
+  T("Être des bois", "Sauvage", 4, "auto", "En forêt : +10 Précision et +10 Esquive"),
+  T("Forestier", "Chasseur, Sauvage", 2, "auto", "La forêt coûte 1 Mouvement de moins"),
+  A("Dépeçage", "Sauvage", art("hache", [1, 1], "efficace contre les Bêtes et les Cavaliers", { efficace: ["bete", "cavalier"] })),
+  // Chasseur
+  A("Tir au pigeon", "Chasseur", art("arc", [2, 3], "efficace contre les Volants", { efficace: ["volant"] })),
+  A("Tir travaillé", "Chasseur", art("arc", [2, 3], "+5 Précision et +2 Puissance", { bonus: { prec: 5, atq: 2 } })),
+  A("Tir courbé", "Chasseur", art("arc", [2, 99], "+1 portée", { porteeBonus: 1 })),
+  // Scribe
+  T("Miracle", "Scribe, Moine", 6, "auto", "S'il a au moins 50 % de ses PV et qu'un coup devrait le tuer, il survit à 1 PV"),
+  T("Recueillement", "Scribe", 4, "auto", "Si aucun allié ne lui est adjacent : +3 Mag"),
+  A("Séraphin", "Scribe", art("lumiere", [1, 2], "efficace contre les Morts-vivants", { efficace: ["mort-vivant"] })),
+  T("Sermon", "Scribe", 2, "auto", "Au début de sa phase, s'il est adjacent à au moins un allié : se soigne de 5 PV"),
+  // Apprentie
+  T("Lecture", "Apprentie", 2, "auto", "S'il n'a pas agi lors de sa phase précédente : +5 Mag jusqu'à la fin de sa prochaine phase"),
+  A("Surcharge", "Apprentie", art("anima", [1, 2], "+3 Puissance", { bonus: { atq: 3 } })),
+  A("Tornade", "Apprentie", art("anima", null, "efficace contre les Volants", { efficace: ["volant"], tomes: VENT_TOMES })),
+  // Shaman
+  T("Esprit", "Shaman", 0, "jetons", "+1 jeton Esprit par attaque magique qui inflige des dégâts, maximum 10"),
+  T("Hantise", "Shaman", 4, "auto", "Après un combat où il a subi des dégâts : dépense 4 jetons Esprit, l'adversaire a −10 Esquive et −3 Rés jusqu'au début de la prochaine phase du Shaman"),
+  T("Siphon", "Shaman", 4, "special", "Action : dépense 5 jetons Esprit, un ennemi adjacent subit 5 dégâts et il récupère 5 PV"),
+  T("Spectre", "Shaman", 6, "manuel", "Dépense 10 jetons Esprit : invoque un spectre qu'il contrôle jusqu'à la fin de la bataille (règles d'invocation à venir)"),
+  // Moine
+  T("Bénédiction", "Moine", 4, "auto", "Au début de chacune de ses phases, soigne 2 PV à chaque allié adjacent"),
+  T("Méditation", "Moine", 2, "auto", "Au début de sa phase, s'il n'a pas combattu depuis la fin de sa phase précédente : se soigne de 5 PV"),
   // Traits communs (toutes classes) : plafond du bonus de soutien reçu (règle du 17/12/2026)
   { nom: "Camaraderie", classes: "", prix: 4, type: "auto", soutien: "B", effet: "Le bonus de soutien reçu peut monter jusqu'à +25 en Esq, Préc et Crit et +7 en Atq, Déf et Rés (au lieu de +15 et +5)" },
   { nom: "Amitié", classes: "", prix: 4, type: "auto", soutien: "A", remplace: "Camaraderie", effet: "Le bonus de soutien reçu peut monter jusqu'à +40 en Esq, Préc et Crit et +10 en Atq, Déf et Rés" }
 ];
 
-/** Traits activables avant un combat dans la fenêtre de prévision (coût en jetons). */
+/** Traits retirés par la révision du 18/12/2026 (ils restent sur les fiches mais n'ont plus d'effet). */
+export const RETIRED_TRAITS = ["Vétéran", "Fracas", "Boost [+10 Esquive]", "Studieuse", "Chasteté", "Grande corde", "Transport ailé", "Redéploiement"];
+
+/** Traits renommés ou remplacés par la révision : ancien nom → nouveau (les fiches sont mises à jour en 0.8.0). */
+export const TRAIT_RENAMES = { "Redéploiement": "Canto", "Transport ailé": "Transport", "Chasteté": "Recueillement", "Grande corde": "Tir courbé" };
+
+/**
+ * Pur : mise à jour d'un trait déjà posé sur une fiche (0.8.0). Le prix payé ne change pas (remboursement juste).
+ * Renvoie { name?, system } ou null si rien ne change.
+ */
+export function traitMigration(name, props) {
+  const n = String(name ?? "").trim();
+  const target = TRAIT_RENAMES[n] ?? n;
+  const t = TRAITS.find(x => x.nom === target);
+  if (!t) {
+    if (!RETIRED_TRAITS.includes(n) || String(props?.effet ?? "").includes("(retiré)")) return null;
+    return { system: { effet: `${props?.effet ?? ""} (retiré)`.trim(), type_trait: "manuel" } };
+  }
+  const system = { classes: t.classes, type_trait: t.type, effet: t.effet };
+  const same = target === n && Object.entries(system).every(([k, v]) => props?.[k] === v);
+  if (same) return null;
+  return target !== n ? { name: target, system } : { system };
+}
+
+/** Arts de combat par nom de trait. */
+export const ARTS = Object.fromEntries(TRAITS.filter(t => t.art).map(t => [t.nom, t.art]));
+
+/** Seuils et valeurs des traits automatisés (révision du 18/12/2026). */
+export const TRAIT_RULES = {
+  murBoucliers: { jetons: 8, def: 3 },
+  gardeFerme: { def: 2 },
+  rage: { atq: 3, crit: 15, def: -3 },
+  recueillement: { mag: 3 },
+  lecture: { mag: 5 },
+  sermon: { pv: 5 },
+  benediction: { pv: 2 },
+  meditation: { pv: 5 },
+  larcin: { or: 5 },
+  hantise: { jetons: 4, esq: -10, res: -3 },
+  barrelRoll: { jetons: 4, cases: 3 },
+  siphon: { jetons: 5, degats: 5, soin: 5 },
+  interposition: { jetons: 10 }
+};
+
+/** Traits à cocher dans la prévision quand leur condition est remplie : bonus appliqués pendant le combat. */
 export const COMBAT_ACTIVATIONS = {
-  "Piqué":   { jeton: "aile",   cout: 2,  label: "Piqué (2 Ailé) : +10 Critique" },
-  "Spectre": { jeton: "esprit", cout: 10, label: "Spectre (10 Esprit) : critique garanti" },
-  "Siphon":  { jeton: "esprit", cout: 5,  label: "Siphon (5 Esprit) : soigne la moitié des dégâts" },
-  "Fracas":  { jeton: null,     cout: 0,  label: "Fracas : −10 Préc, +5 For, −5 durabilité par coup" },
-  "Surcharge": { jeton: null,   cout: 0,  label: "Surcharge : +1 portée, +5 Mag, −5 durabilité par coup" },
-  // Traits à condition (le joueur coche s'il remplit la condition) : bonus appliqués pendant le combat
-  "Garde ferme": { jeton: null, cout: 0, label: "Garde ferme : +2 Déf (ne s'est pas déplacé ce tour)", bonus: { def: 2 } },
-  "Charge":      { jeton: null, cout: 0, label: "Charge : +2 For, +5 Préc (déplacé d'au moins 6 cases)", bonus: { for: 2, prec: 5 } },
-  "Lecture":     { jeton: null, cout: 0, label: "Lecture : +5 Mag (aucune action au tour précédent)", bonus: { mag: 5 } },
-  "Chasteté":    { jeton: null, cout: 0, label: "Chasteté : +10 Préc, +3 Mag (condition du trait remplie)", bonus: { prec: 10, mag: 3 } }
+  "Charge": { jeton: null, cout: 0, label: "Charge : +2 For, +5 Préc (a utilisé au moins 6 de Mouvement)", bonus: { for: 2, prec: 5 } }
 };
 
 /* ------------------------------------------------------------------ */

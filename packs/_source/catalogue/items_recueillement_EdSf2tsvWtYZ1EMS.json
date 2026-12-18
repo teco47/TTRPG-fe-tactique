@@ -1,23 +1,23 @@
 {
-  "_key": "!items!1zrvycDdIcGPcaPu",
-  "_id": "1zrvycDdIcGPcaPu",
-  "name": "Vétéran",
+  "_key": "!items!EdSf2tsvWtYZ1EMS",
+  "_id": "EdSf2tsvWtYZ1EMS",
+  "name": "Recueillement",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Mercenaire",
+    "classes": "Scribe",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Paye 200 or pour relancer un jet de toucher"
+    "effet": "Si aucun allié ne lui est adjacent : +3 Mag"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 2400,
+  "folder": "xSKK0UoNHp0synEK",
+  "sort": 100,
   "effects": [],
   "ownership": {
     "default": 0

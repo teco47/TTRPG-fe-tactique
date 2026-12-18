@@ -39,16 +39,19 @@ const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/
 function catalogueDocs() {
   const docs = [];
   const folders = new Map();
+  const childCount = new Map();
   const folderFor = (p) => {
     const key = p.join("/");
     if (folders.has(key)) return folders.get(key);
     const parent = p.length > 1 ? folderFor(p.slice(0, -1)) : null;
     const id = stableId(`folder:${key}`);
-    const weaponIdx = S.WEAPON_FOLDERS.findIndex(([, l]) => l === p.at(-1));
+    // Sous-dossiers : dans l'ordre où ils apparaissent sous leur parent (armes par type, traits Communs/Base/Partagés puis classes)
+    const sub = (childCount.get(parent) ?? 0) + 1;
+    if (p.length > 1) childCount.set(parent, sub);
     const topIdx = ["Armes", "Objets", "Traits", "Classes", "Mots-clés"].indexOf(p[0]);
     docs.push({
       _key: `!folders!${id}`, _id: id, name: p.at(-1), type: "Item", folder: parent, sorting: "m",
-      sort: p.length > 1 ? (weaponIdx + 1) * 100 : (topIdx + 1) * 100, color: "#7a1f1f", description: "", flags: {}
+      sort: p.length > 1 ? sub * 100 : (topIdx + 1) * 100, color: "#7a1f1f", description: "", flags: {}
     });
     folders.set(key, id);
     return id;

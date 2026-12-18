@@ -5,7 +5,7 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
-  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE, REQUIEM, ALTERATIONS,
+  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, ARTS, ART_DUR_COST, TRAIT_RULES, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE, REQUIEM, ALTERATIONS,
   SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_THRESHOLDS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE, parseSupportThresholds,
   PROFILE_KEYWORDS, PROFILES, profileFromKeywords, withDefaultKeyword, propsOf, isSystemDoc
 } from "./config.js";
@@ -312,14 +312,61 @@ export function equippedWeapon(unit) {
   return unit.weapons.find(w => w.equipped) ?? null;
 }
 
-export function weaponRange(unit, w, activations = {}) {
+export function weaponRange(unit, w, activations = {}, art = null) {
   if (!w) return [0, 0];
   let max = w.porMax;
   // Sceptres « portée 1 à Mag/2 » (arrondi à l'inférieur, au moins la portée min)
   if (w.porteeMag) max = Math.max(w.porMin, Math.floor(effectiveStats(unit).mag / 2));
-  if (w.type === "arc" && hasTrait(unit, "Grande corde")) max += 1;
-  if (activations.Surcharge && w.cat === "tome") max += 1;
+  // Art de combat qui allonge la portée (Tir courbé)
+  const a = art ? ARTS[art] : null;
+  if (a?.porteeBonus && artFitsWeapon(unit, w, art)) max += a.porteeBonus;
   return [w.porMin, max];
+}
+
+/* ------------------------------------------------------------------ */
+/*  Arts de combat (révision du 18/12/2026)                            */
+/* ------------------------------------------------------------------ */
+
+/** L'art peut-il se faire avec cette arme (trait équipé, type d'arme, tomes autorisés, arme utilisable) ? */
+export function artFitsWeapon(unit, w, name) {
+  const a = ARTS[name];
+  if (!a || !w || !hasTrait(unit, name)) return false;
+  if (w.type !== a.arme) return false;
+  if (a.tomes && !a.tomes.includes(w.name)) return false;
+  return true;
+}
+
+/**
+ * Pourquoi l'art ne peut pas servir à cette distance (null s'il le peut).
+ * La portée de l'art est la distance à laquelle il s'utilise ; elle doit aussi être à portée de l'arme (avec le bonus de l'art).
+ */
+export function artRestriction(unit, w, name, distance) {
+  const a = ARTS[name];
+  if (!a) return "art inconnu";
+  if (!hasTrait(unit, name)) return "trait non équipé";
+  if (!artFitsWeapon(unit, w, name)) return a.tomes ? "il faut un tome du Vent" : "mauvais type d'arme";
+  if (a.portee && (distance < a.portee[0] || distance > a.portee[1])) return a.portee[1] >= 99 ? `à ${a.portee[0]} cases ou plus` : `à ${a.portee[0]}-${a.portee[1]} cases`;
+  const [mn, mx] = weaponRange(unit, w, {}, name);
+  if (distance < mn || distance > mx) return "hors de portée";
+  return null;
+}
+
+/** Arts de combat équipés par l'unité, avec la raison de ceux qui ne servent pas ici. */
+export function availableArts(unit, w, distance) {
+  return unit.traits.filter(t => t.equipped && ARTS[t.name.trim()]).map(t => {
+    const name = t.name.trim();
+    return { name, reason: artRestriction(unit, w, name, distance) };
+  });
+}
+
+/** Portée maximale atteignable avec l'arme en comptant les arts qui l'allongent (zones, menu d'action). */
+export function weaponReach(unit, w) {
+  let [mn, mx] = weaponRange(unit, w);
+  for (const t of unit.traits) {
+    const a = t.equipped ? ARTS[t.name.trim()] : null;
+    if (a?.porteeBonus && artFitsWeapon(unit, w, t.name.trim())) mx = Math.max(mx, weaponRange(unit, w, {}, t.name.trim())[1]);
+  }
+  return [mn, mx];
 }
 
 /**
@@ -338,8 +385,6 @@ export function combatStats(unit, w, ctx = {}) {
   const magicSword = isMagicSword(w, ctx.distance ?? 1);
   const legacyMagic = magicSword && w.special !== "magique";
   const rank = w ? rankIndex(unit.ranks[w.type]) : 0;
-  const fracas = act.Fracas && w?.type === "hache";
-  const surcharge = act.Surcharge && w?.cat === "tome";
 
   // Bonus des traits à condition cochés dans la prévision
   const ab = { for: 0, mag: 0, prec: 0, def: 0, atq: 0 };
@@ -347,34 +392,37 @@ export function combatStats(unit, w, ctx = {}) {
     const b = on ? COMBAT_ACTIVATIONS[name]?.bonus : null;
     if (b) for (const k of Object.keys(ab)) ab[k] += b[k] ?? 0;
   }
-  const forStat = st.for + (fracas ? 5 : 0) + ab.for;
-  const magStat = st.mag + (surcharge ? 5 : 0) + ab.mag;
+  const forStat = st.for + ab.for;
+  const magStat = st.mag + ab.mag + (sit.mag ?? 0);
   const poids = w ? w.poids : 0;
   const vitAtt = st.vit - poids;
   const lowHp = unit.hp <= st.pvMax / 2;
   const rage = hasTrait(unit, "Rage") && lowHp;
+  const R = TRAIT_RULES.rage;
+  // Plumage : +1 Esquive par jeton Ailé
+  const plumage = hasTrait(unit, "Plumage") ? (unit.jetons?.aile ?? 0) : 0;
 
   const res = {
     stats: st, terrain, isMagic,
     pvMax: st.pvMax,
     vitAtt,
     atq: w && w.cat !== "sceptre"
-      ? (isMagic || (magicSword && !legacyMagic) ? magStat : (legacyMagic ? Math.floor(forStat / 2) : forStat)) + w.pui + rank * RANK_BONUS.pui + ab.atq + unit.manual.atq + (unit.temp.atq ?? 0) + (rage ? 3 : 0) + (sit.atq ?? 0)
+      ? (isMagic || (magicSword && !legacyMagic) ? magStat : (legacyMagic ? Math.floor(forStat / 2) : forStat)) + w.pui + rank * RANK_BONUS.pui + ab.atq + unit.manual.atq + (unit.temp.atq ?? 0) + (rage ? R.atq : 0) + (sit.atq ?? 0)
       : 0,
     prec: w && w.cat !== "sceptre"
       ? w.prec + 2 * st.tech + rank * RANK_BONUS.prec + unit.manual.prec + (unit.temp.prec ?? 0) + (boosts.prec ?? 0)
-        - (fracas ? 10 : 0) + ab.prec + (sit.prec ?? 0)
+        + ab.prec + (sit.prec ?? 0)
       : 0,
     esq: 2 * vitAtt + terrain.esq + unit.manual.esq + (unit.temp.esq ?? 0) + (boosts.esq ?? 0)
-      + (w?.bonusEsq ?? 0) + (sit.esq ?? 0),
+      + (w?.bonusEsq ?? 0) + plumage + (sit.esq ?? 0),
     crit: w && w.cat !== "sceptre"
       ? (w.crit ?? -BRONZE_CRIT_MALUS) + Math.floor(st.tech / 2) + rank * RANK_BONUS.crit + unit.manual.crit + (unit.temp.crit ?? 0)
-        + (boosts.crit ?? 0) + (rage ? 15 : 0) + (act["Piqué"] ? 10 : 0) + (sit.crit ?? 0)
+        + (boosts.crit ?? 0) + (rage ? R.crit : 0) + (sit.crit ?? 0)
       : 0,
     canCrit: !!(w && w.cat !== "sceptre") && !legacyMagic,
     magicSword,
     esqCrit: Math.floor(st.vit / 4),
-    def: st.def + terrain.def + unit.manual.def + (unit.temp.def ?? 0) + (w?.bonusDef ?? 0) + ab.def + (sit.def ?? 0),
+    def: st.def + terrain.def + unit.manual.def + (unit.temp.def ?? 0) + (w?.bonusDef ?? 0) + ab.def + (rage ? R.def : 0) + (sit.def ?? 0),
     res: st.res + terrain.def + unit.manual.def + (unit.temp.res ?? 0) + (w?.bonusRes ?? 0) + (sit.res ?? 0)
   };
   return res;
@@ -439,13 +487,11 @@ export function effectiveTriangle(wA, wB) {
   return { tri: -t, factor: 2 };
 }
 
-export function isEffective(attacker, w, defender) {
+export function isEffective(attacker, w, defender, extra = []) {
   if (!w) return false;
   const targetTags = (defender.keywords ?? defender.tags.split(/[,; ]+/)).map(keywordKey).filter(Boolean);
-  const eff = w.efficace.split(/[,; ]+/).map(keywordKey).filter(Boolean);
-  if (eff.some(e => targetTags.includes(e))) return true;
-  if (w.type === "arc" && targetTags.includes("volant") && hasTrait(attacker, "Tir au pigeon")) return true;
-  return false;
+  const eff = [...w.efficace.split(/[,; ]+/), ...extra].map(keywordKey).filter(Boolean);
+  return eff.some(e => targetTags.includes(e));
 }
 
 /**
@@ -458,8 +504,13 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   const actD = ctx.activationsD ?? {};
   const sA = combatStats(A, wA, { terrain: ctx.terrainA, activations: actA, situational: ctx.situationalA, distance });
   const sD = combatStats(D, wD, { terrain: ctx.terrainD, activations: actD, situational: ctx.situationalD, distance });
+  // Art de combat de l'attaquant (seulement quand il initie) : ne porte que sur sa première attaque
+  const artName = ctx.artA && !artRestriction(A, wA, ctx.artA, distance) ? ctx.artA : null;
+  const artDef = artName ? ARTS[artName] : null;
+  const artSit = (b) => { const o = { ...(ctx.situationalA ?? {}) }; for (const [k, v] of Object.entries(b ?? {})) o[k] = (o[k] ?? 0) + v; return o; };
+  const sAart = artDef ? combatStats(A, wA, { terrain: ctx.terrainA, activations: actA, situational: artSit(artDef.bonus), distance }) : null;
 
-  const [aMin, aMax] = weaponRange(A, wA, actA);
+  const [aMin, aMax] = weaponRange(A, wA, actA, artName);
   const [dMin, dMax] = weaponRange(D, wD, actD);
   const restrictionA = weaponRestriction(A, wA);
   const restrictionD = wD ? weaponRestriction(D, wD) : "aucune arme équipée";
@@ -474,17 +525,17 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   const defenderCan = attackerCan && !counterReason;
 
   const { tri, factor: triFactor } = effectiveTriangle(wA, wD);
-  const side = (att, def, s, sDef, w, tr, act, wOpp) => {
+  const side = (att, def, s, sDef, w, tr, act, wOpp, extraEff = []) => {
     const tm = triangleMod(att, w, def, wOpp, tr);
     const triMod = { atq: tm.atq * triFactor, prec: tm.prec * triFactor };
     // Efficacité (0.19.0, règle de Fire Emblem 7) : la Puissance de l'arme est triplée
-    const effective = isEffective(att, w, def);
+    const effective = isEffective(att, w, def, extraEff);
     const atq = s.atq + triMod.atq + (effective ? 2 * (w?.pui ?? 0) : 0);
     const prec = s.prec + triMod.prec;
     const hit = Math.max(0, prec - sDef.esq);
     const defense = (s.isMagic || s.magicSword) ? (w?.special === "luna" ? 0 : sDef.res) : sDef.def;
     const base = Math.max(1, atq - defense);
-    const crit = act.Spectre ? 100 : (s.canCrit ? Math.max(0, s.crit - sDef.esqCrit) : 0);
+    const crit = s.canCrit ? Math.max(0, s.crit - sDef.esqCrit) : 0;
     return {
       atq, prec, hit, defense, effective, crit,
       dmg: w?.special === "eclipse" ? Math.max(1, Math.floor(def.hp / 2)) : base,
@@ -503,6 +554,13 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   };
   const fa = side(A, D, sA, sD, wA, tri, actA, wD);
   const fd = side(D, A, sD, sA, wD, -tri, actD, wA);
+  // Art : chiffres du premier coup de l'attaquant, et précision de la riposte qui le suit (Esquive de l'art)
+  let art = null;
+  if (artDef) {
+    const x = side(A, D, sAart, sD, wA, tri, actA, wD, artDef.efficace ?? []);
+    const y = side(D, A, sD, sAart, wD, -tri, actD, wA);
+    art = { name: artName, atq: x.atq, hit: x.hit, crit: x.crit, dmg: x.dmg, effective: x.effective, defense: x.defense, counterHit: y.hit };
+  }
   // Double attaque : écart de Vitesse d'attaque, ou arme dual (sans cumul) ; Luna ne double jamais.
   const doubleA = attackerCan && !fa.noDouble && (fa.dual || sA.vitAtt - sD.vitAtt >= DOUBLE_THRESHOLD);
   const doubleD = defenderCan && !fd.noDouble && (fd.dual || sD.vitAtt - sA.vitAtt >= DOUBLE_THRESHOLD);
@@ -510,7 +568,7 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
 
   return {
     distance,
-    A: { unit: A, weapon: wA, stats: sA, ...fa, can: attackerCan, restriction: restrictionA, double: doubleA, hp: A.hp, pvMax: sA.pvMax, activations: actA, range: [aMin, aMax] },
+    A: { unit: A, weapon: wA, stats: sA, ...fa, can: attackerCan, restriction: restrictionA, double: doubleA, hp: A.hp, pvMax: sA.pvMax, activations: actA, range: [aMin, aMax], art },
     D: { unit: D, weapon: wD, stats: sD, ...fd, can: defenderCan, restriction: counterReason, double: doubleD, hp: D.hp, pvMax: sD.pvMax, activations: actD, range: [dMin, dMax] },
     desperation
   };
@@ -556,29 +614,28 @@ export function rollHit(rate, rng) {
 export function resolveCombat(f, rng, options = {}) {
   const durOnMiss = options.durabilityOnMiss ?? true;
   const st = {
-    A: { hp: f.A.hp, dur: f.A.weapon?.dur ?? 0, jetons: { ...f.A.unit.jetons }, broken: false, dmgDealt: 0, hits: 0, requiemUsed: false },
-    D: { hp: f.D.hp, dur: f.D.weapon?.dur ?? 0, jetons: { ...f.D.unit.jetons }, broken: false, dmgDealt: 0, hits: 0, requiemUsed: false }
+    A: { hp: f.A.hp, dur: f.A.weapon?.dur ?? 0, jetons: { ...f.A.unit.jetons }, broken: false, dmgDealt: 0, hits: 0, dodges: 0, requiemUsed: false },
+    D: { hp: f.D.hp, dur: f.D.weapon?.dur ?? 0, jetons: { ...f.D.unit.jetons }, broken: false, dmgDealt: 0, hits: 0, dodges: 0, requiemUsed: false }
   };
-  // Coût des activations
-  for (const k of ["A", "D"]) {
-    for (const [name, on] of Object.entries(f[k].activations ?? {})) {
-      if (!on) continue;
-      const cost = { "Piqué": ["aile", 2], "Spectre": ["esprit", 10], "Siphon": ["esprit", 5] }[name];
-      if (cost) st[k].jetons[cost[0]] = Math.max(0, st[k].jetons[cost[0]] - cost[1]);
-    }
-  }
+  // Interposition : le Soldat qui prend les coups dépense ses jetons Bouclier
+  if (f.interposition) st.D.jetons.bouclier = Math.max(0, st.D.jetons.bouclier - TRAIT_RULES.interposition.jetons);
   const log = [];
-  let spectreUsed = { A: false, D: false };
-  let siphonUsed = { A: false, D: false };
+  let artPending = !!f.A.art; // l'art ne porte que sur la première attaque de l'attaquant
+  let prevArt = false;
   for (const who of strikeOrder(f)) {
     const other = who === "A" ? "D" : "A";
     const side = f[who];
     if (st.A.hp <= 0 || st.D.hp <= 0) break;
     if (st[who].broken) continue;
     const w = side.weapon;
-    const critRate = side.activations?.Spectre && !spectreUsed[who] ? 100 : side.crit;
-    const h = rollHit(side.hit, rng);
-    const entry = { who, attacker: side.unit.name, defender: f[other].unit.name, rate: side.hit, ...h, crit: false, critRoll: null, dmg: 0 };
+    const useArt = who === "A" && artPending;
+    if (useArt) artPending = false;
+    // Riposte juste après l'art : contre l'Esquive de l'art
+    const rate = useArt ? f.A.art.hit : (who === "D" && prevArt ? f.A.art.counterHit : side.hit);
+    prevArt = useArt;
+    const critRate = useArt ? f.A.art.crit : side.crit;
+    const h = rollHit(rate, rng);
+    const entry = { who, attacker: side.unit.name, defender: f[other].unit.name, rate, ...h, crit: false, critRoll: null, dmg: 0, art: useArt ? f.A.art.name : null };
     // Hache noire : quand elle touche, le coup peut frapper son porteur (dégâts contre sa propre Déf, sans critique)
     if (h.hit && side.devil) {
       entry.devilRoll = rng();
@@ -593,10 +650,10 @@ export function resolveCombat(f, rng, options = {}) {
         entry.critRoll = critRate >= 100 ? null : rng();
         entry.crit = critRate >= 100 || entry.critRoll <= critRate;
       }
-      if (side.activations?.Spectre) spectreUsed[who] = true;
       let dmg;
+      const atq = useArt ? f.A.art.atq : side.atq;
       if (side.eclipse) dmg = Math.max(1, Math.floor(st[other].hp / 2));
-      else dmg = Math.max(1, (side.atq - side.defense) * (entry.crit ? 3 : 1)); // efficacité : déjà dans l'Atq (Pui × 3)
+      else dmg = Math.max(1, (atq - side.defense) * (entry.crit ? 3 : 1)); // efficacité : déjà dans l'Atq (Pui × 3)
       // Miracle
       const target = f[other];
       if (dmg >= st[other].hp && hasTrait(target.unit, "Miracle") && st[other].hp >= target.pvMax / 2) {
@@ -620,20 +677,17 @@ export function resolveCombat(f, rng, options = {}) {
         const heal = Math.min(dmg, side.pvMax - st[who].hp);
         st[who].hp += heal; entry.drain = heal;
       }
-      if (side.activations?.Siphon && !siphonUsed[who] && dmg > 0) {
-        const heal = Math.min(Math.floor(dmg / 2), side.pvMax - st[who].hp);
-        st[who].hp += heal; entry.siphon = heal; siphonUsed[who] = true;
-      }
       // Jetons
       if (hasTrait(target.unit, "Bouclier")) st[other].jetons.bouclier = Math.min(TOKEN_MAX, st[other].jetons.bouclier + 1);
       if (side.stats.isMagic && dmg > 0 && hasTrait(side.unit, "Esprit")) st[who].jetons.esprit = Math.min(TOKEN_MAX, st[who].jetons.esprit + 1);
-    } else if (hasTrait(f[other].unit, "Ailé")) {
-      st[other].jetons.aile = Math.min(TOKEN_MAX, st[other].jetons.aile + 1);
+    } else {
+      st[other].dodges += 1;
+      if (hasTrait(f[other].unit, "Ailé")) st[other].jetons.aile = Math.min(TOKEN_MAX, st[other].jetons.aile + 1);
     }
     // Durabilité
     if (w && (h.hit || durOnMiss)) {
-      const heavy = (side.activations?.Fracas && w.type === "hache") || (side.activations?.Surcharge && w.cat === "tome");
-      st[who].dur = Math.max(0, st[who].dur - (heavy ? 5 : 1));
+      // Un coup avec un art consomme ART_DUR_COST de durabilité au total
+      st[who].dur = Math.max(0, st[who].dur - (useArt ? ART_DUR_COST : 1));
       if (st[who].dur <= 0) { st[who].broken = true; entry.broke = w.name; }
     }
     entry.hpAfter = { A: st.A.hp, D: st.D.hp };

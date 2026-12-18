@@ -96,7 +96,7 @@ assert.equal(plan.updates.base_mvt, 6);
 assert.equal(K.classEligibility(bruteC, slots, lvl).blocking, true);
 // Traits d'une classe
 const tl = K.classTraitList("Sauvage");
-assert.deepEqual(tl.map(t => t.nom), ["Forestier", "Être des bois", "Désespoir"]);
+assert.deepEqual(tl.map(t => t.nom), ["Forestier", "Dépeçage", "Être des bois", "Désespoir"]);
 // Valeurs manquantes
 assert.deepEqual(Object.keys(P.missingDefaults({ ...P.unitPropsFromClass("Soldat"), niveau: null, jet_bouclier: "" })).sort(), ["jet_bouclier", "niveau"]);
 assert.equal(S.catalogItemData("Fulguration").system.sans_riposte, true);

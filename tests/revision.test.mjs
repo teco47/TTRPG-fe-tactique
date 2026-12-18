@@ -31,7 +31,7 @@ assert.deepEqual([byName("Arc court").porMin, byName("Arc court").porMax], [1, 2
 assert.deepEqual([byName("Thoron").porMin, byName("Thoron").porMax], [1, 3]);
 assert.deepEqual([byName("Fulguration").porMin, byName("Fulguration").porMax, byName("Fulguration").sansRiposte], [3, 10, true]);
 assert.deepEqual(C.TOMES.filter(t => ["Bourrasque", "Vent", "Tempête", "Excalibur"].includes(t.nom)).map(t => t.poids), [0, 1, 2, 3]);
-assert.equal(byName("Éclat").efficace, "mort-vivant");
+assert.equal(byName("Éclat").efficace ?? "", ""); // 18/12/2026 : l'efficacité passe à l'art Séraphin
 assert.deepEqual([byName("Flash").malusStat, byName("Flash").malusVal], ["prec", -20]);
 assert.deepEqual([byName("Banshee").malusStat, byName("Banshee").malusVal], ["mvt", -2]);
 for (const [cls, start] of [["Scribe", "Éclat"], ["Apprentie", "Flamme"], ["Shaman", "Miasme"]]) {
@@ -45,11 +45,12 @@ assert.equal(C.OBJECTS.find(o => o.nom === "Bottes").stat, "mvt");
 assert.deepEqual(["stat", "tours", "uses", "prix"].map(k => C.OBJECTS.find(o => o.nom === "Peau de pierre")[k]), ["def", 3, 3, 1000]);
 assert.ok(C.KEYWORDS.some(k => k.cle === "bete") && C.KEYWORDS.some(k => k.cle === "mort-vivant"));
 
-// Efficace contre les morts-vivants
+// Efficace contre les morts-vivants : seulement avec l'art Séraphin (18/12/2026)
 {
-  const scribe = unit("Scribe", "Scribe", null, "Éclat");
+  const scribe = unit("Scribe", "Scribe", null, "Éclat", { traits: [{ name: "Séraphin", equipped: true, type: "art" }] });
   const ghost = unit("Spectre", "Brute", null, "Hache bronze", { keywords: ["infanterie", "mort-vivant"] });
-  assert.equal(E.buildForecast(scribe, ghost, scribe.weapons[0], ghost.weapons[0], { distance: 2 }).A.effective, true);
+  assert.equal(E.buildForecast(scribe, ghost, scribe.weapons[0], ghost.weapons[0], { distance: 2 }).A.effective, false);
+  assert.equal(E.buildForecast(scribe, ghost, scribe.weapons[0], ghost.weapons[0], { distance: 2, artA: "Séraphin" }).A.art.effective, true);
 }
 
 // Luna : ignore la Rés, ne double jamais

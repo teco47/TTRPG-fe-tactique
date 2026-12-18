@@ -1,23 +1,23 @@
 {
-  "_key": "!items!OYzDui6E5N3cjWkG",
-  "_id": "OYzDui6E5N3cjWkG",
-  "name": "Studieuse",
+  "_key": "!items!hJ1PB4DsHxNb377Y",
+  "_id": "hJ1PB4DsHxNb377Y",
+  "name": "Sermon",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Apprentie",
+    "classes": "Scribe",
     "prix_pm": 2,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "+5 EXP par tour sans agir"
+    "effet": "Au début de sa phase, s'il est adjacent à au moins un allié : se soigne de 5 PV"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 3200,
+  "folder": "xSKK0UoNHp0synEK",
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

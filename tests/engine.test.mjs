@@ -60,14 +60,14 @@ assert.deepEqual(E.strikeOrder(f), ["A", "D", "A"]);
 r = E.resolveCombat(f, seq([1, 1, 100]));
 assert.equal(r.state.D.jetons.bouclier, 2);
 
-// Critique x3, efficacité x3, les deux x6
-const ar = unit("Archer", "Chasseur", null, "Arc fer", { traits: [{ name: "Tir au pigeon", equipped: true, type: "auto" }], ranks: Object.fromEntries(Object.keys(C.WEAPON_TYPES).map(k => [k, "D"])) });
+// Critique x3, efficacité x3 (art Tir au pigeon), les deux x6
+const ar = unit("Archer", "Chasseur", null, "Arc fer", { traits: [{ name: "Tir au pigeon", equipped: true, type: "art" }], ranks: Object.fromEntries(Object.keys(C.WEAPON_TYPES).map(k => [k, "D"])) });
 const flyer = unit("Coursier", "Coursier", null, "Lance bronze");
-f = E.buildForecast(ar, flyer, ar.weapons[0], flyer.weapons[0], { distance: 2 });
-assert.equal(f.A.effective, true); assert.equal(f.D.can, false);
-const base = (f.A.atq - f.A.defense);
+f = E.buildForecast(ar, flyer, ar.weapons[0], flyer.weapons[0], { distance: 2, artA: "Tir au pigeon" });
+assert.equal(f.A.effective, false); assert.equal(f.A.art.effective, true); assert.equal(f.D.can, false);
+const base = (f.A.art.atq - f.A.art.defense);
 r = E.resolveCombat(f, seq([1, 1, 1]));
-assert.equal(r.log[0].crit, true); assert.equal(r.log[0].dmg, Math.min(flyer.hp, base * 6));
+assert.equal(r.log[0].crit, true); assert.equal(r.log[0].dmg, Math.min(flyer.hp, base * 6)); assert.equal(r.log[0].art, "Tir au pigeon");
 
 // 2RN : 100 % et plus touche toujours sans jet
 assert.deepEqual(E.rollHit(120, () => 100), { hit: true, rolls: [], value: null });
@@ -104,12 +104,14 @@ console.log("engine OK");
   const g = unit("Garrec", "Brute", [24, 10, 4, 6, 4, 3, 5], "Hache fer");
   const m = unit("Mercenaire", "Mercenaire", null, "Épée bronze");
   const base = E.buildForecast(m, g, m.weapons[0], g.weapons[0], { distance: 1 });
-  const on = E.buildForecast(m, g, m.weapons[0], g.weapons[0], { distance: 1, activationsA: { Charge: true }, activationsD: { "Garde ferme": true } });
+  // Charge cochée ; Garde ferme passe par le bonus de situation (calculé sur le plateau)
+  const on = E.buildForecast(m, g, m.weapons[0], g.weapons[0], { distance: 1, activationsA: { Charge: true }, situationalD: { def: 2 } });
   assert.equal(on.A.atq, base.A.atq + 2); assert.equal(on.A.prec, base.A.prec + 5);
   assert.equal(on.A.dmg, Math.max(1, base.A.dmg - 2 + 2)); assert.equal(on.A.defense, base.A.defense + 2);
+  // Recueillement : +3 Mag par le bonus de situation
   const a = unit("Apprentie", "Apprentie", null, "Flamme");
-  const l = E.buildForecast(a, g, a.weapons[0], g.weapons[0], { distance: 2, activationsA: { Lecture: true } });
-  assert.equal(l.A.atq, E.buildForecast(a, g, a.weapons[0], g.weapons[0], { distance: 2 }).A.atq + 5);
+  const l = E.buildForecast(a, g, a.weapons[0], g.weapons[0], { distance: 2, situationalA: { mag: 3 } });
+  assert.equal(l.A.atq, E.buildForecast(a, g, a.weapons[0], g.weapons[0], { distance: 2 }).A.atq + 3);
 }
 console.log("activations OK");
 // Variantes d'armes physiques (0.19.0)

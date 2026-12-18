@@ -7,17 +7,17 @@
   "system": {
     "classes": "Soldat",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Dépense 4 jetons Bouclier : +3 Déf à chaque allié adjacent jusqu'à sa prochaine phase"
+    "effet": "Tant qu'il a au moins 8 jetons Bouclier : +3 Déf à chaque allié adjacent"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 300,
+  "folder": "9Y0PWCaiDeA5vgbS",
+  "sort": 400,
   "effects": [],
   "ownership": {
     "default": 0

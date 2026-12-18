@@ -31,6 +31,7 @@ import { registerBattleHudSettings, registerBattleHudHooks, advanceBattle, reset
 import { registerVnHooks, vnStage } from "./vn.js";
 import { supportsDialog, buySupportPoint, supportOptions, combatSupport, endOfChapterSupports, lockSupportProfile, resetSupportProfile } from "./supports.js";
 import { registerActionMenu, actionMenuMacro, openMenu, closeMenu } from "./action-menu.js";
+import { registerTraitHooks } from "./traits.js";
 
 /* ------------------------------------------------------------------ */
 /*  Paramètres                                                         */
@@ -105,6 +106,7 @@ Hooks.once("init", () => {
     onDown: () => { toggleDangerZone(); return true; }
   });
   registerActionMenu();
+  registerTraitHooks();
   registerRangeHooks();
   registerTerrainViewHooks();
   registerDangerHooks();

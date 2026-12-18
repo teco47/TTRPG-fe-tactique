@@ -1,7 +1,7 @@
 {
-  "_key": "!items!nAYmcQ3M1QjWen3H",
-  "_id": "nAYmcQ3M1QjWen3H",
-  "name": "Redéploiement",
+  "_key": "!items!tfgW9jJ40XUaiRSI",
+  "_id": "tfgW9jJ40XUaiRSI",
+  "name": "Canto",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
@@ -14,10 +14,10 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Après une action (attaque, objet, dialogue, etc.), il peut utiliser le reste de son déplacement"
+    "effet": "Après une action (attaque, objet, dialogue…), il peut utiliser le reste de son Mouvement"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 700,
+  "folder": "DDAEgoOJsT1DzTK1",
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

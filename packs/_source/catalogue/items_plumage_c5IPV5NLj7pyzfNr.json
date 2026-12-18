@@ -1,23 +1,23 @@
 {
-  "_key": "!items!KkQRvXK37FtQonFp",
-  "_id": "KkQRvXK37FtQonFp",
-  "name": "Boost [+10 Esquive]",
+  "_key": "!items!c5IPV5NLj7pyzfNr",
+  "_id": "c5IPV5NLj7pyzfNr",
+  "name": "Plumage",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
     "classes": "Coursier",
     "prix_pm": 4,
-    "type_trait": "boost",
-    "boost_stat": "esq",
-    "boost_val": 10,
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "+10 Esquive"
+    "effet": "+1 Esquive par jeton Ailé"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 900,
+  "folder": "ocMDMR4hfRiN2bDT",
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

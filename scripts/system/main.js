@@ -88,8 +88,30 @@ Hooks.once("ready", async () => {
   }
   // 0.7.1 : les objets tirés du compendium avant cette version pointaient vers modules/fe-tactique (icônes cassées)
   if (foundry.utils.isNewerVersion("0.7.1", done || "0.0.0")) await fixLegacyImages();
+  // 0.8.0 : révision des traits (noms, types, effets) sur les fiches ; le prix payé ne change pas
+  if (foundry.utils.isNewerVersion("0.8.0", done || "0.0.0")) await migrateTraits();
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
+
+/** 0.8.0 : met à jour les traits portés par les unités (fiches et jetons non liés) selon la révision des traits. */
+async function migrateTraits() {
+  const fix = (actor) => actor.items.filter(i => i.type === "trait").map(i => {
+    const m = config.traitMigration(i.name, i.system ?? {});
+    if (!m) return null;
+    const upd = { _id: i.id, ...Object.fromEntries(Object.entries(m.system).map(([k, v]) => [`system.${k}`, v])) };
+    if (m.name) upd.name = m.name;
+    return upd;
+  }).filter(Boolean);
+  for (const actor of game.actors) {
+    const items = fix(actor);
+    if (items.length) await actor.updateEmbeddedDocuments("Item", items);
+  }
+  for (const scene of game.scenes) for (const t of scene.tokens) {
+    if (t.actorLink || !t.actor) continue;
+    const items = fix(t.actor);
+    if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
+  }
+}
 
 /** Remplace « modules/fe-tactique/ » par le dossier du système dans les images des objets (monde et fiches). */
 async function fixLegacyImages() {

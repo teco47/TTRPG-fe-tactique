@@ -7,17 +7,17 @@
   "system": {
     "classes": "Chasseur",
     "prix_pm": 4,
-    "type_trait": "auto",
+    "type_trait": "art",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Ses arcs sont efficaces contre les unités volantes"
+    "effet": "Art de combat (arc, à 2-3 cases, −5 Dur) : efficace contre les Volants"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 1400,
+  "folder": "GqJ4P0zPBHfcjRhI",
+  "sort": 100,
   "effects": [],
   "ownership": {
     "default": 0

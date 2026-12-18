@@ -14,10 +14,10 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Sous la moitié de ses PV : +3 For et +15 Critique"
+    "effet": "Si PV ≤ 50 % : +3 For et +15 Critique, mais −3 Déf"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 2100,
+  "folder": "jgWm1cZvIquf9F0u",
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

@@ -14,10 +14,10 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "S'il s'est déplacé d'au moins 6 cases : +2 For et +5 Précision jusqu'à la fin de son activation"
+    "effet": "S'il a utilisé au moins 6 de Mouvement : +2 For et +5 Précision pour son prochain combat de la phase"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 600,
+  "folder": "DDAEgoOJsT1DzTK1",
+  "sort": 100,
   "effects": [],
   "ownership": {
     "default": 0

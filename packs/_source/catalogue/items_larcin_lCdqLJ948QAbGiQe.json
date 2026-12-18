@@ -7,17 +7,17 @@
   "system": {
     "classes": "Voleur",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Vole 10 or × l'écart de Vitesse avec la cible"
+    "effet": "Après un combat qu'il a initié et où il a touché au moins une fois : gagne 5 or × l'écart de Vitesse avec la cible"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 1800,
+  "folder": "K4rUXl7lshT8gq99",
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

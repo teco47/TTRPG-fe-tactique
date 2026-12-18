@@ -6,18 +6,18 @@
   "img": "icons/svg/aura.svg",
   "system": {
     "classes": "Coursier",
-    "prix_pm": 2,
-    "type_trait": "manuel",
+    "prix_pm": 4,
+    "type_trait": "art",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Dépense 2 jetons Ailé avant un combat : +10 Critique"
+    "effet": "Art de combat (lance, à 1 case, −5 Dur) : +5 Précision et +5 Esquive"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 1000,
+  "folder": "ocMDMR4hfRiN2bDT",
+  "sort": 400,
   "effects": [],
   "ownership": {
     "default": 0

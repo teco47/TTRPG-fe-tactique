@@ -140,7 +140,7 @@ export const FIELDS = {
   ],
   trait: [
     ["prix_pm", "n", 2, "Prix (PM)"],
-    ["type_trait", "c", "manuel", "Type", [["manuel", "Manuel"], ["auto", "Automatique"], ["boost", "Boost"], ["jetons", "Jetons"]]],
+    ["type_trait", "c", "manuel", "Type", [["manuel", "Manuel"], ["auto", "Automatique"], ["boost", "Boost"], ["jetons", "Jetons"], ["art", "Art de combat"], ["special", "Capacité spéciale"]]],
     ["classes", "s", "", "Classe(s)"],
     ["boost_stat", "c", "aucun", "Stat boostée", [...STATS_CHOIX, ["prec", "Précision"], ["esq", "Esquive"], ["crit", "Critique"]]],
     ["boost_val", "n", 0, "Valeur du boost"],

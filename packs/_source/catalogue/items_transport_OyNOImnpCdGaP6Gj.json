@@ -1,0 +1,30 @@
+{
+  "_key": "!items!OyNOImnpCdGaP6Gj",
+  "_id": "OyNOImnpCdGaP6Gj",
+  "name": "Transport",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Écuyer, Coursier",
+    "prix_pm": 6,
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Débloque les actions « Récupérer un allié » (un allié adjacent est porté) et « Placer l'allié » (sur une case libre adjacente)"
+  },
+  "folder": "7DkdM6kApKkwAS0o",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

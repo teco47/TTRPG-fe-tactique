@@ -17,7 +17,7 @@
     "dur": 20,
     "dur_max": 20,
     "prix": 1250,
-    "efficace": "mort-vivant",
+    "efficace": "",
     "special": "aucun",
     "sans_riposte": false,
     "bonus_esq": 0,
@@ -26,7 +26,7 @@
     "malus_stat": "aucun",
     "malus_val": 0,
     "equipee": false,
-    "effet": "Efficace contre les morts-vivants"
+    "effet": ""
   },
   "folder": "pvm5ziqi3Qq6XBZN",
   "sort": 400,

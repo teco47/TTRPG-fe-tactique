@@ -5,7 +5,8 @@
  * Échap ou clic droit pour revenir en arrière ou fermer.
  */
 import { MODULE_ID, TERRAINS, isUnitActor, propsOf } from "./config.js";
-import { readUnit, weaponRestriction, weaponRange, effectiveStats, gridDistance, itemCategory, cannotAttack } from "./engine.js";
+import { readUnit, weaponRestriction, weaponRange, weaponReach, effectiveStats, gridDistance, itemCategory, cannotAttack } from "./engine.js";
+import { siphonTargets, useSiphon, rescueTargets, rescueAlly, dropCells, dropAlly } from "./traits.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { attackMacro, staffMacro, useObject, toggleEquip, camp } from "./combat.js";
 import { applyOperations } from "./socket.js";
@@ -24,7 +25,8 @@ const TRADEABLE = ["arme", "tome", "sceptre", "objet"];
 
 /**
  * Entrées du menu racine à partir d'un contexte déjà calculé.
- * ctx : { acted, isGM, attackTargets[], staff: { label, targets[] } | null, items[], tradePartners[], convoy, visit, rescue }
+ * ctx : { acted, isGM, attackTargets[], staff: { label, targets[] } | null, items[], tradePartners[], convoy, visit,
+ *         siphon[], rescue[], drop[] } (capacités spéciales des traits Siphon et Transport)
  * Chaque entrée : { id, label, icon, sub? (nombre d'éléments du sous-menu) }.
  */
 export function rootEntries(ctx) {
@@ -36,6 +38,9 @@ export function rootEntries(ctx) {
   }
   if (ctx.attackTargets?.length) out.push({ id: "attaque", label: "Attaque", icon: "fa-hand-fist", sub: ctx.attackTargets.length });
   if (ctx.staff?.targets?.length) out.push({ id: "sceptre", label: ctx.staff.label, icon: "fa-wand-sparkles", sub: ctx.staff.targets.length });
+  if (ctx.siphon?.length) out.push({ id: "siphon", label: "Siphon", icon: "fa-ghost", sub: ctx.siphon.length });
+  if (ctx.rescue?.length) out.push({ id: "recuperer", label: "Récupérer un allié", icon: "fa-hands-holding-child", sub: ctx.rescue.length });
+  if (ctx.drop?.length) out.push({ id: "placer", label: "Placer l'allié", icon: "fa-person-arrow-down-to-line", sub: ctx.drop.length });
   if (ctx.visit) out.push({ id: "visiter", label: ctx.visit, icon: "fa-house-chimney" });
   if (ctx.items?.length) out.push({ id: "objet", label: "Objet", icon: "fa-sack", sub: ctx.items.length });
   if (ctx.tradePartners?.length) out.push({ id: "echanger", label: "Échanger", icon: "fa-right-left", sub: ctx.tradePartners.length });
@@ -117,7 +122,7 @@ export function menuContext(token) {
   // Attaque : ennemis à portée d'au moins une arme utilisable (hors sceptres)
   const arms = unit.weapons.filter(w => !cannotAttack(w) && !weaponRestriction(unit, w));
   const inReach = (ranges, d) => ranges.some(([mn, mx]) => d >= mn && d <= mx);
-  const armRanges = arms.map(w => weaponRange(unit, w));
+  const armRanges = arms.map(w => weaponReach(unit, w)); // avec les arts qui allongent la portée (Tir courbé)
   const attackTargets = others.filter(o => hostile(token, o.t) && inReach(armRanges, o.d))
     .sort((a, b) => a.d - b.d).map(o => ({ id: o.t.id, label: o.t.name, note: `${o.d} case${o.d > 1 ? "s" : ""} · ${hpText(o.t)}` }));
 
@@ -166,6 +171,9 @@ export function menuContext(token) {
     isGM: game.user.isGM,
     attackTargets, staff, items, tradePartners,
     convoy: !!findConvoy() && camp(token) === "joueurs",
+    siphon: siphonTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
+    rescue: rescueTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
+    drop: dropCells(token),
     visit, terrain: TERRAINS[terrain]?.label ?? ""
   };
 }
@@ -244,7 +252,10 @@ function showSub(id) {
     attaque: { title: "Attaque : quelle cible ?", list: c.attackTargets.map(t => ({ ...t, icon: "fa-crosshairs" })) },
     sceptre: { title: `${c.staff?.label} : quelle cible ?`, list: (c.staff?.targets ?? []).map(t => ({ ...t, icon: "fa-heart" })) },
     objet: { title: "Objet", list: c.items.map(t => ({ ...t, icon: t.kind === "equip" ? "fa-shield-halved" : "fa-flask" })) },
-    echanger: { title: "Échanger avec…", list: c.tradePartners.map(t => ({ ...t, icon: "fa-user" })) }
+    echanger: { title: "Échanger avec…", list: c.tradePartners.map(t => ({ ...t, icon: "fa-user" })) },
+    siphon: { title: "Siphon : quel ennemi ?", list: (c.siphon ?? []).map(t => ({ ...t, icon: "fa-ghost" })) },
+    recuperer: { title: "Récupérer quel allié ?", list: (c.rescue ?? []).map(t => ({ ...t, icon: "fa-user" })) },
+    placer: { title: "Placer l'allié où ?", list: (c.drop ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) }
   };
   const l = lists[id];
   if (!l) return;
@@ -324,6 +335,16 @@ async function activate() {
       if (entry?.kind === "equip") { await toggleEquip(item); return openMenu(token); }
       const used = await useObject(item);
       if (used === true) await markActed(token);
+      return;
+    }
+    if (level === "siphon" || level === "recuperer") {
+      const target = canvas.tokens.get(e.id);
+      if (!target) return;
+      return level === "siphon" ? await useSiphon(token, target) : await rescueAlly(token, target);
+    }
+    if (level === "placer") {
+      const cell = (ctx.drop ?? []).find(c => c.id === e.id);
+      if (cell) await dropAlly(token, cell);
       return;
     }
     if (level === "echanger") {
