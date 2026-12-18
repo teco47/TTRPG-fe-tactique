@@ -154,3 +154,23 @@ assert.equal(G.defaultWeapon("Scribe", 1, "D"), "Éclat");
 assert.equal(G.defaultWeapon("Shaman", 12, "C"), "Mort");
 assert.equal(G.defaultWeapon("Moine", 30, "A"), "Guérison");
 console.log("révision 0.7.0 OK");
+
+// 0.7.2 : plan de la macro « FE – Régénérer le catalogue »
+{
+  const S = await import(M + "setup.js");
+  const groups = S.catalogGroups();
+  const plan = S.catalogSyncPlan([
+    { id: "a", name: "Épée fer", type: "arme" },      // gardée, mise à jour
+    { id: "b", name: "Épée héros", type: "arme" },    // retirée par la révision
+    { id: "c", name: "Épée fer", type: "arme" },      // doublon
+    { id: "d", name: "Potion", type: "objet" }
+  ], groups);
+  const total = groups.reduce((n, [, list]) => n + list.length, 0);
+  assert.deepEqual(plan.update.map(u => u.id).sort(), ["a", "d"]);
+  assert.deepEqual(plan.remove.sort(), ["b", "c"]);
+  assert.equal(plan.create.length, total - 2);
+  assert.deepEqual(plan.update.find(u => u.id === "a").path, ["Armes", "Épées"]);
+  assert.equal(S.macroFolder("FE – Régénérer le catalogue"), "Campagne et MJ");
+  assert.ok(S.MACROS.some(m => m[0] === "FE – Régénérer le catalogue"));
+}
+console.log("régénération du catalogue OK");

@@ -1,9 +1,19 @@
-# FE Tactique – système autonome (0.7.1)
+# FE Tactique – système autonome (0.7.2)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.7.2 : macro « FE – Régénérer le catalogue »
+
+- Nouvelle macro (MJ, dossier **Campagne et MJ**) : remet le dossier **FE – Catalogue** de l'onglet Objets à jour avec le catalogue du système, avec les mêmes sous-dossiers que le compendium. Les objets de même nom et de même type sont mis à jour, les nouveaux sont ajoutés, ceux retirés du jeu et les doublons sont supprimés, puis les sous-dossiers vides sont effacés. Le dossier est créé s'il n'existe pas.
+- Les objets portés par les unités ne changent pas. Une modification faite à la main dans ce dossier est écrasée (une fenêtre le rappelle avant de lancer).
+
+### Checklist 0.7.2
+
+- [ ] Dans un monde avec un ancien dossier « FE – Catalogue » : la macro retire Épée héros, ajoute Épée dual, met Épée fer à 5 Pui ; le chat résume les nombres.
+- [ ] Dans un monde sans ce dossier : la macro le crée avec tout le catalogue.
 
 ## 0.7.1 : icônes du catalogue et dossiers de macros
 
