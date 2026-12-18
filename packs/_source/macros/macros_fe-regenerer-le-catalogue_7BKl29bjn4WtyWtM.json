@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!7BKl29bjn4WtyWtM",
+  "_id": "7BKl29bjn4WtyWtM",
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Régénérer le catalogue",
+  "type": "script",
+  "img": "icons/svg/chest.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.regenCatalog();",
+  "sort": 3200,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  },
+  "folder": "BhTmCrBE9IHg4emI"
+}

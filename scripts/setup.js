@@ -165,6 +165,86 @@ export function catalogGroups() {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Catalogue du monde (0.7.2)                                         */
+/* ------------------------------------------------------------------ */
+
+/** Dossier du monde qui reçoit une copie du catalogue. */
+export const WORLD_CATALOG_FOLDER = "FE – Catalogue";
+
+/**
+ * Pur : ce qu'il faut faire pour aligner les objets d'un dossier du monde sur le catalogue.
+ * existing : [{ id, name, type }] (objets du dossier et de ses sous-dossiers) ; groups : catalogGroups().
+ * Un objet du même type et du même nom est mis à jour (le premier, les doublons partent), les autres sont créés,
+ * et ceux qui ne sont plus dans le catalogue sont retirés.
+ */
+export function catalogSyncPlan(existing, groups = catalogGroups()) {
+  const key = (type, name) => `${type}|${String(name).trim().toLowerCase()}`;
+  const byKey = new Map();
+  const remove = [];
+  for (const e of existing) {
+    const k = key(e.type, e.name);
+    if (byKey.has(k)) remove.push(e.id); else byKey.set(k, e);
+  }
+  const create = [];
+  const update = [];
+  for (const [path, list] of groups) {
+    list.forEach((data, i) => {
+      const k = key(data.type, data.name);
+      const e = byKey.get(k);
+      const sort = (i + 1) * 100;
+      if (e) { update.push({ id: e.id, path, data, sort }); byKey.delete(k); } else create.push({ path, data, sort });
+    });
+  }
+  remove.push(...[...byKey.values()].map(e => e.id));
+  return { create, update, remove };
+}
+
+/**
+ * Macro « FE – Régénérer le catalogue » (MJ) : remet le dossier « FE – Catalogue » du monde à jour avec le catalogue
+ * du système (mêmes dossiers que le compendium). Les objets déjà portés par les unités ne changent pas.
+ */
+export async function regenerateCatalog() {
+  if (!game.user.isGM) return ui.notifications.warn("Seul le MJ régénère le catalogue.");
+  const ok = await DialogV2().confirm({
+    window: { title: "Régénérer le catalogue", icon: "fa-solid fa-box-open" },
+    content: `<p>Le dossier <b>${WORLD_CATALOG_FOLDER}</b> de l'onglet Objets va reprendre le catalogue du système : objets mis à jour, nouveaux objets ajoutés, objets retirés du jeu supprimés.</p>
+      <p>Les objets portés par les unités ne changent pas. Une modification faite à la main dans ce dossier sera écrasée.</p>`,
+    rejectClose: false
+  }).catch(() => false);
+  if (!ok) return;
+  const root = await ensureFolder(WORLD_CATALOG_FOLDER, "Item");
+  const isUnder = (f, ancestor) => { for (let x = f; x; x = x.folder) if (x.id === ancestor.id) return true; return false; };
+  const inTree = (f) => isUnder(f, root);
+  const existing = game.items.filter(i => i.folder && inTree(i.folder)).map(i => ({ id: i.id, name: i.name, type: i.type }));
+  const plan = catalogSyncPlan(existing);
+  const folders = new Map();
+  const folderFor = async (path) => {
+    const k = path.join("/");
+    if (!folders.has(k)) {
+      let parent = root;
+      for (const name of path) parent = await ensureFolder(name, "Item", parent);
+      folders.set(k, parent.id);
+    }
+    return folders.get(k);
+  };
+  const docData = async ({ path, data, sort }) => ({ name: data.name, type: data.type, img: data.img, system: data.system, flags: data.flags ?? {}, folder: await folderFor(path), sort });
+  const updates = [];
+  for (const u of plan.update) updates.push({ _id: u.id, ...(await docData(u)) });
+  const creates = [];
+  for (const c of plan.create) creates.push(await docData(c));
+  if (plan.remove.length) await Item.deleteDocuments(plan.remove);
+  if (updates.length) await Item.updateDocuments(updates);
+  if (creates.length) await Item.createDocuments(creates);
+  // Sous-dossiers devenus vides
+  const empty = game.folders.filter(f => f.type === "Item" && f.id !== root.id && inTree(f) && !game.items.some(i => i.folder && isUnder(i.folder, f)));
+  if (empty.length) await Folder.deleteDocuments(empty.map(f => f.id));
+  const text = `Catalogue régénéré : ${updates.length} mis à jour, ${creates.length} ajoutés, ${plan.remove.length} retirés.`;
+  ui.notifications.info(text);
+  ChatMessage.create({ content: `<div class="fe-chat"><h3>${WORLD_CATALOG_FOLDER}</h3><p>${text}</p></div>`, whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id) });
+  return plan;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Unités                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -243,7 +323,8 @@ export const MACROS = [
   ["FE – Comportement", "icons/svg/combat.svg", `${API}.behavior();`],
   ["FE – Fiche de l'unité (afficher/masquer)", "icons/svg/eye.svg", `${API}.unitPanel();`],
   ["FE – Cadre de bataille (fenêtre)", "icons/svg/book.svg", `${API}.battleFloat();`],
-  ["FE – Mettre en scène (visual novel)", "icons/svg/mystery-man.svg", `${API}.vnStage();`]
+  ["FE – Mettre en scène (visual novel)", "icons/svg/mystery-man.svg", `${API}.vnStage();`],
+  ["FE – Régénérer le catalogue", "icons/svg/chest.svg", `${API}.regenCatalog();`]
 ];
 
 /** Dossiers des macros (compendium FE – Macros et dossier « FE Tactique » du monde), dans l'ordre d'affichage. */
@@ -251,7 +332,7 @@ export const MACRO_FOLDERS = [
   ["Combat", ["FE – Attaquer", "FE – Menu d'action", "FE – Utiliser un sceptre", "FE – Bonus temporaire", "FE – Fin de phase", "FE – Comportement"]],
   ["Unités et progression", ["FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Acheter un dé de stat", "FE – Soutiens"]],
   ["Carte et affichage", ["FE – Zone ancrée (on/off)", "FE – Réancrer les zones", "FE – Réinitialiser le mouvement (sélection)", "FE – Filtre de terrain (on/off)", "FE – Zone de danger (on/off)", "FE – Terrain des Régions", "FE – Couleurs des jetons", "FE – Fiche de l'unité (afficher/masquer)", "FE – Cadre de bataille (fenêtre)"]],
-  ["Campagne et MJ", ["FE – Règles du jeu", "FE – Convoi", "FE – Loot", "FE – Générer un ennemi", "FE – Nouveau chapitre (jetons à zéro)", "FE – Mettre en scène (visual novel)", "FE – Exporter la scène (JSON)"]]
+  ["Campagne et MJ", ["FE – Règles du jeu", "FE – Convoi", "FE – Loot", "FE – Générer un ennemi", "FE – Nouveau chapitre (jetons à zéro)", "FE – Mettre en scène (visual novel)", "FE – Exporter la scène (JSON)", "FE – Régénérer le catalogue"]]
 ];
 /** Dossier d'une macro (« Divers » si elle n'est rangée nulle part). */
 export function macroFolder(name) {
