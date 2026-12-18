@@ -3,7 +3,7 @@
   "_id": "LtbgABQ9RU8Jh5e9",
   "name": "Orage",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "img": "systems/fe-tactique/assets/icons/icone-an.png",
   "system": {
     "type_arme": "anima",
     "rang_req": "D",

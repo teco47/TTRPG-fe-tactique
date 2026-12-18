@@ -3,7 +3,7 @@
   "_id": "PYlIxebkfdkpXx5c",
   "name": "Apprentie",
   "type": "classe",
-  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "img": "systems/fe-tactique/assets/icons/icone-an.png",
   "system": {
     "cl_palier": "1",
     "cl_mvt": 5,

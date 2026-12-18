@@ -1,9 +1,20 @@
-# FE Tactique – système autonome (0.7.0)
+# FE Tactique – système autonome (0.7.1)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.7.1 : icônes du catalogue et dossiers de macros
+
+- **Icônes** : les armes, tomes et sceptres du compendium **FE – Catalogue** pointaient vers `modules/fe-tactique/…` (l'ancien module) et s'affichaient cassés. Ils pointent maintenant vers `systems/fe-tactique/…`. Au premier lancement en 0.7.1, le MJ répare aussi les objets déjà tirés du compendium (objets du monde, fiches, jetons non liés).
+- **Macros rangées** : le compendium **FE – Macros** a quatre dossiers (Combat, Unités et progression, Carte et affichage, Campagne et MJ). Le dossier « FE Tactique » du monde prend les mêmes sous-dossiers à la prochaine installation des macros.
+
+### Checklist 0.7.1
+
+- [ ] Compendium FE – Catalogue : Épée dual, Flamme, Requiem ont leur icône de type d'arme.
+- [ ] Une fiche avec une arme tirée du compendium en 0.7.0 : l'icône est réparée après le rechargement du MJ.
+- [ ] Compendium FE – Macros : quatre dossiers, chaque macro dans le sien.
 
 ## 0.7.0 : révision des armes, sceptres et objets
 

@@ -3,7 +3,7 @@
   "_id": "Hbdt0UXhTyE0n09G",
   "name": "Guérison",
   "type": "sceptre",
-  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "img": "systems/fe-tactique/assets/icons/icone-sc.png",
   "system": {
     "rang_req": "C",
     "effet_sceptre": "soin",

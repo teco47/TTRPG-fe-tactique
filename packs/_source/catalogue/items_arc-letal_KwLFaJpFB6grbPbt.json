@@ -3,7 +3,7 @@
   "_id": "KwLFaJpFB6grbPbt",
   "name": "Arc létal",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ar.png",
   "system": {
     "type_arme": "arc",
     "rang_req": "B",

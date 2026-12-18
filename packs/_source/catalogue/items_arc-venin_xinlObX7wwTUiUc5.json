@@ -3,7 +3,7 @@
   "_id": "xinlObX7wwTUiUc5",
   "name": "Arc venin",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ar.png",
   "system": {
     "type_arme": "arc",
     "rang_req": "C",

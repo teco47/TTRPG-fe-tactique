@@ -3,7 +3,7 @@
   "_id": "YCQtfjKXtQji4o2Z",
   "name": "Brise-lame",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
   "system": {
     "type_arme": "hache",
     "rang_req": "B",

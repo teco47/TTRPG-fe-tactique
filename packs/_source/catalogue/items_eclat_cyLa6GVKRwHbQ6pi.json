@@ -3,7 +3,7 @@
   "_id": "cyLa6GVKRwHbQ6pi",
   "name": "Éclat",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "img": "systems/fe-tactique/assets/icons/icone-lu.png",
   "system": {
     "type_arme": "lumiere",
     "rang_req": "E",

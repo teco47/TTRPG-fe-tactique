@@ -13,7 +13,8 @@ export const MODULE_PATH = (() => {
     const m = new URL(import.meta.url).pathname.match(new RegExp(`/(modules|systems)/${MODULE_ID}/`));
     if (m) return `${m[1]}/${MODULE_ID}`;
   } catch (e) { /* hors navigateur */ }
-  return `modules/${MODULE_ID}`;
+  // Hors navigateur (tests, fabrication des compendiums) : le système autonome (0.7.1 : les compendiums pointaient vers modules/)
+  return `systems/${MODULE_ID}`;
 })();
 
 /* ------------------------------------------------------------------ */

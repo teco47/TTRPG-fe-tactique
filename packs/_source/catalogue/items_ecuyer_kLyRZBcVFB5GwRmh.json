@@ -3,7 +3,7 @@
   "_id": "kLyRZBcVFB5GwRmh",
   "name": "Écuyer",
   "type": "classe",
-  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "img": "systems/fe-tactique/assets/icons/icone-la.png",
   "system": {
     "cl_palier": "1",
     "cl_mvt": 6,

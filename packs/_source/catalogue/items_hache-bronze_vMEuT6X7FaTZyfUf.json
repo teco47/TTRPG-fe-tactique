@@ -3,7 +3,7 @@
   "_id": "vMEuT6X7FaTZyfUf",
   "name": "Hache bronze",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ha.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
   "system": {
     "type_arme": "hache",
     "rang_req": "E",

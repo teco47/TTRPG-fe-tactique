@@ -3,7 +3,7 @@
   "_id": "EXF2x8HQNN4JAF6g",
   "name": "Excalibur",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "img": "systems/fe-tactique/assets/icons/icone-an.png",
   "system": {
     "type_arme": "anima",
     "rang_req": "A",

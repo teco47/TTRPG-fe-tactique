@@ -3,7 +3,7 @@
   "_id": "aOpCoLmhb5MJ6pHj",
   "name": "Brise-lance",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "type_arme": "epee",
     "rang_req": "B",

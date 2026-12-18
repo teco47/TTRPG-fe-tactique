@@ -3,7 +3,7 @@
   "_id": "B57QOfZtq16pT4BH",
   "name": "Shaman",
   "type": "classe",
-  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "img": "systems/fe-tactique/assets/icons/icone-te.png",
   "system": {
     "cl_palier": "1",
     "cl_mvt": 5,

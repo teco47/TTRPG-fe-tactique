@@ -3,7 +3,7 @@
   "_id": "GlqN6evDLanE9rr9",
   "name": "Lance argent",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-la.png",
+  "img": "systems/fe-tactique/assets/icons/icone-la.png",
   "system": {
     "type_arme": "lance",
     "rang_req": "A",

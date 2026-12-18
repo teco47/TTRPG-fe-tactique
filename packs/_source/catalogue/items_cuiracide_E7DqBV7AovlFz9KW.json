@@ -3,7 +3,7 @@
   "_id": "E7DqBV7AovlFz9KW",
   "name": "Cuiracide",
   "type": "arme",
-  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "type_arme": "epee",
     "rang_req": "D",

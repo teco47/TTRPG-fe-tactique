@@ -86,5 +86,26 @@ Hooks.once("ready", async () => {
       if (tokens.length) await scene.updateEmbeddedDocuments("Token", tokens);
     }
   }
+  // 0.7.1 : les objets tirés du compendium avant cette version pointaient vers modules/fe-tactique (icônes cassées)
+  if (foundry.utils.isNewerVersion("0.7.1", done || "0.0.0")) await fixLegacyImages();
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
+
+/** Remplace « modules/fe-tactique/ » par le dossier du système dans les images des objets (monde et fiches). */
+async function fixLegacyImages() {
+  const OLD = `modules/${MODULE_ID}/`;
+  const NEW = `${MODULE_PATH}/`;
+  if (OLD === NEW) return;
+  const fix = (docs) => docs.filter(d => d.img?.startsWith(OLD)).map(d => ({ _id: d.id, img: NEW + d.img.slice(OLD.length) }));
+  const worldItems = fix(game.items.contents);
+  if (worldItems.length) await Item.updateDocuments(worldItems);
+  for (const actor of game.actors) {
+    const items = fix(actor.items.contents);
+    if (items.length) await actor.updateEmbeddedDocuments("Item", items);
+  }
+  for (const scene of game.scenes) for (const t of scene.tokens) {
+    if (t.actorLink || !t.actor) continue;
+    const items = fix(t.actor.items.contents);
+    if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
+  }
+}

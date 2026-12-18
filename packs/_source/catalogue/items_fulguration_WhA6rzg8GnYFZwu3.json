@@ -3,7 +3,7 @@
   "_id": "WhA6rzg8GnYFZwu3",
   "name": "Fulguration",
   "type": "tome",
-  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "img": "systems/fe-tactique/assets/icons/icone-an.png",
   "system": {
     "type_arme": "anima",
     "rang_req": "A",

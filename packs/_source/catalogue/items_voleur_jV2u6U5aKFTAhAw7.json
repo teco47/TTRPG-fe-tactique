@@ -3,7 +3,7 @@
   "_id": "jV2u6U5aKFTAhAw7",
   "name": "Voleur",
   "type": "classe",
-  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "cl_palier": "1",
     "cl_mvt": 5,
