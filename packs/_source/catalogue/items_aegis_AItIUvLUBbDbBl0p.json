@@ -1,0 +1,42 @@
+{
+  "_key": "!items!AItIUvLUBbDbBl0p",
+  "_id": "AItIUvLUBbDbBl0p",
+  "name": "Aegis",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "C",
+    "pui": 6,
+    "prec": 85,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 800,
+    "efficace": "",
+    "special": "aegis",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Quand le porteur engage un combat : +5 Déf et +5 Rés aux alliés qui lui sont adjacents, jusqu'au début de la prochaine phase du lanceur"
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_key": "!items!xinlObX7wwTUiUc5",
+  "_id": "xinlObX7wwTUiUc5",
+  "name": "Arc venin",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "C",
+    "pui": 3,
+    "prec": 80,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 2,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 650,
+    "efficace": "",
+    "special": "poison",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Empoisonne la cible touchée : 5 PV au début de chacune de ses phases pendant 3 tours (jamais sous 1 PV)"
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "_key": "!items!V3O7n3OjcV44TmdV",
+  "_id": "V3O7n3OjcV44TmdV",
+  "name": "Gemme rouge",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "autre",
+    "valeur": 0,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 2500,
+    "effet": "Ne s'achète pas : se revend 2500 or"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 2100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

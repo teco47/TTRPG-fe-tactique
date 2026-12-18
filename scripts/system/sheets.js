@@ -62,7 +62,7 @@ function itemLine(item) {
   const cat = itemCategory(item);
   const por = (a, b) => (Number(a) === Number(b) ? `${a}` : `${a}-${b}`);
   if (cat === "arme" || cat === "tome") return `Pui ${s.pui} · Préc ${s.prec} · Poids ${s.poids} · ${por(s.por_min, s.por_max)}`;
-  if (cat === "sceptre") return `${choiceLabel("sceptre", "effet_sceptre", s.effet_sceptre)} · rang ${s.rang_req} · ${por(s.por_min, s.por_max)}`;
+  if (cat === "sceptre") return `${choiceLabel("sceptre", "effet_sceptre", s.effet_sceptre)} · rang ${s.rang_req} · ${s.portee_mag ? `${s.por_min}-Mag/2` : por(s.por_min, s.por_max)}`;
   if (cat === "objet") {
     if (s.effet_objet === "bonus") return `${signed(Number(s.valeur))} ${BONUS_LABELS[s.tmp_stat] ?? s.tmp_stat} · ${s.tmp_tours} tour(s)`;
     if (s.effet_objet === "soin") return `Soigne ${s.valeur} PV`;
@@ -81,14 +81,15 @@ export function effectRows(actor) {
   for (const e of actor?.effects ?? []) {
     const fl = e.flags?.[MODULE_ID] ?? {};
     const bonus = Object.entries(fl.bonus ?? {}).filter(([, v]) => Number(v));
-    const silence = e.statuses?.has?.(STATUS.silence?.id);
-    if (!bonus.length && !silence) continue;
+    // Altérations (0.7.0 : Empoisonné, Endormi, Folie en plus du Silence)
+    const state = ["silence", "poison", "sommeil", "folie"].find(k => STATUS[k] && e.statuses?.has?.(STATUS[k].id));
+    if (!bonus.length && !state) continue;
     const total = bonus.reduce((a, [, v]) => a + Number(v), 0);
     const left = Number(fl.phasesLeft ?? 1);
     rows.push({
       id: e.id, name: e.name, img: e.img, disabled: !!e.disabled,
-      text: silence && !bonus.length ? "Silence" : bonus.map(([k, v]) => `${BONUS_LABELS[k] ?? k} ${signed(Number(v))}`).join(" · "),
-      negative: silence || total < 0,
+      text: state && !bonus.length ? STATUS[state].name : bonus.map(([k, v]) => `${BONUS_LABELS[k] ?? k} ${signed(Number(v))}`).join(" · "),
+      negative: !!state || total < 0,
       duration: fl.expireCamp ? `${left} tour${left > 1 ? "s" : ""} (phase des ${fl.expireCamp})` : "jusqu'au retrait"
     });
   }
@@ -441,9 +442,9 @@ export class ConvoiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 /** Blocs de l'éditeur, par type. Les clés absentes d'un bloc vont dans « Réglages ». */
 const EDIT_GROUPS = {
-  arme: [["Identité", ["type_arme", "rang_req", "special"]], ["Combat", ["pui", "prec", "crit", "poids", "prix"]], ["Portée et usure", ["por_min", "por_max", "dur", "dur_max"]], ["Avancé", ["bonus_esq", "bonus_res", "efficace"]]],
+  arme: [["Identité", ["type_arme", "rang_req", "special"]], ["Combat", ["pui", "prec", "crit", "poids", "prix"]], ["Portée et usure", ["por_min", "por_max", "dur", "dur_max"]], ["Avancé", ["bonus_esq", "bonus_def", "bonus_res", "efficace", "malus_stat", "malus_val"]]],
   sceptre: [["Identité", ["rang_req", "effet_sceptre", "soin_base", "prix"]], ["Portée et utilisations", ["por_min", "por_max", "dur", "dur_max"]]],
-  objet: [["Effet", ["effet_objet", "valeur", "prix"]], ["Bonus temporaire", ["tmp_stat", "tmp_tours"]], ["Utilisations", ["uses", "uses_max"]]],
+  objet: [["Effet", ["effet_objet", "valeur", "prix", "booster_stat"]], ["Bonus temporaire", ["tmp_stat", "tmp_tours"]], ["Utilisations", ["uses", "uses_max"]]],
   trait: [["Réglages", ["prix_pm", "type_trait", "classes"]], ["Boost", ["boost_stat", "boost_val"]]],
   classe: [["Identité", ["cl_palier", "cl_mvt", "cl_rang"]], ["Modificateurs", ["cl_mod_pv", "cl_mod_for", "cl_mod_mag", "cl_mod_def", "cl_mod_res", "cl_mod_tech", "cl_mod_vit"]], ["Dés et équipement", ["cl_de1", "cl_de2", "cl_armes", "cl_depart", "cl_trait", "cl_mots", "cl_promos"]]],
   motcle: [["Réglages", ["mc_cle"]]]
@@ -468,14 +469,16 @@ export function itemView(type, s, name = "") {
     if (s.special && s.special !== "aucun") extra.push(choiceLabel(type, "special", s.special));
     if (String(s.efficace ?? "").trim()) extra.push(`Efficace contre : ${s.efficace}`);
     if (Number(s.bonus_esq)) extra.push(`Esquive ${signed(Number(s.bonus_esq))}`);
+    if (Number(s.bonus_def)) extra.push(`Défense ${signed(Number(s.bonus_def))}`);
     if (Number(s.bonus_res)) extra.push(`Résistance ${signed(Number(s.bonus_res))}`);
+    if (s.special === "malus" && s.malus_stat && s.malus_stat !== "aucun" && Number(s.malus_val)) extra.push(`Cible : ${BONUS_LABELS[s.malus_stat] ?? s.malus_stat} ${signed(Number(s.malus_val))}`);
     if (Number(s.prix)) extra.push(`${s.prix} G`);
     v.chips = extra;
     v.flags = ["equipee", "lootable", "sans_riposte", "sans_crit"].map(flag).filter(Boolean);
   } else if (type === "sceptre") {
     v.sub = `Sceptre · ${choiceLabel("sceptre", "effet_sceptre", s.effet_sceptre)}`;
     v.rank = s.rang_req; v.rankLabel = "rang requis";
-    v.stats = [["Soin", s.soin_base], ["Portée", por], ["Prix", `${s.prix} G`]];
+    v.stats = [["Soin", s.soin_base], ["Portée", s.portee_mag ? `${s.por_min}-Mag/2` : por], ["Prix", `${s.prix} G`]];
     v.use = { label: "Utilisations", cur: s.dur, max: s.dur_max };
     v.flags = ["equipee", "lootable"].map(flag).filter(Boolean);
   } else if (type === "objet") {

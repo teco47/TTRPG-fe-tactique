@@ -1,0 +1,31 @@
+{
+  "_key": "!items!G3ROqRxgszsB1vB7",
+  "_id": "G3ROqRxgszsB1vB7",
+  "name": "Secours",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "B",
+    "effet_sceptre": "secours",
+    "soin_base": 0,
+    "por_min": 1,
+    "por_max": 1,
+    "portee_mag": true,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 1600,
+    "equipee": false,
+    "effet": "Téléporte un allié à portée sur une case adjacente au lanceur"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}

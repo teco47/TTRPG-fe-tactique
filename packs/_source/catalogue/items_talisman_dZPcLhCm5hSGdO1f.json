@@ -1,0 +1,27 @@
+{
+  "_key": "!items!dZPcLhCm5hSGdO1f",
+  "_id": "dZPcLhCm5hSGdO1f",
+  "name": "Talisman",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "booster",
+    "valeur": 2,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 2000,
+    "effet": "+2 Rés permanent",
+    "booster_stat": "res"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 1900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

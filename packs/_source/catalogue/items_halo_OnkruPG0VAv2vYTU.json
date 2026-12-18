@@ -1,0 +1,31 @@
+{
+  "_key": "!items!OnkruPG0VAv2vYTU",
+  "_id": "OnkruPG0VAv2vYTU",
+  "name": "Halo",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "A",
+    "effet_sceptre": "halo",
+    "soin_base": 10,
+    "por_min": 1,
+    "por_max": 1,
+    "portee_mag": false,
+    "dur": 10,
+    "dur_max": 10,
+    "prix": 2000,
+    "equipee": false,
+    "effet": "Soigne 10 + Mag/2 PV à tous les alliés adjacents au lanceur"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}

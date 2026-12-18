@@ -73,7 +73,7 @@ const sword = S.catalogItemData("Épée bronze");
 assert.equal(sword.type, "arme");
 assert.equal(sword.system.type_arme, "epee");
 assert.equal(sword.system.props, undefined);
-assert.equal(S.catalogItemData("Feu").type, "tome");
+assert.equal(S.catalogItemData("Flamme").type, "tome");
 assert.equal(S.catalogItemData("Mercenaire").type, "classe");
 assert.equal(S.catalogItemData("Mercenaire").system.cl_mod_pv, 4);
 assert.equal(S.tokenBars().bar1.attribute, "barre_pv");

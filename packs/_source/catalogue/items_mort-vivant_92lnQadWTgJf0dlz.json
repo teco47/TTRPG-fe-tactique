@@ -1,0 +1,22 @@
+{
+  "_key": "!items!92lnQadWTgJf0dlz",
+  "_id": "92lnQadWTgJf0dlz",
+  "name": "Mort-vivant",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "mort-vivant",
+    "effet": "Mort-vivant : les tomes de Lumière de base (Éclat, Rayon, Aura, Divin) sont efficaces contre lui"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

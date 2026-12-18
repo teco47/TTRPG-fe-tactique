@@ -1,0 +1,42 @@
+{
+  "_key": "!items!PkbAa7xb8mGIF2AB",
+  "_id": "PkbAa7xb8mGIF2AB",
+  "name": "Flash",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "D",
+    "pui": 3,
+    "prec": 90,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 2,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 600,
+    "efficace": "",
+    "special": "malus",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "prec",
+    "malus_val": -20,
+    "equipee": false,
+    "effet": "La cible touchée a −20 Préc jusqu'au début de la prochaine phase du lanceur"
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

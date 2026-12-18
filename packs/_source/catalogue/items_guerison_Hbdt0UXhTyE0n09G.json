@@ -5,16 +5,17 @@
   "type": "sceptre",
   "img": "modules/fe-tactique/assets/icons/icone-sc.png",
   "system": {
-    "rang_req": "D",
+    "rang_req": "C",
     "effet_sceptre": "soin",
-    "soin_base": 15,
+    "soin_base": 20,
     "por_min": 1,
     "por_max": 1,
+    "portee_mag": false,
     "dur": 20,
     "dur_max": 20,
-    "prix": 600,
+    "prix": 800,
     "equipee": false,
-    "effet": "Soigne 15 + Mag/2 PV"
+    "effet": "Soigne 20 + Mag/2 PV"
   },
   "folder": "eClfbvY6scE14Mmk",
   "sort": 200,

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!orWiE8zyGnm39cUG",
+  "_id": "orWiE8zyGnm39cUG",
+  "name": "Fortifiant",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "B",
+    "effet_sceptre": "soin",
+    "soin_base": 10,
+    "por_min": 1,
+    "por_max": 1,
+    "portee_mag": true,
+    "dur": 15,
+    "dur_max": 15,
+    "prix": 2000,
+    "equipee": false,
+    "effet": "Soigne 10 + Mag/2 PV à distance (portée 1 à Mag/2)"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "_key": "!items!2TZtxoZkIJ8eygaR",
+  "_id": "2TZtxoZkIJ8eygaR",
+  "name": "Bête",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "bete",
+    "effet": "Animal ou bête sauvage (pas encore d'effet en jeu)"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

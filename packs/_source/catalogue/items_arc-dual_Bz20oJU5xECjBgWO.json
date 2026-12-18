@@ -1,0 +1,42 @@
+{
+  "_key": "!items!Bz20oJU5xECjBgWO",
+  "_id": "Bz20oJU5xECjBgWO",
+  "name": "Arc dual",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "type_arme": "arc",
+    "rang_req": "A",
+    "pui": 6,
+    "prec": 70,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 2,
+    "por_max": 2,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 2000,
+    "efficace": "",
+    "special": "dual",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Double attaque garantie (ne se cumule pas avec la double attaque de Vitesse)"
+  },
+  "folder": "oIgdvq87dx6BMZAE",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

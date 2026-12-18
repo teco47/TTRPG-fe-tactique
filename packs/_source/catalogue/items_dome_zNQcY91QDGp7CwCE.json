@@ -1,0 +1,42 @@
+{
+  "_key": "!items!zNQcY91QDGp7CwCE",
+  "_id": "zNQcY91QDGp7CwCE",
+  "name": "Dôme",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "D",
+    "pui": 0,
+    "prec": 0,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 2,
+    "por_min": 1,
+    "por_max": 3,
+    "dur": 10,
+    "dur_max": 10,
+    "prix": 450,
+    "efficace": "",
+    "special": "dome",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 5,
+    "bonus_res": 5,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Ne peut pas attaquer. Équipé : +5 Déf et +5 Rés. Dôme protecteur : invoque un obstacle de 10 + 2 × Mag PV sur une case libre à portée 1-3, jusqu'à sa destruction (pas de Déf ni de Rés, n'esquive pas, ne subit ni double ni critique, ne riposte pas). −1 durabilité par invocation"
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

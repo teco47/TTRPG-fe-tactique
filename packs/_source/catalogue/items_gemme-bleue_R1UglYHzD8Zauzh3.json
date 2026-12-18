@@ -1,0 +1,26 @@
+{
+  "_key": "!items!R1UglYHzD8Zauzh3",
+  "_id": "R1UglYHzD8Zauzh3",
+  "name": "Gemme bleue",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "autre",
+    "valeur": 0,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 5000,
+    "effet": "Ne s'achète pas : se revend 5000 or"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 2200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

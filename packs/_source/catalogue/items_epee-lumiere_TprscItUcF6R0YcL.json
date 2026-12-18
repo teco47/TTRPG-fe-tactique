@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "epee",
     "rang_req": "B",
-    "pui": 7,
+    "pui": 8,
     "prec": 70,
     "crit": 0,
     "sans_crit": false,
@@ -16,17 +16,20 @@
     "por_max": 2,
     "dur": 25,
     "dur_max": 25,
-    "prix": 750,
+    "prix": 1500,
     "efficace": "",
-    "special": "lumiere",
+    "special": "magique",
     "sans_riposte": false,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
-    "effet": "À 2 cases : magique (For/2 + Pui contre la Rés, pas de critique)"
+    "effet": "Magique : Mag contre la Rés"
   },
   "folder": "2TO9FFSmEEUapGOK",
-  "sort": 1300,
+  "sort": 1000,
   "effects": [],
   "ownership": {
     "default": 0

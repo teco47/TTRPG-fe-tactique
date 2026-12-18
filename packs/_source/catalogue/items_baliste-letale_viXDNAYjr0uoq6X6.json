@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "arc",
     "rang_req": "E",
-    "pui": 10,
+    "pui": 12,
     "prec": 65,
     "crit": 10,
     "sans_crit": false,
@@ -21,12 +21,15 @@
     "special": "aucun",
     "sans_riposte": true,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
     "effet": "Baliste : portée 3-10, pas de riposte"
   },
   "folder": "oIgdvq87dx6BMZAE",
-  "sort": 1100,
+  "sort": 1200,
   "effects": [],
   "ownership": {
     "default": 0

@@ -1,0 +1,27 @@
+{
+  "_key": "!items!jOKQ4j3uyw9NramQ",
+  "_id": "jOKQ4j3uyw9NramQ",
+  "name": "Bottes",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "booster",
+    "valeur": 1,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 2000,
+    "effet": "+1 Mouvement permanent",
+    "booster_stat": "mvt"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 2000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

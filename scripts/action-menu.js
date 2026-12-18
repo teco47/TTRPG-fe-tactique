@@ -5,7 +5,7 @@
  * Échap ou clic droit pour revenir en arrière ou fermer.
  */
 import { MODULE_ID, TERRAINS, isUnitActor, propsOf } from "./config.js";
-import { readUnit, weaponRestriction, weaponRange, effectiveStats, gridDistance, itemCategory } from "./engine.js";
+import { readUnit, weaponRestriction, weaponRange, effectiveStats, gridDistance, itemCategory, cannotAttack } from "./engine.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { attackMacro, staffMacro, useObject, toggleEquip, camp } from "./combat.js";
 import { applyOperations } from "./socket.js";
@@ -69,8 +69,13 @@ export function menuPosition(rect, size, viewport, gap = 10) {
 }
 
 /** Libellé de l'entrée de sceptre selon les sceptres utilisables. */
+/** Sceptres qui soignent (cible : allié blessé). */
+export const HEAL_STAVES = ["soin", "recouvrement", "halo"];
+/** Sceptres d'altération (cible : ennemi). */
+export const HOSTILE_STAVES = ["silence", "sommeil", "folie"];
+
 export function staffLabel(effects) {
-  if (effects.length && effects.every(e => e === "soin" || e === "recouvrement")) return "Soin";
+  if (effects.length && effects.every(e => HEAL_STAVES.includes(e))) return "Soin";
   return "Sceptre";
 }
 
@@ -110,24 +115,26 @@ export function menuContext(token) {
   const others = boardUnits(token).map(t => ({ t, d: gridDistance(here, tokenOffset(t)) }));
 
   // Attaque : ennemis à portée d'au moins une arme utilisable (hors sceptres)
-  const arms = unit.weapons.filter(w => w.cat !== "sceptre" && !weaponRestriction(unit, w));
+  const arms = unit.weapons.filter(w => !cannotAttack(w) && !weaponRestriction(unit, w));
   const inReach = (ranges, d) => ranges.some(([mn, mx]) => d >= mn && d <= mx);
   const armRanges = arms.map(w => weaponRange(unit, w));
   const attackTargets = others.filter(o => hostile(token, o.t) && inReach(armRanges, o.d))
     .sort((a, b) => a.d - b.d).map(o => ({ id: o.t.id, label: o.t.name, note: `${o.d} case${o.d > 1 ? "s" : ""} · ${hpText(o.t)}` }));
 
-  // Sceptres : soin/recouvrement sur un allié blessé, silence sur un ennemi, autre effet sur n'importe qui
+  // Sceptres : soins sur un allié blessé, altérations sur un ennemi, Restauration, Secours et Téléporte sur un allié, autre effet sur n'importe qui
   const staves = unit.weapons.filter(w => w.cat === "sceptre" && !weaponRestriction(unit, w));
   let staff = null;
   if (staves.length) {
     const targets = others.filter(o => staves.some(w => {
-      if (o.d < w.porMin || o.d > w.porMax) return false;
-      if (w.effetCle === "soin" || w.effetCle === "recouvrement") {
+      const [mn, mx] = weaponRange(unit, w);
+      if (o.d < mn || o.d > mx) return false;
+      if (HEAL_STAVES.includes(w.effetCle)) {
         if (camp(o.t) !== camp(token)) return false;
         const u = readUnit(o.t.actor, { token: o.t.document });
         return u.hp < effectiveStats(u).pvMax;
       }
-      if (w.effetCle === "silence") return hostile(token, o.t);
+      if (HOSTILE_STAVES.includes(w.effetCle)) return hostile(token, o.t);
+      if (["restauration", "secours", "teleporte"].includes(w.effetCle)) return camp(o.t) === camp(token);
       return true;
     })).sort((a, b) => a.d - b.d).map(o => ({ id: o.t.id, label: o.t.name, note: hpText(o.t) }));
     staff = { label: staffLabel(staves.map(w => w.effetCle)), targets };

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!RD4efzYjrBAQ5FD4",
+  "_id": "RD4efzYjrBAQ5FD4",
+  "name": "Folie",
+  "type": "sceptre",
+  "img": "modules/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "rang_req": "B",
+    "effet_sceptre": "folie",
+    "soin_base": 0,
+    "por_min": 1,
+    "por_max": 1,
+    "portee_mag": true,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 2000,
+    "equipee": false,
+    "effet": "La cible attaque l'unité la plus proche pendant 3 tours. Touche toujours"
+  },
+  "folder": "eClfbvY6scE14Mmk",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "sceptre"
+    }
+  }
+}

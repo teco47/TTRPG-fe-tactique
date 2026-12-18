@@ -1,0 +1,26 @@
+{
+  "_key": "!items!7fH8lta26F6C4Gi4",
+  "_id": "7fH8lta26F6C4Gi4",
+  "name": "Gemme blanche",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "autre",
+    "valeur": 0,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 10000,
+    "effet": "Ne s'achète pas : se revend 10000 or"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 2300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

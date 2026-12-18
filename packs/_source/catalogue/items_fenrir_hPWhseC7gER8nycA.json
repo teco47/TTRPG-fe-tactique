@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "tenebres",
     "rang_req": "A",
-    "pui": 12,
+    "pui": 14,
     "prec": 65,
     "crit": 0,
     "sans_crit": false,
@@ -16,17 +16,20 @@
     "por_max": 2,
     "dur": 20,
     "dur_max": 20,
-    "prix": 3900,
+    "prix": 1250,
     "efficace": "",
     "special": "aucun",
     "sans_riposte": false,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
     "effet": ""
   },
   "folder": "heLSSUECrDgcVKaO",
-  "sort": 600,
+  "sort": 400,
   "effects": [],
   "ownership": {
     "default": 0

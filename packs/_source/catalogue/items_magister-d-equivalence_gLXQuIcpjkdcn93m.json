@@ -9,11 +9,11 @@
     "valeur": 0,
     "uses": 1,
     "uses_max": 1,
-    "prix": 1400,
+    "prix": 1500,
     "effet": "Passe dans la classe d'un allié avec qui l'unité a un soutien de rang A ou plus (voir règles)"
   },
   "folder": "KQUdMg0ZRI5KI3M6",
-  "sort": 800,
+  "sort": 1200,
   "effects": [],
   "ownership": {
     "default": 0

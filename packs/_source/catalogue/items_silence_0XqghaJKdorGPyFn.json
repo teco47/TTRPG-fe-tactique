@@ -8,16 +8,17 @@
     "rang_req": "C",
     "effet_sceptre": "silence",
     "soin_base": 0,
-    "por_min": 2,
-    "por_max": 6,
-    "dur": 10,
-    "dur_max": 10,
-    "prix": 900,
+    "por_min": 1,
+    "por_max": 1,
+    "portee_mag": true,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 1200,
     "equipee": false,
-    "effet": "La cible ne peut plus utiliser de tome jusqu'à la fin de sa prochaine phase. Touche automatiquement"
+    "effet": "Plus de tome ni de sceptre jusqu'au début de la prochaine phase du lanceur. Touche toujours"
   },
   "folder": "eClfbvY6scE14Mmk",
-  "sort": 300,
+  "sort": 700,
   "effects": [],
   "ownership": {
     "default": 0

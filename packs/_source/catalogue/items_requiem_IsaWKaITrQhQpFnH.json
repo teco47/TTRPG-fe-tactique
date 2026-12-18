@@ -1,0 +1,42 @@
+{
+  "_key": "!items!IsaWKaITrQhQpFnH",
+  "_id": "IsaWKaITrQhQpFnH",
+  "name": "Requiem",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "A",
+    "pui": 12,
+    "prec": 85,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 5,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 5,
+    "dur_max": 5,
+    "prix": 2500,
+    "efficace": "",
+    "special": "requiem",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Équipé : une fois par combat, un coup mortel laisse le porteur à 5 PV et il riposte aussitôt avec Pui × 2, à n'importe quelle distance ; puis le combat reprend"
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

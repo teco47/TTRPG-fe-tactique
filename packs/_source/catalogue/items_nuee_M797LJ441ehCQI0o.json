@@ -1,0 +1,42 @@
+{
+  "_key": "!items!M797LJ441ehCQI0o",
+  "_id": "M797LJ441ehCQI0o",
+  "name": "Nuée",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "type_arme": "tenebres",
+    "rang_req": "D",
+    "pui": 3,
+    "prec": 80,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 3,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 600,
+    "efficace": "",
+    "special": "malus",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "vit",
+    "malus_val": -5,
+    "equipee": false,
+    "effet": "Portée 1-3. La cible touchée a −5 Vit jusqu'au début de la prochaine phase du lanceur"
+  },
+  "folder": "heLSSUECrDgcVKaO",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

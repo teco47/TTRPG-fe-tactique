@@ -7,7 +7,7 @@
  * Les réserves suivent la limite de dés du niveau (3, 6, 9, 12) : l'ennemi « achète » un dé de plus dans
  * ses stats de classe à chaque palier de 10 niveaux, comme un joueur qui dépense ses PM.
  */
-import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, propsOf, propPath } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, propsOf, propPath } from "./config.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -61,7 +61,7 @@ export function defaultWeapon(className, level, rank) {
     return list.sort((a, b) => rankIndex(b.rang) - rankIndex(a.rang) || b.pui - a.pui)[0]?.nom ?? c.depart;
   }
   if (type === "sceptre") {
-    const list = STAVES.filter(s => s.effetCle === "soin" && rankIndex(s.rang) <= ri);
+    const list = STAVES.filter(s => s.effetCle === "soin" && !s.porteeMag && rankIndex(s.rang) <= ri);
     return list.sort((a, b) => rankIndex(b.rang) - rankIndex(a.rang))[0]?.nom ?? c.depart;
   }
   const tier = weaponTier(level);
@@ -143,8 +143,10 @@ function isMagic(c) {
 /** Pure : tirage de l'objet porté. chance : 0 à 1. */
 export function randomDrop(rng = Math.random, chance = 0.35, level = 1) {
   if (rng() >= chance) return null;
-  const pool = ["Potion", "Potion", "Potion", "Clé", level >= 5 ? "Élixir" : "Potion", level >= 10 ? "Booster" : "Potion"];
-  return pool[Math.floor(rng() * pool.length)];
+  const pool = ["Potion", "Potion", "Potion", "Clé", level >= 5 ? "Concoction" : "Potion", level >= 10 ? "Booster" : "Potion"];
+  const drop = pool[Math.floor(rng() * pool.length)];
+  // 0.7.0 : « Booster » devient un des 8 boosters, tiré au hasard
+  return drop === "Booster" ? BOOSTERS[Math.floor(rng() * BOOSTERS.length)][0] : drop;
 }
 
 /* ------------------------------------------------------------------ */

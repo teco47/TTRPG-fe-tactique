@@ -1,0 +1,26 @@
+{
+  "_key": "!items!l2VrNEd8SIhOD8mg",
+  "_id": "l2VrNEd8SIhOD8mg",
+  "name": "Torche",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "autre",
+    "valeur": 0,
+    "uses": 3,
+    "uses_max": 3,
+    "prix": 400,
+    "effet": "Éclaire un rayon de 4 cases pendant 3 tours"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

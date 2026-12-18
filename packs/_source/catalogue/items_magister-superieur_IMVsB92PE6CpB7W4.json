@@ -9,11 +9,11 @@
     "valeur": 0,
     "uses": 1,
     "uses_max": 1,
-    "prix": 1400,
+    "prix": 2500,
     "effet": "Promotion d'une classe avancée vers une classe d'élite, à partir du niveau 20"
   },
   "folder": "KQUdMg0ZRI5KI3M6",
-  "sort": 700,
+  "sort": 1100,
   "effects": [],
   "ownership": {
     "default": 0

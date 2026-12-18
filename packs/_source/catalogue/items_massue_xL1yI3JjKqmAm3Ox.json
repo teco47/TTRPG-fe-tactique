@@ -7,8 +7,8 @@
   "system": {
     "type_arme": "hache",
     "rang_req": "D",
-    "pui": 8,
-    "prec": 55,
+    "pui": 9,
+    "prec": 65,
     "crit": 0,
     "sans_crit": false,
     "poids": 6,
@@ -16,17 +16,20 @@
     "por_max": 1,
     "dur": 20,
     "dur_max": 20,
-    "prix": 480,
+    "prix": 500,
     "efficace": "blinde",
     "special": "aucun",
     "sans_riposte": false,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
     "effet": "Efficace contre les unités blindées"
   },
   "folder": "6CnIWbgUFA5KI3r3",
-  "sort": 700,
+  "sort": 600,
   "effects": [],
   "ownership": {
     "default": 0

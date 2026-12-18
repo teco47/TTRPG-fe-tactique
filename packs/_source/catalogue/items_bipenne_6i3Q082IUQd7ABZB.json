@@ -7,8 +7,8 @@
   "system": {
     "type_arme": "hache",
     "rang_req": "D",
-    "pui": 5,
-    "prec": 60,
+    "pui": 6,
+    "prec": 65,
     "crit": 0,
     "sans_crit": false,
     "poids": 4,
@@ -16,17 +16,20 @@
     "por_max": 2,
     "dur": 20,
     "dur_max": 20,
-    "prix": 180,
+    "prix": 500,
     "efficace": "",
     "special": "aucun",
     "sans_riposte": false,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
     "effet": "Portée 1-2"
   },
   "folder": "6CnIWbgUFA5KI3r3",
-  "sort": 500,
+  "sort": 800,
   "effects": [],
   "ownership": {
     "default": 0

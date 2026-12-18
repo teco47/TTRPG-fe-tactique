@@ -1,0 +1,42 @@
+{
+  "_key": "!items!zzkljWev4xM7v3PN",
+  "_id": "zzkljWev4xM7v3PN",
+  "name": "Rayon",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "type_arme": "lumiere",
+    "rang_req": "D",
+    "pui": 6,
+    "prec": 95,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 40,
+    "dur_max": 40,
+    "prix": 450,
+    "efficace": "mort-vivant",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Efficace contre les morts-vivants"
+  },
+  "folder": "pvm5ziqi3Qq6XBZN",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

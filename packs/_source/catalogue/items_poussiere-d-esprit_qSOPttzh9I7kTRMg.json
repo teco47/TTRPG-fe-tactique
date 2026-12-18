@@ -1,0 +1,27 @@
+{
+  "_key": "!items!qSOPttzh9I7kTRMg",
+  "_id": "qSOPttzh9I7kTRMg",
+  "name": "Poussière d'esprit",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "booster",
+    "valeur": 2,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 2000,
+    "effet": "+2 Mag permanent",
+    "booster_stat": "mag"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 1500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

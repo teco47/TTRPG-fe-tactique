@@ -132,85 +132,110 @@ export const STAT_CAP = 50;
 export const BRONZE_CRIT_MALUS = 5;
 
 /**
- * Effets spéciaux des armes physiques (0.19.0, inspirés de Fire Emblem 7).
- * brave : deux coups d'affilée à chaque attaque ; inverse : inverse le triangle et double son bonus/malus ;
- * lumiere : magique à distance (For/2 + Pui contre Rés, pas de critique) ; runique : toujours magique et rend les dégâts en PV ;
- * diabolique : quand elle touche, HACHE_NOIRE_CHANCE % de chances que le coup frappe son porteur.
+ * Effets spéciaux des armes (révision 0.7.0, validée par Teco le 17/12/2026).
+ * dual : double attaque garantie (ne se cumule pas avec la double attaque de Vitesse) ;
+ * inverse : inverse le triangle et double son bonus/malus ;
+ * magique : arme physique qui frappe avec la Mag contre la Rés (critique possible, rien d'autre) ;
+ * diabolique : quand elle touche, HACHE_NOIRE_CHANCE % de chances que le coup frappe son porteur ;
+ * poison : la cible touchée est Empoisonnée (POISON) ;
+ * malus : la cible touchée subit un malus (malus: [stat, valeur]) jusqu'au début de la prochaine phase du lanceur ;
+ * luna : ignore la Rés, ne double jamais ; nosferatu : rend en PV les dégâts infligés ; eclipse : PV de la cible ÷ 2 ;
+ * aegis : quand le porteur engage un combat, +5 Déf et +5 Rés aux alliés qui lui sont adjacents ;
+ * dome : ne peut pas attaquer, +5 Déf/Rés tant qu'il est équipé, invoque un obstacle (DOME_OBSTACLE) ;
+ * requiem : une fois par combat, survit à un coup mortel à REQUIEM.pv PV et riposte aussitôt avec Pui × 2.
+ * Anciennes valeurs gardées pour les objets des mondes : brave (deux coups), lumiere et runique (For/2 + Pui, sans critique).
  */
-export const HACHE_NOIRE_CHANCE = 30;
+export const HACHE_NOIRE_CHANCE = 25;
+/** Arc venin : 5 PV au début de chaque phase de la cible pendant 3 tours, jamais sous 1 PV ; un nouveau poison relance la durée. */
+export const POISON = { degats: 5, tours: 3 };
+/** Requiem : PV restants après le coup mortel et multiplicateur de Puissance de la riposte. */
+export const REQUIEM = { pv: 5, pui: 2 };
+/** Dôme : obstacle de 10 + 2 × Mag PV, sans Déf ni Rés, qui n'esquive pas, ne riposte pas et ne subit ni double ni critique. */
+export const DOME_OBSTACLE = { pv: 10, parMag: 2, cout: 1 };
+/** Aegis : bonus aux alliés adjacents quand le porteur engage un combat. */
+export const AEGIS_BONUS = { def: 5, res: 5 };
 
-// Noms de la version française de Fire Emblem 7 (orthographe moderne). Stats : Pui ≈ Mt × 0,8, Poids ≈ (Wt − 4) × 0,55, prix ≈ 0,6 × FE7.
-// [nom, type, pui, préc, crit, poids, dur, prix, rang, options { portee, efficace, special, sansRiposte, effet, base }]
+// [nom, type, pui, préc, crit, poids, dur, prix, rang, options { portee, efficace, special, sansRiposte, effet, base, malus, bonusDef, bonusRes }]
+// crit null = bronze (−BRONZE_CRIT_MALUS au critique).
 const P12 = [1, 2];
+const P13 = [1, 3];
+const SIEGE = { portee: [3, 10], sansRiposte: true };
+const DUAL = { special: "dual", effet: "Double attaque garantie (ne se cumule pas avec la double attaque de Vitesse)" };
+const inverse = (bat, craint) => ({ special: "inverse", effet: `Inverse le triangle et double son effet : avantage contre les ${bat}, désavantage contre les ${craint}` });
 export const WEAPONS = [
-  // Armes de base (le générateur d'ennemis s'en sert)
-  ["Épée bronze", "epee", 2, 90, null, 0, 50, 120, "E", { base: true }],
-  ["Épée fer", "epee", 4, 85, 0, 1, 40, 200, "E", { base: true }],
-  ["Épée acier", "epee", 7, 75, 0, 4, 30, 400, "C", { base: true }],
-  ["Épée argent", "epee", 10, 80, 0, 3, 20, 1000, "A", { base: true }],
-  ["Lance bronze", "lance", 3, 85, null, 1, 50, 120, "E", { base: true }],
-  ["Lance fer", "lance", 5, 80, 0, 2, 40, 200, "E", { base: true }],
-  ["Lance acier", "lance", 8, 70, 0, 5, 30, 400, "C", { base: true }],
-  ["Lance argent", "lance", 11, 75, 0, 4, 20, 1000, "A", { base: true }],
-  ["Hache bronze", "hache", 4, 75, null, 2, 50, 120, "E", { base: true }],
-  ["Hache fer", "hache", 6, 70, 0, 3, 40, 200, "E", { base: true }],
-  ["Hache acier", "hache", 9, 60, 0, 6, 30, 400, "C", { base: true }],
-  ["Hache argent", "hache", 12, 65, 0, 5, 20, 1000, "A", { base: true }],
-  ["Arc bronze", "arc", 2, 85, null, 0, 50, 120, "E", { base: true }],
-  ["Arc fer", "arc", 4, 80, 0, 1, 40, 200, "E", { base: true }],
-  ["Arc acier", "arc", 7, 70, 0, 3, 30, 400, "C", { base: true }],
-  ["Arc argent", "arc", 10, 75, 0, 2, 20, 1000, "A", { base: true }],
   // Épées
-  ["Épée fine", "epee", 3, 95, 5, 0, 30, 290, "D"],
-  ["Épée longue", "epee", 5, 85, 0, 4, 18, 760, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
-  ["Cuiracide", "epee", 6, 80, 0, 4, 18, 760, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
-  ["Wo Dao", "epee", 6, 75, 35, 1, 20, 720, "D"],
-  ["Fer létal", "epee", 7, 75, 30, 1, 20, 780, "B"],
-  ["Dracocide", "epee", 6, 75, 0, 1, 20, 1800, "B", { efficace: "dragon", effet: "Efficace contre les dragons" }],
-  ["Lame acier", "epee", 9, 65, 0, 6, 25, 750, "B"],
-  ["Brise-lance", "epee", 7, 75, 5, 3, 15, 1080, "B", { special: "inverse", effet: "Inverse le triangle et double son effet : avantage contre les lances, désavantage contre les haches" }],
-  ["Épée-lumière", "epee", 7, 70, 0, 3, 25, 750, "B", { portee: P12, special: "lumiere", effet: "À 2 cases : magique (For/2 + Pui contre la Rés, pas de critique)" }],
-  ["Épée héros", "epee", 7, 75, 0, 4, 30, 1800, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
-  ["Lame argent", "epee", 11, 60, 0, 5, 15, 1080, "A"],
-  ["Épée runique", "epee", 10, 65, 0, 4, 15, 1980, "A", { portee: P12, special: "runique", effet: "Magique (For/2 + Pui contre la Rés, pas de critique), rend en PV les dégâts infligés" }],
-  ["Fer impérial", "epee", 16, 85, 0, 3, 25, 9000, "S"],
+  ["Épée bronze", "epee", 2, 95, null, 0, 50, 200, "E", { base: true }],
+  ["Épée fer", "epee", 5, 90, 0, 1, 40, 350, "D", { base: true }],
+  ["Épée acier", "epee", 8, 85, 0, 2, 30, 500, "C", { base: true }],
+  ["Épée argent", "epee", 11, 80, 0, 3, 20, 1000, "A", { base: true }],
+  ["Épée fine", "epee", 3, 95, 5, 0, 30, 250, "D"],
+  ["Cuiracide", "epee", 7, 80, 0, 4, 20, 500, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
+  ["Épée longue", "epee", 6, 85, 0, 4, 20, 500, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
+  ["Dague", "epee", 4, 80, 25, 0, 20, 500, "D"],
+  ["Dague de jet", "epee", 4, 70, 10, 1, 20, 650, "C", { portee: P12, effet: "Portée 1-2" }],
+  ["Épée-lumière", "epee", 8, 70, 0, 3, 25, 1500, "B", { portee: P12, special: "magique", effet: "Magique : Mag contre la Rés" }],
+  ["Fer létal", "epee", 8, 75, 35, 1, 20, 1250, "B"],
+  ["Brise-lance", "epee", 8, 75, 0, 3, 15, 900, "B", inverse("lances", "haches")],
+  ["Dracocide", "epee", 6, 80, 0, 3, 20, 1250, "B", { efficace: "dragon", effet: "Efficace contre les dragons" }],
+  ["Épée dual", "epee", 6, 75, 5, 4, 30, 2000, "A", DUAL],
+  ["Épée runique", "epee", 12, 60, 5, 5, 20, 2500, "A", { portee: P12, special: "magique", effet: "Magique : Mag contre la Rés" }],
   // Lances
-  ["Lance fine", "lance", 3, 85, 5, 0, 30, 270, "D"],
-  ["Javelot", "lance", 4, 65, 0, 4, 20, 240, "D", { portee: P12, effet: "Portée 1-2" }],
-  ["Épieu lourd", "lance", 7, 70, 0, 6, 16, 720, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
-  ["Caballucide", "lance", 6, 70, 0, 5, 16, 620, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
-  ["Petit épieu", "lance", 7, 60, 0, 4, 18, 540, "B", { portee: P12, effet: "Portée 1-2" }],
-  ["Lance létale", "lance", 8, 70, 30, 3, 20, 720, "B"],
-  ["Brise-hache", "lance", 8, 70, 5, 4, 15, 1170, "B", { special: "inverse", effet: "Inverse le triangle et double son effet : avantage contre les haches, désavantage contre les épées" }],
-  ["Épieu", "lance", 10, 70, 5, 3, 15, 5400, "A", { portee: P12, effet: "Portée 1-2" }],
-  ["Lance héros", "lance", 8, 70, 0, 6, 30, 4500, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
-  ["Rex Hasta", "lance", 17, 80, 0, 4, 25, 9000, "S"],
+  ["Lance bronze", "lance", 3, 90, null, 1, 50, 200, "E", { base: true }],
+  ["Lance fer", "lance", 6, 85, 0, 2, 40, 350, "D", { base: true }],
+  ["Lance acier", "lance", 9, 80, 0, 3, 30, 500, "C", { base: true }],
+  ["Lance argent", "lance", 12, 75, 0, 4, 20, 1000, "A", { base: true }],
+  ["Lance fine", "lance", 4, 90, 5, 1, 30, 250, "D"],
+  ["Caballucide", "lance", 7, 80, 0, 5, 20, 500, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
+  ["Épieu lourd", "lance", 8, 75, 0, 5, 20, 500, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
+  ["Javelot", "lance", 5, 75, 0, 3, 20, 500, "D", { portee: P12, effet: "Portée 1-2" }],
+  ["Petit épieu", "lance", 8, 70, 0, 4, 20, 650, "C", { portee: P12, effet: "Portée 1-2" }],
+  ["Épieu", "lance", 11, 65, 0, 5, 20, 2000, "A", { portee: P12, effet: "Portée 1-2" }],
+  ["Lance létale", "lance", 9, 70, 35, 2, 20, 1250, "B"],
+  ["Brise-hache", "lance", 9, 70, 0, 4, 15, 900, "B", inverse("haches", "épées")],
+  ["Lance dual", "lance", 7, 70, 5, 5, 30, 2000, "A", DUAL],
   // Haches
-  ["Bipenne", "hache", 5, 60, 0, 4, 20, 180, "D", { portee: P12, effet: "Portée 1-2" }],
-  ["Hallebarde", "hache", 8, 60, 0, 6, 18, 490, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
-  ["Massue", "hache", 8, 55, 0, 6, 20, 480, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
-  ["Hache noire", "hache", 14, 55, 0, 8, 20, 540, "D", { special: "diabolique", effet: "Quand elle touche : 30 % de chances que le coup frappe son porteur" }],
-  ["Hache létale", "hache", 9, 65, 30, 4, 20, 600, "B"],
-  ["Brise-lame", "hache", 9, 65, 5, 5, 15, 1260, "B", { special: "inverse", effet: "Inverse le triangle et double son effet : avantage contre les épées, désavantage contre les lances" }],
-  ["Tomahawk", "hache", 10, 65, 0, 6, 15, 1800, "A", { portee: P12, effet: "Portée 1-2" }],
-  ["Hache héros", "hache", 8, 65, 0, 7, 30, 1350, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
-  ["Basilikos", "hache", 18, 75, 0, 5, 25, 9000, "S"],
-  // Arcs
-  ["Arc court", "arc", 4, 85, 10, 0, 22, 1060, "D"],
-  ["Arc long", "arc", 4, 65, 0, 3, 20, 1200, "D", { portee: [2, 3], effet: "Portée 2-3" }],
-  ["Arc létal", "arc", 7, 75, 30, 1, 20, 840, "B"],
-  ["Arc héros", "arc", 8, 70, 0, 4, 30, 4500, "A", { special: "brave", effet: "Deux coups d'affilée à chaque attaque" }],
-  ["Arbalète", "arc", 16, 80, 0, 1, 25, 9000, "S"],
+  ["Hache bronze", "hache", 4, 80, null, 2, 50, 200, "E", { base: true }],
+  ["Hache fer", "hache", 7, 75, 0, 3, 40, 350, "D", { base: true }],
+  ["Hache acier", "hache", 10, 70, 0, 4, 30, 500, "C", { base: true }],
+  ["Hache argent", "hache", 13, 65, 0, 5, 20, 1000, "A", { base: true }],
+  ["Hallebarde", "hache", 8, 70, 0, 6, 20, 500, "D", { efficace: "cavalier", effet: "Efficace contre les cavaliers" }],
+  ["Massue", "hache", 9, 65, 0, 6, 20, 500, "D", { efficace: "blinde", effet: "Efficace contre les unités blindées" }],
+  ["Hache noire", "hache", 16, 55, 0, 5, 20, 500, "D", { special: "diabolique", effet: `Quand elle touche : 1 chance sur 4 (${HACHE_NOIRE_CHANCE} %) que le coup frappe son porteur` }],
+  ["Bipenne", "hache", 6, 65, 0, 4, 20, 500, "D", { portee: P12, effet: "Portée 1-2" }],
+  ["Hache létale", "hache", 10, 60, 35, 3, 20, 1250, "B"],
+  ["Brise-lame", "hache", 10, 60, 0, 5, 15, 900, "B", inverse("épées", "lances")],
+  ["Tomahawk", "hache", 12, 55, 0, 6, 20, 2000, "A", { portee: P12, effet: "Portée 1-2" }],
+  ["Hache dual", "hache", 8, 60, 5, 6, 30, 2000, "A", DUAL],
+  // Arcs (portée 2 par défaut)
+  ["Arc bronze", "arc", 2, 90, null, 0, 50, 200, "E", { base: true }],
+  ["Arc fer", "arc", 5, 85, 0, 1, 40, 350, "D", { base: true }],
+  ["Arc acier", "arc", 8, 80, 0, 2, 30, 500, "C", { base: true }],
+  ["Arc argent", "arc", 11, 75, 0, 3, 20, 1000, "A", { base: true }],
+  ["Arc court", "arc", 4, 75, 0, 2, 20, 500, "D", { portee: P12, effet: "Portée 1-2 : peut tirer au contact" }],
+  ["Arc long", "arc", 4, 75, 0, 2, 20, 500, "D", { portee: [2, 3], effet: "Portée 2-3" }],
+  ["Arc venin", "arc", 3, 80, 0, 1, 20, 650, "C", { special: "poison", effet: `Empoisonne la cible touchée : ${POISON.degats} PV au début de chacune de ses phases pendant ${POISON.tours} tours (jamais sous 1 PV)` }],
+  ["Arc létal", "arc", 8, 70, 35, 1, 20, 1250, "B"],
+  ["Arc dual", "arc", 6, 70, 5, 4, 30, 2000, "A", DUAL],
   // Balistes : posées sur la carte par le MJ
-  ["Baliste", "arc", 6, 70, 0, 9, 5, 0, "E", { portee: [3, 10], sansRiposte: true, effet: "Baliste : portée 3-10, pas de riposte" }],
-  ["Baliste létale", "arc", 10, 65, 10, 9, 5, 0, "E", { portee: [3, 10], sansRiposte: true, effet: "Baliste : portée 3-10, pas de riposte" }],
-  ["Baliste-fer", "arc", 10, 60, 0, 9, 5, 0, "E", { portee: [3, 15], sansRiposte: true, effet: "Baliste : portée 3-15, pas de riposte" }]
-].map(([nom, type, pui, prec, crit, poids, dur, prix, rang, o = {}]) => ({
-  nom, type, pui, prec, crit, poids, dur, prix, rang,
-  // l'arc frappe à 2 cases (document de conception)
-  porMin: o.portee ? o.portee[0] : (type === "arc" ? 2 : 1), porMax: o.portee ? o.portee[1] : (type === "arc" ? 2 : 1),
-  efficace: o.efficace ?? "", special: o.special ?? "aucun", sansRiposte: !!o.sansRiposte, effet: o.effet ?? "", base: !!o.base
-}));
+  ["Baliste", "arc", 8, 70, 0, 9, 5, 0, "E", { ...SIEGE, effet: "Baliste : portée 3-10, pas de riposte" }],
+  ["Baliste-fer", "arc", 12, 60, 0, 9, 5, 0, "E", { portee: [3, 15], sansRiposte: true, effet: "Baliste : portée 3-15, pas de riposte" }],
+  ["Baliste létale", "arc", 12, 65, 10, 9, 5, 0, "E", { ...SIEGE, effet: "Baliste : portée 3-10, pas de riposte" }]
+].map(([nom, type, pui, prec, crit, poids, dur, prix, rang, o = {}]) => catalogWeapon({ nom, type, pui, prec, crit, poids, dur, prix, rang }, o));
+
+/** Forme commune d'une arme ou d'un tome du catalogue. */
+function catalogWeapon(w, o = {}) {
+  const magic = ["anima", "lumiere", "tenebres"].includes(w.type);
+  // l'arc frappe à 2 cases, les tomes à 1-2
+  const defMin = w.type === "arc" ? 2 : 1;
+  const defMax = w.type === "arc" || magic ? 2 : 1;
+  return {
+    ...w,
+    porMin: o.portee ? o.portee[0] : defMin, porMax: o.portee ? o.portee[1] : defMax,
+    efficace: o.efficace ?? "", special: o.special ?? "aucun", sansRiposte: !!o.sansRiposte, effet: o.effet ?? "", base: !!o.base,
+    malusStat: o.malus?.[0] ?? "aucun", malusVal: o.malus?.[1] ?? 0,
+    bonusEsq: o.bonusEsq ?? 0, bonusDef: o.bonusDef ?? 0, bonusRes: o.bonusRes ?? 0
+  };
+}
 
 /** 0.19.0 : noms des armes de base alignés sur Fire Emblem 7 (« Épée de fer » -> « Épée fer »). */
 export const WEAPON_RENAMES = Object.fromEntries(["epee", "lance", "hache", "arc"].flatMap(t => {
@@ -219,59 +244,93 @@ export const WEAPON_RENAMES = Object.fromEntries(["epee", "lance", "hache", "arc
     .map(([m, old]) => [`${label} ${old}`, `${label} ${m}`]);
 }));
 
-// [nom, école, rang, pui, préc, crit, poids, dur, prix, special, effet, portée]
+const UNTIL_NEXT = "jusqu'au début de la prochaine phase du lanceur";
+const MORT_VIVANT = { efficace: "mort-vivant", effet: "Efficace contre les morts-vivants" };
+// [nom, école, rang, pui, préc, crit, poids, dur, prix, options] (portée 1-2 par défaut)
 export const TOMES = [
-  ["Feu", "anima", "E", 4, 85, 0, 1, 40, 240],
-  ["Foudre", "anima", "D", 6, 75, 5, 1, 35, 300],
-  ["Grand feu", "anima", "C", 8, 80, 0, 3, 30, 520],
-  ["Fulguration", "anima", "B", 10, 55, 0, 7, 5, 1100, "siege", "Portée 3-10, pas de riposte", [3, 10]],
-  ["Fimbulvetr", "anima", "A", 10, 75, 0, 4, 20, 2600],
-  ["Excalibur", "anima", "S", 14, 85, 10, 4, 25, 10800],
-  ["Brasier", "anima", "Perso", 11, 80, 5, 4, 20, 0, "aucun", "+5 Esquive, efficace contre les dragons", null, "dragon", 5],
-  ["Éclair", "lumiere", "E", 3, 90, 5, 1, 35, 270],
-  ["Éclat", "lumiere", "D", 5, 85, 8, 2, 30, 390],
-  ["Divin", "lumiere", "C", 6, 80, 10, 4, 25, 1100],
-  ["Purge", "lumiere", "B", 8, 70, 5, 7, 5, 1300, "siege", "Portée 3-10, pas de riposte", [3, 10]],
-  ["Aura", "lumiere", "A", 10, 80, 15, 5, 20, 3400],
-  ["Luce", "lumiere", "S", 13, 90, 25, 5, 25, 13000],
-  ["Auréole", "lumiere", "Perso", 12, 85, 5, 4, 20, 0, "aucun", "+5 Rés", null, "", 0, 5],
-  ["Ombre", "tenebres", "E", 5, 80, 0, 1, 50, 250],
-  ["Flux", "tenebres", "D", 6, 75, 0, 2, 45, 390],
-  ["Luna", "tenebres", "C", 0, 90, 20, 4, 35, 2250, "luna", "Ignore la Résistance"],
-  ["Nosferatu", "tenebres", "C", 8, 65, 0, 4, 20, 1400, "nosferatu", "Rend en PV les dégâts infligés"],
-  ["Éclipse", "tenebres", "B", 0, 25, 0, 4, 5, 1700, "eclipse", "Portée 3-10, pas de riposte ; réduit les PV de la cible de moitié", [3, 10]],
-  ["Fenrir", "tenebres", "A", 12, 65, 0, 6, 20, 3900],
-  ["Gespenst", "tenebres", "S", 18, 75, 0, 7, 25, 15000]
-].map(([nom, type, rang, pui, prec, crit, poids, dur, prix, special = "aucun", effet = "", portee = null, efficace = "", bonusEsq = 0, bonusRes = 0]) => ({
-  nom, type, rang, pui, prec, crit, poids, dur, prix,
-  porMin: portee ? portee[0] : 1, porMax: portee ? portee[1] : 2,
-  special: special === "siege" ? "aucun" : special,
-  sansRiposte: special === "siege" || special === "eclipse",
-  effet, efficace, bonusEsq, bonusRes
-}));
+  // Anima : trois lignes (Feu = puissance, Vent = précision et critique, Foudre = critique et portée)
+  ["Flamme", "anima", "E", 4, 90, 0, 1, 50, 250],
+  ["Brasier", "anima", "D", 7, 85, 0, 2, 40, 450],
+  ["Incinération", "anima", "C", 10, 80, 0, 3, 30, 650],
+  ["Bolganone", "anima", "A", 13, 75, 0, 4, 20, 1250],
+  ["Bourrasque", "anima", "E", 2, 100, 0, 0, 50, 250],
+  ["Vent", "anima", "D", 5, 95, 5, 1, 40, 450],
+  ["Tempête", "anima", "C", 8, 90, 10, 2, 30, 650],
+  ["Excalibur", "anima", "A", 11, 85, 15, 3, 20, 1250],
+  ["Foudre", "anima", "E", 3, 85, 5, 1, 50, 250],
+  ["Orage", "anima", "D", 6, 80, 10, 2, 40, 450, { portee: P13, effet: "Portée 1-3" }],
+  ["Thoron", "anima", "C", 9, 75, 15, 3, 30, 650, { portee: P13, effet: "Portée 1-3" }],
+  ["Fulguration", "anima", "A", 12, 60, 20, 7, 5, 1350, { ...SIEGE, effet: "Siège : portée 3-10, pas de riposte" }],
+  // Lumière
+  ["Éclat", "lumiere", "E", 3, 100, 0, 2, 50, 250, MORT_VIVANT],
+  ["Rayon", "lumiere", "D", 6, 95, 0, 3, 40, 450, MORT_VIVANT],
+  ["Aura", "lumiere", "C", 9, 90, 0, 4, 30, 650, MORT_VIVANT],
+  ["Divin", "lumiere", "A", 12, 85, 0, 5, 20, 1250, MORT_VIVANT],
+  ["Flash", "lumiere", "D", 3, 90, 0, 2, 30, 600, { special: "malus", malus: ["prec", -20], effet: `La cible touchée a −20 Préc ${UNTIL_NEXT}` }],
+  ["Dôme", "lumiere", "D", 0, 0, 0, 2, 10, 450, {
+    portee: P13, special: "dome", bonusDef: 5, bonusRes: 5,
+    effet: `Ne peut pas attaquer. Équipé : +5 Déf et +5 Rés. Dôme protecteur : invoque un obstacle de ${DOME_OBSTACLE.pv} + ${DOME_OBSTACLE.parMag} × Mag PV sur une case libre à portée 1-3, jusqu'à sa destruction (pas de Déf ni de Rés, n'esquive pas, ne subit ni double ni critique, ne riposte pas). −${DOME_OBSTACLE.cout} durabilité par invocation`
+  }],
+  ["Aegis", "lumiere", "C", 6, 85, 0, 4, 30, 800, { special: "aegis", effet: `Quand le porteur engage un combat : +5 Déf et +5 Rés aux alliés qui lui sont adjacents, ${UNTIL_NEXT}` }],
+  ["Purge", "lumiere", "B", 8, 70, 5, 7, 5, 1300, { ...SIEGE, effet: "Siège : portée 3-10, pas de riposte" }],
+  ["Requiem", "lumiere", "A", 12, 85, 0, 5, 5, 2500, { special: "requiem", effet: `Équipé : une fois par combat, un coup mortel laisse le porteur à ${REQUIEM.pv} PV et il riposte aussitôt avec Pui × ${REQUIEM.pui}, à n'importe quelle distance ; puis le combat reprend` }],
+  // Ténèbres
+  ["Miasme", "tenebres", "E", 5, 80, 0, 3, 50, 250],
+  ["Flux", "tenebres", "D", 8, 75, 0, 4, 40, 450],
+  ["Mort", "tenebres", "C", 11, 70, 0, 5, 30, 650],
+  ["Fenrir", "tenebres", "A", 14, 65, 0, 6, 20, 1250],
+  ["Fange", "tenebres", "D", 3, 80, 0, 3, 30, 600, { portee: P13, special: "malus", malus: ["def", -5], effet: `Portée 1-3. La cible touchée a −5 Déf ${UNTIL_NEXT}` }],
+  ["Nuée", "tenebres", "D", 3, 80, 0, 3, 30, 600, { portee: P13, special: "malus", malus: ["vit", -5], effet: `Portée 1-3. La cible touchée a −5 Vit ${UNTIL_NEXT}` }],
+  ["Banshee", "tenebres", "C", 6, 75, 0, 4, 20, 800, { special: "malus", malus: ["mvt", -2], effet: `La cible touchée a −2 Mouvement ${UNTIL_NEXT}` }],
+  ["Nosferatu", "tenebres", "C", 6, 75, 0, 4, 20, 800, { special: "nosferatu", effet: "Rend en PV les dégâts infligés" }],
+  ["Luna", "tenebres", "C", 0, 80, 0, 4, 25, 800, { special: "luna", effet: "Ignore la Résistance ; ne double jamais" }],
+  ["Éclipse", "tenebres", "B", 0, 25, 0, 4, 5, 1300, { ...SIEGE, special: "eclipse", effet: "Siège : portée 3-10, pas de riposte ; réduit les PV de la cible de moitié" }]
+].map(([nom, type, rang, pui, prec, crit, poids, dur, prix, o = {}]) => catalogWeapon({ nom, type, pui, prec, crit, poids, dur, prix, rang }, o));
 
-// [nom, rang, effet (clé), soin de base, portée min, portée max, dur, prix, description]
+// [nom, rang, effet (clé), soin de base, portée min, portée max (« mag » = Mag / 2, arrondi à l'inférieur, au moins 1), dur, prix, description]
+// Les sceptres d'altération touchent toujours, sauf une cible insensible (mot-clé Insensible).
 export const STAVES = [
-  ["Soin", "E", "soin", 10, 1, 1, 20, 300, "Soigne 10 + Mag/2 PV"],
-  ["Guérison", "D", "soin", 15, 1, 1, 20, 600, "Soigne 15 + Mag/2 PV"],
-  ["Silence", "C", "silence", 0, 2, 6, 10, 900, "La cible ne peut plus utiliser de tome jusqu'à la fin de sa prochaine phase. Touche automatiquement"],
-  ["Restauration", "B", "soin", 20, 1, 1, 20, 900, "Soigne 20 + Mag/2 PV"],
-  ["Recouvrement", "A", "recouvrement", 0, 1, 1, 10, 1200, "Soin complet"]
+  ["Soin", "E", "soin", 10, 1, 1, 30, 400, "Soigne 10 + Mag/2 PV"],
+  ["Guérison", "C", "soin", 20, 1, 1, 20, 800, "Soigne 20 + Mag/2 PV"],
+  ["Recouvrement", "A", "recouvrement", 0, 1, 1, 10, 1600, "Rend tous ses PV à la cible"],
+  ["Restauration", "C", "restauration", 0, 1, 1, 10, 1050, "Retire les états négatifs de la cible (poison, sommeil, Silence, folie, malus)"],
+  ["Fortifiant", "B", "soin", 10, 1, "mag", 15, 2000, "Soigne 10 + Mag/2 PV à distance (portée 1 à Mag/2)"],
+  ["Halo", "A", "halo", 10, 1, 1, 10, 2000, "Soigne 10 + Mag/2 PV à tous les alliés adjacents au lanceur"],
+  ["Silence", "C", "silence", 0, 1, "mag", 5, 1200, `Plus de tome ni de sceptre ${UNTIL_NEXT}. Touche toujours`],
+  ["Sommeil", "B", "sommeil", 0, 1, "mag", 5, 2000, `La cible ne peut ni se déplacer ni agir (ni riposter) ${UNTIL_NEXT}. Touche toujours`],
+  ["Folie", "B", "folie", 0, 1, "mag", 5, 2000, "La cible attaque l'unité la plus proche pendant 3 tours. Touche toujours"],
+  ["Secours", "B", "secours", 0, 1, "mag", 5, 1600, "Téléporte un allié à portée sur une case adjacente au lanceur"],
+  ["Téléporte", "A", "teleporte", 0, 1, "mag", 5, 3350, "Téléporte un allié adjacent sur une case libre à portée"]
 ].map(([nom, rang, effetCle, soin, porMin, porMax, dur, prix, effet]) => ({
-  nom, type: "sceptre", rang, effetCle, soin, porMin, porMax, dur, prix, effet
+  nom, type: "sceptre", rang, effetCle, soin, porMin, porMax: porMax === "mag" ? 1 : porMax, porteeMag: porMax === "mag", dur, prix, effet
 }));
 
-// [nom, effet (clé), valeur, utilisations, prix, description]
+/** Boosters : +2 permanent à une stat (+5 PV, +1 Mouvement). */
+export const BOOSTERS = [
+  ["Robe sainte", "pv", 5], ["Bague vita", "for", 2], ["Poussière d'esprit", "mag", 2], ["Tome secret", "tech", 2],
+  ["Aile éclair", "vit", 2], ["Écu dragon", "def", 2], ["Talisman", "res", 2], ["Bottes", "mvt", 1]
+];
+const BOOSTER_LABEL = { pv: "PV", for: "For", mag: "Mag", tech: "Tech", vit: "Vit", def: "Déf", res: "Rés", mvt: "Mouvement" };
+
+// [nom, effet (clé), valeur, utilisations, prix, description, options { stat, tours }]
 export const OBJECTS = [
-  ["Potion", "soin", 10, 3, 200, "Soigne 10 PV"],
-  ["Élixir", "soin", 20, 3, 400, "Soigne 20 PV"],
-  ["Clé", "cle", 0, 1, 200, "Ouvre un coffre ou une porte"],
-  ["Fleur", "autre", 0, 1, 0, "Objet de quête : à offrir à quelqu'un (ex. Flogi au chapitre 1)"],
-  ["Booster", "booster", 2, 1, 0, "+2 permanent à une stat (+5 pour les PV, +1 pour le Mouvement)"],
-  ["Magister", "magister", 0, 1, 600, "Promotion d'une classe de base vers une classe avancée, à partir du niveau 10"],
-  ["Magister supérieur", "magister", 0, 1, 1400, "Promotion d'une classe avancée vers une classe d'élite, à partir du niveau 20"],
-  ["Magister d'équivalence", "magister", 0, 1, 1400, "Passe dans la classe d'un allié avec qui l'unité a un soutien de rang A ou plus (voir règles)"]
-].map(([nom, effetCle, valeur, uses, prix, effet]) => ({ nom, effetCle, valeur, uses, prix, effet }));
+  ["Potion", "soin", 10, 3, 300, "Soigne 10 PV"],
+  ["Concoction", "soin", 20, 3, 600, "Soigne 20 PV"],
+  ["Élixir", "soin", 40, 3, 900, "Soigne 40 PV"],
+  ["Antidote", "antidote", 0, 3, 300, "Guérit le poison"],
+  ["Eau bénite", "bonus", 5, 3, 1000, "+5 Rés pendant 3 tours", { stat: "res", tours: 3 }],
+  ["Peau de pierre", "bonus", 5, 3, 1000, "+5 Déf pendant 3 tours", { stat: "def", tours: 3 }],
+  ["Torche", "autre", 0, 3, 400, "Éclaire un rayon de 4 cases pendant 3 tours"],
+  ["Clé", "cle", 0, 1, 500, "Ouvre une porte ou un coffre"],
+  ["Mine", "autre", 0, 1, 600, "Posée sur une case : arrête le déplacement de qui passe dessus et lui inflige 10 dégâts"],
+  ["Magister", "magister", 0, 1, 1000, "Promotion d'une classe de base vers une classe avancée, à partir du niveau 10"],
+  ["Magister supérieur", "magister", 0, 1, 2500, "Promotion d'une classe avancée vers une classe d'élite, à partir du niveau 20"],
+  ["Magister d'équivalence", "magister", 0, 1, 1500, "Passe dans la classe d'un allié avec qui l'unité a un soutien de rang A ou plus (voir règles)"],
+  ...BOOSTERS.map(([nom, stat, gain]) => [nom, "booster", gain, 1, 2000, `+${gain} ${BOOSTER_LABEL[stat]} permanent`, { stat }]),
+  ["Gemme rouge", "autre", 0, 1, 2500, "Ne s'achète pas : se revend 2500 or"],
+  ["Gemme bleue", "autre", 0, 1, 5000, "Ne s'achète pas : se revend 5000 or"],
+  ["Gemme blanche", "autre", 0, 1, 10000, "Ne s'achète pas : se revend 10000 or"]
+].map(([nom, effetCle, valeur, uses, prix, effet, o = {}]) => ({ nom, effetCle, valeur, uses, prix, effet, stat: o.stat ?? "", tours: o.tours ?? 0 }));
 
 /* ------------------------------------------------------------------ */
 /*  Classes de base (équilibrage du 25/11/2026)                        */
@@ -287,11 +346,11 @@ export const CLASSES = {
   "Voleur":     { pv: 19, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
   "Brute":      { pv: 25, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
   "Mercenaire": { pv: 19, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
-  "Scribe":     { pv: 19, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res"], armes: ["lumiere"], depart: "Éclair", mvt: 5 },
+  "Scribe":     { pv: 19, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res"], armes: ["lumiere"], depart: "Éclat", mvt: 5 },
   "Sauvage":    { pv: 23, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
   "Moine":      { pv: 19, for: 3, mag: 8, def: 3, res: 8, tech: 5, vit: 6, des: ["res", "pv"], armes: ["sceptre"], depart: "Soin", mvt: 5 },
-  "Apprentie":  { pv: 19, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Feu", mvt: 5 },
-  "Shaman":     { pv: 19, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Ombre", mvt: 5, traitDefaut: "Esprit" }
+  "Apprentie":  { pv: 19, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Flamme", mvt: 5 },
+  "Shaman":     { pv: 19, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Miasme", mvt: 5, traitDefaut: "Esprit" }
 };
 
 /* ------------------------------------------------------------------ */
@@ -304,8 +363,13 @@ export const KEYWORDS = [
   { nom: "Cavalier", cle: "cavalier", effet: "Unité montée : se déplace au profil Monté (Monté lourd si elle est aussi Blindée)" },
   { nom: "Blindé", cle: "blinde", effet: "Unité en armure lourde : se déplace au profil Lourd (Monté lourd si elle est aussi Cavalier)" },
   { nom: "Dragon", cle: "dragon", effet: "Dragon ou unité draconique" },
-  { nom: "Monstre", cle: "monstre", effet: "Créature monstrueuse" }
+  { nom: "Monstre", cle: "monstre", effet: "Créature monstrueuse" },
+  { nom: "Bête", cle: "bete", effet: "Animal ou bête sauvage (pas encore d'effet en jeu)" },
+  { nom: "Mort-vivant", cle: "mort-vivant", effet: "Mort-vivant : les tomes de Lumière de base (Éclat, Rayon, Aura, Divin) sont efficaces contre lui" },
+  { nom: "Insensible", cle: "insensible", effet: "Insensible aux altérations : Silence, Sommeil, Folie et poison n'ont aucun effet. Pour une seule altération : insensible-silence, insensible-sommeil, insensible-folie ou insensible-poison dans les mots-clés" }
 ];
+/** Altérations dont un mot-clé Insensible protège. */
+export const ALTERATIONS = ["silence", "sommeil", "folie", "poison"];
 
 // Types d'unité affichés en petit au-dessus du badge d'arme (ordre d'empilement, du bas vers le haut).
 // 0.32.0 : le type vient uniquement des mots-clés (le profil de déplacement en est déduit, voir profileFromKeywords).
@@ -589,6 +653,9 @@ export const STATUS = {
   esprit:   { id: "fe-esprit",   name: "Jetons Esprit",   img: `${MODULE_PATH}/assets/status/esprit.svg`,   prop: "jet_esprit" },
   blessure: { id: "fe-blessure", name: "Blessures",       img: `${MODULE_PATH}/assets/status/blessure.svg`, prop: "blessures" },
   silence:  { id: "fe-silence",  name: "Silence",         img: `${MODULE_PATH}/assets/status/silence.svg` },
+  poison:   { id: "fe-poison",   name: "Empoisonné",      img: `${MODULE_PATH}/assets/status/poison.svg` },
+  sommeil:  { id: "fe-sommeil",  name: "Endormi",         img: `${MODULE_PATH}/assets/status/sommeil.svg` },
+  folie:    { id: "fe-folie",    name: "Folie",           img: `${MODULE_PATH}/assets/status/folie.svg` },
   bonus:    { id: "fe-bonus",    name: "Bonus temporaire", img: `${MODULE_PATH}/assets/status/bonus.svg` },
   malus:    { id: "fe-malus",    name: "Malus temporaire", img: `${MODULE_PATH}/assets/status/malus.svg` }
 };

@@ -1,9 +1,41 @@
-# FE Tactique – système autonome (0.6.0)
+# FE Tactique – système autonome (0.7.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.7.0 : révision des armes, sceptres et objets
+
+Révision validée par Teco le 17/12/2026 (détail dans l'artefact « Tableau des armes »). Le catalogue du compendium, le générateur d'ennemis et le journal des règles suivent les nouvelles valeurs.
+
+- **Catalogue remplacé** : 52 armes, 31 tomes, 11 sceptres, 23 objets. Métaux à +3 Pui / −5 Préc / +1 Poids / −10 Dur par palier, bronze à −5 Crit. Plus d'arme de rang S ni « Perso » pour l'instant. Retirés : Lame acier/argent, Wo Dao, armes héros, Fer impérial, Rex Hasta, Basilikos, Arbalète, Feu, Grand feu, Fimbulvetr, Étincelle, l'ancien Brasier perso, Éclair, Luce, Auréole, Ombre, Gespenst, Booster générique, Fleur.
+- **Armes de départ** : Scribe → Éclat, Apprentie → Flamme, Shaman → Miasme.
+- **Dual** (Épée, Lance, Hache, Arc dual) : double attaque garantie, en attaque et en riposte, sans cumul avec la Vitesse.
+- **Magique** (Épée-lumière, Épée runique) : Mag + Pui contre la Rés, à toute distance, critique possible. La runique ne draine plus.
+- **Hache noire** : 25 % (1 chance sur 4).
+- **Luna** : ignore la Rés, ne double jamais.
+- **Arc venin** : état **Empoisonné**, −5 PV au début de chaque phase de la cible pendant 3 tours (jamais sous 1 PV, la durée repart sans cumul). Empoisonné en ripostant pendant sa propre phase : premier effet à la fin du combat. Le tic se fait au bouton Fin de phase.
+- **Flash, Fange, Nuée, Banshee** : malus posé sur la cible touchée (−20 Préc, −5 Déf, −5 Vit, −2 Mouvement) jusqu'au début de la prochaine phase du lanceur. Les effets temporaires peuvent maintenant modifier le Mouvement.
+- **Aegis** : quand le porteur engage un combat, +5 Déf/Rés aux alliés adjacents jusqu'au début de sa prochaine phase.
+- **Dôme** : n'attaque pas et ne riposte pas, +5 Déf/Rés équipé. L'obstacle du Dôme protecteur est posé **par le MJ** (10 + 2 × Mag PV, −1 durabilité à noter à la main).
+- **Requiem** : une fois par combat, un coup mortel laisse le porteur à 5 PV et il riposte aussitôt avec Pui × 2 à toute distance (journal du combat : « Requiem » puis « Riposte du Requiem »).
+- **Sceptres** : portée « 1 à Mag/2 » (case *Portée max = Mag / 2*), soins + Mag/2. Nouveaux effets : Restauration (retire poison, sommeil, Silence, folie, malus), Halo (alliés adjacents au lanceur), Sommeil (état **Endormi** : ni attaque ni riposte), Folie (état **Folie**, 3 tours, l'unité est jouée par le MJ), Secours et Téléporte (le jeton se déplace à la main). Silence bloque aussi les sceptres. Les altérations touchent toujours.
+- **Mots-clés** : **Bête** (sans effet pour l'instant), **Mort-vivant** (cible des tomes Éclat, Rayon, Aura, Divin), **Insensible** (ignore Silence, Sommeil, Folie et poison ; `insensible-sommeil` etc. pour une seule altération).
+- **Objets** : Concoction, Antidote, Peau de pierre, Torche, Mine, 8 boosters nommés (Robe sainte, Bague vita, Poussière d'esprit, Tome secret, Aile éclair, Écu dragon, Talisman, Bottes ; champ *Booster : stat*), gemmes (se revendent). Butin des ennemis : le « Booster » devient un des 8 boosters au hasard, et l'Élixir du niveau 5 devient une Concoction (même soin de 20 PV qu'avant).
+- **Nouveaux champs** : armes et tomes *Bonus de défense*, *Malus infligé : stat / valeur* ; sceptres *Portée max = Mag / 2* ; objets *Booster : stat*. Nouvelles valeurs de *Spécial* : dual, magique, poison, malus, aegis, dome, requiem.
+- **Mondes existants** : les armes déjà posées sur les fiches gardent leurs anciennes valeurs (brave, lumière et runique fonctionnent comme avant). Pour passer une unité à la révision, remplace l'objet par celui du compendium **FE – Catalogue**.
+
+### Checklist 0.7.0
+
+- [ ] Compendium FE – Catalogue : les dossiers d'armes montrent la nouvelle liste ; Dôme affiche « Bonus de défense 5 ».
+- [ ] Épée dual contre une unité plus rapide : la prévision affiche ×2 et « Dual ».
+- [ ] Arc venin qui touche : la cible porte l'état Empoisonné ; à la fin de phase suivante, elle perd 5 PV au début de sa phase.
+- [ ] Flash qui touche : la fiche de la cible montre « Préc −20 » qui expire à la fin de sa phase.
+- [ ] Aegis : un allié adjacent reçoit +5 Déf/Rés après l'attaque.
+- [ ] Requiem : coup mortel → 5 PV et riposte dans le journal.
+- [ ] Sceptre Silence avec Mag 9 : portée 1-4 ; Sommeil sur un ennemi Insensible : « aucun effet ».
+- [ ] Bague vita : +2 For sans fenêtre de choix.
 
 ## 0.6.0 : nouveau système de soutien (retours des joueurs)
 

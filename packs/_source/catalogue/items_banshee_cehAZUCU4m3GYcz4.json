@@ -1,0 +1,42 @@
+{
+  "_key": "!items!cehAZUCU4m3GYcz4",
+  "_id": "cehAZUCU4m3GYcz4",
+  "name": "Banshee",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "type_arme": "tenebres",
+    "rang_req": "C",
+    "pui": 6,
+    "prec": 75,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 4,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 800,
+    "efficace": "",
+    "special": "malus",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "mvt",
+    "malus_val": -2,
+    "equipee": false,
+    "effet": "La cible touchée a −2 Mouvement jusqu'au début de la prochaine phase du lanceur"
+  },
+  "folder": "heLSSUECrDgcVKaO",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

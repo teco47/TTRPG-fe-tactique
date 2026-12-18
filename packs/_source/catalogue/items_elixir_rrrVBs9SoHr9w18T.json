@@ -6,14 +6,14 @@
   "img": "icons/svg/item-bag.svg",
   "system": {
     "effet_objet": "soin",
-    "valeur": 20,
+    "valeur": 40,
     "uses": 3,
     "uses_max": 3,
-    "prix": 400,
-    "effet": "Soigne 20 PV"
+    "prix": 900,
+    "effet": "Soigne 40 PV"
   },
   "folder": "KQUdMg0ZRI5KI3M6",
-  "sort": 200,
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0
