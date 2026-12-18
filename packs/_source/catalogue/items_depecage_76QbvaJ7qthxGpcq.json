@@ -1,23 +1,23 @@
 {
-  "_key": "!items!5SVTPNA9Gt0jFacl",
-  "_id": "5SVTPNA9Gt0jFacl",
-  "name": "Chasteté",
+  "_key": "!items!76QbvaJ7qthxGpcq",
+  "_id": "76QbvaJ7qthxGpcq",
+  "name": "Dépeçage",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Scribe",
+    "classes": "Sauvage",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "art",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Si aucun personnage du sexe opposé (ou du même sexe, au choix du MJ) ne lui est adjacent : +10 Précision et +3 Mag"
+    "effet": "Art de combat (hache, à 1 case, −5 Dur) : efficace contre les Bêtes et les Cavaliers"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 2600,
+  "folder": "hW2M9NX8OEhE3SXy",
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

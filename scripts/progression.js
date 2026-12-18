@@ -7,6 +7,7 @@ import { readUnit, effectiveStats, readTrait, traitPrice, bestSupportRank, suppo
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 import { advanceBattle } from "./battle-hud.js";
+import { phaseTraits } from "./traits.js";
 import { levelAnimData, broadcastLevelAnim, frameOf, portraitImg } from "./levelup-anim.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
@@ -173,6 +174,8 @@ export async function endPhase(endingCamp) {
       }
     }
   }
+  // Traits de fin et de début de phase (révision du 18/12/2026)
+  await phaseTraits(endingCamp, lines);
   await advanceBattle(endingCamp);
   ChatMessage.create({
     content: `<div class="fe-chat"><h3>Phase des ${starting}</h3>${lines.length ? `<ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : "<p>Rien à signaler.</p>"}</div>`

@@ -7,7 +7,7 @@
   "system": {
     "classes": "Voleur",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
@@ -16,8 +16,8 @@
     "equipe": false,
     "effet": "Traverse les cases ennemies"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 1700,
+  "folder": "K4rUXl7lshT8gq99",
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

@@ -1,23 +1,23 @@
 {
-  "_key": "!items!2iBNZS8CS0UuTMbW",
-  "_id": "2iBNZS8CS0UuTMbW",
-  "name": "Grande corde",
+  "_key": "!items!ZSD3F89EGQB6Bpc1",
+  "_id": "ZSD3F89EGQB6Bpc1",
+  "name": "Coup de poignard",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Chasseur",
-    "prix_pm": 6,
-    "type_trait": "auto",
+    "classes": "Voleur",
+    "prix_pm": 4,
+    "type_trait": "art",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "+1 portée maximale avec un arc"
+    "effet": "Art de combat (épée, à 1 case, −5 Dur) : +10 Critique"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 1500,
+  "folder": "K4rUXl7lshT8gq99",
+  "sort": 400,
   "effects": [],
   "ownership": {
     "default": 0

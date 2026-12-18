@@ -7,16 +7,16 @@
   "system": {
     "classes": "Soldat",
     "prix_pm": 2,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "+2 Déf s'il ne s'est pas déplacé ce tour"
+    "effet": "S'il n'a pas utilisé son Mouvement : +2 Déf jusqu'au début de sa prochaine phase (un déplacement subi ne compte pas)"
   },
-  "folder": "JHHDBHsgySkQS7wv",
+  "folder": "9Y0PWCaiDeA5vgbS",
   "sort": 200,
   "effects": [],
   "ownership": {

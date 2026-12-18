@@ -181,6 +181,14 @@ export async function advanceBattle(endingCamp, scene = canvas?.scene) {
   const st = nextPhase(battleState(scene), endingCamp);
   await scene.setFlag(MODULE_ID, "battle", { turn: st.turn, phase: st.phase, seq: st.seq + 1 });
   await clearActed(scene, (t) => camp(t) === st.phase);
+  await markPhaseStart(scene, st.phase);
+}
+
+/** Retient la case de chaque unité du camp qui commence sa phase (Garde ferme : « n'a pas utilisé son Mouvement »). */
+async function markPhaseStart(scene, phase) {
+  const inPhase = (t) => (camp(t) === "ennemis" ? "ennemis" : "joueurs") === phase;
+  const updates = scene.tokens.filter(inPhase).map(t => ({ _id: t.id, [`flags.${MODULE_ID}.phaseStart`]: { x: t.x, y: t.y } }));
+  if (updates.length) await scene.updateEmbeddedDocuments("Token", updates);
 }
 
 /** Nouveau chapitre (MJ) : tour 1, phase joueur, plus personne de grisé. */
@@ -188,6 +196,7 @@ export async function resetBattle(scene = canvas?.scene) {
   if (!scene || !game.user.isGM) return;
   await scene.setFlag(MODULE_ID, "battle", { turn: 1, phase: "joueurs", seq: battleState(scene).seq + 1 });
   await clearActed(scene, () => true);
+  await markPhaseStart(scene, "joueurs");
   // Les points de départ de la bataille précédente ne valent plus (même clé « 1-joueurs »).
   const anchors = scene.tokens.filter(t => t.getFlag(MODULE_ID, "anchor")).map(t => ({ _id: t.id, [`flags.${MODULE_ID}.anchor`]: null }));
   if (anchors.length) await scene.updateEmbeddedDocuments("Token", anchors);

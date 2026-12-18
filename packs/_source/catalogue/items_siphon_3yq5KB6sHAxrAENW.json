@@ -7,17 +7,17 @@
   "system": {
     "classes": "Shaman",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "special",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Dépense 5 jetons Esprit : sa prochaine attaque qui touche le soigne de la moitié des dégâts infligés"
+    "effet": "Action : dépense 5 jetons Esprit, un ennemi adjacent subit 5 dégâts et il récupère 5 PV"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 3600,
+  "folder": "MFy3rulnWLXJC2U8",
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

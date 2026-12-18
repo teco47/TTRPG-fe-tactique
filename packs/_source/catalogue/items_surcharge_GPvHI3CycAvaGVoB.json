@@ -7,17 +7,17 @@
   "system": {
     "classes": "Apprentie",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "art",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Pendant tout le combat : +1 portée maximale et +5 Mag, et −5 durabilité du tome par coup porté"
+    "effet": "Art de combat (tome d'Anima, à 1-2 cases, −5 Dur) : +3 Puissance"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 3300,
+  "folder": "8JkwJOjFloJjOC86",
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

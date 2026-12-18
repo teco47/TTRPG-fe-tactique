@@ -3,7 +3,7 @@
  * (vert pour un sceptre). Tient compte des coûts de terrain du profil, des murs, des ennemis et de l'arme équipée.
  */
 import { MODULE_ID, isUnitActor } from "./config.js";
-import { readUnit, effectiveStats, equippedWeapon, weaponRange, hasTrait } from "./engine.js";
+import { readUnit, effectiveStats, equippedWeapon, weaponReach, hasTrait } from "./engine.js";
 import { terrainAtPoint, moveCost, tokenOffset } from "./terrain.js";
 import { battleState } from "./battle-hud.js";
 
@@ -317,7 +317,7 @@ export function showRange(token) {
   if (!z) return;
   const { unit, moves, start, rows, cols, i0, j0, occupied } = z;
   const w = equippedWeapon(unit);
-  const range = w ? weaponRange(unit, w) : [0, 0];
+  const range = w ? weaponReach(unit, w) : [0, 0]; // avec Tir courbé
   const attacks = attackCells({ rows, cols, moves, range, start, occupied });
 
   grid.addHighlightLayer?.(LAYER);

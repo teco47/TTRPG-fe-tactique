@@ -4,7 +4,7 @@
  * Affichage local : chaque joueur et le MJ l'allument pour lui seul, comme le filtre de terrain.
  */
 import { MODULE_ID, propsOf } from "./config.js";
-import { weaponRange, weaponRestriction } from "./engine.js";
+import { weaponReach, weaponRestriction } from "./engine.js";
 import { unitMoves } from "./range.js";
 
 const LAYER = "fe-danger";
@@ -93,7 +93,7 @@ export function computeDangerZone() {
       continue;
     }
     if (!z) continue;
-    const ranges = threatRanges(z.unit.weapons, (w) => weaponRange(z.unit, w), (w) => weaponRestriction(z.unit, w));
+    const ranges = threatRanges(z.unit.weapons, (w) => weaponReach(z.unit, w), (w) => weaponRestriction(z.unit, w));
     if (!ranges.length) continue;
     ({ i0, j0 } = z);
     count++;

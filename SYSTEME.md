@@ -1,9 +1,36 @@
-# FE Tactique – système autonome (0.7.2)
+# FE Tactique – système autonome (0.8.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.8.0 : révision des traits des classes de base
+
+Révision validée par Teco le 18/12/2026, inspirée des arts de combat de Three Houses (détail dans l'artefact « Tableau des traits »). L'arbre des classes ne change pas.
+
+- **Arts de combat** (nouveau type de trait, 4 PM) : Coup de poignard, Lame puissante, Piqué, Fente, Dépeçage, Tir au pigeon, Tir travaillé, Tir courbé, Séraphin, Surcharge, Tornade. Ils se choisissent dans la prévision (liste « Art de combat »), seulement quand l'unité initie. Ils ne portent que sur le premier coup (le double est une attaque normale) et ce coup consomme 5 de durabilité au total. Leur bonus d'Esquive vaut contre la riposte qui suit. « À 2-3 cases » est la distance d'utilisation ; Tir courbé donne +1 portée (prise en compte par la prévision, le menu d'action et les zones).
+- **Capacité spéciale** (nouveau type, compte comme l'action) : **Siphon** et **Transport** dans le menu d'action (« Siphon », « Récupérer un allié », « Placer l'allié »). Siphon ne fait jamais tomber sous 1 PV. L'allié porté est caché et reposé sur une case libre adjacente.
+- **Automatisés** : Plumage (+1 Esq par jeton Ailé), Rage (−3 Déf), Recueillement, Mur de boucliers (aura tant que 8 jetons), Garde ferme (case de départ de la phase), Larcin (or au convoi), Interposition (choix « Interposition » de la prévision, le Soldat prend les coups, −10 Bouclier).
+- **Fin de phase** (bouton du MJ) : Garde ferme (+2 Déf jusqu'au début de la prochaine phase), Lecture (+5 Mag pour la prochaine phase si l'unité n'a pas agi), Bénédiction, Sermon et Méditation au début de la phase.
+- **Après le combat** : boutons **Hantise** et **Barrel Roll** dans le message quand la condition est remplie (le joueur de l'unité ou le MJ clique ; Barrel Roll dépense les jetons, le déplacement se fait à la main).
+- **Retirés** : Vétéran, Fracas, Boost [+10 Esquive], Studieuse. **Renommés** : Redéploiement → Canto, Transport ailé → Transport, Chasteté → Recueillement, Grande corde → Tir courbé. Lecture n'est plus chez le Scribe. Transport est aussi chez l'Écuyer.
+- **Tomes de Lumière** : Éclat, Rayon, Aura et Divin ne sont plus efficaces contre les Morts-vivants (c'est l'art Séraphin).
+- **Catalogue** : les traits sont rangés en dossiers (Traits › Communs, Base › une classe par dossier, Partagés). La macro *FE – Régénérer le catalogue* reprend ces dossiers.
+- **Mondes existants** : au premier lancement en 0.8.0, le MJ met à jour les traits des fiches (noms, types, effets). Le prix déjà payé ne change pas ; les traits retirés restent sur la fiche avec la mention « (retiré) » et n'ont plus d'effet.
+- Restent manuels : Crochetage, Canto (le déplacement n'est pas bloqué après une action), Charge (case à cocher dans la prévision) et Spectre (règles d'invocation à écrire).
+
+### Checklist 0.8.0
+
+- [ ] Voleur avec Coup de poignard et une épée, à 1 case : la prévision propose l'art ; Critique +10 sur le premier coup seulement, « puis » pour le second ; −5 Dur.
+- [ ] Chasseur avec Tir courbé et un arc 2 : la cible à 3 cases apparaît dans le menu d'action ; sans l'art, la prévision dit « hors de portée ».
+- [ ] Soldat à 8 jetons Bouclier : un allié adjacent attaqué a « Mur de boucliers » dans la prévision.
+- [ ] Soldat qui ne bouge pas : à la Fin de phase, effet « Garde ferme (+2 Déf) » jusqu'à la fin de la phase ennemie.
+- [ ] Shaman blessé avec 4 Esprit : bouton Hantise dans le message ; un clic pose le malus et retire 4 jetons.
+- [ ] Shaman avec 5 Esprit à côté d'un ennemi : Siphon dans le menu d'action.
+- [ ] Coursier avec Transport : Récupérer un allié (jeton caché), puis Placer l'allié.
+- [ ] Monde 0.7.2 avec un Écuyer qui a Redéploiement : après le lancement, le trait s'appelle Canto.
+- [ ] Compendium FE – Catalogue : Traits › Communs, Base › Voleur…, Partagés.
 
 ## 0.7.2 : macro « FE – Régénérer le catalogue »
 

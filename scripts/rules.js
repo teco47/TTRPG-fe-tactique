@@ -6,7 +6,7 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, HACHE_NOIRE_CHANCE, POISON, REQUIEM, DOME_OBSTACLE,
-  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
+  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
   masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX
@@ -282,21 +282,24 @@ ${ul([
     "<b>Toucher</b> : 2 d100, moyenne ≤ taux de toucher (Précision − Esquive de la cible). 100 % ou plus : touche toujours.",
     "<b>Dégâts</b> : Attaque − Déf de la cible (Rés pour la magie), <b>minimum 1</b>.",
     "<b>Critique</b> : si le coup touche, 1 d100 ≤ taux de critique (Critique − Esquive critique de la cible). Un critique fait <b>(Attaque − Déf) × 3</b>.",
-    "<b>Efficacité</b> : une arme efficace contre la cible voit sa Puissance <b>triplée</b> (les arcs contre les volants avec le trait Tir au pigeon, une Épée longue contre un cavalier…)."
+    "<b>Efficacité</b> : une arme efficace contre la cible voit sa Puissance <b>triplée</b> (une Épée longue contre un cavalier, l'art Tir au pigeon contre un volant…)."
   ])}
 <h2>Ce qui entre dans la prévision</h2>
 ${ul([
     "Le <b>terrain</b> sous chaque unité (Esquive et Défense/Résistance).",
     "Le <b>triangle des armes</b> selon les rangs.",
     `Le <b>soutien</b> : chaque unité reçoit le bonus de tous ses partenaires à ${SUPPORT_RANGE} cases ou moins (voir <i>Soutiens</i>).`,
-    "Les <b>traits automatiques</b> (Rage, Duelliste, Être des bois, Serment, Miracle, Désespoir…).",
-    "Les <b>traits à activer</b>, de chaque côté : Piqué, Spectre, Siphon (payés en jetons), Fracas, Surcharge, et les traits à condition (Garde ferme, Charge, Lecture, Chasteté) à cocher quand leur condition est remplie.",
+    "Les <b>traits automatiques</b> (Rage, Duelliste, Être des bois, Serment, Plumage, Recueillement, Garde ferme, Mur de boucliers, Miracle, Désespoir…).",
+    `L'<b>art de combat</b> choisi par l'attaquant : il ne porte que sur son premier coup et consomme ${ART_DUR_COST} de durabilité (voir <i>Traits</i>).`,
+    "<b>Interposition</b> : si un Soldat adjacent au défenseur a le trait et 10 jetons Bouclier, il peut prendre les coups à sa place.",
+    "Le trait à cocher <b>Charge</b>, quand sa condition est remplie.",
     "Les <b>bonus et malus temporaires</b> et les <b>blessures</b>."
   ])}
 <h2>Après le combat</h2>
 ${ul([
     "Les armes perdent leur durabilité, les jetons de traits se remplissent.",
     "Les effets des armes s'appliquent : poison (Arc venin), malus (Flash, Fange, Nuée, Banshee), bonus d'Aegis.",
+    "Les traits d'après combat : Larcin (or au convoi), boutons <b>Hantise</b> et <b>Barrel Roll</b> dans le message quand leur condition est remplie.",
     "Les unités des joueurs encore debout gagnent de l'EXP (voir <i>Expérience et niveaux</i>).",
     "Une unité de joueur à 0 PV reçoit une blessure et quitte la carte (voir <i>Blessures et mort</i>).",
     "Un ennemi vaincu peut lâcher son butin (voir <i>Convoi, or et butin</i>)."
@@ -405,7 +408,7 @@ ${ul([
 function pageTraits() {
   const byClass = {};
   for (const t of TRAITS) for (const c of t.classes.split(/,\s*/)) (byClass[c] ??= []).push(t);
-  const label = { jetons: "auto (jetons)", boost: "auto", auto: "auto", manuel: "à annoncer" };
+  const label = { jetons: "auto (jetons)", boost: "auto", auto: "auto", manuel: "à annoncer", art: "art de combat (prévision)", special: "menu d'action" };
   const sections = Object.keys(CLASSES).filter(c => byClass[c]).map(c => `<h3>${esc(c)}</h3>${table(["Trait", "Prix", "Effet", "Application"],
     byClass[c].map(t => [`<b>${esc(t.nom)}</b>`, t.prix ? `${t.prix} PM` : "par défaut", esc(t.effet), COMBAT_ACTIVATIONS[t.nom] ? "à activer dans la prévision" : label[t.type] ?? t.type]))}`).join("");
   const slots = [1, 10, 20, 30, 40].map(l => `${traitSlots(l)} au niveau ${l}`).join(", ");
@@ -418,7 +421,23 @@ ${ul([
     `<b>Requis</b> : le trait demande un autre trait. Si l'unité ne l'a pas, elle peut quand même l'acheter en payant <b>+${TRAIT_REQUIRED_SURCHARGE} PM</b>.`,
     "<b>Remplace</b> : le trait remplace un autre trait sur la fiche (sans remboursement). Si l'unité ne l'a pas, elle paie aussi <b>le prix du trait remplacé</b>.",
     "Les surcoûts se cumulent : on remonte la chaîne des traits manquants (Requis et Remplace, dans l'ordre) pour connaître le prix réel. Les autres conditions (rang de soutien, niveau, classe) restent obligatoires.",
-    "<b>Application</b> : « auto » = le module l'applique tout seul ; « à activer » = case à cocher dans la prévision ; « à annoncer » = tu le signales au MJ au bon moment."
+    "<b>Application</b> : « auto » = le système l'applique tout seul ; « art de combat » = à choisir dans la prévision ; « menu d'action » = capacité spéciale qui compte comme l'action ; « à activer » = case à cocher dans la prévision ; « à annoncer » = tu le signales au MJ au bon moment."
+  ])}
+<h2>Arts de combat</h2>
+<p>Un art de combat est une attaque spéciale liée à un type d'arme. Il se choisit dans la prévision, au moment d'attaquer.</p>
+${ul([
+    "Il ne s'utilise que quand l'unité <b>initie</b> le combat, jamais en riposte.",
+    "Il ne porte que sur la <b>première attaque</b> : si l'unité double, le deuxième coup est une attaque normale. Son bonus d'Esquive vaut contre la riposte qui suit ce premier coup.",
+    `Le coup consomme <b>${ART_DUR_COST} de durabilité</b> au total (pas ${ART_DUR_COST} + 1).`,
+    "« À 2-3 cases » : distance à laquelle l'art s'utilise. Un gain de portée est écrit dans l'effet (« +1 portée »).",
+    "Un art « efficace contre » triple la Puissance de l'arme contre ces cibles, comme une arme efficace."
+  ])}
+<h2>Début et fin de phase</h2>
+${ul([
+    `<b>Garde ferme</b> : à la fin de sa phase, si le Soldat est resté sur sa case de départ, +${TRAIT_RULES.gardeFerme.def} Déf jusqu'au début de sa prochaine phase (et pendant sa phase tant qu'il ne bouge pas).`,
+    `<b>Lecture</b> : à la fin de sa phase, si l'unité n'a pas agi, +${TRAIT_RULES.lecture.mag} Mag pendant sa prochaine phase.`,
+    `<b>Bénédiction</b>, <b>Sermon</b>, <b>Méditation</b> : soins au début de la phase de l'unité (${TRAIT_RULES.benediction.pv}, ${TRAIT_RULES.sermon.pv} et ${TRAIT_RULES.meditation.pv} PV).`,
+    "Ces effets passent au bouton <b>Fin de phase</b> du MJ."
   ])}
 <h2>Les jetons</h2>
 <p>Trois traits par défaut remplissent des jetons (maximum <b>${TOKEN_MAX}</b> chacun), dépensés par d'autres traits de la même classe. Ils sont affichés sur la fiche et sur le jeton, et reviennent à zéro à chaque nouveau chapitre.</p>

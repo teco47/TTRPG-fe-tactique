@@ -1,0 +1,30 @@
+{
+  "_key": "!items!bBSPZr7vJwxeJ1LO",
+  "_id": "bBSPZr7vJwxeJ1LO",
+  "name": "Tir courbé",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chasseur",
+    "prix_pm": 4,
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (arc, à 2 cases ou plus, −5 Dur) : +1 portée"
+  },
+  "folder": "GqJ4P0zPBHfcjRhI",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -7,17 +7,17 @@
   "system": {
     "classes": "Shaman",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Réaction : dès qu'un ennemi adjacent lui inflige des dégâts, le joueur peut dépenser 4 jetons Esprit : l'ennemi a −10 Esquive et −3 Rés jusqu'à la fin de la prochaine phase joueur"
+    "effet": "Après un combat où il a subi des dégâts : dépense 4 jetons Esprit, l'adversaire a −10 Esquive et −3 Rés jusqu'au début de la prochaine phase du Shaman"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 3500,
+  "folder": "MFy3rulnWLXJC2U8",
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

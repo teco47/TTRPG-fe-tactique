@@ -14,10 +14,10 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "+10 Précision s'il est adjacent à un personnage principal"
+    "effet": "+10 Précision s'il est adjacent à un personnage principal (un autre que lui s'il en est un)"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 500,
+  "folder": "DDAEgoOJsT1DzTK1",
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

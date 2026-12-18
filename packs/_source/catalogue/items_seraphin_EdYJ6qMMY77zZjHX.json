@@ -1,0 +1,30 @@
+{
+  "_key": "!items!EdYJ6qMMY77zZjHX",
+  "_id": "EdYJ6qMMY77zZjHX",
+  "name": "Séraphin",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Scribe",
+    "prix_pm": 4,
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (tome de Lumière, à 1-2 cases, −5 Dur) : efficace contre les Morts-vivants"
+  },
+  "folder": "xSKK0UoNHp0synEK",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

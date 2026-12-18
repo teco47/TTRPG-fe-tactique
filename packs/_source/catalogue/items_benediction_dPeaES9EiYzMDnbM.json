@@ -7,17 +7,17 @@
   "system": {
     "classes": "Moine",
     "prix_pm": 4,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Au début de chaque phase joueur, soigne 2 PV à chaque allié adjacent"
+    "effet": "Au début de chacune de ses phases, soigne 2 PV à chaque allié adjacent"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 3100,
+  "folder": "jXnDMKz1sswV6Deb",
+  "sort": 100,
   "effects": [],
   "ownership": {
     "default": 0

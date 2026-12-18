@@ -4,12 +4,14 @@
 import { combatExpAfter, staffExpAfter } from "./experience.js";
 import {
   MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE,
-  HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, isUnitActor, propsOf, propPath
+  HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, TRAIT_RULES, ART_DUR_COST, isUnitActor, propsOf, propPath
 } from "./config.js";
 import {
   readUnit, buildForecast, resolveCombat, weaponRestriction, weaponRange, equippedWeapon, effectiveStats,
-  hasTrait, gridDistance, itemCategory, strikeCount, isImmune
+  hasTrait, gridDistance, itemCategory, strikeCount, isImmune, availableArts, weaponReach
 } from "./engine.js";
+import { gardeFermeNow, murDeBoucliers, recueillement, interposers, afterCombatTraits } from "./traits.js";
+import { battleState } from "./battle-hud.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 import { timedEffectData } from "./status.js";
@@ -57,8 +59,16 @@ function adjacentTokens(token) {
 
 /** Bonus de situation des traits automatiques qui dépendent du plateau. */
 function situational(unit, token, terrain, foeToken) {
-  const s = { prec: 0, esq: 0, crit: 0, atq: 0 };
+  const s = { prec: 0, esq: 0, crit: 0, atq: 0, def: 0, mag: 0 };
   const notes = [];
+  const R = TRAIT_RULES;
+  // Garde ferme pendant sa propre phase (l'effet de fin de phase couvre la phase adverse)
+  if (hasTrait(unit, "Garde ferme") && gardeFermeNow(token, battleState(canvas.scene).phase)) { s.def += R.gardeFerme.def; notes.push("Garde ferme"); }
+  const mur = murDeBoucliers(token);
+  if (mur) { s.def += mur.def; notes.push(`Mur de boucliers (${mur.by})`); }
+  if (hasTrait(unit, "Recueillement") && recueillement(token)) { s.mag += R.recueillement.mag; notes.push("Recueillement"); }
+  if (hasTrait(unit, "Plumage") && unit.jetons.aile > 0) notes.push(`Plumage (+${unit.jetons.aile} Esq)`);
+  if (hasTrait(unit, "Rage") && unit.hp <= effectiveStats(unit).pvMax / 2) notes.push("Rage");
   if (hasTrait(unit, "Être des bois") && terrain === "foret") { s.prec += 10; s.esq += 10; notes.push("Être des bois"); }
   if (hasTrait(unit, "Serment")) {
     const lord = adjacentTokens(token).some(t => camp(t) === camp(token) && propsOf(t.actor)?.role === "principal");
@@ -75,10 +85,13 @@ function situational(unit, token, terrain, foeToken) {
 /*  Prévision                                                          */
 /* ================================================================== */
 
-function computeForecast(attTok, defTok, choice) {
+function computeForecast(attTok, defTok0, choice) {
+  // Interposition : le Soldat prend les coups à la place de son allié, à la même distance
+  const guard = choice.interpose ? interposers(defTok0).find(t => t.id === choice.interpose) : null;
+  const defTok = guard ?? defTok0;
   const A = readUnit(attTok.actor, { token: attTok.document });
   const D = readUnit(defTok.actor, { token: defTok.document });
-  const distance = gridDistance(tokenOffset(attTok), tokenOffset(defTok));
+  const distance = gridDistance(tokenOffset(attTok), tokenOffset(defTok0));
   const terrainA = terrainUnderToken(attTok);
   const terrainD = terrainUnderToken(defTok);
   const wA = A.weapons.find(w => w.id === choice.weaponId) ?? null;
@@ -95,8 +108,9 @@ function computeForecast(attTok, defTok, choice) {
   const f = buildForecast(A, D, wA, wD, {
     distance, terrainA, terrainD,
     activationsA: choice.activations ?? {}, activationsD: choice.activationsD ?? {},
-    situationalA: sitA.s, situationalD: sitD.s
+    situationalA: sitA.s, situationalD: sitD.s, artA: choice.art || null
   });
+  if (guard) { f.interposition = { by: guard.name, for: defTok0.name }; f.defTok = guard; }
   f.notes = { A: sitA.notes, D: sitD.notes };
   f.support = { A: supA, D: supD };
   f.terrain = { A: terrainA, D: terrainD };
@@ -108,7 +122,7 @@ function weaponChoices(attTok, defTok) {
   const distance = gridDistance(tokenOffset(attTok), tokenOffset(defTok));
   return A.weapons.filter(w => w.cat !== "sceptre").map(w => {
     const r = weaponRestriction(A, w);
-    const [mn, mx] = weaponRange(A, w);
+    const [mn, mx] = weaponReach(A, w); // portée avec les arts qui l'allongent (Tir courbé)
     const inRange = distance >= mn && distance <= mx;
     return { w, ok: !r && inRange, reason: r ?? (inRange ? "" : "hors de portée") };
   });
@@ -129,8 +143,15 @@ function sideHtml(side, f, key) {
   const tTxt = terrain && (terrain.esq || terrain.def) ? `${terrain.label} (+${terrain.esq} Esq, +${terrain.def} Déf)` : (terrain?.label ?? "");
   const show = side.can;
   const n = strikeCount(side);
-  const dmgTxt = show ? `${side.dmg}${n > 1 ? ` <b class="fe-x2">×${n}</b>` : ""}` : "—";
+  const art = key === "A" && show ? side.art : null;
+  const dmgTxt = !show ? "—" : art ? `${art.dmg}${n > 1 ? ` <small>puis ${side.dmg}</small>${n > 2 ? ` <b class="fe-x2">×${n - 1}</b>` : ""}` : ""}` : `${side.dmg}${n > 1 ? ` <b class="fe-x2">×${n}</b>` : ""}`;
+  const hitTxt = !show ? "—" : art ? `${Math.min(100, art.hit)} %${n > 1 ? ` <small>puis ${Math.min(100, side.hit)} %</small>` : ""}`
+    : (key === "D" && f.A.art && f.A.art.counterHit !== side.hit ? `${Math.min(100, f.A.art.counterHit)} % <small>puis ${Math.min(100, side.hit)} %</small>` : `${Math.min(100, side.hit)} %`);
+  const critTxt = !show ? "—" : art ? `${Math.min(100, art.crit)} %${n > 1 ? ` <small>puis ${Math.min(100, side.crit)} %</small>` : ""}` : `${Math.min(100, side.crit)} %`;
   const tags = [];
+  if (art) tags.push(`Art : ${art.name} (1er coup, −${ART_DUR_COST} Dur)`);
+  if (art?.effective && !side.effective) tags.push("Efficace avec l'art (Pui ×3)");
+  if (key === "D" && f.interposition) tags.push(`Interposition : prend les coups à la place de ${f.interposition.for}`);
   if (side.effective) tags.push("Efficace (Pui ×3)");
   if (side.brave) tags.push("Deux coups");
   if (side.dual) tags.push("Dual : double garantie");
@@ -153,8 +174,8 @@ function sideHtml(side, f, key) {
     <div class="fe-hpbar"><div style="width:${hpPct}%"></div></div>
     <table class="fe-numbers">
       <tr><th>Dégâts</th><td>${dmgTxt}</td></tr>
-      <tr><th>Précision</th><td>${show ? Math.min(100, side.hit) + " %" : "—"}</td></tr>
-      <tr><th>Critique</th><td>${show ? Math.min(100, side.crit) + " %" : "—"}</td></tr>
+      <tr><th>Précision</th><td>${hitTxt}</td></tr>
+      <tr><th>Critique</th><td>${critTxt}</td></tr>
     </table>
     <div class="fe-terrain">${esc(tTxt)}</div>
     ${f.support?.[key] ? `<div class="fe-support-bonus">🤝 ${esc(f.support[key].names)} : ${esc(f.support[key].text)}</div>` : ""}
@@ -178,10 +199,30 @@ function controlsHtml(attTok, defTok, choice) {
   return `
   <div class="fe-controls">
     <label>Arme : <select name="weaponId">${opts}</select></label>
+    <span class="fe-art-slot">${artSelectHtml(attTok, defTok, choice)}</span>
+    ${interposeHtml(defTok, choice)}
   </div>`;
 }
 
-const TRAIT_TYPE_LABEL = { auto: "auto", boost: "auto", jetons: "jetons" };
+/** Choix de l'art de combat (attaquant seulement : un art ne sert que quand on initie). */
+function artSelectHtml(attTok, defTok, choice) {
+  const A = readUnit(attTok.actor, { token: attTok.document });
+  const w = A.weapons.find(x => x.id === choice.weaponId) ?? null;
+  const arts = availableArts(A, w, gridDistance(tokenOffset(attTok), tokenOffset(defTok)));
+  if (!arts.length) return "";
+  const o = arts.map(a => `<option value="${esc(a.name)}" ${a.name === choice.art && !a.reason ? "selected" : ""} ${a.reason ? "disabled" : ""}>${esc(a.name)}${a.reason ? ` – ${esc(a.reason)}` : ""}</option>`).join("");
+  return `<label>Art de combat : <select name="art"><option value="">Aucun</option>${o}</select></label>`;
+}
+
+/** Interposition : un Soldat adjacent au défenseur peut prendre les coups à sa place. */
+function interposeHtml(defTok, choice) {
+  const list = interposers(defTok);
+  if (!list.length) return "";
+  const o = list.map(t => `<option value="${esc(t.id)}" ${t.id === choice.interpose ? "selected" : ""}>${esc(t.name)} (${TRAIT_RULES.interposition.jetons} Bouclier)</option>`).join("");
+  return `<label>Interposition : <select name="interpose"><option value="">Personne</option>${o}</select></label>`;
+}
+
+const TRAIT_TYPE_LABEL = { auto: "auto", boost: "auto", jetons: "jetons", special: "menu" };
 
 /** Panneau latéral des traits d'une unité : traits à activer (cases à cocher), automatiques et manuels. */
 function supportPanelHtml(token, other) {
@@ -200,8 +241,9 @@ function traitPanelHtml(token, key, active = {}, other = null) {
     const left = a.jeton ? ` <small>(${U.jetons[a.jeton]} jeton${U.jetons[a.jeton] > 1 ? "s" : ""})</small>` : "";
     return `<label class="fe-act ${enough ? "" : "off"}"><input type="checkbox" name="act_${key}_${esc(t.name)}" ${active[t.name] ? "checked" : ""} ${enough ? "" : "disabled"}> ${esc(a.label)}${left}</label>`;
   }).join("");
-  const autos = equipped.filter(t => !COMBAT_ACTIVATIONS[t.name] && TRAIT_TYPE_LABEL[t.type]).map(t => `<li>${esc(t.name)}</li>`).join("");
-  const manual = equipped.filter(t => !COMBAT_ACTIVATIONS[t.name] && !TRAIT_TYPE_LABEL[t.type]).map(t => `<li>${esc(t.name)}</li>`).join("");
+  const autos = equipped.filter(t => !COMBAT_ACTIVATIONS[t.name] && TRAIT_TYPE_LABEL[t.type]).map(t => `<li>${esc(t.name)}${t.type === "special" ? " <small>(menu d'action)</small>" : ""}</li>`).join("");
+  const arts = key === "A" ? equipped.filter(t => t.type === "art").map(t => `<li>${esc(t.name)}</li>`).join("") : "";
+  const manual = equipped.filter(t => !COMBAT_ACTIVATIONS[t.name] && !TRAIT_TYPE_LABEL[t.type] && t.type !== "art").map(t => `<li>${esc(t.name)}</li>`).join("");
   const jetons = Object.entries({ Bouclier: U.jetons.bouclier, "Ailé": U.jetons.aile, Esprit: U.jetons.esprit }).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`).join(" · ");
   return `
   <aside class="fe-traits fe-traits-${key}">
@@ -210,6 +252,7 @@ function traitPanelHtml(token, key, active = {}, other = null) {
     ${supportPanelHtml(token, other)}
     <div class="fe-tsec">À activer</div>
     ${acts || `<p class="fe-none">Aucun trait activable équipé.</p>`}
+    ${arts ? `<div class="fe-tsec">Arts de combat <small>(choix en haut)</small></div><ul>${arts}</ul>` : ""}
     ${autos ? `<div class="fe-tsec">Automatiques</div><ul>${autos}</ul>` : ""}
     ${manual ? `<div class="fe-tsec">À gérer à la main</div><ul>${manual}</ul>` : ""}
   </aside>`;
@@ -223,7 +266,7 @@ function readChoice(form) {
     if (m) (m[1] === "A" ? activations : activationsD)[m[2]] = true;
   }
   const field = (n) => form?.elements?.namedItem?.(n)?.value;
-  return { weaponId: field("weaponId") ?? null, activations, activationsD };
+  return { weaponId: field("weaponId") ?? null, activations, activationsD, art: field("art") || null, interpose: field("interpose") || null };
 }
 
 /** Point d'entrée : jeton contrôlé = attaquant, jeton ciblé (touche T) = défenseur. */
@@ -246,7 +289,13 @@ export async function attackMacro(opts = {}) {
   const choices = weaponChoices(attTok, defTok);
   const first = choices.find(c => c.w.id === eq?.id && c.ok) ?? choices.find(c => c.ok) ?? choices[0];
   if (!first) return ui.notifications.warn(`${A.name} n'a aucune arme.`);
-  let choice = { weaponId: first.w.id, activations: {}, activationsD: {} };
+  let choice = { weaponId: first.w.id, activations: {}, activationsD: {}, art: null, interpose: null };
+  // Cible hors de portée normale mais atteignable avec un art (Tir courbé) : l'art est choisi d'office
+  {
+    const d = gridDistance(tokenOffset(attTok), tokenOffset(defTok));
+    const [, mx] = weaponRange(A, first.w);
+    if (d > mx) choice.art = availableArts(A, first.w, d).find(a => !a.reason)?.name ?? null;
+  }
 
   const content = `<div class="fe-forecast-root">${controlsHtml(attTok, defTok, choice)}<div class="fe-forecast-layout">${traitPanelHtml(attTok, "A", {}, defTok)}<div class="fe-forecast-body">${forecastBodyHtml(computeForecast(attTok, defTok, choice))}</div>${traitPanelHtml(defTok, "D", {}, attTok)}</div></div>`;
 
@@ -257,8 +306,13 @@ export async function attackMacro(opts = {}) {
     const form = el?.querySelector("form") ?? el?.closest?.("form") ?? el;
     if (!el?.querySelector(".fe-forecast-root")) return;
     bound = true;
-    el.addEventListener("change", () => {
+    el.addEventListener("change", (ev) => {
       choice = readChoice(form);
+      // Changer d'arme refait la liste des arts possibles
+      if (ev?.target?.name === "weaponId") {
+        const slot = el.querySelector(".fe-art-slot");
+        if (slot) { slot.innerHTML = artSelectHtml(attTok, defTok, choice); choice = readChoice(form); }
+      }
       const body = el.querySelector(".fe-forecast-body");
       if (body) body.innerHTML = forecastBodyHtml(computeForecast(attTok, defTok, choice));
     });
@@ -283,7 +337,7 @@ export async function attackMacro(opts = {}) {
   choice = { ...choice, ...result };
   const f = computeForecast(attTok, defTok, choice);
   if (!f.A.can) return ui.notifications.warn(`Attaque impossible : ${f.A.restriction ?? "cible hors de portée"}.`);
-  return executeCombat(attTok, defTok, f);
+  return executeCombat(attTok, f.defTok ?? defTok, f);
 }
 
 /* ================================================================== */
@@ -360,8 +414,12 @@ async function executeCombat(attTok, defTok, f) {
 
   // Prime : l'or va au convoi
   if (result.fallen.D && hasTrait(f.A.unit, "Prime") && camp(defTok) === "ennemis") await addGold(25, { reason: "Prime" });
+  // Traits après le combat : Larcin, Hantise, Barrel Roll, « a combattu » (Méditation)
+  const tr = afterCombatTraits(tok, f, result);
+  await applyOperations(tr.ops);
+  if (tr.gold > 0) await addGold(tr.gold, { reason: "Larcin" });
 
-  let expHtml = after.lines.map(l => `<li class="fe-effect">${l}</li>`).join("") + await combatExpAfter(tok, f, result.fallen);
+  let expHtml = [...after.lines, ...tr.lines].map(l => `<li class="fe-effect">${l}</li>`).join("") + await combatExpAfter(tok, f, result.fallen);
   // Jauges de soutien : +1 entre chaque combattant et ses alliés liés à 2 cases ou moins
   const supportLine = await awardSupportPoints([attTok, defTok], [attTok, defTok]);
   if (supportLine) expHtml += `<li class="fe-support-gain">🤝 ${supportLine}</li>`;
@@ -434,8 +492,8 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
     const res = s.selfHit
       ? `<b class="fe-miss">Se retourne contre ${esc(s.attacker)} !</b> −${s.dmg} PV <small>(Hache noire, jet ${s.devilRoll})</small>`
       : s.hit
-      ? `<b class="fe-hit">${s.requiemStrike ? "Riposte du Requiem ! " : ""}${s.crit ? "CRITIQUE ! " : "Touché"}</b> −${s.dmg} PV${s.miracle ? " (Miracle !)" : ""}${s.requiem ? ` (Requiem : ${esc(s.defender)} survit à ${s.hpAfter[s.who === "A" ? "D" : "A"]} PV)` : ""}${s.drain ? `, +${s.drain} PV drainés` : ""}${s.siphon ? `, +${s.siphon} PV (Siphon)` : ""}`
-      : `<span class="fe-miss">${s.requiemStrike ? "Riposte du Requiem : raté" : "Raté"}</span>`;
+      ? `${s.art ? `<i>${esc(s.art)}</i> : ` : ""}<b class="fe-hit">${s.requiemStrike ? "Riposte du Requiem ! " : ""}${s.crit ? "CRITIQUE ! " : "Touché"}</b> −${s.dmg} PV${s.miracle ? " (Miracle !)" : ""}${s.requiem ? ` (Requiem : ${esc(s.defender)} survit à ${s.hpAfter[s.who === "A" ? "D" : "A"]} PV)` : ""}${s.drain ? `, +${s.drain} PV drainés` : ""}`
+      : `${s.art ? `<i>${esc(s.art)}</i> : ` : ""}<span class="fe-miss">${s.requiemStrike ? "Riposte du Requiem : raté" : "Raté"}</span>`;
     return `<tr><td>${esc(s.attacker)}</td><td>${rate}${dice}</td><td>${res}${s.broke ? `<br><i>${esc(s.broke)} se brise !</i>` : ""}</td></tr>`;
   }).join("");
 
@@ -452,6 +510,7 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
   const content = `
   <div class="fe-chat">
     <h3>${esc(f.A.unit.name)} ⚔ ${esc(f.D.unit.name)}</h3>
+    ${f.interposition ? `<p class="fe-sub">🛡 ${esc(f.interposition.by)} s'interpose pour ${esc(f.interposition.for)}.</p>` : ""}
     <p class="fe-sub">${esc(f.A.weapon?.name ?? "")} contre ${esc(f.D.weapon?.name ?? "aucune arme")} · ${f.distance} case(s)${f.D.can ? "" : ` · pas de riposte (${esc(f.D.restriction ?? "")})`}</p>
     ${["A", "D"].filter(k => f.support?.[k]).map(k => `<p class="fe-sub">🤝 ${esc(f[k].unit.name)} soutenu par ${esc(f.support[k].names)} : ${esc(f.support[k].text)}</p>`).join("")}
     <table class="fe-log"><tr><th>Attaquant</th><th>Toucher (2RN)</th><th>Résultat</th></tr>${rows}</table>

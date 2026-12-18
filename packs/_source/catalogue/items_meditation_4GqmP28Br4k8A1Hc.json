@@ -7,17 +7,17 @@
   "system": {
     "classes": "Moine",
     "prix_pm": 2,
-    "type_trait": "manuel",
+    "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Au début de sa phase, s'il n'a eu aucun combat depuis le début de sa phase précédente : soigne 10 % de ses PV max"
+    "effet": "Au début de sa phase, s'il n'a pas combattu depuis la fin de sa phase précédente : se soigne de 5 PV"
   },
-  "folder": "JHHDBHsgySkQS7wv",
-  "sort": 3000,
+  "folder": "jXnDMKz1sswV6Deb",
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

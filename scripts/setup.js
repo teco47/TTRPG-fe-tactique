@@ -152,13 +152,29 @@ export const WEAPON_FOLDERS = [
 ];
 
 /** Groupes du catalogue : [chemin de dossiers, données d'objets]. */
+/**
+ * Dossiers des traits (révision du 18/12/2026) : Communs, Base › une classe par dossier, Partagés (traits de plusieurs classes).
+ * Plus tard : Avancée et Élite.
+ */
+export function traitFolders() {
+  const out = [[["Communs"], TRAITS.filter(t => !t.classes.trim())]];
+  const classesOf = (t) => t.classes.split(/,\s*/).filter(Boolean);
+  for (const c of Object.keys(CLASSES)) {
+    const list = TRAITS.filter(t => { const cl = classesOf(t); return cl.length === 1 && cl[0] === c; });
+    if (list.length) out.push([["Base", c], list]);
+  }
+  const shared = TRAITS.filter(t => classesOf(t).length > 1);
+  if (shared.length) out.push([["Partagés"], shared]);
+  return out;
+}
+
 export function catalogGroups() {
   const weapons = [...WEAPONS, ...TOMES];
   return [
     ...WEAPON_FOLDERS.map(([type, label]) => [["Armes", label],
       type === "sceptre" ? STAVES.map(staffItemData) : weapons.filter(w => w.type === type).map(weaponItemData)]),
     [["Objets"], OBJECTS.map(objectItemData)],
-    [["Traits"], TRAITS.map(t => traitItemData(t))],
+    ...traitFolders().map(([p, list]) => [["Traits", ...p], list.map(t => traitItemData(t))]),
     [["Classes"], Object.keys(CLASSES).map(classItemData)],
     [["Mots-clés"], KEYWORDS.map(keywordItemData)]
   ];
