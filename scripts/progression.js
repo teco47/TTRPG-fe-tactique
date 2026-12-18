@@ -2,7 +2,7 @@
  * FE Tactique – montée de niveau (réserves de d6), fin de phase, nouvelle unité.
  */
 import { playSound } from "./sounds.js";
-import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode } from "./config.js";
+import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
 import { readUnit, effectiveStats, readTrait, traitPrice, bestSupportRank, supportRankIndex } from "./engine.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -147,6 +147,16 @@ export async function endPhase(endingCamp) {
       const left = Number(fl.phasesLeft ?? 1) - 1;
       if (left <= 0) { await e.delete(); lines.push(`${esc(actor.name)} : ${esc(e.name)} prend fin.`); }
       else await e.setFlag(MODULE_ID, "phasesLeft", left);
+    }
+    // Poison (0.7.0) : −POISON.degats PV au début de chaque phase de l'unité empoisonnée, jamais sous 1 PV
+    const phaseOf = tokenCamp(t) === "ennemis" ? "ennemis" : "joueurs";
+    if (phaseOf === starting && actor.effects.some(e => !e.disabled && e.statuses?.has?.(STATUS.poison.id))) {
+      const unit = readUnit(actor);
+      const loss = Math.min(POISON.degats, unit.hp - 1);
+      if (unit.hp > 0 && loss > 0) {
+        await actor.update({ [propPath("pv")]: unit.hp - loss });
+        lines.push(`${esc(actor.name)} perd ${loss} PV (poison).`);
+      }
     }
     // Soin des forts au début de la phase du camp
     if (tokenCamp(t) === starting && game.settings.get(MODULE_ID, "fortHeal")) {

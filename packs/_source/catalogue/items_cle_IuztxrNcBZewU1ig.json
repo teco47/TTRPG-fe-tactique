@@ -9,11 +9,11 @@
     "valeur": 0,
     "uses": 1,
     "uses_max": 1,
-    "prix": 200,
-    "effet": "Ouvre un coffre ou une porte"
+    "prix": 500,
+    "effet": "Ouvre une porte ou un coffre"
   },
   "folder": "KQUdMg0ZRI5KI3M6",
-  "sort": 300,
+  "sort": 800,
   "effects": [],
   "ownership": {
     "default": 0

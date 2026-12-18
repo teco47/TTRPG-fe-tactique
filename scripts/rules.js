@@ -5,7 +5,7 @@
  * Pur : aucune dépendance à Foundry, testable hors Foundry.
  */
 import {
-  RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, HACHE_NOIRE_CHANCE,
+  RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, HACHE_NOIRE_CHANCE, POISON, REQUIEM, DOME_OBSTACLE,
   WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
@@ -42,7 +42,7 @@ ${ul([
     "<b>Armes et rangs</b> : types d'arme, rangs, durabilité, poids, portée.",
     "<b>Triangle des armes</b> : qui bat qui, et de combien.",
     "<b>Le combat</b> : déroulé d'une attaque, double attaque, riposte, critique, efficacité.",
-    "<b>Sceptres et objets</b> : soins, Silence, potions, Booster, Magister.",
+    "<b>Sceptres et objets</b> : soins, altérations, potions, boosters, Magister ; <b>États et durées</b> : poison, sommeil, folie, malus.",
     "<b>Terrain et déplacement</b> : bonus de terrain et coûts de déplacement par profil.",
     "<b>Tour de jeu</b> : phases, actions possibles, menu d'action.",
     "<b>Traits</b> : emplacements, prix en PM, jetons Bouclier, Ailé et Esprit, liste des traits des classes de base.",
@@ -188,7 +188,7 @@ ${note("Les classes avancées et d'élite sont en cours d'écriture : le MJ les 
 
 function pageWeapons() {
   const types = Object.entries(WEAPON_TYPES).map(([k, t]) => [
-    esc(t.label), k === "sceptre" ? "Magie (soins, Silence)" : t.magic ? "Magique (Mag contre Rés)" : "Physique (For contre Déf)",
+    esc(t.label), k === "sceptre" ? "Magie (soins, altérations, déplacements)" : t.magic ? "Magique (Mag contre Rés)" : "Physique (For contre Déf)",
     t.color ? t.color[0].toUpperCase() + t.color.slice(1) : "—",
     k === "arc" ? "2 (les arcs ne frappent pas au contact)" : k === "sceptre" ? "selon le sceptre" : t.magic ? "1-2" : "1"
   ]);
@@ -212,15 +212,20 @@ ${table(["Caractéristique", "Effet"], [
   ])}
 <h2>Armes spéciales</h2>
 ${ul([
-    "<b>Armes héros</b> (Épée, Lance, Hache, Arc héros) : chaque attaque porte <b>deux coups d'affilée</b>, en attaque comme en riposte (quatre avec la double attaque). Chaque coup use l'arme.",
+    "<b>Armes dual</b> (Épée, Lance, Hache, Arc dual) : double attaque <b>garantie</b>, en attaque comme en riposte, même sans l'écart de Vitesse. Elle ne se cumule pas avec la double attaque de Vitesse (deux coups, jamais quatre).",
     "<b>Brise-lance, Brise-hache, Brise-lame</b> : inversent le triangle des armes et en <b>doublent</b> le bonus ou le malus. Si les deux armes inversent, rien ne change.",
-    "<b>Épée-lumière</b> : à 2 cases, frappe en magie. <b>Épée runique</b> : frappe toujours en magie et rend en PV les dégâts infligés. Dans les deux cas : Attaque = For / 2 + Puissance + 2 × rang, contre la Rés, sans critique.",
-    `<b>Hache noire</b> : quand elle touche, ${HACHE_NOIRE_CHANCE} % de chances que le coup frappe son porteur (son Attaque contre sa propre Déf).`,
-    "<b>Armes de jet</b> (Javelot, Petit épieu, Épieu, Bipenne, Tomahawk) : portée 1-2. <b>Arc long</b> : portée 2-3.",
-    "<b>Armes létales</b> (Wo Dao, Fer létal, Lance, Hache et Arc létal) : gros bonus de Critique.",
+    "<b>Armes magiques</b> (Épée-lumière, Épée runique) : frappent avec la <b>Mag</b> contre la <b>Rés</b> (Attaque = Mag + Puissance + 2 × rang). Rien d'autre ne change : le critique reste possible.",
+    `<b>Hache noire</b> : quand elle touche, 1 chance sur 4 (${HACHE_NOIRE_CHANCE} %) que le coup frappe son porteur (son Attaque contre sa propre Déf).`,
+    "<b>Armes de jet</b> (Dague de jet, Javelot, Petit épieu, Épieu, Bipenne, Tomahawk) : portée 1-2. <b>Arc court</b> : portée 1-2. <b>Arc long</b> : portée 2-3. <b>Orage, Thoron, Fange, Nuée</b> : portée 1-3.",
+    "<b>Armes létales</b> (Dague, Fer létal, Lance, Hache et Arc létal) : gros bonus de Critique.",
+    `<b>Arc venin</b> : la cible touchée est <b>empoisonnée</b> (voir <i>États et durées</i>).`,
     "<b>Tomes de siège</b> (Fulguration, Purge, Éclipse) et <b>balistes</b> : très longue portée, la cible ne peut pas riposter.",
-    "<b>Luna</b> ignore la Résistance. <b>Nosferatu</b> rend en PV les dégâts infligés. <b>Éclipse</b> réduit les PV de la cible de moitié.",
-    "<b>Tomes personnels</b> (rang « Perso ») : réservés à un personnage précis."
+    "<b>Éclat, Rayon, Aura, Divin</b> : efficaces contre les <b>morts-vivants</b>.",
+    "<b>Flash</b> (−20 Préc), <b>Fange</b> (−5 Déf), <b>Nuée</b> (−5 Vit), <b>Banshee</b> (−2 Mouvement) : la cible touchée subit le malus jusqu'au début de la prochaine phase du lanceur.",
+    "<b>Aegis</b> : quand son porteur engage un combat, ses alliés adjacents gagnent +5 Déf et +5 Rés jusqu'au début de sa prochaine phase.",
+    `<b>Dôme</b> : ne peut pas attaquer (ni riposter). Équipé : +5 Déf et +5 Rés. Capacité <b>Dôme protecteur</b> : invoque un obstacle de ${DOME_OBSTACLE.pv} + ${DOME_OBSTACLE.parMag} × Mag PV sur une case libre à portée 1-3, qui reste jusqu'à sa destruction. L'obstacle n'a ni Déf ni Rés, n'esquive pas, ne subit ni double attaque ni critique et ne riposte pas. Chaque invocation coûte ${DOME_OBSTACLE.cout} durabilité (le MJ pose l'obstacle).`,
+    `<b>Requiem</b> : doit être équipé. Une fois par combat, quand un coup devrait tuer son porteur, il reste à ${REQUIEM.pv} PV et riposte aussitôt avec la Puissance × ${REQUIEM.pui}, à n'importe quelle distance ; puis le combat reprend.`,
+    "<b>Luna</b> ignore la Résistance mais ne double jamais. <b>Nosferatu</b> rend en PV les dégâts infligés. <b>Éclipse</b> réduit les PV de la cible de moitié."
   ])}
 <p>Le détail de chaque arme est dans le chapitre <i>Catalogue des armes</i>.</p>`;
 }
@@ -263,13 +268,13 @@ function pageCombat() {
 </ol>
 <p>Le combat s'arrête dès qu'une unité tombe à 0 PV. Une arme brisée en plein combat ne frappe plus.</p>
 <h2>Double attaque</h2>
-<p>Une unité frappe deux fois si sa <b>Vitesse d'attaque</b> (Vit − Poids de l'arme) dépasse celle de l'adversaire d'au moins <b>${DOUBLE_THRESHOLD}</b>. Avec une arme héros, chaque attaque porte deux coups : quatre en doublant.</p>
+<p>Une unité frappe deux fois si sa <b>Vitesse d'attaque</b> (Vit − Poids de l'arme) dépasse celle de l'adversaire d'au moins <b>${DOUBLE_THRESHOLD}</b>. Une arme <b>dual</b> double toujours, sans cumul avec la Vitesse. <b>Luna</b> ne double jamais.</p>
 <h2>Riposte</h2>
 <p>Le défenseur riposte seulement si :</p>
 ${ul([
     "l'attaquant est <b>à portée</b> de son arme équipée (un archer attaqué au contact ne riposte pas) ;",
-    "il peut utiliser son arme (pas brisée, bon rang, pas de tome sous Silence) ;",
-    "il ne tient pas un <b>sceptre</b> ;",
+    "il peut utiliser son arme (pas brisée, bon rang, pas de tome sous Silence, pas endormi) ;",
+    "il ne tient pas un <b>sceptre</b> ni le tome <b>Dôme</b> ;",
     "l'arme de l'attaquant ne l'en empêche pas (Fulguration, Purge, Éclipse, balistes)."
   ])}
 <h2>Toucher, dégâts et critique</h2>
@@ -291,6 +296,7 @@ ${ul([
 <h2>Après le combat</h2>
 ${ul([
     "Les armes perdent leur durabilité, les jetons de traits se remplissent.",
+    "Les effets des armes s'appliquent : poison (Arc venin), malus (Flash, Fange, Nuée, Banshee), bonus d'Aegis.",
     "Les unités des joueurs encore debout gagnent de l'EXP (voir <i>Expérience et niveaux</i>).",
     "Une unité de joueur à 0 PV reçoit une blessure et quitte la carte (voir <i>Blessures et mort</i>).",
     "Un ennemi vaincu peut lâcher son butin (voir <i>Convoi, or et butin</i>)."
@@ -298,20 +304,43 @@ ${ul([
 }
 
 function pageStaves() {
-  const staves = STAVES.map(s => [`<b>${esc(s.nom)}</b>`, s.rang, range(s.porMin, s.porMax), s.dur, s.prix, esc(s.effet)]);
+  const porStaff = (st) => (st.porteeMag ? `${st.porMin} à Mag/2` : range(st.porMin, st.porMax));
+  const staves = STAVES.map(st => [`<b>${esc(st.nom)}</b>`, st.rang, porStaff(st), st.dur, st.prix, esc(st.effet)]);
   const objects = OBJECTS.map(o => [`<b>${esc(o.nom)}</b>`, o.uses, o.prix || "—", esc(o.effet)]);
   return `
 <h2>Sceptres</h2>
 <p>Les sceptres se manient avec la Magie. Une unité qui tient un sceptre ne riposte pas. Utiliser un sceptre est l'action de l'unité (elle est grisée ensuite) et rapporte de l'EXP.</p>
 ${table(["Sceptre", "Rang", "Portée", "Utilisations", "Prix", "Effet"], staves)}
 ${ul([
-    "<b>Soins</b> : soignent un allié blessé de la valeur indiquée + Mag / 2, sans dépasser ses PV max.",
-    "<b>Silence</b> : touche automatiquement ; la cible ne peut plus utiliser de tome jusqu'à la fin de sa prochaine phase.",
-    "<b>Recouvrement</b> : rend tous ses PV à la cible."
+    "<b>Soins</b> : soignent un allié blessé de la valeur indiquée + Mag / 2 (arrondi à l'inférieur), sans dépasser ses PV max. <b>Halo</b> soigne tous les alliés adjacents au lanceur. <b>Recouvrement</b> rend tous ses PV à la cible.",
+    "<b>Portée « 1 à Mag/2 »</b> : Mag / 2 arrondi à l'inférieur, au moins 1.",
+    "<b>Silence</b>, <b>Sommeil</b>, <b>Folie</b> : touchent toujours, sauf une cible <b>insensible</b> (mot-clé Insensible). Voir <i>États et durées</i>.",
+    "<b>Restauration</b> retire les états négatifs : poison, sommeil, Silence, folie et malus.",
+    "<b>Secours</b> et <b>Téléporte</b> : le joueur déplace le jeton à la main après l'utilisation."
   ])}
 <h2>Objets</h2>
-<p>Utiliser un objet est l'action de l'unité (▶ dans l'inventaire ou entrée <b>Objet</b> du menu d'action). Équiper une autre arme, en revanche, ne termine pas l'action.</p>
+<p>Utiliser un objet est l'action de l'unité (▶ dans l'inventaire ou entrée <b>Objet</b> du menu d'action). Équiper une autre arme, en revanche, ne termine pas l'action. Les gemmes ne s'achètent pas : elles se revendent au prix indiqué.</p>
 ${table(["Objet", "Utilisations", "Prix", "Effet"], objects)}`;
+}
+
+function pageStates() {
+  return `
+<h2>Durées</h2>
+<p>Toutes les durées se comptent sur les phases de celui qui lance l'effet (le lanceur) :</p>
+${ul([
+    "<b>Jusqu'à la fin de la bataille</b>.",
+    "<b>Jusqu'au début de ma prochaine phase</b> : l'effet couvre la phase adverse qui suit.",
+    "<b>Dure 3 tours</b> : de ma phase du tour T jusqu'au début de ma phase du tour T + 3."
+  ])}
+<h2>États</h2>
+${table(["État", "Source", "Effet", "Durée"], [
+    ["<b>Empoisonné</b>", "Arc venin", `−${POISON.degats} PV au début de chacune de ses phases, jamais sous 1 PV. Un nouveau poison relance la durée sans se cumuler. Empoisonné pendant sa propre phase (en ripostant contre lui) : le premier effet tombe à la fin du combat. Guéri par un Antidote ou Restauration.`, `${POISON.tours} tours`],
+    ["<b>Silence</b>", "Sceptre Silence", "Ni tome ni sceptre.", "jusqu'au début de la prochaine phase du lanceur"],
+    ["<b>Endormi</b>", "Sceptre Sommeil", "Ne peut ni se déplacer, ni agir, ni riposter.", "jusqu'au début de la prochaine phase du lanceur"],
+    ["<b>Folie</b>", "Sceptre Folie", "Attaque l'unité la plus proche (le MJ la joue).", "3 tours"],
+    ["<b>Malus</b>", "Flash, Fange, Nuée, Banshee", "Malus de la stat indiquée.", "jusqu'au début de la prochaine phase du lanceur"]
+  ])}
+<p>Le moteur pose les états sur le jeton et les retire à la fin de la bonne phase (bouton <b>Fin de phase</b>). Un ennemi <b>Insensible</b> ignore Silence, Sommeil, Folie et poison ; <code>insensible-sommeil</code> (ou <code>-silence</code>, <code>-folie</code>, <code>-poison</code>) dans ses mots-clés le protège d'une seule altération.</p>`;
 }
 
 function pageTerrain() {
@@ -541,7 +570,8 @@ function pageCatalog() {
   const crit = (c) => (c === null ? `−${BRONZE_CRIT_MALUS}` : c);
   const byType = (type) => WEAPONS.filter(w => w.type === type).map(w => [`<b>${esc(w.nom)}</b>`, w.rang, w.pui, w.prec, crit(w.crit), w.poids, range(w.porMin, w.porMax), w.dur, w.prix || "—", esc(w.effet || "")]);
   const head = ["Arme", "Rang", "Pui", "Préc", "Crit", "Poids", "Portée", "Dur", "Prix", "Effet"];
-  const tomes = (school) => TOMES.filter(t => t.type === school).map(t => [`<b>${esc(t.nom)}</b>`, t.rang, t.pui, t.prec, t.crit, t.poids, range(t.porMin, t.porMax), t.dur, t.prix || "—", esc(t.effet || "")]);
+  const atk = (t, v) => (t.special === "dome" ? "—" : v);
+  const tomes = (school) => TOMES.filter(t => t.type === school).map(t => [`<b>${esc(t.nom)}</b>`, t.rang, atk(t, t.pui), atk(t, t.prec), atk(t, t.crit), t.poids, range(t.porMin, t.porMax), t.dur, t.prix || "—", esc(t.effet || "")]);
   return `
 <p>Le catalogue complet est aussi dans le compendium <b>FE – Armes</b>. « — » au prix : arme qui ne s'achète pas.</p>
 <h2>Épées</h2>${table(head, byType("epee"))}
@@ -601,6 +631,7 @@ export function rulesPages() {
     ["Triangle des armes", pageTriangle()],
     ["Le combat", pageCombat()],
     ["Sceptres et objets", pageStaves()],
+    ["États et durées", pageStates()],
     ["Terrain et déplacement", pageTerrain()],
     ["Tour de jeu", pageTurn()],
     ["Traits", pageTraits()],

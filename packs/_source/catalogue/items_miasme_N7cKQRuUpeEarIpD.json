@@ -1,0 +1,42 @@
+{
+  "_key": "!items!N7cKQRuUpeEarIpD",
+  "_id": "N7cKQRuUpeEarIpD",
+  "name": "Miasme",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "type_arme": "tenebres",
+    "rang_req": "E",
+    "pui": 5,
+    "prec": 80,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 50,
+    "dur_max": 50,
+    "prix": 250,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "heLSSUECrDgcVKaO",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

@@ -2,10 +2,13 @@
  * FE Tactique – fenêtre de prévision façon tactical RPG, résolution du combat, sceptres et objets.
  */
 import { combatExpAfter, staffExpAfter } from "./experience.js";
-import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE, isUnitActor, propsOf, propPath } from "./config.js";
+import {
+  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE,
+  HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, isUnitActor, propsOf, propPath
+} from "./config.js";
 import {
   readUnit, buildForecast, resolveCombat, weaponRestriction, weaponRange, equippedWeapon, effectiveStats,
-  hasTrait, gridDistance, itemCategory, strikeCount
+  hasTrait, gridDistance, itemCategory, strikeCount, isImmune
 } from "./engine.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -27,6 +30,24 @@ const DialogV2 = () => foundry.applications.api.DialogV2;
 export function camp(token) {
   const d = (token?.document ?? token)?.disposition;
   return d === CONST.TOKEN_DISPOSITIONS.FRIENDLY ? "joueurs" : (d === CONST.TOKEN_DISPOSITIONS.HOSTILE ? "ennemis" : "neutres");
+}
+
+/** Camp dont la fin de phase fait expirer un effet posé sur ce jeton (les neutres jouent avec les joueurs). */
+export function phaseCamp(token) {
+  return camp(token) === "ennemis" ? "ennemis" : "joueurs";
+}
+const otherCamp = (c) => (c === "ennemis" ? "joueurs" : "ennemis");
+
+/** Effets d'un acteur qui portent ce statut. */
+function effectsWithStatus(actor, statusId) {
+  return (actor?.effects ?? []).filter(e => e.statuses?.has?.(statusId));
+}
+
+/** Opérations : pose une altération (Silence, Sommeil, Folie, poison) en remplaçant celle déjà présente (la durée repart). */
+function alterationOps(actor, kind, name, phases, expireCamp, origin = "") {
+  const ops = effectsWithStatus(actor, STATUS[kind].id).map(e => ({ op: "deleteEffect", uuid: e.uuid }));
+  ops.push({ op: "createEffect", uuid: actor.uuid, data: timedEffectData({ kind, name, expireCamp, phases, origin }) });
+  return ops;
 }
 
 function adjacentTokens(token) {
@@ -112,10 +133,15 @@ function sideHtml(side, f, key) {
   const tags = [];
   if (side.effective) tags.push("Efficace (Pui ×3)");
   if (side.brave) tags.push("Deux coups");
+  if (side.dual) tags.push("Dual : double garantie");
   if (side.reaver) tags.push("Triangle inversé ×2");
   if (side.magicSword) tags.push("Magique (contre Rés)");
-  if (side.devil) tags.push("30 % de se blesser");
-  if (w?.special === "luna") tags.push("Ignore la Rés");
+  if (side.devil) tags.push(`${HACHE_NOIRE_CHANCE} % de se blesser`);
+  if (w?.special === "luna") tags.push("Ignore la Rés, ne double pas");
+  if (side.poison) tags.push("Poison");
+  if (side.malus) tags.push(`Malus ${side.malus.value > 0 ? "+" : ""}${side.malus.value} ${BONUS_LABELS[side.malus.stat] ?? side.malus.stat}`);
+  if (side.aegis && key === "A") tags.push("Aegis : alliés adjacents +5 Déf/Rés");
+  if (side.requiem) tags.push("Requiem");
   if (side.drain) tags.push("Drain");
   if (side.eclipse) tags.push("PV ÷ 2");
   tags.push(...(f.notes[key] ?? []));
@@ -296,6 +322,7 @@ async function executeCombat(attTok, defTok, f) {
     // Épée magique : animation de magie (lumière pour l'Épée-lumière, ténèbres pour l'Épée runique)
     const sw = f[s.who].weapon;
     const animWeapon = f[s.who].magicSword && sw ? { ...sw, type: sw.special === "runique" ? "tenebres" : "lumiere" } : sw;
+    if (s.requiem) showFloat(tok[other], "Requiem !", "info");
     await playStrike(tok[s.who], tok[other], animWeapon, s);
     const hpOps = [];
     for (const k of ["A", "D"]) {
@@ -324,6 +351,9 @@ async function executeCombat(attTok, defTok, f) {
       ops.push({ op: "status", uuid: actor.uuid, statusId: CONFIG.specialStatusEffects?.DEFEATED ?? "dead", active: true, overlay: true });
     }
   }
+  // Poison, malus des tomes, Aegis
+  const after = combatAfterEffects(tok, f, result);
+  ops.push(...after.ops);
   const acted = actedOperation(attTok);
   if (acted) ops.push(acted);
   await applyOperations(ops);
@@ -331,11 +361,66 @@ async function executeCombat(attTok, defTok, f) {
   // Prime : l'or va au convoi
   if (result.fallen.D && hasTrait(f.A.unit, "Prime") && camp(defTok) === "ennemis") await addGold(25, { reason: "Prime" });
 
-  let expHtml = await combatExpAfter(tok, f, result.fallen);
+  let expHtml = after.lines.map(l => `<li class="fe-effect">${l}</li>`).join("") + await combatExpAfter(tok, f, result.fallen);
   // Jauges de soutien : +1 entre chaque combattant et ses alliés liés à 2 cases ou moins
   const supportLine = await awardSupportPoints([attTok, defTok], [attTok, defTok]);
   if (supportLine) expHtml += `<li class="fe-support-gain">🤝 ${supportLine}</li>`;
   await postCombatMessage(attTok, defTok, f, result, roll, expHtml);
+}
+
+/**
+ * Effets après le combat (0.7.0) : poison (Arc venin), malus (Flash, Fange, Nuée, Banshee), Aegis.
+ * Renvoie { ops, lines } ; les malus durent jusqu'au début de la prochaine phase du lanceur, le poison 3 tours de la cible.
+ */
+function combatAfterEffects(tok, f, result) {
+  const ops = [];
+  const lines = [];
+  const st = result.state;
+  for (const k of ["A", "D"]) {
+    const o = k === "A" ? "D" : "A";
+    const side = f[k];
+    if (!st[k].hits || st[o].hp <= 0 || !tok[o]?.actor) continue;
+    const actor = tok[o].actor;
+    const name = esc(f[o].unit.name);
+    if (side.poison) {
+      if (isImmune(f[o].unit, "poison")) lines.push(`${name} est insensible au poison.`);
+      else {
+        ops.push(...alterationOps(actor, "poison", "Empoisonné", POISON.tours, phaseCamp(tok[o]), side.weapon?.name ?? ""));
+        let txt = `${name} est empoisonné : −${POISON.degats} PV au début de chacune de ses phases pendant ${POISON.tours} tours.`;
+        // Empoisonné pendant sa propre phase (en ripostant contre lui) : premier tic à la fin du combat
+        if (o === "A") {
+          const tick = Math.min(POISON.degats, st.A.hp - 1);
+          if (tick > 0) { ops.push(propsUpdate(actor, { pv: st.A.hp - tick })); showFloat(tok.A, `−${tick} poison`, "degats"); }
+          txt += ` Premier effet tout de suite : −${Math.max(0, tick)} PV.`;
+        }
+        lines.push(txt);
+      }
+    }
+    if (side.malus) {
+      const w = side.weapon;
+      const origin = `malus:${w.name}`;
+      for (const e of actor.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === origin) ops.push({ op: "deleteEffect", uuid: e.uuid });
+      const label = `${side.malus.value > 0 ? "+" : ""}${side.malus.value} ${BONUS_LABELS[side.malus.stat] ?? side.malus.stat}`;
+      // Jusqu'au début de la prochaine phase du lanceur : fin de la phase du camp opposé au lanceur
+      ops.push({ op: "createEffect", uuid: actor.uuid, data: timedEffectData({
+        kind: side.malus.value < 0 ? "malus" : "bonus", name: `${w.name} (${label})`, bonus: { [side.malus.stat]: side.malus.value },
+        expireCamp: otherCamp(phaseCamp(tok[k])), phases: 1, origin
+      }) });
+      lines.push(`${name} subit ${esc(label)} (${esc(w.name)}) jusqu'au début de la prochaine phase de ${esc(side.unit.name)}.`);
+    }
+  }
+  // Aegis : le porteur engage le combat, ses alliés adjacents gagnent +5 Déf/Rés jusqu'au début de sa prochaine phase
+  if (f.A.aegis && f.A.can) {
+    const allies = adjacentTokens(tok.A).filter(t => t.actor && isUnitActor(t.actor) && camp(t) === camp(tok.A));
+    for (const t of allies) {
+      for (const e of t.actor.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === "aegis") ops.push({ op: "deleteEffect", uuid: e.uuid });
+      ops.push({ op: "createEffect", uuid: t.actor.uuid, data: timedEffectData({
+        kind: "bonus", name: "Aegis (+5 Déf, +5 Rés)", bonus: { ...AEGIS_BONUS }, expireCamp: otherCamp(phaseCamp(tok.A)), phases: 1, origin: "aegis"
+      }) });
+    }
+    if (allies.length) lines.push(`Aegis : ${allies.map(t => esc(t.name)).join(", ")} gagne${allies.length > 1 ? "nt" : ""} +5 Déf et +5 Rés.`);
+  }
+  return { ops, lines };
 }
 
 /* ================================================================== */
@@ -349,8 +434,8 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
     const res = s.selfHit
       ? `<b class="fe-miss">Se retourne contre ${esc(s.attacker)} !</b> −${s.dmg} PV <small>(Hache noire, jet ${s.devilRoll})</small>`
       : s.hit
-      ? `<b class="fe-hit">${s.crit ? "CRITIQUE ! " : "Touché"}</b> −${s.dmg} PV${s.miracle ? " (Miracle !)" : ""}${s.drain ? `, +${s.drain} PV drainés` : ""}${s.siphon ? `, +${s.siphon} PV (Siphon)` : ""}`
-      : `<span class="fe-miss">Raté</span>`;
+      ? `<b class="fe-hit">${s.requiemStrike ? "Riposte du Requiem ! " : ""}${s.crit ? "CRITIQUE ! " : "Touché"}</b> −${s.dmg} PV${s.miracle ? " (Miracle !)" : ""}${s.requiem ? ` (Requiem : ${esc(s.defender)} survit à ${s.hpAfter[s.who === "A" ? "D" : "A"]} PV)` : ""}${s.drain ? `, +${s.drain} PV drainés` : ""}${s.siphon ? `, +${s.siphon} PV (Siphon)` : ""}`
+      : `<span class="fe-miss">${s.requiemStrike ? "Riposte du Requiem : raté" : "Raté"}</span>`;
     return `<tr><td>${esc(s.attacker)}</td><td>${rate}${dice}</td><td>${res}${s.broke ? `<br><i>${esc(s.broke)} se brise !</i>` : ""}</td></tr>`;
   }).join("");
 
@@ -548,7 +633,8 @@ export async function staffMacro(srcTok, tgtTok) {
   const distance = gridDistance(tokenOffset(srcTok), tokenOffset(tgtTok));
   const opts = staves.map(w => {
     const r = weaponRestriction(S, w);
-    const ok = !r && distance >= w.porMin && distance <= w.porMax;
+    const [mn, mx] = weaponRange(S, w);
+    const ok = !r && distance >= mn && distance <= mx;
     return `<option value="${w.id}" ${ok ? "" : "disabled"}>${esc(w.name)} (${w.dur}/${w.durMax})${ok ? "" : ` – ${esc(r ?? "hors de portée")}`}</option>`;
   }).join("");
   const choice = await DialogV2().wait({
@@ -568,18 +654,53 @@ export async function staffMacro(srcTok, tgtTok) {
   const tStats = effectiveStats(T);
   const ops = [];
   let text = "";
+  const heal = w.soin + Math.floor(st.mag / 2);
+  const ALTER = { silence: ["Silence", 1, "est réduit au Silence (ni tome ni sceptre)"], sommeil: ["Endormi", 1, "s'endort : ni déplacement ni action"], folie: ["Folie", 3, "est pris de Folie : il attaque l'unité la plus proche pendant 3 tours"] };
   if (w.effetCle === "soin" || w.effetCle === "recouvrement") {
-    const amount = w.effetCle === "recouvrement" ? tStats.pvMax : w.soin + Math.floor(st.mag / 2);
+    const amount = w.effetCle === "recouvrement" ? tStats.pvMax : heal;
     const newHp = Math.min(tStats.pvMax, T.hp + amount);
     await playOn(tgtTok, "soin");
     ops.push(propsUpdate(tgtTok.actor, { pv: newHp }));
     text = `${esc(T.name)} récupère ${newHp - T.hp} PV (${newHp}/${tStats.pvMax}).`;
     showFloat(tgtTok, `+${newHp - T.hp}`, "soin");
-  } else if (w.effetCle === "silence") {
-    await playOn(tgtTok, "silence");
-    showFloat(tgtTok, "Silence", "info");
-    ops.push({ op: "createEffect", uuid: tgtTok.actor.uuid, data: timedEffectData({ kind: "silence", name: "Silence", expireCamp: camp(tgtTok), phases: 1 }) });
-    text = `${esc(T.name)} est réduit au Silence jusqu'à la fin de sa prochaine phase.`;
+  } else if (w.effetCle === "halo") {
+    // Halo : soigne tous les alliés adjacents au lanceur
+    const allies = adjacentTokens(srcTok).filter(t => t.actor && isUnitActor(t.actor) && camp(t) === camp(srcTok));
+    const parts = [];
+    for (const t of allies) {
+      const U = readUnit(t.actor, { token: t.document });
+      const max = effectiveStats(U).pvMax;
+      const hp = Math.min(max, U.hp + heal);
+      if (hp === U.hp) continue;
+      playOn(t, "soin");
+      showFloat(t, `+${hp - U.hp}`, "soin");
+      ops.push(propsUpdate(t.actor, { pv: hp }));
+      parts.push(`${esc(U.name)} +${hp - U.hp} PV (${hp}/${max})`);
+    }
+    text = parts.length ? `Halo : ${parts.join(", ")}.` : "Halo : aucun allié adjacent blessé.";
+  } else if (w.effetCle === "restauration") {
+    const kinds = ["poison", "sommeil", "folie", "silence", "malus"].map(k => STATUS[k].id);
+    const gone = (tgtTok.actor.effects ?? []).filter(e => kinds.some(id => e.statuses?.has?.(id))
+      || Object.values(e.flags?.[MODULE_ID]?.bonus ?? {}).reduce((a, v) => a + (Number(v) || 0), 0) < 0);
+    for (const e of gone) ops.push({ op: "deleteEffect", uuid: e.uuid });
+    await playOn(tgtTok, "soin");
+    text = gone.length ? `${esc(T.name)} est libéré de : ${gone.map(e => esc(e.name)).join(", ")}.` : `${esc(T.name)} n'avait aucun état négatif.`;
+  } else if (ALTER[w.effetCle]) {
+    const [name, phases, verb] = ALTER[w.effetCle];
+    if (isImmune(T, w.effetCle)) {
+      showFloat(tgtTok, "Insensible", "info");
+      text = `${esc(T.name)} est insensible : ${esc(w.name)} n'a aucun effet.`;
+    } else {
+      await playOn(tgtTok, "silence");
+      showFloat(tgtTok, name, "info");
+      // Touche toujours. Silence et Sommeil : jusqu'au début de la prochaine phase du lanceur ; Folie : 3 tours.
+      ops.push(...alterationOps(tgtTok.actor, w.effetCle, name, phases, phaseCamp(tgtTok), w.name));
+      text = `${esc(T.name)} ${verb}${phases === 1 ? ` jusqu'au début de la prochaine phase de ${esc(S.name)}` : ""}.`;
+    }
+  } else if (w.effetCle === "secours") {
+    text = `${esc(w.name)} : déplace ${esc(T.name)} sur une case adjacente à ${esc(S.name)}.`;
+  } else if (w.effetCle === "teleporte") {
+    text = `${esc(w.name)} : déplace ${esc(T.name)} sur une case libre à ${weaponRange(S, w)[1]} cases ou moins.`;
   } else {
     text = `${esc(w.name)} est utilisé : effet à appliquer par le MJ.`;
   }
@@ -605,7 +726,7 @@ export async function staffMacro(srcTok, tgtTok) {
 /* ================================================================== */
 
 /** Libellés courts des bonus temporaires. */
-export const BONUS_LABELS = { for: "For", mag: "Mag", def: "Déf", res: "Rés", tech: "Tech", vit: "Vit", atq: "Atq", prec: "Préc", esq: "Esq", crit: "Crit" };
+export const BONUS_LABELS = { for: "For", mag: "Mag", def: "Déf", res: "Rés", tech: "Tech", vit: "Vit", atq: "Atq", prec: "Préc", esq: "Esq", crit: "Crit", mvt: "Mvt" };
 
 /** Camp d'une unité d'après son type (pour l'expiration des effets) : les ennemis ont leur phase, tous les autres jouent en phase joueurs. */
 export function unitCamp(actor) {
@@ -633,8 +754,15 @@ export async function useObject(item) {
     text = `${esc(actor.name)} récupère ${newHp - unit.hp} PV (${newHp}/${st.pvMax}).`;
     const t = actor.getActiveTokens?.()[0];
     if (t) { playOn(t, "soin"); showFloat(t, `+${newHp - unit.hp}`, "soin"); }
+  } else if (effet === "antidote") {
+    const gone = effectsWithStatus(actor, STATUS.poison.id);
+    if (!gone.length) return ui.notifications.warn(`${actor.name} n'est pas empoisonné.`);
+    for (const e of gone) ops.push({ op: "deleteEffect", uuid: e.uuid });
+    text = `${esc(actor.name)} est guéri du poison.`;
   } else if (effet === "booster") {
-    const stat = await DialogV2().wait({
+    // 0.7.0 : chaque booster vise une stat (Robe sainte : PV, Bague vita : For…) ; « choix » la demande
+    const fixed = String(p.booster_stat ?? "choix");
+    const stat = fixed !== "choix" ? fixed : await DialogV2().wait({
       window: { title: `${item.name} : quelle stat ?` },
       content: `<select name="stat">${["pv", "for", "mag", "def", "res", "tech", "vit", "mvt"].map(s => `<option value="${s}">${s.toUpperCase()}</option>`).join("")}</select>`,
       buttons: [{ action: "ok", label: "Appliquer", default: true, callback: (e, b) => b.form.elements.stat.value }, { action: "cancel", label: "Annuler" }],

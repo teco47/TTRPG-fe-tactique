@@ -7,8 +7,8 @@
   "system": {
     "type_arme": "tenebres",
     "rang_req": "C",
-    "pui": 8,
-    "prec": 65,
+    "pui": 6,
+    "prec": 75,
     "crit": 0,
     "sans_crit": false,
     "poids": 4,
@@ -16,17 +16,20 @@
     "por_max": 2,
     "dur": 20,
     "dur_max": 20,
-    "prix": 1400,
+    "prix": 800,
     "efficace": "",
     "special": "nosferatu",
     "sans_riposte": false,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
     "effet": "Rend en PV les dégâts infligés"
   },
   "folder": "heLSSUECrDgcVKaO",
-  "sort": 400,
+  "sort": 800,
   "effects": [],
   "ownership": {
     "default": 0

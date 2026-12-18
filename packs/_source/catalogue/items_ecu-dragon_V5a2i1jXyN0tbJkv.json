@@ -1,0 +1,27 @@
+{
+  "_key": "!items!V5a2i1jXyN0tbJkv",
+  "_id": "V5a2i1jXyN0tbJkv",
+  "name": "Écu dragon",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "booster",
+    "valeur": 2,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 2000,
+    "effet": "+2 Déf permanent",
+    "booster_stat": "def"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 1800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_key": "!items!LtbgABQ9RU8Jh5e9",
+  "_id": "LtbgABQ9RU8Jh5e9",
+  "name": "Orage",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "type_arme": "anima",
+    "rang_req": "D",
+    "pui": 6,
+    "prec": 80,
+    "crit": 10,
+    "sans_crit": false,
+    "poids": 2,
+    "por_min": 1,
+    "por_max": 3,
+    "dur": 40,
+    "dur_max": 40,
+    "prix": 450,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Portée 1-3"
+  },
+  "folder": "Z29Cn30UutmWmOGf",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

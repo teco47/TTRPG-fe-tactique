@@ -16,9 +16,17 @@ const RANG = ["E", "D", "C", "B", "A", "S"];
 const RANG_ARME = [...RANG, "Perso"];
 const STATS_CHOIX = [["aucun", "—"], ["pv", "PV"], ["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"]];
 /** Stats qu'un bonus temporaire peut modifier (mêmes clés que les effets « bonus » du moteur). */
-export const BONUS_CHOIX = [["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"], ["atq", "Attaque"], ["prec", "Précision"], ["esq", "Esquive"], ["crit", "Critique"]];
+export const BONUS_CHOIX = [["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"], ["atq", "Attaque"], ["prec", "Précision"], ["esq", "Esquive"], ["crit", "Critique"], ["mvt", "Mouvement"]];
 const PALIER = [["1", "Base"], ["2", "Avancée"], ["3", "Élite"]];
-const SPECIAL = [["aucun", "Aucun"], ["luna", "Luna"], ["nosferatu", "Nosferatu"], ["eclipse", "Éclipse"], ["brave", "Brave (frappe deux fois)"], ["inverse", "Inverse le triangle"], ["lumiere", "Lumière"], ["runique", "Runique (magique à distance)"], ["diabolique", "Diabolique"]];
+const SPECIAL = [
+  ["aucun", "Aucun"], ["dual", "Dual (double attaque garantie)"], ["inverse", "Inverse le triangle"], ["magique", "Magique (Mag contre Rés)"],
+  ["diabolique", "Diabolique"], ["poison", "Poison"], ["malus", "Malus à la cible"], ["luna", "Luna"], ["nosferatu", "Nosferatu"], ["eclipse", "Éclipse"],
+  ["aegis", "Aegis"], ["dome", "Dôme"], ["requiem", "Requiem"],
+  // anciennes valeurs (objets créés avant la 0.7.0)
+  ["brave", "Brave (ancien : frappe deux fois)"], ["lumiere", "Lumière (ancien)"], ["runique", "Runique (ancien)"]
+];
+/** Stat visée par le malus d'une arme (special « malus »). */
+const MALUS_CHOIX = [["aucun", "—"], ["prec", "Précision"], ["esq", "Esquive"], ["def", "Défense"], ["res", "Résistance"], ["vit", "Vitesse"], ["for", "Force"], ["mag", "Magie"], ["tech", "Technique"], ["mvt", "Mouvement"]];
 
 const STAT_NOMS = { pv: "PV", for: "Force", mag: "Magie", def: "Défense", res: "Résistance", tech: "Technique", vit: "Vitesse" };
 const statFields = Object.entries(STAT_NOMS).flatMap(([k, nom]) => [
@@ -44,7 +52,10 @@ const combatFields = (types, porMax) => [
   ["special", "c", "aucun", "Spécial", SPECIAL],
   ["sans_riposte", "b", false, "L'adversaire ne riposte pas"],
   ["bonus_esq", "n", 0, "Bonus d'esquive"],
+  ["bonus_def", "n", 0, "Bonus de défense"],
   ["bonus_res", "n", 0, "Bonus de résistance"],
+  ["malus_stat", "c", "aucun", "Malus infligé : stat", MALUS_CHOIX],
+  ["malus_val", "n", 0, "Malus infligé : valeur"],
   ["efficace", "s", "", "Efficace contre (mots-clés)"],
   ["equipee", "b", false, "Équipée"],
   ["lootable", "b", false, "Lâchée à la mort"],
@@ -98,11 +109,15 @@ export const FIELDS = {
   tome: combatFields([["lumiere", "Lumière"], ["anima", "Anima"], ["tenebres", "Ténèbres"]], 2),
   sceptre: [
     ["rang_req", "c", "E", "Rang requis", RANG],
-    ["effet_sceptre", "c", "soin", "Effet", [["soin", "Soin"], ["recouvrement", "Recouvrement"], ["silence", "Silence"], ["autre", "Autre"]]],
+    ["effet_sceptre", "c", "soin", "Effet", [
+      ["soin", "Soin"], ["recouvrement", "Recouvrement"], ["restauration", "Restauration (retire les états)"], ["halo", "Halo (alliés adjacents)"],
+      ["silence", "Silence"], ["sommeil", "Sommeil"], ["folie", "Folie"], ["secours", "Secours"], ["teleporte", "Téléporte"], ["autre", "Autre"]
+    ]],
     ["soin_base", "n", 10, "Soin de base"],
     ["prix", "n", 0, "Prix"],
     ["por_min", "n", 1, "Portée min"],
     ["por_max", "n", 1, "Portée max"],
+    ["portee_mag", "b", false, "Portée max = Mag / 2"],
     ["dur", "n", 20, "Utilisations"],
     ["dur_max", "n", 20, "Utilisations max"],
     ["equipee", "b", false, "Équipé"],
@@ -110,11 +125,13 @@ export const FIELDS = {
     ["effet", "t", "", "Description"]
   ],
   objet: [
-    ["effet_objet", "c", "autre", "Effet", [["soin", "Soin"], ["cle", "Clé"], ["booster", "Booster"], ["magister", "Magister"], ["bonus", "Bonus temporaire"], ["autre", "Autre"]]],
+    ["effet_objet", "c", "autre", "Effet", [["soin", "Soin"], ["antidote", "Antidote"], ["cle", "Clé"], ["booster", "Booster"], ["magister", "Magister"], ["bonus", "Bonus temporaire"], ["autre", "Autre"]]],
     ["valeur", "n", 0, "Valeur"],
     // 0.3.0 : objet « Bonus temporaire » (ex. Eau bénite : +10 Rés pendant 3 tours)
     ["tmp_stat", "c", "res", "Bonus : stat", BONUS_CHOIX],
     ["tmp_tours", "n", 1, "Bonus : durée (tours)"],
+    // 0.7.0 : stat d'un booster (« choix » : demandée à l'utilisation)
+    ["booster_stat", "c", "choix", "Booster : stat", [["choix", "Au choix"], ["pv", "PV"], ["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"], ["mvt", "Mouvement"]]],
     ["uses", "n", 1, "Utilisations"],
     ["uses_max", "n", 1, "Utilisations max"],
     ["prix", "n", 0, "Prix"],

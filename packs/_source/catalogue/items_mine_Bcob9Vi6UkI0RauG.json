@@ -1,0 +1,26 @@
+{
+  "_key": "!items!Bcob9Vi6UkI0RauG",
+  "_id": "Bcob9Vi6UkI0RauG",
+  "name": "Mine",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "autre",
+    "valeur": 0,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 600,
+    "effet": "Posée sur une case : arrête le déplacement de qui passe dessus et lui inflige 10 dégâts"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

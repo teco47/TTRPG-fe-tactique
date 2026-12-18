@@ -1,0 +1,26 @@
+{
+  "_key": "!items!Yykl1qS7qz2lMn2U",
+  "_id": "Yykl1qS7qz2lMn2U",
+  "name": "Concoction",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "soin",
+    "valeur": 20,
+    "uses": 3,
+    "uses_max": 3,
+    "prix": 600,
+    "effet": "Soigne 20 PV"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

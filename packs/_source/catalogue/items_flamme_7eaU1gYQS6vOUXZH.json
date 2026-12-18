@@ -1,0 +1,42 @@
+{
+  "_key": "!items!7eaU1gYQS6vOUXZH",
+  "_id": "7eaU1gYQS6vOUXZH",
+  "name": "Flamme",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "type_arme": "anima",
+    "rang_req": "E",
+    "pui": 4,
+    "prec": 90,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 50,
+    "dur_max": 50,
+    "prix": 250,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "Z29Cn30UutmWmOGf",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

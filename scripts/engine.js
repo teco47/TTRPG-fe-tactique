@@ -5,7 +5,7 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
-  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE,
+  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE, REQUIEM, ALTERATIONS,
   SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_THRESHOLDS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE, parseSupportThresholds,
   PROFILE_KEYWORDS, PROFILES, profileFromKeywords, withDefaultKeyword, propsOf, isSystemDoc
 } from "./config.js";
@@ -54,8 +54,9 @@ export function readWeapon(item) {
     efficace: str(p.efficace).toLowerCase(),
     special: str(p.special, "aucun"),
     sansRiposte: bool(p.sans_riposte),
-    bonusEsq: num(p.bonus_esq), bonusRes: num(p.bonus_res),
-    effetCle: str(p.effet_sceptre, "soin"), soin: num(p.soin_base),
+    bonusEsq: num(p.bonus_esq), bonusDef: num(p.bonus_def), bonusRes: num(p.bonus_res),
+    malusStat: str(p.malus_stat, "aucun"), malusVal: num(p.malus_val),
+    effetCle: str(p.effet_sceptre, "soin"), soin: num(p.soin_base), porteeMag: bool(p.portee_mag),
     equipped: bool(p.equipee)
   };
 }
@@ -130,18 +131,21 @@ export function classFromConfig(nom) {
   };
 }
 
-/** Effets temporaires (Bonus/Malus/Silence) portés par l'acteur. */
+/** Effets temporaires (Bonus/Malus, Silence, Empoisonné, Endormi, Folie) portés par l'acteur. */
 function readTemporaryEffects(actor) {
-  const bonus = { prec: 0, esq: 0, crit: 0, atq: 0, def: 0, res: 0, for: 0, mag: 0, tech: 0, vit: 0 };
-  let silenced = false;
+  const bonus = { prec: 0, esq: 0, crit: 0, atq: 0, def: 0, res: 0, for: 0, mag: 0, tech: 0, vit: 0, mvt: 0 };
+  const states = { silenced: false, poisoned: false, asleep: false, confused: false };
   for (const effect of actor?.effects ?? []) {
     if (effect.disabled) continue;
     const statuses = effect.statuses ?? new Set();
-    if (statuses.has?.(STATUS.silence.id)) silenced = true;
+    if (statuses.has?.(STATUS.silence.id)) states.silenced = true;
+    if (statuses.has?.(STATUS.poison.id)) states.poisoned = true;
+    if (statuses.has?.(STATUS.sommeil.id)) states.asleep = true;
+    if (statuses.has?.(STATUS.folie.id)) states.confused = true;
     const b = effect.getFlag?.(MODULE_ID, "bonus") ?? effect.flags?.[MODULE_ID]?.bonus;
     if (b) for (const k of Object.keys(bonus)) bonus[k] += num(b[k]);
   }
-  return { bonus, silenced };
+  return { bonus, ...states };
 }
 
 /** Construit l'objet « unité » utilisé par tout le moteur. */
@@ -210,7 +214,7 @@ export function readUnit(actor, { token = null } = {}) {
       prec: num(p.bon_prec), esq: num(p.bon_esq), crit: num(p.bon_crit), atq: num(p.bon_atq), def: num(p.bon_def)
     },
     temp: temp.bonus,
-    silenced: temp.silenced,
+    silenced: temp.silenced, poisoned: temp.poisoned, asleep: temp.asleep, confused: temp.confused,
     ranks, traits, weapons, objects,
     support: {
       lines: Object.fromEntries(Object.keys(SUPPORT_LINES).map(k => [k, Math.max(0, num(p[`sout_${k}`]))])),
@@ -282,7 +286,7 @@ export function effectiveStats(unit) {
     out[s] = Math.max(0, Math.min(STAT_CAP, raw));
   }
   out.pvMax = Math.max(1, unit.base.pv + (boosts.pv ?? 0));
-  out.mvt = unit.base.mvt;
+  out.mvt = Math.max(0, unit.base.mvt + (unit.temp.mvt ?? 0));
   return out;
 }
 
@@ -299,7 +303,8 @@ export function weaponRestriction(unit, w) {
   if (w.rang !== "Perso" && RANKS.includes(w.rang) && rankIndex(unit.ranks[w.type]) < rankIndex(w.rang)) {
     return `rang ${w.rang} requis (${unit.ranks[w.type]} actuel)`;
   }
-  if (w.cat === "tome" && unit.silenced) return "sous Silence";
+  if ((w.cat === "tome" || w.cat === "sceptre") && unit.silenced) return "sous Silence";
+  if (unit.asleep) return "endormi";
   return null;
 }
 
@@ -310,6 +315,8 @@ export function equippedWeapon(unit) {
 export function weaponRange(unit, w, activations = {}) {
   if (!w) return [0, 0];
   let max = w.porMax;
+  // Sceptres « portée 1 à Mag/2 » (arrondi à l'inférieur, au moins la portée min)
+  if (w.porteeMag) max = Math.max(w.porMin, Math.floor(effectiveStats(unit).mag / 2));
   if (w.type === "arc" && hasTrait(unit, "Grande corde")) max += 1;
   if (activations.Surcharge && w.cat === "tome") max += 1;
   return [w.porMin, max];
@@ -326,8 +333,10 @@ export function combatStats(unit, w, ctx = {}) {
   const act = ctx.activations ?? {};
   const sit = ctx.situational ?? {};
   const isMagic = !!(w && WEAPON_TYPES[w.type]?.magic);
-  // Épée magique (0.19.0) : Épée runique toujours, Épée-lumière à distance ; For/2 + Pui contre la Rés, pas de critique
+  // 0.7.0 : arme physique « magique » (Épée-lumière, Épée runique) : Mag + Pui contre la Rés, critique possible.
+  // Anciennes armes (0.19.0) : runique toujours, lumière à distance ; For/2 + Pui contre la Rés, pas de critique.
   const magicSword = isMagicSword(w, ctx.distance ?? 1);
+  const legacyMagic = magicSword && w.special !== "magique";
   const rank = w ? rankIndex(unit.ranks[w.type]) : 0;
   const fracas = act.Fracas && w?.type === "hache";
   const surcharge = act.Surcharge && w?.cat === "tome";
@@ -350,7 +359,7 @@ export function combatStats(unit, w, ctx = {}) {
     pvMax: st.pvMax,
     vitAtt,
     atq: w && w.cat !== "sceptre"
-      ? (isMagic ? magStat : (magicSword ? Math.floor(forStat / 2) : forStat)) + w.pui + rank * RANK_BONUS.pui + ab.atq + unit.manual.atq + (unit.temp.atq ?? 0) + (rage ? 3 : 0) + (sit.atq ?? 0)
+      ? (isMagic || (magicSword && !legacyMagic) ? magStat : (legacyMagic ? Math.floor(forStat / 2) : forStat)) + w.pui + rank * RANK_BONUS.pui + ab.atq + unit.manual.atq + (unit.temp.atq ?? 0) + (rage ? 3 : 0) + (sit.atq ?? 0)
       : 0,
     prec: w && w.cat !== "sceptre"
       ? w.prec + 2 * st.tech + rank * RANK_BONUS.prec + unit.manual.prec + (unit.temp.prec ?? 0) + (boosts.prec ?? 0)
@@ -362,10 +371,10 @@ export function combatStats(unit, w, ctx = {}) {
       ? (w.crit ?? -BRONZE_CRIT_MALUS) + Math.floor(st.tech / 2) + rank * RANK_BONUS.crit + unit.manual.crit + (unit.temp.crit ?? 0)
         + (boosts.crit ?? 0) + (rage ? 15 : 0) + (act["Piqué"] ? 10 : 0) + (sit.crit ?? 0)
       : 0,
-    canCrit: !!(w && w.cat !== "sceptre") && !magicSword,
+    canCrit: !!(w && w.cat !== "sceptre") && !legacyMagic,
     magicSword,
     esqCrit: Math.floor(st.vit / 4),
-    def: st.def + terrain.def + unit.manual.def + (unit.temp.def ?? 0) + ab.def + (sit.def ?? 0),
+    def: st.def + terrain.def + unit.manual.def + (unit.temp.def ?? 0) + (w?.bonusDef ?? 0) + ab.def + (sit.def ?? 0),
     res: st.res + terrain.def + unit.manual.def + (unit.temp.res ?? 0) + (w?.bonusRes ?? 0) + (sit.res ?? 0)
   };
   return res;
@@ -395,11 +404,24 @@ export function triangleMod(att, w, def, wDef, tr) {
   return { atq: 0, prec: 0 };
 }
 
-/** L'arme frappe-t-elle magiquement à cette distance ? (Épée runique : toujours ; Épée-lumière : à 2 cases et plus.) */
+/** L'arme physique frappe-t-elle en magie à cette distance ? (« magique » : toujours ; anciennes valeurs : runique toujours, lumière à 2 cases et plus.) */
 export function isMagicSword(w, distance = 1) {
   if (!w) return false;
-  return w.special === "runique" || (w.special === "lumiere" && distance >= 2);
+  return w.special === "magique" || w.special === "runique" || (w.special === "lumiere" && distance >= 2);
 }
+
+/** Arme à double attaque garantie (Épée, Lance, Hache, Arc dual). */
+export const isDual = (w) => w?.special === "dual";
+
+/** L'arme ne peut pas attaquer (sceptre, Dôme). */
+export const cannotAttack = (w) => !w || w.cat === "sceptre" || w.special === "dome";
+
+/** L'unité est-elle insensible à cette altération (mot-clé Insensible, ou insensible-<altération>) ? */
+export function isImmune(unit, kind) {
+  const keys = (unit?.keywords ?? []).map(keywordKey);
+  return keys.includes("insensible") || keys.includes(`insensible-${kind}`);
+}
+export { ALTERATIONS };
 
 /** Arme qui inverse le triangle (Brise-lance, Brise-hache, Brise-lame). */
 export const isReaver = (w) => w?.special === "inverse";
@@ -442,10 +464,11 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   const restrictionA = weaponRestriction(A, wA);
   const restrictionD = wD ? weaponRestriction(D, wD) : "aucune arme équipée";
 
-  const attackerCan = !restrictionA && wA.cat !== "sceptre" && distance >= aMin && distance <= aMax;
+  const attackerCan = !restrictionA && !cannotAttack(wA) && distance >= aMin && distance <= aMax;
   let counterReason = null;
   if (restrictionD) counterReason = restrictionD;
   else if (wD.cat === "sceptre") counterReason = "porte un sceptre";
+  else if (wD.special === "dome") counterReason = "Dôme : ne peut pas attaquer";
   else if (wA?.sansRiposte) counterReason = `${wA.name} empêche la riposte`;
   else if (distance < dMin || distance > dMax) counterReason = "hors de portée";
   const defenderCan = attackerCan && !counterReason;
@@ -466,8 +489,13 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
       atq, prec, hit, defense, effective, crit,
       dmg: w?.special === "eclipse" ? Math.max(1, Math.floor(def.hp / 2)) : base,
       eclipse: w?.special === "eclipse",
-      brave: isBrave(w), magicSword: s.magicSword, reaver: triFactor > 1 && !!tr,
+      brave: isBrave(w), dual: isDual(w), magicSword: s.magicSword, reaver: triFactor > 1 && !!tr,
       drain: w?.special === "nosferatu" || w?.special === "runique",
+      poison: w?.special === "poison",
+      malus: w?.special === "malus" && w.malusStat && w.malusStat !== "aucun" && w.malusVal ? { stat: w.malusStat, value: w.malusVal } : null,
+      requiem: w?.special === "requiem",
+      aegis: w?.special === "aegis",
+      noDouble: w?.special === "luna",
       devil: w?.special === "diabolique",
       selfDmg: w?.special === "diabolique" ? Math.max(1, s.atq - s.def) : 0, // Hache noire : le porteur contre sa propre Déf
       triangle: tr, triMod
@@ -475,8 +503,9 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   };
   const fa = side(A, D, sA, sD, wA, tri, actA, wD);
   const fd = side(D, A, sD, sA, wD, -tri, actD, wA);
-  const doubleA = attackerCan && sA.vitAtt - sD.vitAtt >= DOUBLE_THRESHOLD;
-  const doubleD = defenderCan && sD.vitAtt - sA.vitAtt >= DOUBLE_THRESHOLD;
+  // Double attaque : écart de Vitesse d'attaque, ou arme dual (sans cumul) ; Luna ne double jamais.
+  const doubleA = attackerCan && !fa.noDouble && (fa.dual || sA.vitAtt - sD.vitAtt >= DOUBLE_THRESHOLD);
+  const doubleD = defenderCan && !fd.noDouble && (fd.dual || sD.vitAtt - sA.vitAtt >= DOUBLE_THRESHOLD);
   const desperation = hasTrait(A, "Désespoir") && A.hp <= sA.pvMax / 2;
 
   return {
@@ -527,8 +556,8 @@ export function rollHit(rate, rng) {
 export function resolveCombat(f, rng, options = {}) {
   const durOnMiss = options.durabilityOnMiss ?? true;
   const st = {
-    A: { hp: f.A.hp, dur: f.A.weapon?.dur ?? 0, jetons: { ...f.A.unit.jetons }, broken: false, dmgDealt: 0 },
-    D: { hp: f.D.hp, dur: f.D.weapon?.dur ?? 0, jetons: { ...f.D.unit.jetons }, broken: false, dmgDealt: 0 }
+    A: { hp: f.A.hp, dur: f.A.weapon?.dur ?? 0, jetons: { ...f.A.unit.jetons }, broken: false, dmgDealt: 0, hits: 0, requiemUsed: false },
+    D: { hp: f.D.hp, dur: f.D.weapon?.dur ?? 0, jetons: { ...f.D.unit.jetons }, broken: false, dmgDealt: 0, hits: 0, requiemUsed: false }
   };
   // Coût des activations
   for (const k of ["A", "D"]) {
@@ -574,9 +603,18 @@ export function resolveCombat(f, rng, options = {}) {
         dmg = st[other].hp - 1;
         entry.miracle = true;
       }
+      // Requiem (équipé) : une fois par combat, le coup mortel laisse le porteur à REQUIEM.pv PV
+      const requiem = dmg >= st[other].hp && target.requiem && !st[other].requiemUsed && !st[other].broken && st[other].dur > 0
+        && !weaponRestriction(target.unit, target.weapon);
+      if (requiem) {
+        dmg = Math.max(0, st[other].hp - Math.min(REQUIEM.pv, st[other].hp));
+        st[other].requiemUsed = true;
+        entry.requiem = true;
+      }
       dmg = Math.min(dmg, st[other].hp);
       st[other].hp -= dmg;
       st[who].dmgDealt += dmg;
+      st[who].hits += 1;
       entry.dmg = dmg;
       if (side.drain && dmg > 0) {
         const heal = Math.min(dmg, side.pvMax - st[who].hp);
@@ -600,6 +638,27 @@ export function resolveCombat(f, rng, options = {}) {
     }
     entry.hpAfter = { A: st.A.hp, D: st.D.hp };
     log.push(entry);
+    // Riposte du Requiem : aussitôt, à n'importe quelle distance, avec Pui × REQUIEM.pui, sans critique ; puis le combat reprend
+    if (entry.requiem && st[other].hp > 0 && st[who].hp > 0) {
+      const r = f[other];
+      const rw = r.weapon;
+      const rh = rollHit(r.hit, rng);
+      const re = { who: other, attacker: r.unit.name, defender: side.unit.name, rate: r.hit, ...rh, crit: false, critRoll: null, dmg: 0, requiemStrike: true };
+      if (rh.hit) {
+        const atq = r.atq + (REQUIEM.pui - 1) * (rw?.pui ?? 0);
+        const rdmg = Math.min(st[who].hp, Math.max(1, atq - r.defense));
+        st[who].hp -= rdmg;
+        st[other].dmgDealt += rdmg;
+        st[other].hits += 1;
+        re.dmg = rdmg;
+      }
+      if (rw && (rh.hit || durOnMiss)) {
+        st[other].dur = Math.max(0, st[other].dur - 1);
+        if (st[other].dur <= 0) { st[other].broken = true; re.broke = rw.name; }
+      }
+      re.hpAfter = { A: st.A.hp, D: st.D.hp };
+      log.push(re);
+    }
   }
   const outcome = (k) => {
     const unit = f[k].unit;

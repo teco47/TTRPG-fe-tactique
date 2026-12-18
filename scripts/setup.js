@@ -46,7 +46,8 @@ export function weaponItemData(w) {
         type_arme: w.type, rang_req: w.rang, pui: w.pui, prec: w.prec, crit: w.crit ?? 0, sans_crit: w.crit === null,
         poids: w.poids, por_min: w.porMin, por_max: w.porMax, dur: w.dur, dur_max: w.dur, prix: w.prix,
         efficace: w.efficace ?? "", special: w.special ?? "aucun", sans_riposte: !!w.sansRiposte,
-        bonus_esq: w.bonusEsq ?? 0, bonus_res: w.bonusRes ?? 0, equipee: false, effet: w.effet ?? ""
+        bonus_esq: w.bonusEsq ?? 0, bonus_def: w.bonusDef ?? 0, bonus_res: w.bonusRes ?? 0,
+        malus_stat: w.malusStat || "aucun", malus_val: w.malusVal ?? 0, equipee: false, effet: w.effet ?? ""
       }
     },
     flags: { [MODULE_ID]: { catalog: cat } }
@@ -58,7 +59,7 @@ export function staffItemData(s) {
     name: s.nom, type: "equippableItem", img: icon("sceptre"),
     system: {
       props: {
-        rang_req: s.rang, effet_sceptre: s.effetCle, soin_base: s.soin, por_min: s.porMin, por_max: s.porMax,
+        rang_req: s.rang, effet_sceptre: s.effetCle, soin_base: s.soin, por_min: s.porMin, por_max: s.porMax, portee_mag: !!s.porteeMag,
         dur: s.dur, dur_max: s.dur, prix: s.prix, equipee: false, effet: s.effet
       }
     },
@@ -70,7 +71,11 @@ export function objectItemData(o) {
   return asPackageItem({
     name: o.nom, type: "equippableItem", img: "icons/svg/item-bag.svg",
     system: {
-      props: { effet_objet: o.effetCle, valeur: o.valeur, uses: o.uses, uses_max: o.uses, prix: o.prix, effet: o.effet }
+      props: {
+        effet_objet: o.effetCle, valeur: o.valeur, uses: o.uses, uses_max: o.uses, prix: o.prix, effet: o.effet,
+        ...(o.effetCle === "bonus" ? { tmp_stat: o.stat, tmp_tours: o.tours } : {}),
+        ...(o.effetCle === "booster" ? { booster_stat: o.stat || "choix" } : {})
+      }
     },
     flags: { [MODULE_ID]: { catalog: "objet" } }
   }, "objet");

@@ -10,14 +10,15 @@
     "soin_base": 0,
     "por_min": 1,
     "por_max": 1,
+    "portee_mag": false,
     "dur": 10,
     "dur_max": 10,
-    "prix": 1200,
+    "prix": 1600,
     "equipee": false,
-    "effet": "Soin complet"
+    "effet": "Rend tous ses PV à la cible"
   },
   "folder": "eClfbvY6scE14Mmk",
-  "sort": 500,
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

@@ -9,11 +9,11 @@
     "valeur": 0,
     "uses": 1,
     "uses_max": 1,
-    "prix": 600,
+    "prix": 1000,
     "effet": "Promotion d'une classe de base vers une classe avancée, à partir du niveau 10"
   },
   "folder": "KQUdMg0ZRI5KI3M6",
-  "sort": 600,
+  "sort": 1000,
   "effects": [],
   "ownership": {
     "default": 0

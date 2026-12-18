@@ -1,0 +1,22 @@
+{
+  "_key": "!items!o5uMKsB9OC7i8U9U",
+  "_id": "o5uMKsB9OC7i8U9U",
+  "name": "Insensible",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "insensible",
+    "effet": "Insensible aux altérations : Silence, Sommeil, Folie et poison n'ont aucun effet. Pour une seule altération : insensible-silence, insensible-sommeil, insensible-folie ou insensible-poison dans les mots-clés"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

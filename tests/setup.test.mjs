@@ -33,7 +33,7 @@ assert.deepEqual([...u.keywords].sort(), ["dragon", "monstre", "volant"]);
 assert.equal(E.sheetSummary(u).mots_cles, "Volant · Dragon · Monstre");
 const arc = { ...S.catalogItemData("Arc fer") };
 assert.equal(E.isEffective(E.readUnit(fakeActor([])), E.readWeapon(arc), u), false);
-const brasier = E.readWeapon(S.catalogItemData("Brasier"));
+const brasier = E.readWeapon(S.catalogItemData("Dracocide")); // efficace contre les dragons
 assert.equal(E.isEffective(u, brasier, u), true);
 // Classes : emplacements, conditions et écarts
 const K = await import("../scripts/classes.js");

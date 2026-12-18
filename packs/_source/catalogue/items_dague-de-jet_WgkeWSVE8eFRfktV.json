@@ -1,0 +1,42 @@
+{
+  "_key": "!items!WgkeWSVE8eFRfktV",
+  "_id": "WgkeWSVE8eFRfktV",
+  "name": "Dague de jet",
+  "type": "arme",
+  "img": "modules/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "type_arme": "epee",
+    "rang_req": "C",
+    "pui": 4,
+    "prec": 70,
+    "crit": 10,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 20,
+    "dur_max": 20,
+    "prix": 650,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Portée 1-2"
+  },
+  "folder": "2TO9FFSmEEUapGOK",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

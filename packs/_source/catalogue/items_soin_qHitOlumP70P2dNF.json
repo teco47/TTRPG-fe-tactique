@@ -10,9 +10,10 @@
     "soin_base": 10,
     "por_min": 1,
     "por_max": 1,
-    "dur": 20,
-    "dur_max": 20,
-    "prix": 300,
+    "portee_mag": false,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 400,
     "equipee": false,
     "effet": "Soigne 10 + Mag/2 PV"
   },

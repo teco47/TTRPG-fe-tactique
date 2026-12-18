@@ -16,17 +16,20 @@
     "por_max": 10,
     "dur": 5,
     "dur_max": 5,
-    "prix": 1700,
+    "prix": 1300,
     "efficace": "",
     "special": "eclipse",
     "sans_riposte": true,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
-    "effet": "Portée 3-10, pas de riposte ; réduit les PV de la cible de moitié"
+    "effet": "Siège : portée 3-10, pas de riposte ; réduit les PV de la cible de moitié"
   },
   "folder": "heLSSUECrDgcVKaO",
-  "sort": 500,
+  "sort": 1000,
   "effects": [],
   "ownership": {
     "default": 0

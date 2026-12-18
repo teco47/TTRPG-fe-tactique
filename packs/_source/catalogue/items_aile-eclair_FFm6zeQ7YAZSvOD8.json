@@ -1,0 +1,27 @@
+{
+  "_key": "!items!FFm6zeQ7YAZSvOD8",
+  "_id": "FFm6zeQ7YAZSvOD8",
+  "name": "Aile éclair",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "booster",
+    "valeur": 2,
+    "uses": 1,
+    "uses_max": 1,
+    "prix": 2000,
+    "effet": "+2 Vit permanent",
+    "booster_stat": "vit"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 1700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

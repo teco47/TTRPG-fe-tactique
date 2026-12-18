@@ -1,0 +1,26 @@
+{
+  "_key": "!items!kOoUr0rrBiOT8qsv",
+  "_id": "kOoUr0rrBiOT8qsv",
+  "name": "Antidote",
+  "type": "objet",
+  "img": "icons/svg/item-bag.svg",
+  "system": {
+    "effet_objet": "antidote",
+    "valeur": 0,
+    "uses": 3,
+    "uses_max": 3,
+    "prix": 300,
+    "effet": "Guérit le poison"
+  },
+  "folder": "KQUdMg0ZRI5KI3M6",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "objet"
+    }
+  }
+}

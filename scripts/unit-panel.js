@@ -61,7 +61,7 @@ export function panelData(unit, { img = "", full = true } = {}) {
     name: unit.name, img,
     className: unit.className || "—", level: unit.level, role: unit.role,
     hp, pvMax, hpPct: Math.round(100 * hp / pvMax),
-    wounds: unit.wounds, woundMalus: woundMalus(unit), silenced: !!unit.silenced,
+    wounds: unit.wounds, woundMalus: woundMalus(unit), silenced: !!unit.silenced, poisoned: !!unit.poisoned, asleep: !!unit.asleep, confused: !!unit.confused,
     full,
     stats: STAT_ROWS.map(([k, label]) => ({ k, label, value: s[k] ?? 0 })),
     combat: COMBAT_ROWS.map(([k, label]) => ({ k, label, value: s[k] ?? 0 })),
@@ -77,7 +77,10 @@ export function panelHTML(d, tab = "stats") {
   const roleClass = { principal: "ally", secondaire: "ally", neutre: "neutral", ennemi: "foe" }[d.role] ?? "ally";
   const flags = [
     d.wounds > 0 ? `<span class="fe-up-flag">Blessures ${esc(d.wounds)} (−${esc(d.woundMalus)})</span>` : "",
-    d.silenced ? `<span class="fe-up-flag">Silence</span>` : ""
+    d.silenced ? `<span class="fe-up-flag">Silence</span>` : "",
+    d.poisoned ? `<span class="fe-up-flag">Empoisonné</span>` : "",
+    d.asleep ? `<span class="fe-up-flag">Endormi</span>` : "",
+    d.confused ? `<span class="fe-up-flag">Folie</span>` : ""
   ].join("");
   const head = `
     <header class="fe-up-head fe-up-${roleClass}">

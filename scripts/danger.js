@@ -26,7 +26,7 @@ export const dangerOn = () => !!setting("dangerZone", false);
 export function threatRanges(weapons, rangeOf, restrict = () => null) {
   const out = [];
   for (const w of weapons ?? []) {
-    if (!w || w.cat === "sceptre" || restrict(w)) continue;
+    if (!w || w.cat === "sceptre" || w.special === "dome" || restrict(w)) continue;
     const [min, max] = rangeOf(w);
     if (max > 0 && !out.some(r => r[0] === min && r[1] === max)) out.push([min, max]);
   }

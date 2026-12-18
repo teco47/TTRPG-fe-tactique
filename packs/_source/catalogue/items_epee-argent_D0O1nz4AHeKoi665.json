@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "epee",
     "rang_req": "A",
-    "pui": 10,
+    "pui": 11,
     "prec": 80,
     "crit": 0,
     "sans_crit": false,
@@ -21,7 +21,10 @@
     "special": "aucun",
     "sans_riposte": false,
     "bonus_esq": 0,
+    "bonus_def": 0,
     "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
     "equipee": false,
     "effet": ""
   },

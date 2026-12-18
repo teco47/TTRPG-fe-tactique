@@ -1,0 +1,42 @@
+{
+  "_key": "!items!aXovsevvXZ3bNun3",
+  "_id": "aXovsevvXZ3bNun3",
+  "name": "Tempête",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "type_arme": "anima",
+    "rang_req": "C",
+    "pui": 8,
+    "prec": 90,
+    "crit": 10,
+    "sans_crit": false,
+    "poids": 2,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 650,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "Z29Cn30UutmWmOGf",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}

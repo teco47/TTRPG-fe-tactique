@@ -1,0 +1,42 @@
+{
+  "_key": "!items!t1eFcz3bOD45gbBu",
+  "_id": "t1eFcz3bOD45gbBu",
+  "name": "Incinération",
+  "type": "tome",
+  "img": "modules/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "type_arme": "anima",
+    "rang_req": "C",
+    "pui": 10,
+    "prec": 80,
+    "crit": 0,
+    "sans_crit": false,
+    "poids": 3,
+    "por_min": 1,
+    "por_max": 2,
+    "dur": 30,
+    "dur_max": 30,
+    "prix": 650,
+    "efficace": "",
+    "special": "aucun",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": ""
+  },
+  "folder": "Z29Cn30UutmWmOGf",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "tome"
+    }
+  }
+}
