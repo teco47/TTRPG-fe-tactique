@@ -45,25 +45,28 @@ assert.equal(P.isIdentity(def, def.palettes[1]), false);
 
 // Uniformes
 const u = P.buildUniforms(def, def.palettes[1]);
-assert.equal(u.uCount, 4);
-assert.ok(Math.abs(u.uFrom[0] - 0x17 / 255) < 1e-6);
-assert.ok(Math.abs(u.uTo[3] - 0xf0 / 255) < 1e-6);
+assert.equal(u.uCount, 15);
+assert.ok(Math.abs(u.uFrom[0] - 0x40 / 255) < 1e-6);
+assert.ok(Math.abs(u.uTo[9 * 3] - 0xe0 / 255) < 1e-6);
+// Les 4 palettes FE ont 15 couleurs et la Base reprend les couleurs des sprites
+assert.ok(def.palettes.every(p => p.colors.length === 15));
+assert.ok(["#17edf7", "#269ef5", "#374fe0", "#383690"].every(c => def.palettes[0].colors.includes(c)));
 
 // Recoloration : couleur exacte, couleur décalée dans la tolérance, couleur hors palette, transparent
 const px = new Uint8ClampedArray([
-  0x26, 0x9e, 0xf5, 255,   // bleu moyen -> rouge moyen
-  0x28, 0xa0, 0xf3, 255,   // bleu moyen décalé de 2 -> rouge moyen
-  64, 54, 55, 255,         // contour : inchangé
+  0x26, 0x9e, 0xf5, 255,   // bleu 2 -> rouge 2
+  0x28, 0xa0, 0xf8, 255,   // bleu 2 en valeur GBA (écart 4) -> rouge 2
+  0x10, 0x80, 0x10, 255,   // couleur hors palette : inchangée
   0x26, 0x9e, 0xf5, 0      // transparent : inchangé
 ]);
 P.remapPixels(px, def, def.palettes[1]);
-assert.deepEqual([...px.slice(0, 3)], [0xf0, 0x50, 0x4a]);
-assert.deepEqual([...px.slice(4, 7)], [0xf0, 0x50, 0x4a]);
-assert.deepEqual([...px.slice(8, 11)], [64, 54, 55]);
+assert.deepEqual([...px.slice(0, 3)], [0xe0, 0x10, 0x10]);
+assert.deepEqual([...px.slice(4, 7)], [0xe0, 0x10, 0x10]);
+assert.deepEqual([...px.slice(8, 11)], [0x10, 0x80, 0x10]);
 assert.deepEqual([...px.slice(12, 15)], [0x26, 0x9e, 0xf5]);
-// Grisé : le contour passe en gris
-const gray = new Uint8ClampedArray([64, 54, 55, 255]);
-P.remapPixels(gray, def, P.findPalette(def, "grise"));
+// Griser le reste : une couleur hors palette passe en gris
+const gray = new Uint8ClampedArray([0x10, 0x80, 0x10, 255]);
+P.remapPixels(gray, def, { ...P.findPalette(def, "grise"), grayRest: true });
 assert.equal(gray[0], gray[1]); assert.equal(gray[1], gray[2]);
 
 assert.deepEqual(P.countColors(new Uint8ClampedArray([1, 2, 3, 255, 1, 2, 3, 255, 9, 9, 9, 255, 0, 0, 0, 10])),

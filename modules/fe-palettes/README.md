@@ -16,7 +16,7 @@ Active le module dans le monde. Au premier lancement, le MJ reçoit la macro **F
 
 *Réglages du jeu > Configurer les réglages > FE Palettes > Modifier les palettes* :
 
-- **Base** : les couleurs à remplacer dans tes sprites (par exemple les 4 bleus de l'uniforme). Les autres couleurs
+- **Base** : les couleurs à remplacer dans tes sprites (par exemple les bleus de l'uniforme). Les autres couleurs
   (peau, contour, arme) ne bougent pas.
 - **Ennemie, Neutre, Grisé…** : pour chaque couleur de la Base, sa remplaçante, sur la même ligne.
   *Griser le reste* passe aussi les couleurs hors palette en niveaux de gris (unité qui a déjà agi).
@@ -28,7 +28,9 @@ Active le module dans le monde. Au premier lancement, le MJ reçoit la macro **F
 - **Pixel art** : affiche les jetons recoloriés sans lissage, pour que chaque pixel garde une couleur exacte de la palette.
 - **Palette automatique selon la disposition** : par exemple Hostiles → Ennemie. Le choix fait avec la macro passe avant.
 
-Les palettes d'exemple sont calées sur le sprite du Voleur (bleus `#17edf7`, `#269ef5`, `#374fe0`, `#383690`).
+Les palettes livrées sont les 4 palettes d'unité de Fire Emblem GBA, 15 couleurs chacune : **Base** (Ally, avec les
+valeurs exactes des sprites FE Tactique), **Ennemie** (Enemy), **Neutre** (Neutral) et **Grisé** (Gray, tour fini).
+Le bouton *Palettes Fire Emblem* de l'éditeur les remet si tu les as modifiées.
 
 ## Macro
 

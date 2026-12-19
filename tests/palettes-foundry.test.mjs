@@ -59,8 +59,8 @@ await module.api.setPalette("Ennemie");
 assert.equal(ally.document.flags["fe-palettes"].palette, "ennemie");
 assert.equal(ally.mesh.filters.length, 1);
 assert.equal(ally.mesh.texture.baseTexture.scaleMode, 0, "pixel art : pas de lissage");
-assert.equal(ourFilter(ally).uniforms.uCount, 4);
-assert.ok(Math.abs(ourFilter(ally).uniforms.uTo[0] - 0xff / 255) < 1e-6);
+assert.equal(ourFilter(ally).uniforms.uCount, 15);
+assert.ok(Math.abs(ourFilter(ally).uniforms.uTo[9 * 3] - 0xe0 / 255) < 1e-6);
 
 // Un autre filtre (Token Magic…) est conservé
 const other1 = {};
@@ -92,7 +92,7 @@ const data = structuredClone(settings.data.value);
 data.auto.hostile = "neutre";
 await game.settings.set("fe-palettes", "data", data);
 assert.ok(ourFilter(foe), "hostile -> Neutre");
-assert.ok(Math.abs(ourFilter(foe).uniforms.uTo[0] - 0xa4 / 255) < 1e-6);
+assert.ok(Math.abs(ourFilter(foe).uniforms.uTo[9 * 3] - 0x18 / 255) < 1e-6);
 // Retirer le choix : l'allié revient à sa disposition (aucune palette)
 await module.api.setPalette(null, [ally]);
 assert.equal(ourFilter(ally), undefined);
@@ -105,7 +105,7 @@ assert.equal(ourFilter(foe).uniforms.uTo[0], 0);
 const { PaletteEditor } = await import("../modules/fe-palettes/scripts/editor.js");
 const ed = new PaletteEditor();
 const html = await ed._renderHTML();
-assert.equal((html.match(/class="fe-pal-hex"/g) || []).length, 4 * 4);
+assert.equal((html.match(/class="fe-pal-hex"/g) || []).length, 4 * 15);
 assert.match(html, /value="Grisé"/);
 assert.match(html, /data-action="pickImage"/);
 console.log("palettes-foundry ok");

@@ -18,16 +18,29 @@ export const MAX_COLORS = 32;
 export const BASE_ID = "base";
 export const DISPOSITIONS = ["friendly", "neutral", "hostile", "secret"];
 
-/** Palettes proposées au premier lancement, calquées sur le sprite du Voleur (4 bleus de l'équipe). */
+/**
+ * Palettes proposées au premier lancement : les 4 palettes d'unité de Fire Emblem GBA (Ally, Enemy, Neutral, Gray),
+ * couleur par couleur. La Base reprend les valeurs exactes lues dans les sprites FE Tactique (palette Ally décodée
+ * depuis les .webm, à 4 au plus des valeurs GBA) ; les remplaçantes sont les valeurs GBA de référence.
+ */
+export const FE_PALETTES = [
+  //  contour   violet    acier     acier clair brun     cuir      peau      bleu 4    bleu 3    bleu 2    bleu 1    rouge     jaune     sol       blanc
+  ["#403637", "#584678", "#8eb6e6", "#d7e7f0", "#705f60", "#ae8e57", "#f7f7ce", "#383690", "#374fe0", "#269ef5", "#17edf7", "#e70f16", "#f7f73f", "#7e866f", "#f8f8f8"],
+  ["#403838", "#684860", "#c0a8b8", "#e0e0e0", "#706060", "#b09058", "#f8f8d0", "#602820", "#a83028", "#e01010", "#f85048", "#38d030", "#f8f840", "#808870", "#f8f8f8"],
+  ["#384038", "#385038", "#98c880", "#d8f8b8", "#585850", "#a08840", "#f8f8c0", "#205010", "#089000", "#18d010", "#50f838", "#0078c8", "#e0f828", "#808870", "#f8f8f8"],
+  ["#403838", "#404040", "#787878", "#b8b8b8", "#505050", "#808080", "#c8c8c8", "#484848", "#585858", "#989898", "#b8b8b8", "#707070", "#c8c8c8", "#808870", "#d0d0d0"]
+];
+
 export function defaultData() {
+  const [ally, enemy, neutral, gray] = FE_PALETTES;
   return {
     tolerance: 10,
     pixelArt: true,
     palettes: [
-      { id: BASE_ID, name: "Base", colors: ["#17edf7", "#269ef5", "#374fe0", "#383690"], grayRest: false },
-      { id: "ennemie", name: "Ennemie", colors: ["#ffa08c", "#f0504a", "#c02828", "#701c30"], grayRest: false },
-      { id: "neutre", name: "Neutre", colors: ["#a4f07c", "#48c850", "#289038", "#1c5830"], grayRest: false },
-      { id: "grise", name: "Grisé", colors: ["#d0d0d0", "#a0a0a0", "#707070", "#484848"], grayRest: true }
+      { id: BASE_ID, name: "Base", colors: [...ally], grayRest: false },
+      { id: "ennemie", name: "Ennemie", colors: [...enemy], grayRest: false },
+      { id: "neutre", name: "Neutre", colors: [...neutral], grayRest: false },
+      { id: "grise", name: "Grisé", colors: [...gray], grayRest: false }
     ],
     auto: { friendly: "", neutral: "", hostile: "", secret: "" }
   };

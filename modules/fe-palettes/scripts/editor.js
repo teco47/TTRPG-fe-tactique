@@ -149,7 +149,7 @@ export class PaletteEditor extends ApplicationV2 {
         </fieldset>
       </div>
       <footer class="form-footer">
-        <button type="button" data-action="resetDefaults"><i class="fa-solid fa-rotate-left"></i> Palettes d'exemple</button>
+        <button type="button" data-action="resetDefaults"><i class="fa-solid fa-rotate-left"></i> Palettes Fire Emblem</button>
         <button type="submit"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
       </footer>`;
   }
@@ -299,8 +299,8 @@ export class PaletteEditor extends ApplicationV2 {
 
   static async #resetDefaults() {
     const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Palettes d'exemple" },
-      content: "<p>Remplacer toutes les palettes par les palettes d'exemple (Base, Ennemie, Neutre, Grisé, calées sur les bleus du Voleur) ? Rien n'est enregistré tant que tu ne cliques pas sur Enregistrer.</p>",
+      window: { title: "Palettes Fire Emblem" },
+      content: "<p>Remplacer toutes les palettes par les 4 palettes d'unité de Fire Emblem GBA (Base = Ally, Ennemie, Neutre, Grisé), 15 couleurs chacune ? Rien n'est enregistré tant que tu ne cliques pas sur Enregistrer.</p>",
       rejectClose: false
     });
     if (!ok) return;
