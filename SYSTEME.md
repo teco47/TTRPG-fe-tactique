@@ -1,9 +1,40 @@
-# FE Tactique – système autonome (0.14.0)
+# FE Tactique – système autonome (0.14.1)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.14.1 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
+
+### Moment de l'impact
+
+- Le son, les chiffres et le tremblement d'un coup se règlent maintenant **depuis la fin de l'animation d'arme** : réglage *Moment de l'impact (ms depuis la fin de l'animation)*, -250 par défaut. -200 = 200 ms avant la fin, 0 = à la fin, 100 = 100 ms après. Le coup suivant commence juste après l'impact.
+- *Moment de l'impact par type d'arme (JSON)* remplace le réglage global pour un type, avec la même règle : `{"arc": -100, "anima": -400}`.
+- Les anciens réglages (délai depuis le début, décalage) disparaissent : ils n'ont plus de sens avec des animations de durées différentes tirées au hasard. Une animation en plusieurs étapes (Purge) se règle sur la fin de sa dernière étape.
+
+### Sceptres et objets (liste de Teco)
+
+| Fonction | Clé | Animation |
+|---|---|---|
+| Soin, Guérison, Fortifiant | `soin` | `jb2a.healing_generic.200px.green` |
+| Recouvrement | `recouvrement` | `jb2a.cure_wounds.400px.green` |
+| Halo (sur le lanceur ; chaque allié soigné joue `soin`) | `halo` | `jb2a.template_circle.out_pulse.02.burst.greenorange` |
+| Restauration | `restauration` | `jb2a.markers.light.complete.green` |
+| Silence | `silence` | `jb2a.markers.mute.purple.02` |
+| Sommeil | `sommeil` | `jb2a.sleep.target.dark_purple` |
+| Folie | `folie` | `jb2a.markers.stun.purple.01` |
+| Téléporte, Secours (sur l'allié déplacé) | `teleporte` | `jb2a.teleport.01.green` |
+| Objets : Potion, Concoction, Élixir, Antidote, boosters, Eau bénite, Peau de pierre | `objet` | comme `soin` |
+
+Avant, Sommeil et Folie jouaient l'animation du Silence, et l'Antidote, les boosters et les bonus temporaires n'en jouaient aucune.
+
+### Checklist 0.14.1
+
+- [ ] Réglage à 0 : les chiffres apparaissent quand l'animation d'arme se termine ; à -300, un peu avant.
+- [ ] `{"arc": 0}` dans le réglage par type : seul l'arc change.
+- [ ] Sceptres Soin, Recouvrement, Halo, Restauration, Silence, Sommeil, Folie, Secours : chacun joue son animation.
+- [ ] Potion et Antidote depuis la fiche (▶) : l'animation de soin se joue sur le jeton.
 
 ## 0.14.0 : grands sprites et profondeur des jetons (19/12/2026)
 

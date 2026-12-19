@@ -170,12 +170,14 @@ console.log("flottants OK");
 }
 {
   const Cb = await import("../scripts/combat.js");
-  assert.equal(Cb.computeImpactDelay("epee"), C.DEFAULT_IMPACT_DELAYS.epee);
-  assert.equal(Cb.computeImpactDelay("arc", { arc: 900 }), 900);
-  assert.equal(Cb.computeImpactDelay("epee", {}, -200), C.DEFAULT_IMPACT_DELAYS.epee - 200);
-  assert.equal(Cb.computeImpactDelay("epee", {}, -5000), 0);
-  assert.equal(Cb.computeImpactDelay("inconnu"), C.DEFAULT_IMPACT_DELAYS.defaut);
-  assert.equal(Cb.computeImpactDelay("hache", { hache: "abc" }), C.DEFAULT_IMPACT_DELAYS.defaut);
+  assert.equal(Cb.computeImpactFromEnd("epee"), C.DEFAULT_IMPACT_FROM_END);
+  assert.equal(Cb.computeImpactFromEnd("epee", {}, -200), -200);
+  assert.equal(Cb.computeImpactFromEnd("arc", { arc: -100 }, -200), -100);
+  assert.equal(Cb.computeImpactFromEnd("arc", { arc: 0 }, -200), 0);
+  assert.equal(Cb.computeImpactFromEnd("epee", { arc: -100 }, 150), 150);
+  assert.equal(Cb.computeImpactFromEnd("hache", { hache: "abc" }, -300), -300);
+  assert.equal(Cb.computeImpactFromEnd("epee", {}, ""), C.DEFAULT_IMPACT_FROM_END);
+  assert.equal(Cb.computeImpactFromEnd("epee", {}, -99999), -5000);
   console.log("impact OK");
   // Animations : un chemin installé tiré au hasard
   const pool = ["a.un", "b.deux", "c.trois"];

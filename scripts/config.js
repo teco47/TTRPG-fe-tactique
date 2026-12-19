@@ -1003,12 +1003,10 @@ export function ringEnabled() {
 /*  Animations JB2A et BLFX (un chemin installé tiré au hasard)        */
 /* ------------------------------------------------------------------ */
 /**
- * Délai (ms) entre le début de l'animation d'arme et le moment où le coup porte : son, chiffres, tremblement.
- * Réglable par type dans « Moment de l'impact (JSON) », plus un décalage global.
+ * Moment de l'impact (son, chiffres, tremblement), en ms depuis la FIN de l'animation d'arme :
+ * -250 = 250 ms avant la fin, 0 = à la fin, +100 = 100 ms après. Réglable en global et par type d'arme.
  */
-export const DEFAULT_IMPACT_DELAYS = {
-  epee: 500, lance: 500, hache: 600, arc: 700, anima: 750, lumiere: 750, tenebres: 750, sceptre: 500, defaut: 500
-};
+export const DEFAULT_IMPACT_FROM_END = -250;
 
 // Chaque entrée : une liste de chemins (un chemin installé est tiré au hasard), ou des étapes
 // { lanceur: [...], projectile: [...], cible: [...] } : sur l'attaquant, de l'attaquant vers la cible, sur la cible.

@@ -3,7 +3,7 @@
  */
 import { combatExpAfter, staffExpAfter } from "./experience.js";
 import {
-  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE,
+  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_FROM_END, TOKEN_MAX, SUPPORT_RANGE,
   HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, TRAIT_RULES, ART_DUR_COST, INDOOR_TERRAINS, TRAITS, isUnitActor, propsOf, propPath
 } from "./config.js";
 import {
@@ -701,19 +701,20 @@ export function findAnimation(kind) {
   return a ? (a.cible ?? a.projectile ?? a.lanceur) : null;
 }
 
-/** Délai (ms) entre le début de l'animation d'arme et l'impact : réglages, sinon valeurs par défaut. */
-export function impactDelay(type) {
+/** Moment de l'impact d'un type d'arme, en ms depuis la fin de son animation (réglages, sinon défaut). */
+export function impactFromEnd(type) {
   let custom = {};
-  try { custom = JSON.parse(game.settings.get(MODULE_ID, "impactTiming") || "{}"); } catch (e) { /* JSON invalide : ignoré */ }
-  let offset = 0;
-  try { offset = Number(game.settings.get(MODULE_ID, "impactOffset")) || 0; } catch (e) { /* ignore */ }
-  return computeImpactDelay(type, custom, offset);
+  try { custom = JSON.parse(game.settings.get(MODULE_ID, "impactEndByWeapon") || "{}"); } catch (e) { /* JSON invalide : ignoré */ }
+  let global = DEFAULT_IMPACT_FROM_END;
+  try { global = game.settings.get(MODULE_ID, "impactEnd"); } catch (e) { /* ignore */ }
+  return computeImpactFromEnd(type, custom, global);
 }
 
-/** Pure : délai d'impact d'un type d'arme, avec surcharges et décalage global (jamais négatif). */
-export function computeImpactDelay(type, custom = {}, offset = 0) {
-  const base = Number(custom?.[type] ?? DEFAULT_IMPACT_DELAYS[type] ?? DEFAULT_IMPACT_DELAYS.defaut);
-  return Math.max(0, Math.round((Number.isFinite(base) ? base : DEFAULT_IMPACT_DELAYS.defaut) + offset));
+/** Pure : ms depuis la fin de l'animation (négatif = avant la fin) ; surcharge par type, sinon réglage global. */
+export function computeImpactFromEnd(type, custom = {}, global = DEFAULT_IMPACT_FROM_END) {
+  const pick = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+  const value = pick(custom?.[type]) ?? pick(global) ?? DEFAULT_IMPACT_FROM_END;
+  return Math.max(-5000, Math.min(5000, Math.round(value)));
 }
 
 async function playStrike(src, tgt, weapon, strike, opts = {}) {
@@ -831,7 +832,7 @@ async function playStrikeAnimation(src, tgt, weapon, strike, onImpact, { magicSw
   const distance = src && tgt ? gridDistance(tokenOffset(src), tokenOffset(tgt)) : 1;
   const anim = weapon ? animationFor(weaponAnimationKeys(weapon, { distance, magicSword }), "projectile") : null;
   if (!anim) { await new Promise(r => setTimeout(r, 250)); return; }
-  const delay = impactDelay(weapon.type);
+  const fromEnd = impactFromEnd(weapon.type);
   try {
     const seq = new Sequence();
     // Critique : l'attaquant se charge avant de frapper
@@ -839,17 +840,16 @@ async function playStrikeAnimation(src, tgt, weapon, strike, onImpact, { magicSw
       const charge = findAnimation("critique_charge");
       if (charge) seq.effect().file(charge).atLocation(src).scaleToObject(1.8).waitUntilFinished(-500);
     }
+    // L'impact se règle sur la fin de la dernière animation de l'arme (sur la cible, sinon le projectile, sinon le lanceur)
+    const last = anim.cible ? "cible" : (anim.projectile ? "projectile" : "lanceur");
     // Étape sur le lanceur (Purge…)
-    if (anim.lanceur) seq.effect().file(anim.lanceur).atLocation(src).scaleToObject(1.8).waitUntilFinished(-300);
-    // L'impact (son, chiffres, tremblement) part à un délai fixe après le début de l'animation d'arme
-    seq.thenDo(() => { setTimeout(onImpact, delay); });
+    if (anim.lanceur) seq.effect().file(anim.lanceur).atLocation(src).scaleToObject(1.8).waitUntilFinished(last === "lanceur" ? fromEnd : -300);
     // Sequencer choisit la longueur (15ft, 30ft…) qui correspond à la distance
-    if (anim.projectile) seq.effect().file(anim.projectile).atLocation(src).stretchTo(tgt).missed(!strike.hit).waitUntilFinished(anim.cible ? -600 : -300);
-    if (anim.cible) seq.effect().file(anim.cible).atLocation(tgt).scaleToObject(1.5).missed(!strike.hit).waitUntilFinished(-300);
+    if (anim.projectile) seq.effect().file(anim.projectile).atLocation(src).stretchTo(tgt).missed(!strike.hit).waitUntilFinished(last === "projectile" ? fromEnd : -600);
+    if (anim.cible) seq.effect().file(anim.cible).atLocation(tgt).scaleToObject(1.5).missed(!strike.hit).waitUntilFinished(fromEnd);
+    // Son, chiffres et tremblement : fromEnd ms par rapport à la fin (négatif = avant la fin)
+    seq.thenDo(() => onImpact());
     await seq.play();
-    // Laisse le temps à l'impact de partir si l'animation est plus courte que le délai
-    const t0 = performance.now();
-    while (performance.now() - t0 < delay + 50 && !onImpact.fired) await new Promise(r => setTimeout(r, 50));
   } catch (err) {
     console.warn(`${MODULE_ID} | animation`, err);
   }
