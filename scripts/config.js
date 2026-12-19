@@ -382,7 +382,8 @@ export const ADVANCED_CLASSES = {
   "Troubadour":         { mods: CM(0, 0, 2, 0, 3, 0, 1), des: ["res", "mag"], armes: ["sceptre"], mvt: 7, motsCles: ["cavalier"], traitsDefaut: ["Canto"], de: ["Moine"], promotions: ["Évêque", "Monteur de licorne"] }
 };
 /** Rang d'arme offert par une classe avancée dans ses types d'arme. */
-export const ADVANCED_RANK = "D";
+/** Les classes avancées n'offrent pas de rang : seules les classes de base donnent le rang D, à la création. */
+export const ADVANCED_RANK = "E";
 /** Promotions possibles d'une classe de base (classes avancées qui la nomment dans « de »). */
 export function basePromotions(base) {
   return Object.entries(ADVANCED_CLASSES).filter(([, c]) => c.de.includes(base)).map(([nom]) => nom);
@@ -608,7 +609,7 @@ export const TRAITS = [
   T("Plongeon nocturne", "Monteur de hibou", 6, "auto", "+10 Critique contre une cible qui ne peut pas riposter"),
   // Guerrier
   T("PV +10", "Guerrier", 4, "boost", "+10 PV max", { stat: "pv", valeur: 10 }),
-  T("Représailles", "Guerrier", 4, "auto", "S'il a subi des dégâts pendant un combat : l'adversaire subit 3 dégâts après le combat"),
+  T("Représailles", "Guerrier", 4, "auto", "S'il a subi des dégâts pendant un combat : l'adversaire subit 3 dégâts après le combat (sans tomber sous 1 PV)"),
   T("Ralliement Force", "Guerrier", 6, "special", "Action : les alliés à 2 cases ou moins ont +2 For jusqu'au début de la prochaine phase de l'unité"),
   T("Muscles d'acier", "Guerrier", 6, "auto", "Quand un coup le touche, si 1d100 ≤ Tech : les dégâts de ce coup sont réduits de 20 %"),
   // Berserker
@@ -638,7 +639,7 @@ export const TRAITS = [
   T("Engeance impie", "Occultiste", 4, "special", "Action : soigne une unité Mort-vivant adjacente de 5 + Mag/2 PV, sans sceptre"),
   // Druide
   T("Communion", "Druide", 0, "auto", "En forêt : +2 Mag, et récupère 3 PV au début de sa phase"),
-  T("Épines", "Druide", 4, "auto", "Un ennemi qui l'attaque au corps à corps subit 3 dégâts après le combat"),
+  T("Épines", "Druide", 4, "auto", "Un ennemi qui l'attaque au corps à corps subit 3 dégâts après le combat (sans tomber sous 1 PV)"),
   T("Prémonition", "Druide", 4, "auto", "Après avoir mis un ennemi KO, si 1d100 ≤ Tech : +10 EXP"),
   A("Racines", "Druide", art("anima", [1, 2], "", { entrave: true }), { ...ART_ADV,
     effet: "Art de combat (tome d'Anima, à 1-2 cases, −5 Dur) : la cible ne peut pas se déplacer jusqu'au début de la prochaine phase de l'unité" }),

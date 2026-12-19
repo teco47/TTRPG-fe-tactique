@@ -254,14 +254,16 @@ export function advancedAfterOffers(s) {
 
 /**
  * Dégâts hors combat (Représailles, Épines, Hache tournoyante) : PV, puis chute comme en combat
+ * (Représailles et Épines ne font jamais tomber sous 1 PV : lethal false)
  * (blessure pour l'armée, vaincu pour les autres, butin des ennemis).
  */
-export async function damageUnit(token, amount, why, lines) {
+export async function damageUnit(token, amount, why, lines, { lethal = true } = {}) {
   const actor = token?.actor;
   if (!actor || amount <= 0) return 0;
   const u = readUnit(actor, { token: token.document });
   if (u.hp <= 0) return 0;
-  const dmg = Math.min(amount, u.hp);
+  const dmg = Math.min(amount, lethal ? u.hp : u.hp - 1);
+  if (dmg <= 0) return 0;
   const hp = u.hp - dmg;
   const data = { [propPath("pv")]: hp };
   const ops = [];
@@ -301,8 +303,8 @@ async function advancedAfterCombat(tok, f, result, lines, exp) {
       represailles: hasTrait(unit, "Représailles"), epines: hasTrait(unit, "Épines"), soif: hasTrait(unit, "Soif de sang"),
       litanie: hasTrait(unit, "Litanie"), moisson: hasTrait(unit, "Moisson"), premonition: hasTrait(unit, "Prémonition"), repli: hasTrait(unit, "Repli")
     });
-    if (offers.includes("represailles")) await damageUnit(tok[o], R.represailles.degats, `Représailles de ${unit.name}`, lines);
-    if (offers.includes("epines")) await damageUnit(tok[o], R.epines.degats, `Épines de ${unit.name}`, lines);
+    if (offers.includes("represailles")) await damageUnit(tok[o], R.represailles.degats, `Représailles de ${unit.name}`, lines, { lethal: false });
+    if (offers.includes("epines")) await damageUnit(tok[o], R.epines.degats, `Épines de ${unit.name}`, lines, { lethal: false });
     if (offers.includes("soif")) {
       await heal(actor, R.soifDeSang.pv, "Soif de sang", lines);
       const v = await addTokens(actor, "fureur", R.soifDeSang.jetons);

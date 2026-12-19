@@ -93,6 +93,8 @@ Hooks.once("ready", async () => {
   // 0.9.0 : classes avancées ; Boost [+10 PV] devient PV +5, Canto et Vision nocturne ont un prix par classe,
   // les classes de base des fiches reçoivent leurs promotions possibles
   if (foundry.utils.isNewerVersion("0.9.0", done || "0.0.0")) { await migrateTraits(); await migrateClassPromotions(); }
+  // 0.9.1 : les classes avancées n'offrent plus le rang D ; Représailles et Épines ne tuent plus
+  if (foundry.utils.isNewerVersion("0.9.1", done || "0.0.0")) { await migrateTraits(); await migrateAdvancedRank(); }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
@@ -120,6 +122,23 @@ async function migrateTraits() {
 async function migrateClassPromotions() {
   const fix = (items) => items.filter(i => i.type === "classe" && config.CLASSES[i.name] && !String(i.system?.cl_promos ?? "").trim())
     .map(i => ({ _id: i.id, "system.cl_promos": config.basePromotions(i.name).join(", ") }));
+  const world = fix(game.items.contents);
+  if (world.length) await Item.updateDocuments(world);
+  for (const actor of game.actors) {
+    const items = fix(actor.items.contents);
+    if (items.length) await actor.updateEmbeddedDocuments("Item", items);
+  }
+  for (const scene of game.scenes) for (const t of scene.tokens) {
+    if (t.actorLink || !t.actor) continue;
+    const items = fix(t.actor.items.contents);
+    if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
+  }
+}
+
+/** 0.9.1 : rang offert des classes avancées (D en 0.9.0) ramené à E (aucun rang offert). Les rangs déjà reçus restent. */
+async function migrateAdvancedRank() {
+  const fix = (items) => items.filter(i => i.type === "classe" && config.ADVANCED_CLASSES[i.name] && i.system?.cl_rang === "D")
+    .map(i => ({ _id: i.id, "system.cl_rang": config.ADVANCED_RANK }));
   const world = fix(game.items.contents);
   if (world.length) await Item.updateDocuments(world);
   for (const actor of game.actors) {

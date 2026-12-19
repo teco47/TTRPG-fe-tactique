@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Un ennemi qui l'attaque au corps à corps subit 3 dégâts après le combat"
+    "effet": "Un ennemi qui l'attaque au corps à corps subit 3 dégâts après le combat (sans tomber sous 1 PV)"
   },
   "folder": "A8Gk3rozBntBKVj7",
   "sort": 200,
