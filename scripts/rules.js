@@ -184,7 +184,7 @@ ${table(["Changement", "Condition", "Effet"], [
   ])}
 <p>Lors d'un changement de classe, on <b>garde</b> le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits. Le Mouvement, les mots-clés de classe (donc le déplacement), le malus de blessure et les armes maniables suivent la nouvelle classe. Une classe peut indiquer les classes vers lesquelles elle mène (« Promotions possibles »).</p>
 <h2>Les 18 classes avancées</h2>
-<p>Une classe avancée s'ajoute à la classe de base (qui reste et continue de compter) : ses <b>bonus de promotion</b> s'ajoutent aux modificateurs de la classe de base, elle donne <b>2 dés</b> de plus, le rang <b>${ADVANCED_RANK}</b> dans ses types d'arme, et son Mouvement, ses mots-clés et ses armes remplacent ceux de la classe de base. Les traits marqués « défaut » sont offerts à la promotion.</p>
+<p>Une classe avancée s'ajoute à la classe de base (qui reste et continue de compter) : ses <b>bonus de promotion</b> s'ajoutent aux modificateurs de la classe de base, elle donne <b>2 dés</b> de plus (aucun rang d'arme : seules les classes de base donnent le rang D, à la création ; les rangs s'achètent ensuite avec des PM), et son Mouvement, ses mots-clés et ses armes remplacent ceux de la classe de base. Les traits marqués « défaut » sont offerts à la promotion.</p>
 ${table(["Classe", "Depuis", "PV", "For", "Mag", "Déf", "Rés", "Tech", "Vit", "Mvt", "Profil", "Dés", "Armes", "Traits par défaut"], Object.entries(ADVANCED_CLASSES).map(([nom, c]) => [
     `<b>${esc(nom)}</b>`, esc(c.de.join(", ")),
     ...["pv", "for", "mag", "def", "res", "tech", "vit"].map(k => signed(c.mods[k])),

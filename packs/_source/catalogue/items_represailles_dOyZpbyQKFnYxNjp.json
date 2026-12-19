@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "S'il a subi des dégâts pendant un combat : l'adversaire subit 3 dégâts après le combat"
+    "effet": "S'il a subi des dégâts pendant un combat : l'adversaire subit 3 dégâts après le combat (sans tomber sous 1 PV)"
   },
   "folder": "dBPQBUVq6cqImeqM",
   "sort": 200,

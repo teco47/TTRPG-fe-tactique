@@ -44,7 +44,7 @@ for (const b of Object.keys(C.CLASSES)) assert.ok(C.basePromotions(b).length >= 
   const d = S.classItemData("Chevalier Pégase");
   assert.equal(d.type, "classe");
   const c = E.readClass({ ...d, id: "x" });
-  assert.equal(c.palier, 2); assert.equal(c.mvt, 7); assert.equal(c.rang, "D");
+  assert.equal(c.palier, 2); assert.equal(c.mvt, 7); assert.equal(c.rang, "E");
   assert.deepEqual(c.mods, { pv: 0, for: 1, mag: 0, def: 0, res: 2, tech: 1, vit: 2 });
   assert.deepEqual(c.des, ["vit", "res"]);
   assert.deepEqual(c.motsCles, ["volant", "cavalier"]);
