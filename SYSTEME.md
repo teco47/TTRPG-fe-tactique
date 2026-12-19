@@ -1,9 +1,23 @@
-# FE Tactique – système autonome (0.9.1)
+# FE Tactique – système autonome (0.10.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.10.0 : animations tirées au hasard
+
+- Chaque fonction animée (clés `epee`, `lance`, `hache`, `arc`, `anima`, `lumiere`, `tenebres`, `critique`, `critique_charge`, `rate`, `soin`, `silence`) accepte **plusieurs chemins** : à chaque fois, un des chemins installés est tiré au hasard. Avant, seul le premier chemin trouvé était joué.
+- Réglage **Animations personnalisées (JSON)** : `{"epee": ["jb2a.sword.melee.01.white", "blfx.weapon.melee.longsword1.trail.attack1.color1"]}`. Une fonction indiquée remplace toute sa liste par défaut ; les chemins absents (module non installé) sont ignorés. Un chemin raccourci (ex. `jb2a.sword.melee`) laisse en plus Sequencer tirer une variante.
+- Les listes par défaut mélangent JB2A et BLFX (Pack 01) : sans BLFX, seules les animations JB2A sont tirées.
+- Corrigés : `jb2a.melee_generic.piercing.one_handed` (lance) et `jb2a.guiding_bolt.01.blueyellow` (lumière) ; le Silence joue d'abord `jb2a.markers.mute.purple`.
+- Le moment de l'impact reste réglé par type d'arme : si deux animations d'une même arme n'ont pas le même rythme, ajuste *Moment de l'impact par arme*.
+
+### Checklist 0.10.0
+
+- [ ] Plusieurs attaques à l'épée d'affilée : l'animation change d'un coup à l'autre (JB2A et BLFX si le Pack 01 est installé).
+- [ ] Désactiver le module BLFX : les attaques jouent toujours une animation JB2A, sans erreur dans la console.
+- [ ] Réglage JSON `{"soin": ["jb2a.healing_generic.200px.yellow"]}` : le sceptre Soin ne joue plus que celle-ci.
 
 ## 0.9.1 : corrections validées par Teco
 

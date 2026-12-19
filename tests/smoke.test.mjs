@@ -177,6 +177,21 @@ console.log("flottants OK");
   assert.equal(Cb.computeImpactDelay("inconnu"), C.DEFAULT_IMPACT_DELAYS.defaut);
   assert.equal(Cb.computeImpactDelay("hache", { hache: "abc" }), C.DEFAULT_IMPACT_DELAYS.defaut);
   console.log("impact OK");
+  // Animations : un chemin installé tiré au hasard
+  const pool = ["a.un", "b.deux", "c.trois"];
+  assert.equal(Cb.pickAnimation(pool, () => true, () => 0), "a.un");
+  assert.equal(Cb.pickAnimation(pool, () => true, () => 0.5), "b.deux");
+  assert.equal(Cb.pickAnimation(pool, () => true, () => 0.9999), "c.trois");
+  assert.equal(Cb.pickAnimation(pool, k => k !== "a.un", () => 0), "b.deux");
+  assert.equal(Cb.pickAnimation(pool, () => false), null);
+  assert.equal(Cb.pickAnimation([], () => true), null);
+  assert.equal(Cb.pickAnimation(undefined), null);
+  assert.equal(Cb.pickAnimation("seul.chemin"), "seul.chemin");
+  assert.equal(Cb.pickAnimation(["x", "x", " ", "y"], () => true, () => 0.99), "y");
+  const seen = new Set(Array.from({ length: 200 }, () => Cb.pickAnimation(pool)));
+  assert.equal(seen.size, 3);
+  for (const [k, list] of Object.entries(C.DEFAULT_ANIMATIONS)) assert.ok(Array.isArray(list), k);
+  console.log("animations au hasard OK");
   const G = await import("../scripts/enemies.js");
   // Niveau 1 : stats de classe + 3 points libres (Brute : +1 For, +4 PV)
   const b1 = G.generateEnemyStats({ classe: "Brute", niveau: 1 });

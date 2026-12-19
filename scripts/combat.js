@@ -604,13 +604,21 @@ function animationTable() {
   return { ...DEFAULT_ANIMATIONS, ...custom };
 }
 
+/**
+ * Chemin d'animation d'une fonction : tiré au hasard parmi les chemins de sa liste présents dans la base Sequencer
+ * (JB2A, BLFX…). Un chemin raccourci (ex. « jb2a.sword.melee ») laisse en plus Sequencer tirer une variante.
+ */
 export function findAnimation(kind) {
   if (!game.modules.get("sequencer")?.active || !window.Sequencer?.Database) return null;
-  const list = [].concat(animationTable()[kind] ?? []);
-  for (const key of list) {
-    try { if (Sequencer.Database.entryExists(key)) return key; } catch (e) { /* ignore */ }
-  }
-  return null;
+  const exists = (key) => { try { return Sequencer.Database.entryExists(key); } catch (e) { return false; } };
+  return pickAnimation(animationTable()[kind], exists);
+}
+
+/** Pure : un chemin au hasard parmi ceux de la liste qui existent (null si aucun). */
+export function pickAnimation(list, exists = () => true, rng = Math.random) {
+  const found = [...new Set([].concat(list ?? []).map(k => String(k ?? "").trim()).filter(Boolean))].filter(k => exists(k));
+  if (!found.length) return null;
+  return found[Math.min(found.length - 1, Math.floor(rng() * found.length))];
 }
 
 /** Délai (ms) entre le début de l'animation d'arme et l'impact : réglages, sinon valeurs par défaut. */

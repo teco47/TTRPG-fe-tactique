@@ -973,7 +973,7 @@ export const TOKEN_SCALE = 1;
 export const RING_SUBJECT_SCALE = 0.85;
 
 /* ------------------------------------------------------------------ */
-/*  Animations JB2A (premier chemin trouvé dans la base Sequencer)     */
+/*  Animations JB2A et BLFX (un chemin installé tiré au hasard)        */
 /* ------------------------------------------------------------------ */
 /**
  * Délai (ms) entre le début de l'animation d'arme et le moment où le coup porte : son, chiffres, tremblement.
@@ -984,16 +984,16 @@ export const DEFAULT_IMPACT_DELAYS = {
 };
 
 export const DEFAULT_ANIMATIONS = {
-  epee: ["jb2a.sword.melee.01.white", "jb2a.shortsword.melee.01.white", "jb2a.melee_generic.slash.01.orange"],
-  lance: ["jb2a.spear.melee.01.white", "jb2a.melee_generic.piercing.01.orange", "jb2a.melee_generic.slash.01.orange"],
-  hache: ["jb2a.handaxe.melee.standard.white", "jb2a.greataxe.melee.standard.white", "jb2a.melee_generic.slash.01.orange"],
-  arc: ["jb2a.arrow.physical.white.01", "jb2a.arrow.physical.white"],
-  anima: ["jb2a.fire_bolt.orange", "jb2a.fire_bolt"],
-  lumiere: ["jb2a.guiding_bolt.01.yellowblue", "jb2a.guiding_bolt", "jb2a.magic_missile"],
-  tenebres: ["jb2a.eldritch_blast.purple", "jb2a.eldritch_blast", "jb2a.ray_of_enfeeblement"],
-  critique: ["jb2a.impact.ground_crack.orange.01", "jb2a.impact.004.orange", "jb2a.impact.orange"],
-  critique_charge: ["jb2a.extras.tmfx.outpulse.circle.01.fast", "jb2a.energy_strands.overlay.orange.01", "jb2a.static_electricity.01.orange", "jb2a.divine_smite.caster.reversed.orange"],
+  epee: ["jb2a.sword.melee.01.white", "jb2a.shortsword.melee.01.white", "jb2a.falchion.melee.01.white", "blfx.weapon.melee.longsword1.trail.attack1.color1", "blfx.weapon.melee.shortsword1.trail.attack1.color1"],
+  lance: ["jb2a.spear.melee.01.white", "jb2a.melee_generic.piercing.one_handed", "blfx.weapon.melee.spear1.attack1.stab.trail1.blue", "blfx.weapon.melee.lance1.color1.close-5ft.attack1"],
+  hache: ["jb2a.handaxe.melee.standard.white", "jb2a.greataxe.melee.standard.white", "blfx.weapon.melee.battleaxe1.color1.attack1", "blfx.weapon.melee.greataxe1.attack1.swing.trail1.blue"],
+  arc: ["jb2a.arrow.physical.white", "blfx.weapon.range.arrow1.physical1.impact1.color1.05ft"],
+  anima: ["jb2a.fire_bolt.orange", "jb2a.scorching_ray.01.orange", "blfx.spell.range.ray.fire_bolt.impact1.intro.yellow.05ft"],
+  lumiere: ["jb2a.guiding_bolt.01.blueyellow", "blfx.spell.range.projectile.light.guiding_bolt1.color1.05ft"],
+  tenebres: ["jb2a.eldritch_blast.purple", "blfx.spell.range.beam.eldritch_blast1.color1.05ft"],
+  critique: ["jb2a.impact.ground_crack.orange.01", "blfx.misc.impact.shatter.crack.trauma.broken.bone1.color1"],
+  critique_charge: ["jb2a.extras.tmfx.outpulse.circle.01.fast", "jb2a.energy_strands.overlay.orange.01", "jb2a.divine_smite.caster.reversed.orange", "blfx.spell.cast.light_flare.1.center.color1"],
   rate: [], // vide : le texte flottant « Raté » suffit (ex. ["jb2a.ui.miss.white"] pour ajouter l'animation JB2A)
-  soin: ["jb2a.healing_generic.200px.green", "jb2a.healing_generic", "jb2a.cure_wounds.400px.blue"],
-  silence: ["jb2a.markers.light.complete.purple", "jb2a.markers.light"]
+  soin: ["jb2a.healing_generic.200px.green", "jb2a.cure_wounds.400px.blue", "blfx.spell.melee.heal1.particles1.glow.green"],
+  silence: ["jb2a.markers.mute.purple", "jb2a.markers.light.complete.purple", "blfx.condition.silence1.color1"]
 };
