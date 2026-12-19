@@ -18,6 +18,12 @@ Crée ensuite un monde avec le système *FE Tactique*. À la première ouverture
 d'installation : elle crée le dossier de macros **FE Tactique** et le convoi. Le reste (catalogue, macros, règles)
 est dans l'onglet Compendiums, dossier **FE Tactique**.
 
+## Module FE Palettes (recoloration des jetons)
+
+Échange de palette façon GBA : un sprite par classe, recolorié en Ennemie, Neutre, Grisé… par une macro.
+Manifeste `https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/modules/fe-palettes/module.json`,
+ou `dist/fe-palettes-<version>.zip`. Guide : [modules/fe-palettes/README.md](modules/fe-palettes/README.md).
+
 ## Reprendre un monde Custom System Builder
 
 Le jeu a d'abord existé comme module pour Custom System Builder. Ce module est **figé à la 0.35.0** et n'est plus maintenu :
@@ -33,3 +39,4 @@ Pour passer un monde CSB au système : dans le monde CSB (module 0.34.0 ou plus)
 - Tests : `for f in tests/*.test.mjs; do node "$f"; done`
 - Compendiums : `node tools/build-packs.mjs` (sources JSON dans `packs/_source/`, voir l'en-tête du script)
 - Paquet : `tools/build-system.sh` produit `dist/fe-tactique-systeme-<version>.zip`
+- Module FE Palettes : `tools/build-palettes.sh` produit `dist/fe-palettes-<version>.zip`
