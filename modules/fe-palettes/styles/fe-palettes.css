@@ -1,0 +1,41 @@
+/* FE Palettes */
+.fe-palettes .fe-pal-swatches { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: middle; }
+.fe-palettes .fe-pal-swatches i { width: 14px; height: 14px; border: 1px solid rgba(0, 0, 0, .5); display: inline-block; }
+.fe-palettes .fe-pal-choices { display: flex; flex-direction: column; gap: 4px; margin-bottom: .5rem; }
+.fe-palettes .fe-pal-choice { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.fe-palettes .fe-pal-choice .fe-pal-name { min-width: 11rem; }
+
+.fe-pal-editor .window-content { padding: .6rem; }
+.fe-pal-editor .fe-pal-body { display: flex; flex-direction: column; gap: .6rem; }
+.fe-pal-editor .fe-pal-opts { display: flex; flex-direction: column; gap: .3rem; }
+.fe-pal-editor .fe-pal-opts input[type=number] { width: 4.5rem; margin: 0 .4rem; }
+.fe-pal-editor .fe-pal-note { font-size: .8em; opacity: .75; }
+.fe-pal-editor .fe-pal-scroll { overflow-x: auto; }
+.fe-pal-editor .fe-pal-table { border-collapse: collapse; width: auto; margin: 0; }
+.fe-pal-editor .fe-pal-table th, .fe-pal-editor .fe-pal-table td { padding: 3px 5px; text-align: center; vertical-align: top; }
+.fe-pal-editor .fe-pal-table th:first-child + th, .fe-pal-editor .fe-pal-table td:first-child + td { background: rgba(255, 255, 255, .06); }
+.fe-pal-editor .fe-pal-pname { width: 8.5rem; font-weight: bold; }
+.fe-pal-editor .fe-pal-pmeta { display: flex; align-items: center; justify-content: space-between; font-size: .8em; font-weight: normal; }
+.fe-pal-editor .fe-pal-cell { display: flex; align-items: center; gap: 3px; }
+.fe-pal-editor .fe-pal-color { width: 28px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; flex: none; }
+.fe-pal-editor .fe-pal-hex { width: 5.2rem; font-family: monospace; }
+.fe-pal-editor .fe-pal-hex.is-bad { outline: 2px solid #d33; }
+.fe-pal-editor .fe-pal-num { opacity: .6; }
+.fe-pal-editor .fe-pal-empty { font-style: italic; opacity: .75; }
+.fe-pal-editor .fe-pal-icon { width: auto; min-width: 0; padding: 0 6px; line-height: 22px; height: 24px; flex: none; }
+.fe-pal-editor .fe-pal-buttons { display: flex; gap: .4rem; align-items: center; }
+.fe-pal-editor .fe-pal-buttons button { flex: none; width: auto; }
+.fe-pal-editor .fe-pal-autos { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.fe-pal-editor .fe-pal-autos label { display: flex; flex-direction: column; gap: 2px; font-size: .9em; }
+.fe-pal-editor .fe-pal-path { font-family: monospace; font-size: .85em; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-pal-editor .fe-pal-previews { display: flex; flex-wrap: wrap; gap: .6rem; margin: .5rem 0; }
+.fe-pal-editor .fe-pal-previews figure { margin: 0; text-align: center; }
+.fe-pal-editor .fe-pal-previews canvas {
+  image-rendering: pixelated; display: block; border: 1px solid rgba(0, 0, 0, .4);
+  background: repeating-conic-gradient(#bbb 0 25%, #eee 0 50%) 0 0 / 16px 16px;
+}
+.fe-pal-editor .fe-pal-hint { margin: .3rem 0; font-size: .9em; }
+.fe-pal-editor .fe-pal-found { display: flex; flex-wrap: wrap; gap: 4px; }
+.fe-pal-editor .fe-pal-chip { flex: none; width: auto; display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; font-family: monospace; font-size: .8em; line-height: 20px; height: 24px; }
+.fe-pal-editor .fe-pal-chip i { width: 14px; height: 14px; border: 1px solid rgba(0, 0, 0, .5); }
+.fe-pal-editor .fe-pal-chip.is-in { opacity: .45; }
