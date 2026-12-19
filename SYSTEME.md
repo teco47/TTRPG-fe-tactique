@@ -1,11 +1,11 @@
-# FE Tactique – système autonome (0.14.1)
+# FE Tactique – système autonome (0.14.2)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
 
-## 0.14.1 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
+## 0.14.2 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
 
 ### Moment de l'impact
 
@@ -29,17 +29,21 @@ Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip
 
 Avant, Sommeil et Folie jouaient l'animation du Silence, et l'Antidote, les boosters et les bonus temporaires n'en jouaient aucune.
 
-### Checklist 0.14.1
+### Checklist 0.14.2
 
 - [ ] Réglage à 0 : les chiffres apparaissent quand l'animation d'arme se termine ; à -300, un peu avant.
 - [ ] `{"arc": 0}` dans le réglage par type : seul l'arc change.
 - [ ] Sceptres Soin, Recouvrement, Halo, Restauration, Silence, Sommeil, Folie, Secours : chacun joue son animation.
 - [ ] Potion et Antidote depuis la fiche (▶) : l'animation de soin se joue sur le jeton.
 
+## 0.14.1 : grands sprites à l'échelle 0,75 (20/12/2026)
+
+- Les grands sprites (Écuyer, Coursier) passent aussi à l'échelle 0,75, comme les sprites 1 × 1. Le jeton rétrécit autour de son ancre : leurs pieds restent à la même hauteur que ceux des sprites carrés. Les jetons posés sont mis à jour au premier lancement.
+
 ## 0.14.0 : grands sprites et profondeur des jetons (19/12/2026)
 
 - **Portrait des grands sprites** (Écuyer, Coursier : 16 × 32 px de jeu) : carré cadré depuis le bas, remonté de 4 px de jeu pour couper le sol. `tools/sprite-portraits.sh` refait les portraits de tous les sprites (à relancer quand on en ajoute).
-- **Jetons à sprite** : l'image prend la largeur d'une case sans être déformée (ajustement « largeur »). Un grand sprite déborde vers le haut : 1 case de large, 2 de haut, les pieds sur le bas de sa case. Le jeton occupe toujours une seule case (déplacement, portée, sélection). Échelle des jetons à sprite carré (1 × 1) : 0,75 ; la macro *Couleurs des jetons* et le changement de type d'unité la gardent.
+- **Jetons à sprite** : l'image prend la largeur d'une case sans être déformée (ajustement « largeur »). Un grand sprite déborde vers le haut : 1 case de large, 2 de haut, les pieds sur le bas de sa case. Le jeton occupe toujours une seule case (déplacement, portée, sélection). Échelle des jetons à sprite carré (1 × 1) : 0,75 (aussi les grands sprites depuis la 0.14.1) ; la macro *Couleurs des jetons* et le changement de type d'unité la gardent.
 - **Profondeur des jetons** (réglage, coché par défaut) : un jeton plus bas sur la carte passe devant ceux du dessus, en suivant sa position pendant un déplacement ; les jetons sélectionnés ou ciblés passent devant tout le monde. Affichage seulement : rien n'est écrit dans la scène. L'élévation reste prioritaire.
 - **Mondes existants** : au premier lancement en 0.14.0, les jetons qui montrent un sprite de classe sont remis à la bonne taille.
 - L'anneau dynamique est pensé pour des jetons carrés : avec un grand sprite, le débordement se voit mieux anneau décoché.

@@ -99,11 +99,12 @@ for (const file of new Set(Object.values(S.CLASS_SPRITES).flatMap(e => Object.va
 }
 
 // Jeton : largeur d'une case, grand sprite ancré pour déborder vers le haut.
-assert.deepEqual(S.tokenTexture(`${P}ecuyer-m.webm`), { src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 1, scaleY: 1 });
+assert.deepEqual(S.tokenTexture(`${P}ecuyer-m.webm`), { src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 0.75, scaleY: 0.75 });
 assert.deepEqual(S.tokenTexture(`${P}brute.webm`), { src: `${P}brute.webm`, fit: "width", anchorX: 0.5, anchorY: 0.5, scaleX: 0.75, scaleY: 0.75 });
 assert.ok(S.textureNeedsFix({ src: `${P}brute.webm`, fit: "width", anchorX: 0.5, anchorY: 0.5, scaleX: 1, scaleY: 1 }));
 assert.ok(S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "contain", anchorX: 0.5, anchorY: 0.5 }));
-assert.ok(!S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 1, scaleY: 1 }));
+assert.ok(!S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 0.75, scaleY: 0.75 }));
+assert.ok(S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 1, scaleY: 1 }));
 assert.ok(!S.textureNeedsFix({ src: "worlds/x/perso.webm", fit: "contain" }));
 
 // Profondeur : plus bas = devant ; sélectionné ou ciblé devant tout le monde.
