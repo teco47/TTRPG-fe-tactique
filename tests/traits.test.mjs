@@ -27,13 +27,13 @@ const seq = (arr) => { let i = 0; return () => arr[i++ % arr.length]; };
 
 // Catalogue
 const baseArts = C.TRAITS.filter(t => t.type === "art" && t.classes.split(/,\s*/).every(c => C.CLASSES[c]));
-assert.equal(baseArts.length, 11);
+assert.equal(baseArts.length, 12); // + Fauchage (0.11.0)
 assert.ok(baseArts.every(t => t.prix === 4));
 for (const n of C.RETIRED_TRAITS) assert.ok(!C.TRAITS.some(t => t.nom === n), n);
 assert.equal(C.TRAITS.find(t => t.nom === "Coup de poignard").effet, "Art de combat (épée, à 1 case, −5 Dur) : +10 Critique");
 assert.equal(C.TRAITS.find(t => t.nom === "Tir courbé").effet, "Art de combat (arc, à 2 cases ou plus, −5 Dur) : +1 portée");
 assert.equal(C.TRAITS.find(t => t.nom === "Tornade").effet, "Art de combat (tome d'Anima du Vent, −5 Dur) : efficace contre les Volants");
-assert.equal(C.TRAITS.find(t => t.nom === "Transport").classes, "Écuyer, Coursier");
+assert.ok(!C.TRAITS.some(t => t.nom === "Transport")); // retiré (0.11.0)
 
 // Art : seulement la première attaque, 5 de durabilité pour ce coup
 {
@@ -42,7 +42,7 @@ assert.equal(C.TRAITS.find(t => t.nom === "Transport").classes, "Écuyer, Coursi
   const plain = E.buildForecast(fast, tgt, fast.weapons[0], tgt.weapons[0], { distance: 1 });
   const f = E.buildForecast(fast, tgt, fast.weapons[0], tgt.weapons[0], { distance: 1, artA: "Lame puissante" });
   assert.equal(f.A.double, true);
-  assert.equal(f.A.art.atq, plain.A.atq + 5); assert.equal(f.A.atq, plain.A.atq); // le deuxième coup reste normal
+  assert.equal(f.A.art.atq, plain.A.atq + 3); assert.equal(f.A.atq, plain.A.atq); // le deuxième coup reste normal
   const r = E.resolveCombat(f, seq([1, 1, 100])); // tout touche, jamais de critique
   const mine = r.log.filter(s => s.who === "A");
   assert.equal(mine[0].art, "Lame puissante"); assert.equal(mine[1].art, null);
@@ -65,8 +65,8 @@ assert.equal(C.TRAITS.find(t => t.nom === "Transport").classes, "Écuyer, Coursi
   const tgt = unit("Cible", "Mercenaire", null, "Épée bronze");
   const plain = E.buildForecast(c, tgt, c.weapons[0], tgt.weapons[0], { distance: 1 });
   const f = E.buildForecast(c, tgt, c.weapons[0], tgt.weapons[0], { distance: 1, artA: "Piqué" });
-  assert.equal(f.A.art.hit, plain.A.hit + 5);
-  assert.equal(f.A.art.counterHit, plain.D.hit - 5);
+  assert.equal(f.A.art.hit, plain.A.hit + 10);
+  assert.equal(f.A.art.counterHit, Math.max(0, plain.D.hit - 10));
   const r = E.resolveCombat(f, seq([1, 1, 100]));
   assert.equal(r.log[1].who, "D"); assert.equal(r.log[1].rate, f.A.art.counterHit);
 }
@@ -87,11 +87,41 @@ assert.equal(C.TRAITS.find(t => t.nom === "Transport").classes, "Écuyer, Coursi
   assert.equal(E.buildForecast(a, fly, a.weapons[0], fly.weapons[0], { distance: 2, artA: "Tornade" }).A.art.effective, true);
   assert.match(E.artRestriction(b, b.weapons[0], "Tornade", 2), /Vent/);
 }
-// Dépeçage : efficace contre Bêtes et Cavaliers
+// Dépeçage (0.11.0) : +3 Puissance et +10 Précision contre Bêtes et Cavaliers, plus d'efficacité
 {
   const s = unit("Sauvage", "Sauvage", null, "Hache bronze", { traits: tr("Dépeçage") });
   const cav = unit("Écuyer", "Écuyer", null, "Lance bronze");
-  assert.equal(E.buildForecast(s, cav, s.weapons[0], cav.weapons[0], { distance: 1, artA: "Dépeçage" }).A.art.effective, true);
+  const foot = unit("Mercenaire", "Mercenaire", null, "Épée bronze");
+  const plain = E.buildForecast(s, cav, s.weapons[0], cav.weapons[0], { distance: 1 });
+  const f = E.buildForecast(s, cav, s.weapons[0], cav.weapons[0], { distance: 1, artA: "Dépeçage" });
+  assert.equal(f.A.art.effective, false);
+  assert.equal(f.A.art.atq, plain.A.atq + 3); assert.equal(f.A.art.hit, Math.min(plain.A.hit + 10, f.A.art.hit));
+  assert.equal(f.A.art.contre, true);
+  const g = E.buildForecast(s, foot, s.weapons[0], foot.weapons[0], { distance: 1, artA: "Dépeçage" });
+  assert.equal(g.A.art.atq, E.buildForecast(s, foot, s.weapons[0], foot.weapons[0], { distance: 1 }).A.atq);
+}
+// Fauchage (0.11.0) : +15 Critique contre une cible à pied
+{
+  const e = unit("Écuyer", "Écuyer", [21, 7, 3, 6, 3, 30, 6], "Lance bronze", { traits: tr("Fauchage") });
+  const foot = unit("Mercenaire", "Mercenaire", null, "Épée bronze");
+  const fly = unit("Coursier", "Coursier", null, "Lance bronze");
+  const p1 = E.buildForecast(e, foot, e.weapons[0], foot.weapons[0], { distance: 1 });
+  const f1 = E.buildForecast(e, foot, e.weapons[0], foot.weapons[0], { distance: 1, artA: "Fauchage" });
+  assert.equal(f1.A.art.crit, p1.A.crit + 15);
+  const p2 = E.buildForecast(e, fly, e.weapons[0], fly.weapons[0], { distance: 1 });
+  const f2 = E.buildForecast(e, fly, e.weapons[0], fly.weapons[0], { distance: 1, artA: "Fauchage" });
+  assert.equal(f2.A.art.crit, p2.A.crit);
+}
+// Bouclier en avant (0.11.0) : lance ou hache, à 1 case
+{
+  const k = unit("Chevalier", "Soldat", null, "Lance bronze", { traits: tr("Bouclier en avant") });
+  const ax = unit("Chevalier", "Soldat", null, "Hache bronze", { traits: tr("Bouclier en avant") });
+  assert.equal(E.artFitsWeapon(k, k.weapons[0], "Bouclier en avant"), true);
+  assert.equal(E.artFitsWeapon(ax, ax.weapons[0], "Bouclier en avant"), true);
+  assert.equal(C.TRAITS.find(t => t.nom === "Bouclier en avant").prix, 6);
+  const tgt = unit("Cible", "Brute", null, "Hache bronze");
+  const f = E.buildForecast(k, tgt, k.weapons[0], tgt.weapons[0], { distance: 1, artA: "Bouclier en avant" });
+  assert.equal(f.A.art.avance, true); assert.equal(f.A.art.bloque, 5);
 }
 
 // Plumage : +1 Esquive par jeton Ailé ; Rage : −3 Déf
@@ -104,13 +134,16 @@ assert.equal(C.TRAITS.find(t => t.nom === "Transport").classes, "Écuyer, Coursi
   const s0 = E.combatStats(b, b.weapons[0]), s1 = E.combatStats(low, low.weapons[0]);
   assert.deepEqual([s1.atq - s0.atq, s1.crit - s0.crit, s1.def - s0.def], [3, 15, -3]);
 }
-// Interposition : le Soldat dépense 10 jetons Bouclier
+// Interposition (0.11.0) : les jetons Bouclier restent pendant le combat (Pavois), et partent tous après
 {
   const a = unit("Mercenaire", "Mercenaire", null, "Épée bronze");
-  const sold = unit("Soldat", "Soldat", null, "Lance bronze", { traits: tr("Interposition"), jetons: { bouclier: 10, aile: 0, esprit: 0 } });
+  const sold = unit("Soldat", "Soldat", null, "Lance bronze", { traits: tr("Interposition"), jetons: { bouclier: 4, aile: 0, esprit: 0 } });
   const f = E.buildForecast(a, sold, a.weapons[0], sold.weapons[0], { distance: 1 });
   f.interposition = { by: "Soldat", for: "Allié" };
   assert.equal(E.resolveCombat(f, seq([100, 100, 100])).state.D.jetons.bouclier, 0);
+  const g = E.buildForecast(a, sold, a.weapons[0], sold.weapons[0], { distance: 1 });
+  assert.equal(E.resolveCombat(g, seq([100, 100, 100])).state.D.jetons.bouclier, 4);
+  assert.equal(C.TRAIT_RULES.sermon.pv, 3);
 }
 // Parties pures des traits de plateau
 assert.equal(T.larcinGold(9, 5), 20); assert.equal(T.larcinGold(4, 6), 0);

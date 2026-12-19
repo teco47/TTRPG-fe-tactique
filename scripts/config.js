@@ -340,8 +340,8 @@ export const OBJECTS = [
 // les 6 autres (PV/2, attaque, Déf, Rés, Tech, Vit) totalisent +7 à pied et +5 monté ou volant (monture ≈ 2 points).
 export const CLASSES = {
   "Soldat":     { pv: 21, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def"], armes: ["lance"], depart: "Lance bronze", mvt: 5, traitDefaut: "Bouclier" },
-  "Écuyer":     { pv: 21, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, motsCles: ["cavalier"] },
-  "Coursier":   { pv: 21, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Ailé", motsCles: ["volant"] },
+  "Écuyer":     { pv: 21, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Canto inférieur", motsCles: ["cavalier"] },
+  "Coursier":   { pv: 21, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Ailé, Canto inférieur", motsCles: ["volant"] },
   "Chasseur":   { pv: 19, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 5 },
   "Voleur":     { pv: 19, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 5 },
   "Brute":      { pv: 25, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 5 },
@@ -402,7 +402,7 @@ export const KEYWORDS = [
   { nom: "Blindé", cle: "blinde", effet: "Unité en armure lourde : se déplace au profil Lourd (Monté lourd si elle est aussi Cavalier)" },
   { nom: "Dragon", cle: "dragon", effet: "Dragon ou unité draconique" },
   { nom: "Monstre", cle: "monstre", effet: "Créature monstrueuse" },
-  { nom: "Bête", cle: "bete", effet: "Animal ou bête sauvage : l'art Dépeçage est efficace contre elle" },
+  { nom: "Bête", cle: "bete", effet: "Animal ou bête sauvage : l'art Dépeçage a +3 Puissance et +10 Précision contre elle" },
   { nom: "Mort-vivant", cle: "mort-vivant", effet: "Mort-vivant : l'art Séraphin (tomes de Lumière) est efficace contre lui" },
   { nom: "Insensible", cle: "insensible", effet: "Insensible aux altérations : Silence, Sommeil, Folie et poison n'ont aucun effet. Pour une seule altération : insensible-silence, insensible-sommeil, insensible-folie ou insensible-poison dans les mots-clés" },
   { nom: "Boss", cle: "boss", effet: "Chef ennemi : Létalité (Assassin) ne le met pas à 0 PV" }
@@ -477,7 +477,7 @@ const art = (arme, portee, effet, opts = {}) => ({ arme, portee, ...opts, effetA
 const ARME_LABEL = { epee: "épée", lance: "lance", hache: "hache", arc: "arc", lumiere: "tome de Lumière", anima: "tome d'Anima" };
 function artText(a) {
   const where = a.portee ? (a.portee[1] >= 99 ? `à ${a.portee[0]} cases ou plus` : a.portee[0] === a.portee[1] ? `à ${a.portee[0]} case${a.portee[0] > 1 ? "s" : ""}` : `à ${a.portee[0]}-${a.portee[1]} cases`) : "";
-  const arme = a.tomes ? "tome d'Anima du Vent" : ARME_LABEL[a.arme];
+  const arme = a.tomes ? "tome d'Anima du Vent" : [a.arme].flat().map(x => ARME_LABEL[x]).join(" ou ");
   return `Art de combat (${[arme, where, `−${ART_DUR_COST} Dur`].filter(Boolean).join(", ")}) : ${a.effetArt}`;
 }
 const T = (nom, classes, prix, type, effet, extra = {}) => ({ nom, classes, prix, type, effet, ...extra });
@@ -503,32 +503,32 @@ export const TRAITS = [
   // Mercenaire
   T("Duelliste", "Mercenaire", 4, "auto", "+10 Précision et +10 Esquive si aucun allié de la cible ne lui est adjacent"),
   T("Prime", "Mercenaire", 2, "auto", "Chaque ennemi tué rapporte 25 or"),
-  A("Lame puissante", "Mercenaire", art("epee", [1, 1], "+5 Puissance", { bonus: { atq: 5 } })),
+  A("Lame puissante", "Mercenaire", art("epee", [1, 1], "+3 Puissance", { bonus: { atq: 3 } })),
   // Soldat
   T("Bouclier", "Soldat", 0, "jetons", "+1 jeton Bouclier par coup reçu (un double coup en donne 2), maximum 10"),
   T("Garde ferme", "Soldat", 2, "auto", "S'il n'a pas utilisé son Mouvement : +2 Déf jusqu'au début de sa prochaine phase (un déplacement subi ne compte pas)"),
-  T("Interposition", "Soldat", 6, "auto", "Dépense 10 jetons Bouclier : prend les coups reçus par un allié adjacent pendant tout un combat"),
+  T("Interposition", "Soldat", 6, "auto", "Quand un allié adjacent est en combat, si 1d100 ≤ Déf + 2 × jetons Bouclier : il prend les coups à la place de cet allié pendant tout le combat. Après le combat, il perd tous ses jetons Bouclier"),
   T("Mur de boucliers", "Soldat", 4, "auto", "Tant qu'il a au moins 8 jetons Bouclier : +3 Déf à chaque allié adjacent"),
   // Écuyer
-  T("Charge", "Écuyer", 4, "manuel", "S'il a utilisé au moins 6 de Mouvement : +2 For et +5 Précision pour son prochain combat de la phase"),
-  T("Canto", "Écuyer, Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour", 6, "manuel", "Après une action (attaque, objet, dialogue…), il peut utiliser le reste de son Mouvement",
-    { prixClasses: { "Cavalier": 0, "Chevalier Pégase": 0, "Monteur de hibou": 0, "Chevalier vouivre": 0, "Troubadour": 0 } }),
+  T("Charge", "Écuyer", 4, "manuel", "S'il a utilisé au moins 6 de Mouvement : +2 For et +5 Précision pour son prochain combat, jusqu'à la fin de la phase"),
+  A("Fauchage", "Écuyer", art("lance", [1, 1], "+15 Critique si la cible est à pied (Infanterie)", { contre: ["infanterie"], bonusContre: { crit: 15 } })),
+  T("Canto inférieur", "Écuyer, Coursier", 0, "manuel", "Après une action (attaque, objet, dialogue…), il peut encore se déplacer d'1 case au plus (dans la limite de son Mouvement restant)"),
+  T("Canto", "Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour", 0, "manuel", "Après une action, il peut encore se déplacer de 2 cases au plus (dans la limite de son Mouvement restant). Remplace Canto inférieur", { remplace: "Canto inférieur" }),
   T("Serment", "Écuyer", 2, "auto", "+10 Précision s'il est adjacent à un personnage principal (un autre que lui s'il en est un)"),
-  T("Transport", "Écuyer, Coursier", 6, "special", "Débloque les actions « Récupérer un allié » (un allié adjacent est porté) et « Placer l'allié » (sur une case libre adjacente)"),
   // Coursier
   T("Ailé", "Coursier", 0, "jetons", "+1 jeton Ailé par coup esquivé, maximum 10"),
   T("Barrel Roll", "Coursier", 4, "auto", "Après un combat où il a esquivé au moins une attaque : dépense 4 jetons Ailé pour se déplacer de 3 cases"),
   T("Plumage", "Coursier", 4, "auto", "+1 Esquive par jeton Ailé"),
-  A("Piqué", "Coursier", art("lance", [1, 1], "+5 Précision et +5 Esquive", { bonus: { prec: 5, esq: 5 } })),
+  A("Piqué", "Coursier", art("lance", [1, 1], "+10 Précision et +10 Esquive", { bonus: { prec: 10, esq: 10 } })),
   // Brute
-  A("Fente", "Brute", art("hache", null, "+5 Puissance, −5 Précision", { bonus: { atq: 5, prec: -5 } })),
+  A("Fente", "Brute", art("hache", null, "+5 Puissance, −10 Précision", { bonus: { atq: 5, prec: -10 } })),
   T("Rage", "Brute", 6, "auto", "Si PV ≤ 50 % : +3 For et +15 Critique, mais −3 Déf"),
   T("PV +5", "Brute", 2, "boost", "+5 PV max", { stat: "pv", valeur: 5 }),
   // Sauvage
   T("Désespoir", "Sauvage", 6, "auto", "S'il initie un combat avec 50 % de ses PV ou moins : son double coup part juste après sa première attaque, avant la riposte"),
   T("Être des bois", "Sauvage", 4, "auto", "En forêt : +10 Précision et +10 Esquive"),
   T("Forestier", "Chasseur, Sauvage", 2, "auto", "La forêt coûte 1 Mouvement de moins"),
-  A("Dépeçage", "Sauvage", art("hache", [1, 1], "efficace contre les Bêtes et les Cavaliers", { efficace: ["bete", "cavalier"] })),
+  A("Dépeçage", "Sauvage", art("hache", [1, 1], "+3 Puissance et +10 Précision contre les Bêtes et les Cavaliers", { contre: ["bete", "cavalier"], bonusContre: { atq: 3, prec: 10 } })),
   // Chasseur
   A("Tir au pigeon", "Chasseur", art("arc", [2, 3], "efficace contre les Volants", { efficace: ["volant"] })),
   A("Tir travaillé", "Chasseur", art("arc", [2, 3], "+5 Précision et +2 Puissance", { bonus: { prec: 5, atq: 2 } })),
@@ -537,7 +537,7 @@ export const TRAITS = [
   T("Miracle", "Scribe, Moine", 6, "auto", "S'il a au moins 50 % de ses PV et qu'un coup devrait le tuer, il survit à 1 PV"),
   T("Recueillement", "Scribe", 4, "auto", "Si aucun allié ne lui est adjacent : +3 Mag"),
   A("Séraphin", "Scribe", art("lumiere", [1, 2], "efficace contre les Morts-vivants", { efficace: ["mort-vivant"] })),
-  T("Sermon", "Scribe", 2, "auto", "Au début de sa phase, s'il est adjacent à au moins un allié : se soigne de 5 PV"),
+  T("Sermon", "Scribe", 2, "auto", "Au début de sa phase, s'il est adjacent à au moins un allié : se soigne de 3 PV"),
   // Apprentie
   T("Lecture", "Apprentie", 2, "auto", "S'il n'a pas agi lors de sa phase précédente : +5 Mag jusqu'à la fin de sa prochaine phase"),
   A("Surcharge", "Apprentie", art("anima", [1, 2], "+3 Puissance", { bonus: { atq: 3 } })),
@@ -557,6 +557,8 @@ export const TRAITS = [
   A("Coup de bouclier", "Chevalier", art("lance", [1, 1], "", { jetonsBonus: { jeton: "bouclier", par: 2, max: 5 } }), { ...ART_ADV,
     effet: "Art de combat (lance, à 1 case, −5 Dur) : +1 Puissance par tranche de 2 jetons Bouclier qu'il a au moment du coup (jusqu'à +5). Ne dépense pas de jetons" }),
   T("Pavois", "Chevalier", 8, "auto", "Au corps à corps, si 1d100 ≤ Tech + 2 × jetons Bouclier : les dégâts du coup sont divisés par 2, et il perd tous ses jetons Bouclier"),
+  A("Bouclier en avant", "Chevalier", art(["lance", "hache"], [1, 1], "", { avance: true, bloque: 5 }), { ...ART_ADV,
+    effet: "Art de combat (lance ou hache, à 1 case, −5 Dur) : si le coup touche, l'unité avance d'une case et la cible recule d'une case. Si la cible ne peut pas reculer, aucun ne bouge, mais la cible subit 5 dégâts" }),
   // Cavalier
   T("Combat en plaine", "Cavalier", 4, "auto", "En plaine : +10 Précision et +2 Vitesse d'attaque"),
   T("Escorte", "Cavalier", 4, "auto", "Au début de sa phase, chaque allié à pied qui lui est adjacent gagne +1 Mouvement pour la phase"),
@@ -578,7 +580,7 @@ export const TRAITS = [
   T("Repli", "Archer", 4, "manuel", "Après un combat à 2 cases ou plus : se déplace d'une case. S'il a aussi Canto, le Repli se fait d'abord, puis le Canto"),
   A("Flèche perforante", "Archer", art("arc", [2, 3], "", { defMult: 0.5 }), { ...ART_ADV,
     effet: "Art de combat (arc, à 2-3 cases, −5 Dur) : ignore la moitié de la Déf de la cible" }),
-  A("Flèche lourde", "Archer", art("arc", [2, 2], "", { bonus: { atq: 6, prec: -10 } }), { ...ART_ADV,
+  A("Flèche lourde", "Archer, Guerrier", art("arc", [2, 2], "", { bonus: { atq: 6, prec: -10 } }), { ...ART_ADV,
     effet: "Art de combat (arc, à 2 cases, −5 Dur) : +6 Puissance, −10 Précision" }),
   T("Contre rapproché", "Archer", 8, "auto", "Peut riposter à 1 case avec un arc"),
   // Épéiste
@@ -596,8 +598,8 @@ export const TRAITS = [
   A("Lance céleste", "Chevalier Pégase", art("lance", [1, 1], "", { depense: { jeton: "aile", max: 5, atq: 1 } }), { ...ART_ADV,
     effet: "Art de combat (lance, à 1 case, −5 Dur) : dépense jusqu'à 5 jetons Ailé, +1 Puissance par jeton" }),
   // Héros
-  T("Ralliement Précision", "Héros", 4, "special", "Action : les alliés à 2 cases ou moins ont +5 Précision jusqu'au début de la prochaine phase du Héros"),
-  T("Second souffle", "Héros", 6, "auto", "Une fois par bataille, quand il passe sous 50 % de ses PV : récupère 10 PV"),
+  T("Ralliement Précision", "Héros", 4, "special", "Action : les alliés à 2 cases ou moins ont +10 Précision jusqu'au début de la prochaine phase du Héros"),
+  T("Second souffle", "Héros", 4, "auto", "Une fois par bataille, quand il passe sous 50 % de ses PV : récupère 10 PV"),
   A("Brise-garde", "Héros", art("hache", [1, 1], "", { malus: { def: -4 } }), { ...ART_ADV,
     effet: "Art de combat (hache, à 1 case, −5 Dur) : la cible a −4 Déf jusqu'au début de la prochaine phase du Héros" }),
   T("Sol", "Héros", 8, "auto", "Quand il touche, si 1d100 ≤ Tech : récupère autant de PV que les dégâts infligés"),
@@ -606,24 +608,25 @@ export const TRAITS = [
     effet: "Art de combat (épée, à 1 case, −5 Dur) : après le combat, place la cible sur n'importe quelle case adjacente à l'unité où elle peut se tenir" }),
   A("Tir entravant", "Monteur de hibou", art("arc", [2, 2], "", { entrave: true }), { ...ART_ADV,
     effet: "Art de combat (arc, à 2 cases, −5 Dur) : la cible ne peut pas se déplacer jusqu'au début de la prochaine phase de l'unité" }),
-  T("Plongeon nocturne", "Monteur de hibou", 6, "auto", "+10 Critique contre une cible qui ne peut pas riposter"),
+  T("Plongeon nocturne", "Monteur de hibou", 4, "auto", "+10 Critique contre une cible qui ne peut pas riposter"),
   // Guerrier
   T("PV +10", "Guerrier", 4, "boost", "+10 PV max", { stat: "pv", valeur: 10 }),
   T("Représailles", "Guerrier", 4, "auto", "S'il a subi des dégâts pendant un combat : l'adversaire subit 3 dégâts après le combat (sans tomber sous 1 PV)"),
-  T("Ralliement Force", "Guerrier", 6, "special", "Action : les alliés à 2 cases ou moins ont +2 For jusqu'au début de la prochaine phase de l'unité"),
-  T("Muscles d'acier", "Guerrier", 6, "auto", "Quand un coup le touche, si 1d100 ≤ Tech : les dégâts de ce coup sont réduits de 20 %"),
+  T("Ralliement Force", "Guerrier", 4, "special", "Action : les alliés à 2 cases ou moins ont +2 For jusqu'au début de la prochaine phase de l'unité"),
+  T("Muscles d'acier", "Guerrier", 6, "auto", "Quand un coup le touche, si 1d100 ≤ Tech + PV manquants/2 : les dégâts de ce coup sont réduits de 30 %"),
   // Berserker
   T("Frénésie", "Berserker", 0, "jetons", "+1 jeton Fureur par coup porté ou reçu, maximum 10. Perd 2 jetons à la fin de chacune de ses phases. À 10 jetons, il est pris de Folie et attaque l'unité la plus proche ; il redevient sain dès qu'il retombe à 5 jetons ou moins"),
   T("Furie", "Berserker", 6, "auto", "+2 Critique par jeton Fureur (jusqu'à +20)"),
   T("Déchaînement", "Berserker", 4, "manuel", "Dépense 5 jetons Fureur : +15 Critique pour son prochain combat"),
   T("Hache tournoyante", "Berserker", 4, "special", "Action : dépense jusqu'à 4 jetons Fureur. Chaque jeton inflige 2 dégâts à chaque unité adjacente, alliée comme ennemie (8 au plus)"),
-  T("Soif de sang", "Berserker", 8, "auto", "Quand il met un ennemi KO : récupère 5 PV et gagne 3 jetons Fureur"),
+  T("Soif de sang", "Berserker", 6, "auto", "Quand il met un ennemi KO : récupère 5 PV et gagne 3 jetons Fureur"),
   // Prêtre de bataille
   T("Imposition", "Prêtre de bataille", 4, "special", "Action : soigne un allié adjacent de Mag/2 PV, sans sceptre"),
   T("Ralliement Résistance", "Prêtre de bataille, Prêtre, Troubadour", 4, "special", "Action : les alliés à 2 cases ou moins ont +3 Rés jusqu'au début de la prochaine phase de l'unité"),
   A("Châtiment", "Prêtre de bataille", art("hache", [1, 1], "", { magique: true }), { ...ART_ADV,
     effet: "Art de combat (hache, à 1 case, −5 Dur) : le coup est magique (Mag contre Rés)" }),
-  T("Litanie", "Prêtre de bataille", 8, "auto", "Quand il met un ennemi KO : les alliés adjacents récupèrent 5 PV"),
+  T("Litanie", "Prêtre de bataille", 4, "auto", "Quand il met un ennemi KO : les alliés adjacents récupèrent 5 PV"),
+  T("Magie +2", "Prêtre de bataille", 4, "boost", "+2 Mag", { stat: "mag", valeur: 2 }),
   // Chevalier vouivre
   T("Écailles", "Chevalier vouivre", 0, "auto", "+3 Déf contre les arcs"),
   T("Tantivy", "Chevalier vouivre", 4, "auto", "Si aucun allié n'est à 2 cases ou moins : +10 Précision et +10 Esquive"),
@@ -640,21 +643,21 @@ export const TRAITS = [
   // Druide
   T("Communion", "Druide", 0, "auto", "En forêt : +2 Mag, et récupère 3 PV au début de sa phase"),
   T("Épines", "Druide", 4, "auto", "Un ennemi qui l'attaque au corps à corps subit 3 dégâts après le combat (sans tomber sous 1 PV)"),
-  T("Prémonition", "Druide", 4, "auto", "Après avoir mis un ennemi KO, si 1d100 ≤ Tech : +10 EXP"),
+  T("Prémonition", "Druide", 4, "auto", "Quand il met un ennemi KO, si 1d100 ≤ Tech : l'EXP qu'il gagne pour ce combat est doublée"),
   A("Racines", "Druide", art("anima", [1, 2], "", { entrave: true }), { ...ART_ADV,
     effet: "Art de combat (tome d'Anima, à 1-2 cases, −5 Dur) : la cible ne peut pas se déplacer jusqu'au début de la prochaine phase de l'unité" }),
   A("Force intérieure", "Druide", art("anima", [1, 1], "", { statMax: true, bonus: { atq: 2 } }), { prix: 4,
     effet: "Art de combat (tome d'Anima, à 1 case, −5 Dur) : le coup utilise la plus haute de For ou Mag, +2 Puissance, contre la Rés" }),
   // Mage
-  T("Incantation", "Mage", 4, "auto", "S'il n'a pas utilisé son Mouvement : +3 Mag pour son prochain combat de la phase"),
-  T("Concentration", "Mage", 6, "auto", "Si aucun allié n'est à 3 cases ou moins : +10 Critique"),
+  T("Incantation", "Mage", 2, "auto", "S'il n'a pas utilisé son Mouvement : +3 Mag pour son prochain combat de la phase"),
+  T("Concentration", "Mage", 6, "auto", "Si aucun allié n'est à 3 cases ou moins : +15 Critique"),
   T("Contre-sort", "Mage", 6, "auto", "+15 Esquive contre les attaques magiques"),
   T("Ferveur des tomes", "Mage", 8, "auto", "+2 Puissance avec un tome"),
   // Prêtre
   T("Toucher guérisseur", "Prêtre", 4, "auto", "Ses sceptres de soin rendent 5 PV de plus"),
   A("Prière", "Prêtre", art("lumiere", [1, 2], "", { priere: true }), { ...ART_ADV,
     effet: "Art de combat (tome de Lumière, à 1-2 cases, −5 Dur) : chaque allié adjacent au Prêtre récupère 1/4 des dégâts infligés (arrondi à l'inférieur)" }),
-  T("Cœur pur", "Prêtre", 6, "auto", "Quand il subit une attaque magique, si 1d100 ≤ Mag/2 (≤ Mag contre un tome de Ténèbres) : les dégâts sont divisés par 2"),
+  T("Cœur pur", "Prêtre", 4, "auto", "Quand il subit une attaque magique, si 1d100 ≤ Mag/2 (≤ Mag contre un tome de Ténèbres) : les dégâts sont divisés par 2"),
   // Troubadour
   T("Soin au galop", "Troubadour", 4, "auto", "+1 portée pour ses sceptres de soin"),
   T("Soutien Protection", "Troubadour", 4, "auto", "Son profil de soutien gagne +1 point en Protection (Déf et Rés) : le bonus qu'elle offre à ses partenaires augmente d'autant"),
@@ -666,10 +669,10 @@ export const TRAITS = [
 ];
 
 /** Traits retirés par la révision du 18/12/2026 (ils restent sur les fiches mais n'ont plus d'effet). */
-export const RETIRED_TRAITS = ["Vétéran", "Fracas", "Boost [+10 Esquive]", "Studieuse", "Chasteté", "Grande corde", "Transport ailé", "Redéploiement"];
+export const RETIRED_TRAITS = ["Vétéran", "Fracas", "Boost [+10 Esquive]", "Studieuse", "Chasteté", "Grande corde", "Transport ailé", "Redéploiement", "Transport"];
 
 /** Traits renommés ou remplacés par la révision : ancien nom → nouveau (les fiches sont mises à jour en 0.8.0). */
-export const TRAIT_RENAMES = { "Redéploiement": "Canto", "Transport ailé": "Transport", "Chasteté": "Recueillement", "Grande corde": "Tir courbé", "Boost [+10 PV]": "PV +5" };
+export const TRAIT_RENAMES = { "Redéploiement": "Canto", "Chasteté": "Recueillement", "Grande corde": "Tir courbé", "Boost [+10 PV]": "PV +5" };
 
 /** Prix par classe d'un trait (« Voleur: 2; Monteur de hibou: 4 ») : texte du champ prix_classes ↔ objet. */
 export function prixClassesText(map) {
@@ -711,6 +714,20 @@ export function traitMigration(name, props) {
   return target !== n ? { name: target, system } : { system };
 }
 
+/**
+ * Pur : Canto en trois niveaux (0.11.0). Pour une unité (noms de ses classes et de ses traits) :
+ * rename = son Canto vient de l'Écuyer (aucune classe avancée ne l'offre) → devient Canto inférieur, PM remboursés ;
+ * add = Écuyer ou Coursier sans aucun Canto → reçoit Canto inférieur (trait par défaut).
+ */
+export function cantoPlan(classNames = [], traitNames = []) {
+  const cls = new Set(classNames.map(c => String(c).trim()));
+  const tr = new Set(traitNames.map(t => String(t).trim()));
+  const offered = [...cls].some(c => (ADVANCED_CLASSES[c]?.traitsDefaut ?? []).includes("Canto"));
+  const rename = tr.has("Canto") && !offered;
+  const add = !tr.has("Canto") && !tr.has("Canto inférieur") && (cls.has("Écuyer") || cls.has("Coursier"));
+  return { rename, add };
+}
+
 /** Arts de combat par nom de trait. */
 export const ARTS = Object.fromEntries(TRAITS.filter(t => t.art).map(t => [t.nom, t.art]));
 
@@ -721,34 +738,40 @@ export const TRAIT_RULES = {
   rage: { atq: 3, crit: 15, def: -3 },
   recueillement: { mag: 3 },
   lecture: { mag: 5 },
-  sermon: { pv: 5 },
+  sermon: { pv: 3 },
   benediction: { pv: 2 },
   meditation: { pv: 5 },
   larcin: { or: 5 },
   hantise: { jetons: 4, esq: -10, res: -3 },
   barrelRoll: { jetons: 4, cases: 3 },
   siphon: { jetons: 5, degats: 5, soin: 5 },
-  interposition: { jetons: 10 },
+  interposition: { mult: 2 },
   // Classes avancées (19/12/2026)
   carapace: { jetons: 3 }, ventArriere: { jetons: 3 },
   interieur: { prec: 10, esq: 10 }, plaine: { prec: 10, vitAtt: 2 },
   escorte: { mvt: 1 }, furtivite: { prec: -20 }, letalite: { div: 2 },
   phalange: { for: 2, prec: 10 }, patience: { prec: 10, esq: 10 },
   soulagement: { pv: 5, portee: 2 }, formation: { par: 5, portee: 2, max: 3 },
-  secondSouffle: { pv: 10 }, plongeon: { crit: 10 }, represailles: { degats: 3 }, muscles: { reduction: 0.2 },
+  secondSouffle: { pv: 10 }, plongeon: { crit: 10 }, represailles: { degats: 3 }, muscles: { reduction: 0.3 },
   frenesie: { max: 10, perte: 2, folie: 10, sain: 5 }, furie: { crit: 2 }, hacheTournoyante: { max: 4, degats: 2 }, soifDeSang: { pv: 5, jetons: 3 },
   litanie: { pv: 5 }, ecailles: { def: 3 }, tantivy: { prec: 10, esq: 10, portee: 2 }, briseEpee: { prec: 20, esq: 20 },
   ameLiee: { max: 15 }, malefice: { max: 15 }, moisson: { jetons: 2, pv: 5 }, pacte: { pv: 10, jetons: 2, mag: 5 }, engeance: { base: 5 },
-  communion: { mag: 2, pv: 3 }, epines: { degats: 3 }, premonition: { exp: 10 },
-  incantation: { mag: 3 }, concentration: { crit: 10, portee: 3 }, contreSort: { esq: 15 }, ferveur: { atq: 2 },
+  communion: { mag: 2, pv: 3 }, epines: { degats: 3 }, premonition: { mult: 2 },
+  incantation: { mag: 3 }, concentration: { crit: 15, portee: 3 }, contreSort: { esq: 15 }, ferveur: { atq: 2 },
   toucherGuerisseur: { soin: 5 }, soinAuGalop: { portee: 1 }, soutienProtection: { points: 1 },
   ralliement: { portee: 2 }
 };
 
 /** Ralliements et Rugissement (menu d'action) : bonus posé jusqu'au début de la prochaine phase de l'unité. */
 export const RALLIES = {
-  "Ralliement Précision": { cible: "allies", bonus: { prec: 5 }, label: "+5 Préc" },
+  // Famille complète (19/12/2026) : Précision / Esquive +10 (4 PM), Critique +10 (6 PM), Force / Magie +2 (4 PM), Défense / Résistance +3 (4 PM).
+  // Esquive, Critique, Magie et Défense n'ont pas encore de classe.
+  "Ralliement Précision": { cible: "allies", bonus: { prec: 10 }, label: "+10 Préc" },
+  "Ralliement Esquive": { cible: "allies", bonus: { esq: 10 }, label: "+10 Esq" },
+  "Ralliement Critique": { cible: "allies", bonus: { crit: 10 }, label: "+10 Crit" },
   "Ralliement Force": { cible: "allies", bonus: { for: 2 }, label: "+2 For" },
+  "Ralliement Magie": { cible: "allies", bonus: { mag: 2 }, label: "+2 Mag" },
+  "Ralliement Défense": { cible: "allies", bonus: { def: 3 }, label: "+3 Déf" },
   "Ralliement Résistance": { cible: "allies", bonus: { res: 3 }, label: "+3 Rés" },
   "Rugissement": { cible: "ennemis", bonus: { prec: -10 }, label: "−10 Préc" }
 };
@@ -768,7 +791,7 @@ export const INDOOR_TERRAINS = ["interieur", "fort", "trone", "porte"];
 
 /** Traits à cocher dans la prévision quand leur condition est remplie : bonus appliqués pendant le combat. */
 export const COMBAT_ACTIVATIONS = {
-  "Charge": { jeton: null, cout: 0, label: "Charge : +2 For, +5 Préc (a utilisé au moins 6 de Mouvement)", bonus: { for: 2, prec: 5 } },
+  "Charge": { jeton: null, cout: 0, label: "Charge : +2 For, +5 Préc (a utilisé au moins 6 de Mouvement, jusqu'à la fin de la phase)", bonus: { for: 2, prec: 5 } },
   "Déchaînement": { jeton: "fureur", cout: 5, label: "Déchaînement : +15 Crit (dépense 5 jetons Fureur)", bonus: { crit: 15 } },
   "Pacte": { jeton: null, cout: 0, pv: 10, gain: { esprit: 2 }, label: "Pacte : +5 Mag (perd 10 PV, +2 jetons Esprit)", bonus: { mag: 5 } },
   // Élan des arts Piétinement et Piqué brutal : cochée d'office si le jeton est à 4 cases ou plus de sa case de départ

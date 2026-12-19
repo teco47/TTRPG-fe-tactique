@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Quand un coup le touche, si 1d100 ≤ Tech : les dégâts de ce coup sont réduits de 20 %"
+    "effet": "Quand un coup le touche, si 1d100 ≤ Tech + PV manquants/2 : les dégâts de ce coup sont réduits de 30 %"
   },
   "folder": "dBPQBUVq6cqImeqM",
   "sort": 400,

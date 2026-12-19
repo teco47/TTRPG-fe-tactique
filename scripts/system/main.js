@@ -95,6 +95,8 @@ Hooks.once("ready", async () => {
   if (foundry.utils.isNewerVersion("0.9.0", done || "0.0.0")) { await migrateTraits(); await migrateClassPromotions(); }
   // 0.9.1 : les classes avancées n'offrent plus le rang D ; Représailles et Épines ne tuent plus
   if (foundry.utils.isNewerVersion("0.9.1", done || "0.0.0")) { await migrateTraits(); await migrateAdvancedRank(); }
+  // 0.11.0 : bilan d'équilibrage des traits ; Canto en trois niveaux, Transport retiré
+  if (foundry.utils.isNewerVersion("0.11.0", done || "0.0.0")) { await migrateTraits(); await migrateCanto(); }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
@@ -116,6 +118,44 @@ async function migrateTraits() {
     const items = fix(t.actor);
     if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
   }
+}
+
+/**
+ * 0.11.0 : Canto acheté par un Écuyer → Canto inférieur (PM remboursés) ; Écuyer et Coursier reçoivent Canto inférieur ;
+ * les objets Classe Écuyer et Coursier (monde et fiches) indiquent leurs nouveaux traits par défaut.
+ */
+async function migrateCanto() {
+  const low = config.TRAITS.find(t => t.nom === "Canto inférieur");
+  const lowSystem = { classes: low.classes, prix_pm: 0, prix_classes: "", type_trait: low.type, effet: low.effet, remplace: "", requis: "" };
+  const fixClasses = (items) => items.filter(i => i.type === "classe" && ["Écuyer", "Coursier"].includes(i.name) && i.system?.cl_trait !== config.CLASSES[i.name].traitDefaut)
+    .map(i => ({ _id: i.id, "system.cl_trait": config.CLASSES[i.name].traitDefaut }));
+  const world = fixClasses(game.items.contents);
+  if (world.length) await Item.updateDocuments(world);
+  const fixActor = async (actor) => {
+    if (actor.type !== "unite") return;
+    const classItems = fixClasses(actor.items.contents);
+    if (classItems.length) await actor.updateEmbeddedDocuments("Item", classItems);
+    const classes = actor.items.filter(i => i.type === "classe").map(i => i.name);
+    const traits = actor.items.filter(i => i.type === "trait");
+    const plan = config.cantoPlan(classes, traits.map(i => i.name));
+    if (plan.rename) {
+      const canto = traits.find(i => i.name.trim() === "Canto");
+      const paid = Number(canto.getFlag(MODULE_ID, "paid") ?? canto.system?.prix_pm ?? 0) || 0;
+      await canto.update({ name: low.nom, ...Object.fromEntries(Object.entries(lowSystem).map(([k, v]) => [`system.${k}`, v])), [`flags.${MODULE_ID}.paid`]: 0 });
+      if (paid) await actor.update({ "system.pm": Number(actor.system?.pm ?? 0) + paid });
+    }
+    if (plan.add) {
+      const { catalogItemData } = await import("../setup.js");
+      const d = catalogItemData(low.nom);
+      if (d) {
+        delete d.flags?.[MODULE_ID]?.catalog;
+        config.propsOf(d).equipe = true;
+        await actor.createEmbeddedDocuments("Item", [d], { feNoCost: true });
+      }
+    }
+  };
+  for (const actor of game.actors) await fixActor(actor);
+  for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await fixActor(t.actor);
 }
 
 /** 0.9.0 : promotions possibles (champ vide) des classes de base posées sur les fiches et dans le monde. */
