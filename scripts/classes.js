@@ -227,6 +227,10 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
     propsOf(t).equipe = true;
     await actor.createEmbeddedDocuments("Item", [t], { feNoCost: true });
     granted.push(name);
+    // Trait par défaut qui en remplace un autre (Canto remplace Canto inférieur) : l'ancien quitte la fiche, sans remboursement
+    const rep = TRAITS.find(x => x.nom === name)?.remplace;
+    const old = rep ? actor.items.find(i => i.name.trim().toLowerCase() === rep.toLowerCase()) : null;
+    if (old) await old.delete({ feNoCost: true });
   }
 
   const title = { initial: "Classe choisie", promotion: "Promotion", equivalence: "Changement de classe" }[finalMode];

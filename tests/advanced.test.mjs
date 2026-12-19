@@ -64,8 +64,14 @@ assert.equal(byName("PV +5").prix, 2); assert.equal(byName("PV +5").valeur, 5);
 assert.ok(!byName("Boost [+10 PV]"));
 assert.equal(C.traitPriceFor(byName("Vision nocturne").prix, byName("Vision nocturne").prixClasses, ["Voleur"]), 2);
 assert.equal(C.traitPriceFor(byName("Vision nocturne").prix, byName("Vision nocturne").prixClasses, ["Monteur de hibou"]), 4);
-assert.equal(C.traitPriceFor(byName("Canto").prix, byName("Canto").prixClasses, ["Écuyer"]), 6);
-assert.equal(C.traitPriceFor(byName("Canto").prix, byName("Canto").prixClasses, ["Soldat", "Cavalier"]), 0);
+// 0.11.0 : Canto en trois niveaux, tous gratuits et par défaut
+assert.equal(byName("Canto inférieur").prix, 0); assert.equal(byName("Canto").prix, 0); assert.equal(byName("Canto").remplace, "Canto inférieur");
+assert.ok(!byName("Canto").classes.includes("Écuyer")); assert.equal(C.CLASSES["Écuyer"].traitDefaut, "Canto inférieur"); assert.equal(C.CLASSES.Coursier.traitDefaut, "Ailé, Canto inférieur");
+assert.deepEqual(C.cantoPlan(["Écuyer"], ["Canto", "Charge"]), { rename: true, add: false });
+assert.deepEqual(C.cantoPlan(["Écuyer", "Cavalier"], ["Canto"]), { rename: false, add: false });
+assert.deepEqual(C.cantoPlan(["Coursier"], ["Ailé"]), { rename: false, add: true });
+assert.deepEqual(C.cantoPlan(["Soldat"], []), { rename: false, add: false });
+assert.ok(!byName("Transport")); assert.ok(C.RETIRED_TRAITS.includes("Transport"));
 assert.deepEqual(C.parsePrixClasses(C.prixClassesText({ "Voleur": 2, "Monteur de hibou": 4 })), { "Voleur": 2, "Monteur de hibou": 4 });
 assert.equal(byName("Miraculé").type, "art"); assert.ok(!C.ARTS["Miraculé"]); assert.equal(byName("Miraculé").artSceptre.soin, 5);
 assert.equal(byName("Double taille").art.dur, 8);
@@ -75,7 +81,7 @@ assert.equal(byName("Coup de bouclier").effet, "Art de combat (lance, à 1 case,
   const m = C.traitMigration("Boost [+10 PV]", { classes: "Brute", type_trait: "boost", effet: "+10 PV max", boost_stat: "pv", boost_val: 10 });
   assert.equal(m.name, "PV +5"); assert.equal(m.system.boost_val, 5);
   const c = C.traitMigration("Canto", { classes: "Écuyer", type_trait: "manuel", effet: byName("Canto").effet });
-  assert.ok(c.system.classes.includes("Troubadour")); assert.ok(c.system.prix_classes.includes("Cavalier: 0"));
+  assert.ok(c.system.classes.includes("Troubadour")); assert.ok(!c.system.classes.includes("Écuyer"));
 }
 // Rangs d'arme achetés
 assert.deepEqual(C.nextWeaponRank("D"), { next: "C", cost: 4 });
@@ -241,7 +247,14 @@ const HIGH = seq([100]);
   const war = unit("Guerrier", "Guerrier", [80, 6, 0, 5, 0, 50, 0], "Hache bronze", { traits: tr("Muscles d'acier") });
   const ff = E.buildForecast(hit, war, hit.weapons[0], war.weapons[0], { distance: 1 });
   r = E.resolveCombat(ff, seq([1, 1, 100, 1]));
-  assert.ok(r.log[0].muscles); assert.equal(r.log[0].dmg, Math.round(ff.A.dmg * 0.8));
+  assert.ok(r.log[0].muscles); assert.equal(r.log[0].dmg, Math.round(ff.A.dmg * 0.7));
+  // 0.11.0 : seuil Tech + PV manquants / 2 (Tech 0, 40 PV manquants : jet 20 réussit, 21 échoue)
+  {
+    const hurt = { ...war, base: { ...war.base, tech: 0 }, hp: 40 };
+    const fh = E.buildForecast(hit, hurt, hit.weapons[0], hurt.weapons[0], { distance: 1 });
+    assert.ok(E.resolveCombat(fh, seq([1, 1, 100, 20])).log[0].muscles);
+    assert.ok(!E.resolveCombat(fh, seq([1, 1, 100, 21])).log[0].muscles);
+  }
 
   const pr = unit("Prêtre", "Prêtre", [60, 2, 20, 4, 2, 0, 0], "Éclat", { traits: tr("Cœur pur") });
   const dark = unit("Shaman", "Shaman", [40, 2, 20, 4, 2, 0, 0], "Miasme");

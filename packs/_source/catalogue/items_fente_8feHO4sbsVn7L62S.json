@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Art de combat (hache, −5 Dur) : +5 Puissance, −5 Précision"
+    "effet": "Art de combat (hache, −5 Dur) : +5 Puissance, −10 Précision"
   },
   "folder": "jgWm1cZvIquf9F0u",
   "sort": 100,

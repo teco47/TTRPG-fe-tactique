@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Si aucun allié n'est à 3 cases ou moins : +10 Critique"
+    "effet": "Si aucun allié n'est à 3 cases ou moins : +15 Critique"
   },
   "folder": "MnAiACtsrYwTK6yp",
   "sort": 200,

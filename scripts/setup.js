@@ -317,8 +317,10 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
   }
   const toEquip = equip ?? itemNames.find(n => propsOf(catalogItemData(n))?.type_arme !== undefined || STAVES.some(s => s.nom === n));
   for (const d of itemData) if (d.name === toEquip && "equipee" in propsOf(d)) propsOf(d).equipee = true;
-  if (defaultTrait && c.traitDefaut && !itemData.some(d => d.name === c.traitDefaut)) {
-    const t = TRAITS.find(x => x.nom === c.traitDefaut);
+  // Traits par défaut (plusieurs possibles, séparés par des virgules : « Ailé, Canto inférieur »)
+  for (const n of defaultTrait ? String(c.traitDefaut ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean) : []) {
+    if (itemData.some(d => d.name === n)) continue;
+    const t = TRAITS.find(x => x.nom === n);
     if (t) itemData.push(traitItemData(t, { equipped: true }));
   }
   if (c) itemData.unshift(classItemData(classe));

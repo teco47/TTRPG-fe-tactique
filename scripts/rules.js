@@ -298,7 +298,7 @@ ${ul([
     `Le <b>soutien</b> : chaque unité reçoit le bonus de tous ses partenaires à ${SUPPORT_RANGE} cases ou moins (voir <i>Soutiens</i>).`,
     "Les <b>traits automatiques</b> (Rage, Duelliste, Être des bois, Serment, Plumage, Recueillement, Garde ferme, Mur de boucliers, Miracle, Désespoir…).",
     `L'<b>art de combat</b> choisi par l'attaquant : il ne porte que sur son premier coup et consomme ${ART_DUR_COST} de durabilité (voir <i>Traits</i>).`,
-    "<b>Interposition</b> : si un Soldat adjacent au défenseur a le trait et 10 jetons Bouclier, il peut prendre les coups à sa place.",
+    "<b>Interposition</b> : un Soldat adjacent au défenseur qui a le trait peut tenter de prendre les coups à sa place (1d100 ≤ Déf + 2 × jetons Bouclier, lancé quand l'attaque part). Après le combat, il perd tous ses jetons Bouclier.",
     "Le trait à cocher <b>Charge</b>, quand sa condition est remplie.",
     "Les <b>bonus et malus temporaires</b> et les <b>blessures</b>."
   ])}
@@ -461,9 +461,12 @@ ${table(["Jeton", "Classe", "Se gagne"], [
 <h2>Traits des classes de base</h2>
 ${sections}
 <h2>Traits des classes avancées</h2>
-<p>Un trait de classe avancée s'achète une fois la promotion faite. Un trait partagé peut avoir un prix différent selon la classe (Vision nocturne : 2 PM pour le Voleur, 4 PM pour le Monteur de hibou ; Canto est offert aux classes montées et volantes). Les durées « jusqu'au début de la prochaine phase de l'unité » comptent la phase de l'unité qui a le trait.</p>
+<p>Un trait de classe avancée s'achète une fois la promotion faite. Un trait partagé peut avoir un prix différent selon la classe (Vision nocturne : 2 PM pour le Voleur, 4 PM pour le Monteur de hibou ; Canto inférieur est offert à l'Écuyer et au Coursier, Canto aux classes montées et volantes, qui remplace Canto inférieur ; les élites auront Canto supérieur, 3 cases). Les durées « jusqu'au début de la prochaine phase de l'unité » comptent la phase de l'unité qui a le trait.</p>
 ${ul([
-    "<b>Ralliements</b> et <b>Rugissement</b> (menu d'action) : touchent les unités à 2 cases ou moins et comptent comme l'action.",
+    "<b>Ralliements</b> et <b>Rugissement</b> (menu d'action) : touchent les unités à 2 cases ou moins et comptent comme l'action. Famille des Ralliements : Précision ou Esquive +10 (4 PM), Critique +10 (6 PM), Force ou Magie +2 (4 PM), Défense ou Résistance +3 (4 PM).",
+    "<b>Canto</b> : après une action, l'unité peut encore se déplacer de 1 case (Canto inférieur), 2 cases (Canto) ou 3 cases (Canto supérieur), dans la limite de son Mouvement restant. Le joueur déplace le jeton à la main.",
+    "<b>Bouclier en avant</b> : si la case derrière la cible est libre, la cible recule et l'unité avance à sa place ; sinon personne ne bouge et la cible subit 5 dégâts, sans tomber sous 1 PV.",
+    "<b>Prémonition</b> : après un KO, 1d100 ≤ Tech double l'EXP gagnée pour ce combat.",
     "<b>Piétinement</b> et <b>Piqué brutal</b> : la case « a utilisé au moins 4 de Mouvement » de la prévision est cochée d'office si le jeton est à 4 cases ou plus de sa case de départ ; décoche-la ou coche-la selon le vrai trajet.",
     "<b>Pavois</b>, <b>Muscles d'acier</b>, <b>Cœur pur</b>, <b>Létalité</b>, <b>Sol</b> : jets de d100 faits par le système à chaque coup, affichés dans le journal du combat.",
     "<b>Miraculé</b> : case à cocher dans la fenêtre du sceptre, à 1 case, avec un sceptre de soin.",

@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Dépense 10 jetons Bouclier : prend les coups reçus par un allié adjacent pendant tout un combat"
+    "effet": "Quand un allié adjacent est en combat, si 1d100 ≤ Déf + 2 × jetons Bouclier : il prend les coups à la place de cet allié pendant tout le combat. Après le combat, il perd tous ses jetons Bouclier"
   },
   "folder": "9Y0PWCaiDeA5vgbS",
   "sort": 300,

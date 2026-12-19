@@ -6,7 +6,7 @@
   "img": "icons/svg/aura.svg",
   "system": {
     "classes": "Mage",
-    "prix_pm": 4,
+    "prix_pm": 2,
     "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",

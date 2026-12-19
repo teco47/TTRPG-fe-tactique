@@ -115,11 +115,11 @@ export function murDeBoucliers(token) {
 /** Recueillement : aucun allié adjacent. */
 export const recueillement = (token) => allies(token).length === 0;
 
-/** Soldats qui peuvent s'interposer pour ce défenseur (alliés adjacents avec Interposition et 10 jetons Bouclier). */
+/** Soldats qui peuvent s'interposer pour ce défenseur (alliés adjacents avec Interposition, debout). Le jet se fait à l'attaque. */
 export function interposers(defTok) {
   return allies(defTok).filter(t => {
     const u = readUnit(t.actor, { token: t.document });
-    return hasTrait(u, "Interposition") && u.jetons.bouclier >= TRAIT_RULES.interposition.jetons && u.hp > 0;
+    return hasTrait(u, "Interposition") && u.hp > 0;
   });
 }
 
@@ -322,11 +322,15 @@ async function advancedAfterCombat(tok, f, result, lines, exp) {
       const tech = f[k].stats?.stats?.tech ?? 0;
       const roll = await new Roll("1d100").evaluate();
       const ok = roll.total <= tech;
-      lines.push(`Prémonition de ${esc(unit.name)} : 1d100 = ${roll.total} (Tech ${tech})${ok ? `, +${R.premonition.exp} EXP.` : ", rien."}`);
-      if (ok) exp.push({ actor, amount: R.premonition.exp, why: "Prémonition" });
+      // L'EXP du combat (KO) est doublée : on lui ajoute une seconde fois la même somme
+      const { combatExp } = await import("./experience.js");
+      const gap = Number(f[o].unit.level ?? 1) - Number(unit.level ?? 1);
+      const bonus = combatExp(gap, true) * (R.premonition.mult - 1);
+      lines.push(`Prémonition de ${esc(unit.name)} : 1d100 = ${roll.total} (Tech ${tech})${ok ? `, EXP du combat doublée (+${bonus}).` : ", rien."}`);
+      if (ok && bonus > 0) exp.push({ actor, amount: bonus, why: "Prémonition" });
     }
     if (offers.includes("repli")) {
-      lines.push(`Repli : ${esc(unit.name)} peut se déplacer d'une case${hasTrait(unit, "Canto") ? ", avant son Canto" : ""}.`);
+      lines.push(`Repli : ${esc(unit.name)} peut se déplacer d'une case${hasTrait(unit, "Canto") || hasTrait(unit, "Canto inférieur") ? ", avant son Canto" : ""}.`);
     }
   }
   // Frénésie : à 10 jetons Fureur, la Folie (le crochet du MJ pose l'état)
@@ -377,6 +381,24 @@ export function artAfterEffects(tok, f, result) {
         ops.push({ op: "update", uuid: tok.D.document.uuid, data: { x: cell.x, y: cell.y } });
         lines.push(`${art.name} : ${name} recule d'une case (vérifie que le terrain le permet).`);
       } else lines.push(`${art.name} : ${name} ne peut pas reculer (case occupée ou hors de la carte).`);
+    }
+    // Bouclier en avant : la cible recule d'une case et l'unité avance à sa place ; si la case est prise, 5 dégâts (sans tomber sous 1 PV)
+    if (art.avance && tok.D?.document && tok.A?.document) {
+      const size = canvas.grid.size;
+      const cell = pushCell(tok.A.document, tok.D.document, size);
+      const busy = cell && canvas.tokens.placeables.some(t => t !== tok.D && !t.document.hidden && t.document.x === cell.x && t.document.y === cell.y);
+      const W = canvas.dimensions?.sceneRect ?? canvas.dimensions?.rect;
+      const inside = cell && (!W || (cell.x >= W.x && cell.y >= W.y && cell.x < W.x + W.width && cell.y < W.y + W.height));
+      if (cell && !busy && inside) {
+        const from = { x: tok.D.document.x, y: tok.D.document.y };
+        ops.push({ op: "update", uuid: tok.D.document.uuid, data: { x: cell.x, y: cell.y } });
+        ops.push({ op: "update", uuid: tok.A.document.uuid, data: from });
+        lines.push(`${art.name} : ${name} recule d'une case et ${esc(f.A.unit.name)} avance (vérifie que le terrain le permet).`);
+      } else {
+        const hp = Math.max(1, st.D.hp - art.bloque);
+        if (hp < st.D.hp) ops.push({ op: "update", uuid: target.uuid, data: { [propPath("pv")]: hp } });
+        lines.push(`${art.name} : ${name} ne peut pas reculer, personne ne bouge et il subit ${st.D.hp - hp} dégâts.`);
+      }
     }
     if (art.serres) lines.push(`${art.name} : place ${name} sur une case adjacente à ${esc(f.A.unit.name)} où il peut se tenir.`);
   }
@@ -604,10 +626,10 @@ export async function useSiphon(token, target) {
 /** Unité portée par ce jeton (Transport), ou null. */
 export const carriedOf = (token) => token.document.getFlag(MODULE_ID, "carrying") ?? null;
 
-/** Alliés adjacents que l'unité peut porter (elle a Transport et ne porte personne). */
+/** Alliés adjacents que l'unité peut porter : aucun depuis le retrait de Transport. */
 export function rescueTargets(token, unit) {
-  if (!hasTrait(unit, "Transport") || carriedOf(token)) return [];
-  return allies(token).filter(t => !carriedOf(t));
+  // Transport est retiré (0.11.0) : plus de nouveau portage. Un allié déjà porté peut encore être posé (placeTargets).
+  return [];
 }
 
 /** Cases libres adjacentes où poser l'allié porté : [{ id, label, x, y }]. */

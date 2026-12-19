@@ -5,20 +5,20 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Écuyer, Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour",
-    "prix_pm": 6,
-    "prix_classes": "Cavalier: 0; Chevalier Pégase: 0; Monteur de hibou: 0; Chevalier vouivre: 0; Troubadour: 0",
+    "classes": "Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour",
+    "prix_pm": 0,
+    "prix_classes": "",
     "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
-    "remplace": "",
+    "remplace": "Canto inférieur",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Après une action (attaque, objet, dialogue…), il peut utiliser le reste de son Mouvement"
+    "effet": "Après une action, il peut encore se déplacer de 2 cases au plus (dans la limite de son Mouvement restant). Remplace Canto inférieur"
   },
   "folder": "7DkdM6kApKkwAS0o",
-  "sort": 200,
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0
