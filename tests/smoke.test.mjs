@@ -177,6 +177,55 @@ console.log("flottants OK");
   assert.equal(Cb.computeImpactDelay("inconnu"), C.DEFAULT_IMPACT_DELAYS.defaut);
   assert.equal(Cb.computeImpactDelay("hache", { hache: "abc" }), C.DEFAULT_IMPACT_DELAYS.defaut);
   console.log("impact OK");
+  // Animations : un chemin installé tiré au hasard
+  const pool = ["a.un", "b.deux", "c.trois"];
+  assert.equal(Cb.pickAnimation(pool, () => true, () => 0), "a.un");
+  assert.equal(Cb.pickAnimation(pool, () => true, () => 0.5), "b.deux");
+  assert.equal(Cb.pickAnimation(pool, () => true, () => 0.9999), "c.trois");
+  assert.equal(Cb.pickAnimation(pool, k => k !== "a.un", () => 0), "b.deux");
+  assert.equal(Cb.pickAnimation(pool, () => false), null);
+  assert.equal(Cb.pickAnimation([], () => true), null);
+  assert.equal(Cb.pickAnimation(undefined), null);
+  assert.equal(Cb.pickAnimation("seul.chemin"), "seul.chemin");
+  assert.equal(Cb.pickAnimation(["x", "x", " ", "y"], () => true, () => 0.99), "y");
+  const seen = new Set(Array.from({ length: 200 }, () => Cb.pickAnimation(pool)));
+  assert.equal(seen.size, 3);
+  for (const [k, e] of Object.entries(C.DEFAULT_ANIMATIONS)) assert.ok(Array.isArray(e) || (e && typeof e === "object"), k);
+  // Clés par arme : nom, variante, type
+  const W = (name, type, o = {}) => ({ name, type, porMin: 1, special: "aucun", ...o });
+  assert.deepEqual(Cb.weaponAnimationKeys(W("Épée longue", "epee")), ["epee_longue", "epee"]);
+  assert.deepEqual(Cb.weaponAnimationKeys(W("Javelot", "lance"), { distance: 2 }), ["javelot", "lance_distance", "lance"]);
+  assert.deepEqual(Cb.weaponAnimationKeys(W("Javelot", "lance"), { distance: 1 }), ["javelot", "lance"]);
+  assert.deepEqual(Cb.weaponAnimationKeys(W("Épée runique", "epee", { special: "runique" }), { magicSword: true }), ["epee_runique", "epee_magique", "tenebres", "epee"]);
+  assert.deepEqual(Cb.weaponAnimationKeys(W("Thoron", "anima")), ["thoron", "anima_foudre", "anima"]);
+  assert.deepEqual(Cb.weaponAnimationKeys(W("Baliste-fer", "arc", { porMin: 3 }), { distance: 8 }), ["baliste_fer", "baliste", "arc"]);
+  assert.equal(Cb.animationSlug("Lance létale"), "lance_letale");
+  assert.equal(Cb.animationSlug("Dague de jet"), "dague_de_jet");
+  // Résolution : première clé avec un chemin installé, étapes lanceur / projectile / cible
+  const T = C.DEFAULT_ANIMATIONS;
+  const r1 = Cb.resolveAnimation(T, Cb.weaponAnimationKeys(W("Purge", "lumiere", { porMin: 3 })), { defaultRole: "projectile", rng: () => 0 });
+  assert.equal(r1.key, "purge");
+  assert.equal(r1.lanceur, "jb2a.divine_smite.caster.blueyellow");
+  assert.equal(r1.cible, "jb2a.divine_smite.target.blueyellow");
+  assert.equal(r1.projectile, null);
+  const r2 = Cb.resolveAnimation(T, Cb.weaponAnimationKeys(W("Épée bronze", "epee")), { defaultRole: "projectile", rng: () => 0.5 });
+  assert.equal(r2.key, "epee");
+  assert.equal(r2.projectile, "jb2a.sword.melee.01.white.2");
+  const r3 = Cb.resolveAnimation(T, ["cuiracide", "epee"], { defaultRole: "projectile", exists: k => !k.includes("bonesword") });
+  assert.equal(r3.key, "epee");
+  assert.equal(Cb.resolveAnimation(T, ["inconnue"]), null);
+  assert.equal(Cb.resolveAnimation(T, ["mort"]).cible, "jb2a.icon.skull.dark_red");
+  assert.equal(Cb.combatStageKey(1), "combat_allie");
+  assert.equal(Cb.combatStageKey(-1), "combat_ennemi");
+  assert.equal(Cb.combatStageKey(0), "combat_neutre");
+  // Toutes les armes et tomes du catalogue ont une animation
+  for (const w of [...C.WEAPONS, ...C.TOMES]) {
+    const a = Cb.resolveAnimation(T, Cb.weaponAnimationKeys({ ...w, name: w.nom }, { distance: w.porMin }), { defaultRole: "projectile" });
+    assert.ok(a, w.nom);
+  }
+  // Aucune longueur figée : Sequencer choisit selon la distance
+  for (const [k, e] of Object.entries(T)) for (const path of [].concat(Array.isArray(e) ? e : Object.values(e)).flat()) assert.ok(!/\.\d+ft(\.|$)/.test(path), `${k} : ${path}`);
+  console.log("animations au hasard OK");
   const G = await import("../scripts/enemies.js");
   // Niveau 1 : stats de classe + 3 points libres (Brute : +1 For, +4 PV)
   const b1 = G.generateEnemyStats({ classe: "Brute", niveau: 1 });
