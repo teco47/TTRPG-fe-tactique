@@ -1,14 +1,13 @@
 /**
  * FE Palettes – échange de palette des jetons, façon Fire Emblem GBA.
  *
- * Un filtre (shader) posé sur l'image du jeton remplace chaque couleur de la palette de base par la couleur
- * correspondante de la palette choisie. Le choix est gardé dans le jeton (flag fe-palettes.palette) :
+ * Le sprite du jeton est redessiné dans une texture où chaque couleur de la palette de base devient la couleur
+ * correspondante de la palette choisie (voir swap.js). Le choix est gardé dans le jeton (flag fe-palettes.palette) :
  * il survit au rechargement et tous les joueurs le voient. Sans choix, la palette suit la disposition
  * du jeton si le MJ l'a réglé.
  */
-import {
-  BASE_ID, FRAGMENT_SHADER, MAX_COLORS, buildUniforms, defaultData, findPalette, isIdentity, normalizeData, resolvePaletteId
-} from "./core.js";
+import { BASE_ID, buildUniforms, defaultData, detectBlock, findPalette, isIdentity, normalizeData, resolvePaletteId } from "./core.js";
+import { PaletteSwap } from "./swap.js";
 import { PaletteEditor, swatchesHTML } from "./editor.js";
 
 export const MODULE_ID = "fe-palettes";
@@ -28,66 +27,121 @@ export async function saveData(data) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Filtre                                                              */
+/* Textures recoloriées                                                */
 /* ------------------------------------------------------------------ */
 
-function makeFilter() {
-  const filter = new PIXI.Filter(undefined, FRAGMENT_SHADER, {
-    uFrom: new Float32Array(MAX_COLORS * 3),
-    uTo: new Float32Array(MAX_COLORS * 3),
-    uCount: 0,
-    uTol: 0,
-    uGray: 0
-  });
-  filter.padding = 0;
-  filter.resolution = canvas?.app?.renderer?.resolution ?? window.devicePixelRatio ?? 1;
-  return filter;
+// Une texture recoloriée par couple (image d'origine, palette), partagée par tous les jetons qui l'affichent.
+const swaps = new Map();          // clé -> { swap, users: Set<mesh>, base }
+const blocks = new WeakMap();     // BaseTexture -> taille des pixels du dessin détectée
+let ticking = false;
+
+/** Lit l'image d'origine (image ou image courante de la vidéo) pour détecter la taille de ses pixels. */
+function detectBlockOf(base) {
+  if (blocks.has(base)) return blocks.get(base);
+  const el = base.resource?.source;
+  const w = base.realWidth, h = base.realHeight;
+  if (!el || !w || !h) return null;
+  if (el instanceof HTMLVideoElement && el.readyState < 2) return null;
+  try {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(el, 0, 0, w, h);
+    const k = detectBlock(ctx.getImageData(0, 0, w, h).data, w, h);
+    if (k !== null) blocks.set(base, k);
+    return k;
+  } catch (err) {
+    console.warn("FE Palettes | taille des pixels non détectée (image d'un autre domaine ?)", err);
+    blocks.set(base, 1);
+    return 1;
+  }
 }
 
-/** Pixel art : pas de lissage ni de mipmaps, sinon les bords mélangent deux couleurs que le shader ne reconnaît plus. */
-function sharpen(texture) {
-  const base = texture?.baseTexture;
-  if (!base) return;
-  const nearest = PIXI.SCALE_MODES.NEAREST;
-  const off = PIXI.MIPMAP_MODES?.OFF ?? 0;
-  if (base.scaleMode === nearest && base.mipmap === off) return;
-  if (typeof base.setStyle === "function") base.setStyle(nearest, off);
-  else { base.scaleMode = nearest; base.mipmap = off; }
+function blockFor(data, base) {
+  return data.blockSize || detectBlockOf(base) || 1;
 }
 
-function removeFilter(mesh) {
-  const filter = mesh._fePalette?.filter;
-  if (!filter) return;
-  const rest = (mesh.filters ?? []).filter(f => f !== filter);
-  mesh.filters = rest.length ? rest : null;
-  filter.destroy?.();
+function getSwap(source, palette, data) {
+  const base = source.baseTexture;
+  const key = `${base.uid}|${source.frame.x},${source.frame.y},${source.frame.width},${source.frame.height}|${palette.id}|${version}`;
+  let entry = swaps.get(key);
+  if (!entry) {
+    const swap = new PaletteSwap(source, { nearest: data.pixelArt });
+    const block = blockFor(data, base);
+    swap.configure(buildUniforms(data, palette), block);
+    entry = { swap, users: new Set(), base, block, detected: !!(data.blockSize || blocks.has(base)), data, palette };
+    swaps.set(key, entry);
+  }
+  entry.swap.render(canvas.app.renderer);
+  return entry;
+}
+
+function release(mesh) {
+  const state = mesh._fePalette;
+  if (!state) return;
+  state.entry.users.delete(mesh);
   mesh._fePalette = null;
 }
 
-/** Pose, met à jour ou retire le filtre d'un jeton posé sur la scène. */
+/** À chaque image : redessine les vidéos, finit la détection des pixels, libère les textures plus utilisées. */
+function tick() {
+  const renderer = canvas?.app?.renderer;
+  if (!renderer) return;
+  for (const [key, entry] of swaps) {
+    for (const mesh of entry.users) if (mesh.destroyed || mesh._fePalette?.entry !== entry) entry.users.delete(mesh);
+    if (!entry.users.size) {
+      entry.swap.destroy();
+      swaps.delete(key);
+      continue;
+    }
+    if (!entry.detected) {
+      const k = detectBlockOf(entry.base);
+      if (k !== null) {
+        entry.detected = true;
+        entry.block = k;
+        entry.swap.configure(buildUniforms(entry.data, entry.palette), k);
+      }
+    }
+    entry.swap.render(renderer);
+  }
+}
+
+function startTicker() {
+  if (ticking || !canvas?.app?.ticker) return;
+  // Après la mise à jour des vidéos (priorité normale), avant le rendu de la scène (priorité basse).
+  canvas.app.ticker.add(tick, null, (PIXI.UPDATE_PRIORITY?.LOW ?? -25) + 10);
+  ticking = true;
+}
+
+/** Remet la texture d'origine du jeton. */
+function restore(mesh) {
+  const state = mesh._fePalette;
+  if (!state) return;
+  if (!mesh.destroyed && mesh.texture === state.entry.swap.texture) mesh.texture = state.orig;
+  release(mesh);
+}
+
+/** Pose, met à jour ou retire la recoloration d'un jeton posé sur la scène. */
 export function refreshToken(token) {
   const mesh = token?.mesh;
   if (!mesh || mesh.destroyed || !token.document) return;
   const data = getData();
   const id = resolvePaletteId(data, token.document.getFlag(MODULE_ID, FLAG), token.document.disposition);
   const palette = id ? findPalette(data, id) : null;
-  if (!palette || isIdentity(data, palette)) return removeFilter(mesh);
+  if (!palette || isIdentity(data, palette)) return restore(mesh);
 
-  if (data.pixelArt) sharpen(mesh.texture);
-  const key = `${palette.id}|${version}`;
   let state = mesh._fePalette;
-  if (!state) state = mesh._fePalette = { filter: makeFilter(), key: null };
-  if (state.key !== key) {
-    const u = buildUniforms(data, palette);
-    const uni = state.filter.uniforms;
-    uni.uFrom.set(u.uFrom);
-    uni.uTo.set(u.uTo);
-    uni.uCount = u.uCount;
-    uni.uTol = u.uTol;
-    uni.uGray = u.uGray;
-    state.key = key;
+  // Texture d'origine : celle que Foundry a posée (si elle a changé depuis, on repart de la nouvelle).
+  const orig = state && mesh.texture === state.entry.swap.texture ? state.orig : mesh.texture;
+  if (!orig?.baseTexture) return;
+  const entry = getSwap(orig, palette, data);
+  if (state?.entry !== entry) {
+    if (state) release(mesh);
+    entry.users.add(mesh);
+    mesh._fePalette = state = { orig, entry };
   }
-  if (!mesh.filters?.includes(state.filter)) mesh.filters = [...(mesh.filters ?? []), state.filter];
+  if (mesh.texture !== entry.swap.texture) mesh.texture = entry.swap.texture;
+  startTicker();
 }
 
 export function refreshAll() {

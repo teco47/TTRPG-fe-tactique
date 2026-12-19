@@ -72,4 +72,31 @@ assert.equal(gray[0], gray[1]); assert.equal(gray[1], gray[2]);
 assert.deepEqual(P.countColors(new Uint8ClampedArray([1, 2, 3, 255, 1, 2, 3, 255, 9, 9, 9, 255, 0, 0, 0, 10])),
   [{ hex: "#010203", count: 2 }, { hex: "#090909", count: 1 }]);
 assert.match(P.FRAGMENT_SHADER, /uniform vec3 uFrom\[32\]/);
+assert.match(P.FRAGMENT_SHADER, /uBlock/);
+assert.equal(def.tolerance, 16);
+assert.equal(def.blockSize, 0);
+assert.equal(P.normalizeData({ ...def, blockSize: 8 }).blockSize, 8);
+assert.equal(P.normalizeData({ ...def, blockSize: 7 }).blockSize, 0);
+
+// Détection de la taille des pixels : 32×16 fait de carrés 8×8 ; les bords ont une chrominance mélangée
+// (comme un .webm décodé par le navigateur) mais une luminance exacte.
+function sprite(w, h, k, blur) {
+  const cols = [[0x26, 0x9e, 0xf5, 255], [0x40, 0x36, 0x37, 255], [0, 0, 0, 0], [0xf7, 0xf7, 0xce, 255]];
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c = cols[(Math.floor(x / k) + 2 * Math.floor(y / k)) % 4];
+    const p = (y * w + x) * 4;
+    px.set(c, p);
+    if (blur && c[3] && x % k === 0 && x > 0) { px[p] = Math.min(255, c[0] + 12); px[p + 2] = Math.max(0, c[2] - 30); px[p + 1] = c[1] - Math.round((0.299 * 12 - 0.114 * 30) / 0.587); }
+  }
+  return px;
+}
+const blurry = sprite(32, 16, 8, true);
+assert.equal(P.detectBlock(blurry, 32, 16), 8);
+assert.equal(P.detectBlock(sprite(32, 16, 1, false), 32, 16), 1);
+assert.equal(P.detectBlock(new Uint8ClampedArray(64), 4, 4), null);
+// Lire au centre de chaque carré redonne les couleurs exactes
+const snapped = P.snapPixels(blurry.slice(), 32, 16, 8);
+assert.deepEqual(P.countColors(snapped).map(c => c.hex).sort(), ["#269ef5", "#403637", "#f7f7ce"]);
+assert.ok(P.countColors(blurry).length > 3);
 console.log("palettes ok");

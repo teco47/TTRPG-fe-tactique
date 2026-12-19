@@ -3,7 +3,7 @@
  * Tableau : une ligne par couleur de la palette de base, une colonne par palette.
  * Aperçu : on choisit un sprite (image ou .webm), l'éditeur montre ses couleurs et le résultat de chaque palette.
  */
-import { DISPOSITIONS, MAX_COLORS, countColors, defaultData, normalizeData, normalizeHex, remapPixels } from "./core.js";
+import { DISPOSITIONS, MAX_COLORS, countColors, defaultData, detectBlock, normalizeData, normalizeHex, remapPixels, snapPixels } from "./core.js";
 import { getData, saveData } from "./main.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -121,7 +121,9 @@ export class PaletteEditor extends ApplicationV2 {
       <div class="fe-pal-body">
         <section class="fe-pal-opts">
           <label>Tolérance <input type="number" class="fe-pal-tol" min="0" max="128" step="1" value="${d.tolerance}">
-            <span class="fe-pal-note">écart permis par couleur (0 = exact). 8 à 12 absorbe le décodage des .webm.</span></label>
+            <span class="fe-pal-note">écart permis par couleur (0 = exact). 16 absorbe les petits écarts de décodage des .webm.</span></label>
+          <label>Taille des pixels du dessin <select class="fe-pal-block">${[0, 1, 2, 4, 8, 16, 32].map(k => `<option value="${k}" ${d.blockSize === k ? "selected" : ""}>${k ? `${k} × ${k}` : "Détection automatique"}</option>`).join("")}</select>
+            <span class="fe-pal-note">un sprite 16 px agrandi en 128 px a des pixels de 8 × 8. Chaque pixel est lu en son centre : les bords flous du décodage vidéo sont ignorés.</span></label>
           <label><input type="checkbox" class="fe-pal-pixel" ${d.pixelArt ? "checked" : ""}> Pixel art : afficher les jetons recoloriés sans lissage</label>
         </section>
         <div class="fe-pal-scroll">
@@ -143,7 +145,7 @@ export class PaletteEditor extends ApplicationV2 {
           <legend>Aperçu</legend>
           <div class="fe-pal-buttons">
             <button type="button" data-action="pickImage"><i class="fa-solid fa-image"></i> Choisir un sprite</button>
-            <span class="fe-pal-path">${s ? esc(s.path) : ""}</span>
+            <span class="fe-pal-path">${s ? `${esc(s.path)} · ${s.width}×${s.height}, pixels de ${s.block} × ${s.block}` : ""}</span>
           </div>
           ${preview}
         </fieldset>
@@ -192,6 +194,8 @@ export class PaletteEditor extends ApplicationV2 {
     const tol = Number(root.querySelector(".fe-pal-tol")?.value);
     if (Number.isFinite(tol)) d.tolerance = Math.max(0, Math.min(128, tol));
     d.pixelArt = !!root.querySelector(".fe-pal-pixel")?.checked;
+    const block = Number(root.querySelector(".fe-pal-block")?.value);
+    if (Number.isFinite(block)) d.blockSize = block;
     root.querySelectorAll(".fe-pal-pname").forEach(el => { const p = d.palettes[el.dataset.p]; if (p) p.name = el.value; });
     root.querySelectorAll(".fe-pal-gray").forEach(el => { const p = d.palettes[el.dataset.p]; if (p) p.grayRest = el.checked; });
     root.querySelectorAll(".fe-pal-hex").forEach(el => {
@@ -214,7 +218,10 @@ export class PaletteEditor extends ApplicationV2 {
     this.element.querySelectorAll("canvas[data-preview]").forEach(cv => {
       const i = Number(cv.dataset.preview);
       const px = new Uint8ClampedArray(s.first.data);
-      if (i >= 1 && data.palettes[i]) remapPixels(px, data, data.palettes[i]);
+      if (i >= 1 && data.palettes[i]) {
+        snapPixels(px, s.width, s.height, data.blockSize || s.block);
+        remapPixels(px, data, data.palettes[i]);
+      }
       offCtx.putImageData(new ImageData(px, s.width, s.height), 0, 0);
       cv.width = shown; cv.height = Math.round(shown * s.height / s.width);
       const ctx = cv.getContext("2d");
@@ -273,10 +280,15 @@ export class PaletteEditor extends ApplicationV2 {
       callback: async path => {
         try {
           const sp = await loadSprite(path);
+          const block = (this.work.blockSize || detectBlock(sp.first.data, sp.width, sp.height)) ?? 1;
+          // Couleurs lues au centre de chaque pixel du dessin, comme sur les jetons (sans les bords flous du décodage).
           const counts = new Map();
-          for (const f of sp.frames) for (const c of countColors(f.data)) counts.set(c.hex, (counts.get(c.hex) ?? 0) + c.count);
+          for (const f of sp.frames) {
+            const px = snapPixels(new Uint8ClampedArray(f.data), sp.width, sp.height, block);
+            for (const c of countColors(px)) counts.set(c.hex, (counts.get(c.hex) ?? 0) + c.count);
+          }
           const colors = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([hex, count]) => ({ hex, count }));
-          this.sprite = { path, width: sp.width, height: sp.height, first: sp.first, colors };
+          this.sprite = { path, width: sp.width, height: sp.height, first: sp.first, colors, block };
           if (colors.length > 64) ui.notifications.warn(`FE Palettes : ce sprite a ${colors.length} couleurs. Un sprite lissé ou compressé se recolore mal ; seules les 64 plus fréquentes sont listées.`);
           this.render();
         } catch (err) {
