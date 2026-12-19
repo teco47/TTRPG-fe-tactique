@@ -298,3 +298,6 @@
 .fe-sheet.fe-a .fe-sout-bar > span { display: block; height: 100%; background: var(--fe-tp); }
 .fe-sheet.fe-a .fe-sout-bar.full > span { background: var(--fe-gl); }
 .fe-sheet.fe-a .fe-sout-gauge small { color: var(--fe-mute); }
+
+/* Sprites de classe (pixel art 128 px) : agrandis sans flou. */
+img[src*="/assets/sprites/"] { image-rendering: pixelated; }
