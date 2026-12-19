@@ -927,7 +927,7 @@ export async function staffMacro(srcTok, tgtTok) {
   if (w.effetCle === "soin" || w.effetCle === "recouvrement") {
     const amount = w.effetCle === "recouvrement" ? tStats.pvMax : heal;
     const newHp = Math.min(tStats.pvMax, T.hp + amount);
-    await playOn(tgtTok, "soin");
+    await playOn(tgtTok, w.effetCle === "recouvrement" ? "recouvrement" : "soin");
     ops.push(propsUpdate(tgtTok.actor, { pv: newHp }));
     text = `${esc(T.name)} récupère ${newHp - T.hp} PV (${newHp}/${tStats.pvMax}).`;
     showFloat(tgtTok, `+${newHp - T.hp}`, "soin");
@@ -942,6 +942,7 @@ export async function staffMacro(srcTok, tgtTok) {
     // Halo : soigne tous les alliés adjacents au lanceur
     const allies = adjacentTokens(srcTok).filter(t => t.actor && isUnitActor(t.actor) && camp(t) === camp(srcTok));
     const parts = [];
+    playOn(srcTok, "halo");
     for (const t of allies) {
       const U = readUnit(t.actor, { token: t.document });
       const max = effectiveStats(U).pvMax;
@@ -958,7 +959,7 @@ export async function staffMacro(srcTok, tgtTok) {
     const gone = (tgtTok.actor.effects ?? []).filter(e => kinds.some(id => e.statuses?.has?.(id))
       || Object.values(e.flags?.[MODULE_ID]?.bonus ?? {}).reduce((a, v) => a + (Number(v) || 0), 0) < 0);
     for (const e of gone) ops.push({ op: "deleteEffect", uuid: e.uuid });
-    await playOn(tgtTok, "soin");
+    await playOn(tgtTok, "restauration");
     text = gone.length ? `${esc(T.name)} est libéré de : ${gone.map(e => esc(e.name)).join(", ")}.` : `${esc(T.name)} n'avait aucun état négatif.`;
     // Folie du Berserker : les jetons Fureur retombent à 5
     if (T.jetons.fureur > TRAIT_RULES.frenesie.sain) {
@@ -971,15 +972,17 @@ export async function staffMacro(srcTok, tgtTok) {
       showFloat(tgtTok, "Insensible", "info");
       text = `${esc(T.name)} est insensible : ${esc(w.name)} n'a aucun effet.`;
     } else {
-      await playOn(tgtTok, "silence");
+      await playOn(tgtTok, w.effetCle);
       showFloat(tgtTok, name, "info");
       // Touche toujours. Silence et Sommeil : jusqu'au début de la prochaine phase du lanceur ; Folie : 3 tours.
       ops.push(...alterationOps(tgtTok.actor, w.effetCle, name, phases, phaseCamp(tgtTok), w.name));
       text = `${esc(T.name)} ${verb}${phases === 1 ? ` jusqu'au début de la prochaine phase de ${esc(S.name)}` : ""}.`;
     }
   } else if (w.effetCle === "secours") {
+    playOn(tgtTok, "teleporte");
     text = `${esc(w.name)} : déplace ${esc(T.name)} sur une case adjacente à ${esc(S.name)}.`;
   } else if (w.effetCle === "teleporte") {
+    playOn(tgtTok, "teleporte");
     text = `${esc(w.name)} : déplace ${esc(T.name)} sur une case libre à ${weaponRange(S, w)[1]} cases ou moins.`;
   } else {
     text = `${esc(w.name)} est utilisé : effet à appliquer par le MJ.`;
@@ -1033,7 +1036,7 @@ export async function useObject(item) {
     ops.push(propsUpdate(actor, { pv: newHp }));
     text = `${esc(actor.name)} récupère ${newHp - unit.hp} PV (${newHp}/${st.pvMax}).`;
     const t = actor.getActiveTokens?.()[0];
-    if (t) { playOn(t, "soin"); showFloat(t, `+${newHp - unit.hp}`, "soin"); }
+    if (t) showFloat(t, `+${newHp - unit.hp}`, "soin");
   } else if (effet === "antidote") {
     const gone = effectsWithStatus(actor, STATUS.poison.id);
     if (!gone.length) return ui.notifications.warn(`${actor.name} n'est pas empoisonné.`);
@@ -1073,6 +1076,10 @@ export async function useObject(item) {
     text = `${esc(actor.name)} utilise ${esc(item.name)} : ${esc(p.effet ?? "effet à appliquer par le MJ")}.`;
   }
   ops.push({ op: "update", uuid: item.uuid, data: { [propPath("uses")]: uses - 1 } });
+  if (["soin", "antidote", "booster", "bonus"].includes(effet)) {
+    const t = actor.getActiveTokens?.()[0];
+    if (t) playOn(t, "objet");
+  }
   await applyOperations(ops);
   ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><h3>${esc(item.name)}</h3><p>${text}</p><p class="fe-sub">Utilisations restantes : ${uses - 1}</p></div>` });
   return true;

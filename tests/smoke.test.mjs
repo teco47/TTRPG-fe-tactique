@@ -215,6 +215,8 @@ console.log("flottants OK");
   assert.equal(r3.key, "epee");
   assert.equal(Cb.resolveAnimation(T, ["inconnue"]), null);
   assert.equal(Cb.resolveAnimation(T, ["mort"]).cible, "jb2a.icon.skull.dark_red");
+  for (const k of ["soin", "recouvrement", "halo", "restauration", "silence", "sommeil", "folie", "teleporte", "objet"]) assert.ok(Cb.resolveAnimation(T, [k])?.cible, k);
+  assert.equal(Cb.resolveAnimation(T, ["objet"]).cible, Cb.resolveAnimation(T, ["soin"]).cible);
   assert.equal(Cb.combatStageKey(1), "combat_allie");
   assert.equal(Cb.combatStageKey(-1), "combat_ennemi");
   assert.equal(Cb.combatStageKey(0), "combat_neutre");
