@@ -256,11 +256,17 @@ function artSelectHtml(attTok, defTok, choice) {
   return `<label>Art de combat : <select name="art"><option value="">Aucun</option>${o}</select></label>`;
 }
 
-/** Interposition : un Soldat adjacent au défenseur peut prendre les coups à sa place. */
+/** Interposition : chance de réussite (Déf + 2 × jetons Bouclier). */
+function interposeChance(t) {
+  const u = readUnit(t.actor, { token: t.document });
+  return Math.min(100, effectiveStats(u).def + TRAIT_RULES.interposition.mult * (u.jetons.bouclier ?? 0));
+}
+
+/** Interposition : un Soldat adjacent au défenseur peut prendre les coups à sa place, si son jet réussit. */
 function interposeHtml(defTok, choice) {
   const list = interposers(defTok);
   if (!list.length) return "";
-  const o = list.map(t => `<option value="${esc(t.id)}" ${t.id === choice.interpose ? "selected" : ""}>${esc(t.name)} (${TRAIT_RULES.interposition.jetons} Bouclier)</option>`).join("");
+  const o = list.map(t => `<option value="${esc(t.id)}" ${t.id === choice.interpose ? "selected" : ""}>${esc(t.name)} (${interposeChance(t)} %)</option>`).join("");
   return `<label>Interposition : <select name="interpose"><option value="">Personne</option>${o}</select></label>`;
 }
 
@@ -377,6 +383,17 @@ export async function attackMacro(opts = {}) {
 
   if (!result || result === "cancel" || typeof result !== "object") return;
   choice = { ...choice, ...result };
+  // Interposition : 1d100 ≤ Déf + 2 × jetons Bouclier, sinon le défenseur prévu encaisse
+  if (choice.interpose) {
+    const g = interposers(defTok).find(t => t.id === choice.interpose);
+    if (g) {
+      const seuil = interposeChance(g);
+      const r = await new Roll("1d100").evaluate();
+      const ok = r.total <= seuil;
+      ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: g.document }), content: `<div class="fe-chat"><p>Interposition de ${esc(g.name)} : 1d100 = ${r.total} (≤ ${seuil}) : ${ok ? `prend les coups à la place de ${esc(defTok.name)}.` : "échoue."}</p></div>` });
+      if (!ok) choice.interpose = null;
+    } else choice.interpose = null;
+  }
   const f = computeForecast(attTok, defTok, choice);
   if (!f.A.can) return ui.notifications.warn(`Attaque impossible : ${f.A.restriction ?? "cible hors de portée"}.`);
   return executeCombat(attTok, f.defTok ?? defTok, f);
@@ -550,7 +567,7 @@ function combatAfterEffects(tok, f, result) {
 function procText(s) {
   const p = [];
   if (s.pavois) p.push(`Pavois, jet ${s.pavoisRoll} : ÷ 2`);
-  if (s.muscles) p.push(`Muscles d'acier, jet ${s.musclesRoll} : −20 %`);
+  if (s.muscles) p.push(`Muscles d'acier, jet ${s.musclesRoll} (≤ ${s.musclesSeuil}) : −${Math.round(TRAIT_RULES.muscles.reduction * 100)} %`);
   if (s.coeurPur) p.push(`Cœur pur, jet ${s.coeurRoll} : ÷ 2`);
   if (s.lethal) p.push(`jet ${s.lethalRoll}`);
   if (s.sol) p.push(`Sol : +${s.sol} PV`);

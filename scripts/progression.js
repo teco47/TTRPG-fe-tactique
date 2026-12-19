@@ -256,14 +256,17 @@ export async function newUnitDialog() {
     content: `
       <div class="form-group"><label>Nom</label><input name="name" type="text" value="Nouvelle unité"></div>
       <div class="form-group"><label>Classe</label><select name="classe">${options}</select></div>
+      <div class="form-group"><label>Genre (sprite)</label><select name="genre"><option value="defaut">Par défaut</option><option value="m">Masculin</option><option value="f">Féminin</option><option value="aleatoire">Au hasard</option></select></div>
       <div class="form-group"><label>Type</label><select name="role">${Object.entries(UNIT_ROLES).map(([k, r]) => `<option value="${k}" ${k === "secondaire" ? "selected" : ""}>${r.label}</option>`).join("")}</select></div>
       <p class="hint">Neutre et Ennemi comptent comme secondaires. Le jeton prend la couleur d'anneau du type. Stats de classe, 1 dé par stat + 2 dés de classe, 5 PM et l'arme de départ. Les 3 points libres et les dés libres (4 par défaut) restent à placer sur la fiche.</p>`,
-    buttons: [{ action: "ok", label: "Créer", default: true, callback: (e, b) => ({ name: b.form.elements.name.value, classe: b.form.elements.classe.value, role: b.form.elements.role.value }) }, { action: "cancel", label: "Annuler" }],
+    buttons: [{ action: "ok", label: "Créer", default: true, callback: (e, b) => ({ name: b.form.elements.name.value, classe: b.form.elements.classe.value, role: b.form.elements.role.value, genre: b.form.elements.genre.value }) }, { action: "cancel", label: "Annuler" }],
     rejectClose: false
   }).catch(() => null);
   if (!res || res === "cancel") return;
   const { createUnit } = await import("./setup.js");
-  const actor = await createUnit({ name: res.name, classe: res.classe, props: { role: res.role } });
+  const { randomGenre } = await import("./sprites.js");
+  const genre = res.genre === "aleatoire" ? randomGenre(res.classe) : res.genre;
+  const actor = await createUnit({ name: res.name, classe: res.classe, props: { role: res.role, genre } });
   actor?.sheet?.render(true);
 }
 

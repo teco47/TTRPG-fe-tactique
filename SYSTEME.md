@@ -1,32 +1,82 @@
-# FE Tactique – système autonome (0.10.1)
+# FE Tactique – système autonome (0.14.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
 
-## 0.10.1 : animations des sceptres et des objets
+## 0.14.0 : grands sprites et profondeur des jetons (19/12/2026)
 
-Liste de Teco, avec le même tirage au hasard que les armes (réglage *Animations personnalisées (JSON)*) :
+- **Portrait des grands sprites** (Écuyer, Coursier : 16 × 32 px de jeu) : carré cadré depuis le bas, remonté de 4 px de jeu pour couper le sol. `tools/sprite-portraits.sh` refait les portraits de tous les sprites (à relancer quand on en ajoute).
+- **Jetons à sprite** : l'image prend la largeur d'une case sans être déformée (ajustement « largeur »). Un grand sprite déborde vers le haut : 1 case de large, 2 de haut, les pieds sur le bas de sa case. Le jeton occupe toujours une seule case (déplacement, portée, sélection). Échelle des jetons à sprite carré (1 × 1) : 0,75 ; la macro *Couleurs des jetons* et le changement de type d'unité la gardent.
+- **Profondeur des jetons** (réglage, coché par défaut) : un jeton plus bas sur la carte passe devant ceux du dessus, en suivant sa position pendant un déplacement ; les jetons sélectionnés ou ciblés passent devant tout le monde. Affichage seulement : rien n'est écrit dans la scène. L'élévation reste prioritaire.
+- **Mondes existants** : au premier lancement en 0.14.0, les jetons qui montrent un sprite de classe sont remis à la bonne taille.
+- L'anneau dynamique est pensé pour des jetons carrés : avec un grand sprite, le débordement se voit mieux anneau décoché.
 
-| Fonction | Clé | Animation |
-|---|---|---|
-| Soin, Guérison, Fortifiant | `soin` | `jb2a.healing_generic.200px.green` |
-| Recouvrement | `recouvrement` | `jb2a.cure_wounds.400px.green` |
-| Halo (sur le lanceur ; chaque allié soigné joue `soin`) | `halo` | `jb2a.template_circle.out_pulse.02.burst.greenorange` |
-| Restauration | `restauration` | `jb2a.markers.light.complete.green` |
-| Silence | `silence` | `jb2a.markers.mute.purple.02` |
-| Sommeil | `sommeil` | `jb2a.sleep.target.dark_purple` |
-| Folie | `folie` | `jb2a.markers.stun.purple.01` |
-| Téléporte, Secours (sur l'allié déplacé) | `teleporte` | `jb2a.teleport.01.green` |
-| Objets : Potion, Concoction, Élixir, Antidote, boosters, Eau bénite, Peau de pierre | `objet` | comme `soin` |
+### Checklist 0.14.0
 
-Avant, Sommeil et Folie jouaient l'animation du Silence, et l'Antidote, les boosters et les bonus temporaires n'en jouaient aucune.
+- [ ] Brute posée : échelle 0,75 ; changer son type d'unité ne la remet pas à 1.
+- [ ] Écuyer posé : 1 case de large, 2 de haut, pieds sur sa case, sprite non déformé ; FE Palettes le recolore toujours.
+- [ ] Écuyer sous une autre unité : l'unité du dessous passe devant ; en le déplaçant vers le bas, il passe devant.
+- [ ] Sélectionner ou cibler une unité derrière un Écuyer : elle passe devant.
+- [ ] Portrait de l'Écuyer et du Coursier sur la fiche : carré, cadré depuis le bas (le haut de la tête et la pointe de la lance sont coupés).
 
-### Checklist 0.10.1
+## 0.13.0 : anneau dynamique au choix (19/12/2026)
 
-- [ ] Sceptres Soin, Recouvrement, Halo, Restauration, Silence, Sommeil, Folie, Secours : chacun joue son animation.
-- [ ] Potion et Antidote depuis la fiche (▶) : l'animation de soin se joue sur le jeton.
+- **Réglage du monde** *Anneau dynamique des jetons* (coché par défaut, comme avant) : coché, les jetons des unités ont l'anneau dynamique de Foundry, coloré selon le type d'unité ; décoché, le sprite seul, sans anneau.
+- Changer la case met à jour toutes les unités (jeton prototype) et les jetons posés sur les scènes. Les nouvelles unités, les ennemis générés, la macro *Couleurs des jetons* et le changement de type d'unité suivent le réglage. Un jeton peut toujours être réglé à la main dans sa configuration.
+
+### Checklist 0.13.0
+
+- [ ] Décocher le réglage : les jetons posés perdent l'anneau, le sprite animé reste à sa taille.
+- [ ] Générer un ennemi réglage décoché : pas d'anneau. Recocher : l'anneau rouge revient partout.
+- [ ] Avec FE Palettes et l'anneau : vérifier que la couleur de l'anneau n'est pas modifiée par la palette.
+
+## 0.12.0 : sprites des classes de base (19/12/2026)
+
+- **Sprites** : les 12 classes de base ont un sprite animé (`assets/sprites/*.webm`, 128 px, fond transparent), utilisé comme **jeton par défaut**. Le **portrait** est la première image du sprite (`.png`), pour qu'il s'affiche partout (fiche, barre latérale, HUD de bataille, chat), agrandi sans flou.
+- **Genre** : nouveau champ *Genre* dans l'onglet Profil : *Par défaut*, *Masculin* ou *Féminin*. Par défaut, le sprite est la version sans suffixe, sinon (M), sinon (F) (le Shaman a les trois : sans suffixe, la version à capuche). Avec un genre, sa version si elle existe, sinon celle par défaut. Brute, Coursier, Sauvage et Soldat n'ont qu'un sprite.
+- **Au hasard** : le générateur d'ennemis a un choix *Sprite* (au hasard par défaut) qui tire une des versions de la classe ; la macro *Nouvelle unité* a un choix *Genre* (par défaut, M, F ou au hasard).
+- **Quand** : à la création d'une unité qui a déjà une classe, quand on lui donne ou retire une classe, et quand on change son genre. Une classe avancée sans sprite garde celui de la classe de base.
+- **Images choisies à la main** : jamais remplacées. Seuls la silhouette de Foundry, une image vide ou un autre sprite de classe sont changés. Les jetons liés déjà posés sur les scènes suivent, s'ils ont aussi une image par défaut.
+- **Mondes existants** : au premier lancement en 0.12.0, les unités dont le portrait ou le jeton est encore l'image par défaut reçoivent le sprite de leur classe.
+- Le module FE Palettes recolore ces sprites tels quels (palette Base à régler sur leurs bleus).
+
+### Checklist 0.12.0
+
+- [ ] Nouvelle unité, choisir Voleur : portrait et jeton du Voleur M ; passer le Genre à Féminin : les deux deviennent Voleur F.
+- [ ] Nouvelle unité Shaman, genre par défaut : la version à capuche.
+- [ ] Générer plusieurs ennemis Shaman avec Sprite « Au hasard » : les trois versions sortent.
+- [ ] Poser le jeton sur une scène : le sprite est animé.
+- [ ] Unité avec un portrait personnalisé : changer de classe ne le remplace pas.
+- [ ] Promouvoir un Soldat en Chevalier : le sprite du Soldat reste.
+- [ ] Monde existant : les unités à silhouette ont leur sprite après la mise à jour.
+
+## 0.11.0 : bilan d'équilibrage des traits (19/12/2026)
+
+Décisions de Teco après le bilan d'équilibrage (artefact « Classes et traits »).
+
+- **Classes de base** : Lame puissante +3 Puissance ; Sermon 3 PV ; Piqué +10 Préc et +10 Esq ; Fente +5 Puissance et −10 Préc ; Dépeçage n'est plus une efficacité : +3 Puissance et +10 Préc contre les Bêtes et les Cavaliers ; Charge précise « jusqu'à la fin de la phase ».
+- **Nouveau, Écuyer** : Fauchage (art, 4 PM ; lance, à 1 case) : +15 Critique contre une cible à pied (Infanterie).
+- **Interposition** : plus de coût en jetons. Un Soldat adjacent au défenseur qui a le trait se propose dans la prévision avec sa chance (Déf + 2 × jetons Bouclier) ; le d100 est lancé quand l'attaque part (message dans le chat). S'il réussit, il prend les coups ; après le combat, il perd tous ses jetons Bouclier. Les jetons restent pendant le combat, donc Pavois peut se déclencher.
+- **Canto en trois niveaux** : Canto inférieur (Écuyer, Coursier ; gratuit, par défaut ; 1 case après une action), Canto (Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour ; 2 cases ; remplace Canto inférieur à la promotion), Canto supérieur (élites, 3 cases, à venir). L'Écuyer ne paie plus Canto.
+- **Transport retiré** : plus d'action « Récupérer un allié » ; un allié déjà porté peut encore être posé.
+- **Classes avancées** : Muscles d'acier (1d100 ≤ Tech + PV manquants/2, −30 %) ; Cœur pur 4 PM ; Ralliement Précision +10 ; Ralliement Force 4 PM ; Prémonition (après un KO, 1d100 ≤ Tech double l'EXP du combat) ; Incantation 2 PM ; Plongeon nocturne 4 PM ; Concentration +15 Crit ; Litanie 4 PM ; Soif de sang 6 PM ; Second souffle 4 PM.
+- **Nouveaux traits avancés** : Bouclier en avant (Chevalier, art 6 PM, lance ou hache, à 1 case : si le coup touche, la cible recule et l'unité avance ; si la cible ne peut pas reculer, personne ne bouge et elle subit 5 dégâts, sans tomber sous 1 PV) ; Flèche lourde partagée avec le Guerrier ; Magie +2 (Prêtre de bataille, boost 4 PM).
+- **Ralliements** : la famille complète est prête dans le menu d'action (Esquive +10, Critique +10, Magie +2, Défense +3 en plus de Précision, Force et Résistance). Esquive, Critique, Magie et Défense n'ont pas encore de classe.
+- **Mondes existants** : au premier lancement en 0.11.0, les traits des fiches sont mis à jour ; un Canto acheté par un Écuyer devient Canto inférieur et ses PM sont remboursés ; les Écuyers et Coursiers sans Canto reçoivent Canto inférieur. Les prix déjà payés des autres traits ne changent pas.
+
+### Checklist 0.11.0
+
+- [ ] Nouvelle unité Écuyer : Canto inférieur sur la fiche, gratuit. Coursier : Ailé et Canto inférieur.
+- [ ] Promouvoir un Écuyer en Cavalier : Canto remplace Canto inférieur.
+- [ ] Monde existant avec un Écuyer qui avait acheté Canto : après la mise à jour, Canto inférieur et +6 PM.
+- [ ] Soldat avec Interposition à côté d'un allié attaqué : la liste montre sa chance en %, le d100 part dans le chat à l'attaque ; s'il réussit, il prend les coups et finit à 0 jeton Bouclier.
+- [ ] Écuyer avec Fauchage contre un fantassin : +15 Crit sur l'art ; contre un volant, rien.
+- [ ] Sauvage avec Dépeçage contre un cavalier : +3 Atq et +10 Préc, plus d'efficacité.
+- [ ] Chevalier avec Bouclier en avant (lance) : la cible recule, le Chevalier avance ; contre une cible dos au mur : 5 dégâts.
+- [ ] Guerrier blessé avec Muscles d'acier : le journal montre le seuil (Tech + PV manquants/2) et −30 %.
+- [ ] Druide avec Prémonition qui met un ennemi KO : jet de Tech, l'EXP du combat est doublée si réussi.
 
 ## 0.10.0 : animations au choix de Teco, tirées au hasard
 

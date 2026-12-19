@@ -6,7 +6,7 @@
   "img": "icons/svg/aura.svg",
   "system": {
     "classes": "Héros",
-    "prix_pm": 6,
+    "prix_pm": 4,
     "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",

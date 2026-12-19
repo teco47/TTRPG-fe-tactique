@@ -3,8 +3,9 @@
  * Le catalogue, les macros et le journal des règles sont livrés dans les compendiums du système (tools/build-packs.mjs).
  */
 import {
-  MODULE_ID, MODULE_PATH, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, ADVANCED_CLASSES, ADVANCED_RANK, basePromotions, prixClassesText, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor, propsOf, propPath, isUnitSheet, fePackage, API_EXPR
+  MODULE_ID, MODULE_PATH, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, ADVANCED_CLASSES, ADVANCED_RANK, basePromotions, prixClassesText, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, ringEnabled, isUnitActor, propsOf, propPath, isUnitSheet, fePackage, API_EXPR
 } from "./config.js";
+import { SPRITE_DIR, tokenTexture } from "./sprites.js";
 import { ensureConvoy } from "./convoi.js";
 import { STAT_BASELINE } from "./engine.js";
 import { unitPropsFromClass } from "./progression.js";
@@ -317,8 +318,10 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
   }
   const toEquip = equip ?? itemNames.find(n => propsOf(catalogItemData(n))?.type_arme !== undefined || STAVES.some(s => s.nom === n));
   for (const d of itemData) if (d.name === toEquip && "equipee" in propsOf(d)) propsOf(d).equipee = true;
-  if (defaultTrait && c.traitDefaut && !itemData.some(d => d.name === c.traitDefaut)) {
-    const t = TRAITS.find(x => x.nom === c.traitDefaut);
+  // Traits par défaut (plusieurs possibles, séparés par des virgules : « Ailé, Canto inférieur »)
+  for (const n of defaultTrait ? String(c.traitDefaut ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean) : []) {
+    if (itemData.some(d => d.name === n)) continue;
+    const t = TRAITS.find(x => x.nom === n);
     if (t) itemData.push(traitItemData(t, { equipped: true }));
   }
   if (c) itemData.unshift(classItemData(classe));
@@ -512,12 +515,15 @@ export async function newChapter() {
 /*  Apparence du jeton selon le type d'unité                           */
 /* ------------------------------------------------------------------ */
 
-/** Données de jeton : camp, anneau dynamique coloré, échelle 1 et Subject Scale Correction 0.85. disposition : force le camp (sinon celui du rôle). */
-export function tokenLook(role, { disposition = null } = {}) {
+/**
+ * Données de jeton : camp, anneau dynamique coloré, échelle 1 et Subject Scale Correction 0.85. disposition : force le camp (sinon celui du rôle).
+ * ring : force l'anneau (sinon le réglage « Anneau dynamique des jetons »).
+ */
+export function tokenLook(role, { disposition = null, ring = null } = {}) {
   const r = UNIT_ROLES[role] ?? UNIT_ROLES.secondaire;
   return {
     disposition: disposition ?? r.disposition,
-    ring: { enabled: true, colors: { ring: r.ring }, subject: { scale: RING_SUBJECT_SCALE } },
+    ring: { enabled: ring ?? ringEnabled(), colors: { ring: r.ring }, subject: { scale: RING_SUBJECT_SCALE } },
     texture: { scaleX: TOKEN_SCALE, scaleY: TOKEN_SCALE }
   };
 }
@@ -526,10 +532,28 @@ export function tokenLook(role, { disposition = null } = {}) {
 export async function applyTokenLook(actor, { keepDisposition = false } = {}) {
   const role = propsOf(actor)?.role ?? "secondaire";
   const look = tokenLook(role, { disposition: keepDisposition ? actor.prototypeToken.disposition : null });
-  await actor.update({ prototypeToken: look });
+  // Un jeton à sprite de classe garde l'échelle de son sprite (0,75 carré, 1 grand sprite).
+  const withSprite = (texture) => String(texture?.src ?? "").includes(`/${SPRITE_DIR}/`)
+    ? { ...look, texture: { ...look.texture, ...tokenTexture(texture.src) } } : look;
+  await actor.update({ prototypeToken: withSprite(actor.prototypeToken.texture) });
   for (const t of actor.getActiveTokens?.(false, true) ?? []) {
-    if (t.isOwner) await t.update(look);
+    if (t.isOwner) await t.update(withSprite(t.texture));
   }
+}
+
+/** Réglage « Anneau dynamique des jetons » changé : l'anneau suit sur les jetons prototypes et posés de toutes les unités (MJ actif). */
+export async function applyRingSetting(enabled) {
+  if (!game.user.isGM || game.user !== game.users.activeGM) return;
+  const actors = game.actors.filter(a => isUnitActor(a) && a.prototypeToken.ring?.enabled !== enabled)
+    .map(a => ({ _id: a.id, "prototypeToken.ring.enabled": enabled }));
+  if (actors.length) await Actor.updateDocuments(actors);
+  let tokens = 0;
+  for (const scene of game.scenes) {
+    const updates = scene.tokens.filter(t => t.actor && isUnitActor(t.actor) && t.ring?.enabled !== enabled)
+      .map(t => ({ _id: t.id, "ring.enabled": enabled }));
+    if (updates.length) { await scene.updateEmbeddedDocuments("Token", updates); tokens += updates.length; }
+  }
+  ui.notifications.info(`Anneau dynamique ${enabled ? "activé" : "désactivé"} : ${actors.length} unité(s), ${tokens} jeton(s) posé(s).`);
 }
 
 /** Macro : applique couleurs d'anneau, échelle et correction du portrait à toutes les unités FE (ou aux jetons sélectionnés). */

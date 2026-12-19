@@ -354,7 +354,7 @@ export const HEAL_EFFECTS = ["soin", "recouvrement"];
 export function artFitsWeapon(unit, w, name) {
   const a = ARTS[name];
   if (!a || !w || !hasTrait(unit, name)) return false;
-  if (w.type !== a.arme) return false;
+  if (![a.arme].flat().includes(w.type)) return false;
   if (a.tomes && !a.tomes.includes(w.name)) return false;
   if (a.corpsACorps && w.porMax > 1) return false; // Fente longue : lance de corps à corps
   return true;
@@ -368,7 +368,7 @@ export function artRestriction(unit, w, name, distance) {
   const a = ARTS[name];
   if (!a) return "art inconnu";
   if (!hasTrait(unit, name)) return "trait non équipé";
-  if (!artFitsWeapon(unit, w, name)) return a.tomes ? "il faut un tome du Vent" : (a.corpsACorps && w?.type === a.arme ? "lance de corps à corps seulement" : "mauvais type d'arme");
+  if (!artFitsWeapon(unit, w, name)) return a.tomes ? "il faut un tome du Vent" : (a.corpsACorps && [a.arme].flat().includes(w?.type) ? "lance de corps à corps seulement" : "mauvais type d'arme");
   if (a.portee && (distance < a.portee[0] || distance > a.portee[1])) return a.portee[1] >= 99 ? `à ${a.portee[0]} cases ou plus` : `à ${a.portee[0]}-${a.portee[1]} cases`;
   const [mn, mx] = weaponRange(unit, w, {}, name);
   if (distance < mn || distance > mx) return "hors de portée";
@@ -596,6 +596,8 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
     tokenBonus = artTokenBonus(artDef, A.jetons);
     spent = artSpend(artDef, A.jetons);
     artBonus = addSit(addSit(artDef.bonus, elan ? artDef.bonusElan : null), { atq: tokenBonus + spent * (artDef.depense?.atq ?? 0) });
+    // Fauchage, Dépeçage : bonus contre certains mots-clés (Infanterie, Bête, Cavalier)
+    if (artDef.contre && artDef.contre.some(k => hasKeyword(D, k))) artBonus = addSit(artBonus, artDef.bonusContre);
   }
   const sAart = artDef ? combatStats(A, wA, { terrain: ctx.terrainA, activations: actA, situational: addSit(sitA0, artBonus), distance, art: artDef }) : null;
 
@@ -658,7 +660,8 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
       spend: spent ? { jeton: artDef.depense.jeton, n: spent } : null, elan: artDef.elan ? elan : null,
       esqCombat: !!artDef.esqCombat, double: !!artDef.double,
       poison: !!artDef.poison, malus: artDef.malus ?? null, entrave: !!artDef.entrave, priere: !!artDef.priere,
-      serres: !!artDef.serres, recul: !!artDef.recul && elan
+      serres: !!artDef.serres, recul: !!artDef.recul && elan, avance: !!artDef.avance, bloque: artDef.bloque ?? 0,
+      contre: artDef.contre ? artDef.contre.some(k => hasKeyword(D, k)) : null
     };
   }
   // Plongeon nocturne : +10 Critique contre une cible qui ne peut pas riposter
@@ -735,8 +738,6 @@ export function resolveCombat(f, rng, options = {}) {
     requiemUsed: false, secondSouffle: 0, artUsed: false, artHit: false, artDmg: 0, spent: null
   });
   const st = { A: mk("A"), D: mk("D") };
-  // Interposition : le Soldat qui prend les coups dépense ses jetons Bouclier
-  if (f.interposition) st.D.jetons.bouclier = Math.max(0, st.D.jetons.bouclier - TRAIT_RULES.interposition.jetons);
   // Lance céleste : les jetons sont dépensés au début du combat
   if (f.A.can && f.A.art?.spend) {
     const s = f.A.art.spend;
@@ -798,10 +799,11 @@ export function resolveCombat(f, rng, options = {}) {
           entry.pavoisRoll = rng();
           if (entry.pavoisRoll <= techT + 2 * num(st[other].jetons.bouclier)) { dmg = Math.floor(dmg / 2); st[other].jetons.bouclier = 0; entry.pavois = true; }
         }
-        // Muscles d'acier : −20 % de dégâts
+        // Muscles d'acier : −30 % de dégâts, seuil Tech + PV manquants / 2
         if (hasTrait(target.unit, "Muscles d'acier")) {
           entry.musclesRoll = rng();
-          if (entry.musclesRoll <= techT) { dmg = Math.round(dmg * (1 - TRAIT_RULES.muscles.reduction)); entry.muscles = true; }
+          entry.musclesSeuil = techT + Math.floor(Math.max(0, target.pvMax - st[other].hp) / 2);
+          if (entry.musclesRoll <= entry.musclesSeuil) { dmg = Math.round(dmg * (1 - TRAIT_RULES.muscles.reduction)); entry.muscles = true; }
         }
         // Cœur pur : dégâts magiques ÷ 2 (seuil Mag/2, ou Mag contre un tome de Ténèbres)
         if (magicAttack && hasTrait(target.unit, "Cœur pur")) {
@@ -892,6 +894,8 @@ export function resolveCombat(f, rng, options = {}) {
     const wounds = unit.wounds + 1;
     return { wounds, dead: wounds > limit };
   };
+  // Interposition : après le combat, le Soldat qui a pris les coups perd tous ses jetons Bouclier
+  if (f.interposition) st.D.jetons.bouclier = 0;
   return { log, state: st, fallen: { A: outcome("A"), D: outcome("D") } };
 }
 

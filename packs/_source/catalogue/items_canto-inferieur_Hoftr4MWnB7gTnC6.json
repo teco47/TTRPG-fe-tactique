@@ -1,24 +1,24 @@
 {
-  "_key": "!items!OyNOImnpCdGaP6Gj",
-  "_id": "OyNOImnpCdGaP6Gj",
-  "name": "Transport",
+  "_key": "!items!Hoftr4MWnB7gTnC6",
+  "_id": "Hoftr4MWnB7gTnC6",
+  "name": "Canto inférieur",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
     "classes": "Écuyer, Coursier",
-    "prix_pm": 6,
+    "prix_pm": 0,
     "prix_classes": "",
-    "type_trait": "special",
+    "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Débloque les actions « Récupérer un allié » (un allié adjacent est porté) et « Placer l'allié » (sur une case libre adjacente)"
+    "effet": "Après une action (attaque, objet, dialogue…), il peut encore se déplacer d'1 case au plus (dans la limite de son Mouvement restant)"
   },
   "folder": "7DkdM6kApKkwAS0o",
-  "sort": 300,
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

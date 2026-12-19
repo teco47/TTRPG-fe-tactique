@@ -256,7 +256,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       supportProfile: supportProfileRows(unit),
       supportRelations: supportRows(actor),
       soutienFields: fieldsContext("unite", sys, sys.role === "ennemi" ? ["sout_actifs"] : ["sout_bonus"]),
-      profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "tags"]),
+      profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "genre", "tags"]),
       jetonFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit", "jet_fureur"]),
       bonusFields: fieldsContext("unite", sys, ["bon_atq", "bon_prec", "bon_crit", "bon_esq", "bon_def"])
     });

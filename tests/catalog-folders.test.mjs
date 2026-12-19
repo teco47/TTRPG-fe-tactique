@@ -23,7 +23,7 @@ assert.deepEqual(traitPaths.filter(p => p.startsWith("Base/")).map(p => p.slice(
 // 19/12/2026 : Avancée › une classe par dossier
 assert.deepEqual(traitPaths.filter(p => p.startsWith("Avancée/")).map(p => p.slice(8)), Object.keys(C.ADVANCED_CLASSES));
 assert.equal(groups.filter(([p]) => p[0] === "Traits").reduce((n, [, l]) => n + l.length, 0), C.TRAITS.length);
-assert.deepEqual(groups.find(([p]) => p.join("/") === "Traits/Partagés")[1].map(d => d.name), ["Vision nocturne", "Canto", "Transport", "Forestier", "Miracle", "Ralliement Résistance"]);
+assert.deepEqual(groups.find(([p]) => p.join("/") === "Traits/Partagés")[1].map(d => d.name), ["Vision nocturne", "Canto inférieur", "Canto", "Forestier", "Miracle", "Flèche lourde", "Ralliement Résistance"]);
 for (const [path, list] of groups.filter(([p]) => p[0] === "Armes" && p[1] !== "Sceptres")) {
   const type = S.WEAPON_FOLDERS.find(([, l]) => l === path[1])[0];
   assert.ok(list.every(d => d.system.type_arme === type), path[1]);

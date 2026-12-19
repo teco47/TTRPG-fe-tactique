@@ -6,7 +6,7 @@
   "img": "icons/svg/aura.svg",
   "system": {
     "classes": "Berserker",
-    "prix_pm": 8,
+    "prix_pm": 6,
     "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",

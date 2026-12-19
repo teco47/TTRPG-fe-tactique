@@ -16,12 +16,13 @@ import { registerStatusEffects, registerStatusHooks, syncCounters } from "./stat
 import { registerBadgeHooks } from "./badge.js";
 import { attackMacro, staffMacro, useObject, toggleEquip } from "./combat.js";
 import { levelUp, buyDie, buyWeaponRank, endPhase, newUnitDialog, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
-import { installAll, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro, regenerateCatalog } from "./setup.js";
+import { installAll, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro, regenerateCatalog, applyRingSetting } from "./setup.js";
 import { classMacro, registerClassHooks, applyClassChange } from "./classes.js";
 import { exportSceneMacro, buildSceneExport } from "./export.js";
 import { playSound, preloadSounds } from "./sounds.js";
 import { lootMacro, registerLootHooks } from "./loot.js";
 import { enemyMacro, createEnemy, registerEnemyHooks, behaviorMacro, setBehavior } from "./enemies.js";
+import { registerDepthHooks, refreshDepth } from "./depth.js";
 import { convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy } from "./convoi.js";
 import { registerUnitPanelSettings, registerUnitPanelHooks, toggleUnitPanel } from "./unit-panel.js";
 import { expMacro, endOfMapMacro, poolMacro, combatExp, staffExp, poolPrice, poolCost } from "./experience.js";
@@ -40,6 +41,8 @@ function registerSettings() {
   const reg = (key, data) => game.settings.register(MODULE_ID, key, { scope: "world", config: true, ...data });
   reg("terrainCosts", { name: "Coûts de déplacement par profil", hint: "Remplace le coût natif des cases par la table du jeu (À pied, Lourd, Monté, Monté lourd, Volant) selon les Régions de terrain.", type: Boolean, default: true, onChange: refreshPlannedPaths });
   reg("weaponBadge", { name: "Badge d'arme sur les jetons", hint: "Affiche l'icône de l'arme équipée en bas à droite du jeton, et au-dessus le type d'unité (Blindé, Cavalier, Volant, Dragon).", type: Boolean, default: true, onChange: () => canvas?.tokens?.placeables.forEach(t => t.renderFlags?.set?.({ refreshState: true })) });
+  reg("tokenRing", { name: "Anneau dynamique des jetons", hint: "Coché : les jetons des unités ont l'anneau dynamique de Foundry, coloré selon le type d'unité (bleu joueur, vert neutre, rouge ennemi). Décoché : le sprite seul, sans anneau. Changer la case met à jour toutes les unités et les jetons posés ; un jeton peut toujours être réglé à la main.", type: Boolean, default: true, onChange: (v) => applyRingSetting(v) });
+  reg("tokenDepth", { name: "Profondeur des jetons", hint: "Coché : un jeton plus bas sur la carte passe devant ceux du dessus (les grands sprites, comme l'Écuyer ou le Coursier, débordent sur la case du dessus), et les jetons sélectionnés ou ciblés passent devant tout le monde. Affichage seulement, pour chaque joueur.", type: Boolean, default: true, onChange: () => refreshDepth() });
   reg("animations_on", { name: "Animations JB2A / BLFX", hint: "Joue les animations avec Sequencer (JB2A, BLFX) pendant les combats.", type: Boolean, default: true });
   reg("animations", { name: "Animations personnalisées (JSON)", hint: 'Une clé par fonction, avec plusieurs chemins : un chemin installé est tiré au hasard à chaque fois. Ex. {"epee": ["jb2a.sword.melee.01.white.0", "jb2a.sword.melee.01.white.2"]}. Étapes possibles : {"purge": {"lanceur": [...], "cible": [...]}} (lanceur, projectile, cible). Une arme cherche son nom (epee_longue, dague_de_jet…), puis sa variante (epee_magique, lance_distance, hache_distance, anima_feu, anima_vent, anima_foudre, baliste), puis son type (epee, lance, hache, arc, anima, lumiere, tenebres). Autres clés : impact, critique_charge, critique, critique_message, esquive, rate, mort, miracle, requiem, nosferatu, hache_noire_blesse, combat_allie, combat_ennemi, combat_neutre, soin, recouvrement, halo, restauration, silence, sommeil, folie, teleporte, objet. Une clé indiquée remplace sa liste par défaut.', type: String, default: "" });
   reg("impactOffset", { name: "Décalage de l'impact (ms)", hint: "Avance (négatif) ou retarde (positif) le son, les chiffres et le tremblement par rapport à l'animation d'arme. Exemple : -200 si l'impact arrive trop tard.", type: Number, default: 0, range: { min: -1500, max: 1500, step: 50 } });
@@ -80,6 +83,7 @@ function registerSettings() {
 Hooks.once("init", () => {
   registerLootHooks();
   registerEnemyHooks();
+  registerDepthHooks();
   registerSettings();
   game.keybindings.register(MODULE_ID, "terrainInfo", {
     name: "Terrain sous le curseur",

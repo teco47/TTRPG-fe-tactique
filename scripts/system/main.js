@@ -14,6 +14,7 @@ import { FeActor, FeItem } from "./documents.js";
 import { registerSheets } from "./sheets.js";
 import { TYPE_LABELS } from "./schema.js";
 import { importCsbDialog, convertExport, importConverted } from "./import-csb.js";
+import { registerClassSprites, applyClassSprite } from "../sprites.js";
 
 Hooks.once("init", () => {
   console.log(`${MODULE_ID} | système FE Tactique ${game.system.version}`);
@@ -35,6 +36,7 @@ Hooks.once("init", () => {
   CONFIG.Actor.trackableAttributes = { unite: { bar: ["barre_pv"], value: ["pv", "blessures", "exp", "pm"] }, convoi: { bar: [], value: ["or", "pool_exp"] } };
 
   registerSheets();
+  registerClassSprites();
   foundry.applications.handlebars.loadTemplates([
     `${MODULE_PATH}/templates/_field.hbs`,
     `${MODULE_PATH}/templates/_items.hbs`
@@ -43,7 +45,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "systemVersion", { scope: "world", config: false, type: String, default: "" });
 
   // L'API commune (macros) est posée par ../main.js sur game.system.api : on y ajoute l'import.
-  game.system.api = Object.assign(game.system.api ?? {}, { config, engine, importCsb: importCsbDialog, convertExport, importConverted });
+  game.system.api = Object.assign(game.system.api ?? {}, { config, engine, importCsb: importCsbDialog, convertExport, importConverted, applyClassSprite });
 });
 
 /** Bouton « Importer depuis CSB » en bas de l'onglet Acteurs (MJ). */
@@ -95,6 +97,18 @@ Hooks.once("ready", async () => {
   if (foundry.utils.isNewerVersion("0.9.0", done || "0.0.0")) { await migrateTraits(); await migrateClassPromotions(); }
   // 0.9.1 : les classes avancées n'offrent plus le rang D ; Représailles et Épines ne tuent plus
   if (foundry.utils.isNewerVersion("0.9.1", done || "0.0.0")) { await migrateTraits(); await migrateAdvancedRank(); }
+  // 0.11.0 : bilan d'équilibrage des traits ; Canto en trois niveaux, Transport retiré
+  if (foundry.utils.isNewerVersion("0.11.0", done || "0.0.0")) { await migrateTraits(); await migrateCanto(); }
+  // 0.12.0 : sprites des classes de base ; les unités dont le portrait ou le jeton est encore l'image par défaut reçoivent celui de leur classe
+  if (foundry.utils.isNewerVersion("0.12.0", done || "0.0.0")) {
+    for (const actor of game.actors) await applyClassSprite(actor);
+    for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
+  }
+  // 0.14.0 : jetons à sprite à la largeur d'une case ; les grands sprites (Écuyer, Coursier) débordent vers le haut
+  if (foundry.utils.isNewerVersion("0.14.0", done || "0.0.0")) {
+    for (const actor of game.actors) await applyClassSprite(actor);
+    for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
+  }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
@@ -116,6 +130,44 @@ async function migrateTraits() {
     const items = fix(t.actor);
     if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
   }
+}
+
+/**
+ * 0.11.0 : Canto acheté par un Écuyer → Canto inférieur (PM remboursés) ; Écuyer et Coursier reçoivent Canto inférieur ;
+ * les objets Classe Écuyer et Coursier (monde et fiches) indiquent leurs nouveaux traits par défaut.
+ */
+async function migrateCanto() {
+  const low = config.TRAITS.find(t => t.nom === "Canto inférieur");
+  const lowSystem = { classes: low.classes, prix_pm: 0, prix_classes: "", type_trait: low.type, effet: low.effet, remplace: "", requis: "" };
+  const fixClasses = (items) => items.filter(i => i.type === "classe" && ["Écuyer", "Coursier"].includes(i.name) && i.system?.cl_trait !== config.CLASSES[i.name].traitDefaut)
+    .map(i => ({ _id: i.id, "system.cl_trait": config.CLASSES[i.name].traitDefaut }));
+  const world = fixClasses(game.items.contents);
+  if (world.length) await Item.updateDocuments(world);
+  const fixActor = async (actor) => {
+    if (actor.type !== "unite") return;
+    const classItems = fixClasses(actor.items.contents);
+    if (classItems.length) await actor.updateEmbeddedDocuments("Item", classItems);
+    const classes = actor.items.filter(i => i.type === "classe").map(i => i.name);
+    const traits = actor.items.filter(i => i.type === "trait");
+    const plan = config.cantoPlan(classes, traits.map(i => i.name));
+    if (plan.rename) {
+      const canto = traits.find(i => i.name.trim() === "Canto");
+      const paid = Number(canto.getFlag(MODULE_ID, "paid") ?? canto.system?.prix_pm ?? 0) || 0;
+      await canto.update({ name: low.nom, ...Object.fromEntries(Object.entries(lowSystem).map(([k, v]) => [`system.${k}`, v])), [`flags.${MODULE_ID}.paid`]: 0 });
+      if (paid) await actor.update({ "system.pm": Number(actor.system?.pm ?? 0) + paid });
+    }
+    if (plan.add) {
+      const { catalogItemData } = await import("../setup.js");
+      const d = catalogItemData(low.nom);
+      if (d) {
+        delete d.flags?.[MODULE_ID]?.catalog;
+        config.propsOf(d).equipe = true;
+        await actor.createEmbeddedDocuments("Item", [d], { feNoCost: true });
+      }
+    }
+  };
+  for (const actor of game.actors) await fixActor(actor);
+  for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await fixActor(t.actor);
 }
 
 /** 0.9.0 : promotions possibles (champ vide) des classes de base posées sur les fiches et dans le monde. */

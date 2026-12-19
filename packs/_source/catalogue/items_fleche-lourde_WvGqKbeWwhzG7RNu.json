@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Archer",
+    "classes": "Archer, Guerrier",
     "prix_pm": 6,
     "prix_classes": "",
     "type_trait": "art",
@@ -17,8 +17,8 @@
     "equipe": false,
     "effet": "Art de combat (arc, à 2 cases, −5 Dur) : +6 Puissance, −10 Précision"
   },
-  "folder": "nqt9PZEdBVpLHuHr",
-  "sort": 300,
+  "folder": "7DkdM6kApKkwAS0o",
+  "sort": 600,
   "effects": [],
   "ownership": {
     "default": 0
