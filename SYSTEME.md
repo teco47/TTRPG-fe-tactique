@@ -5,19 +5,27 @@ Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
 
-## 0.10.0 : animations tirées au hasard
+## 0.10.0 : animations au choix de Teco, tirées au hasard
 
-- Chaque fonction animée (clés `epee`, `lance`, `hache`, `arc`, `anima`, `lumiere`, `tenebres`, `critique`, `critique_charge`, `rate`, `soin`, `silence`) accepte **plusieurs chemins** : à chaque fois, un des chemins installés est tiré au hasard. Avant, seul le premier chemin trouvé était joué.
-- Réglage **Animations personnalisées (JSON)** : `{"epee": ["jb2a.sword.melee.01.white", "blfx.weapon.melee.longsword1.trail.attack1.color1"]}`. Une fonction indiquée remplace toute sa liste par défaut ; les chemins absents (module non installé) sont ignorés. Un chemin raccourci (ex. `jb2a.sword.melee`) laisse en plus Sequencer tirer une variante.
-- Les listes par défaut mélangent JB2A et BLFX (Pack 01) : sans BLFX, seules les animations JB2A sont tirées.
-- Corrigés : `jb2a.melee_generic.piercing.one_handed` (lance) et `jb2a.guiding_bolt.01.blueyellow` (lumière) ; le Silence joue d'abord `jb2a.markers.mute.purple`.
-- Le moment de l'impact reste réglé par type d'arme : si deux animations d'une même arme n'ont pas le même rythme, ajuste *Moment de l'impact par arme*.
+- **Plusieurs chemins par fonction** : à chaque fois, un des chemins installés est tiré au hasard (avant : le premier trouvé). Les chemins absents (module non installé) sont ignorés.
+- **Une animation par arme** : l'arme cherche d'abord son nom (`cuiracide`, `epee_longue`, `dague`, `dague_de_jet`, `fer_letal`, `caballucide`, `lance_letale`, `hache_noire`, `purge`, `eclipse`, `luna`, `fulguration`, `epee_fine`, `arc_venin`…), puis sa variante (`epee_magique`, `lance_distance` et `hache_distance` à 2 cases ou plus, `anima_feu` / `anima_vent` / `anima_foudre`, `baliste`), puis son type. L'Épée bronze joue donc la liste `epee`.
+- **Distance automatique** : les chemins des tirs n'ont plus de longueur (15ft, 30ft…) ; Sequencer prend celle qui correspond à la distance.
+- **Étapes** : une entrée peut être `{"lanceur": [...], "projectile": [...], "cible": [...]}`. Purge joue le Châtiment divin sur le lanceur puis sur la cible ; Foudre (`lightning_strike`), Éclipse et Luna tombent sur la cible.
+- **Nouvelles animations** : impact d'un coup physique, message « Critique », fumée d'esquive et « Miss », crâne sur l'unité vaincue, Miracle, Requiem, rayon de Nosferatu (de la cible vers l'attaquant), Hache noire qui blesse son porteur.
+- **Socle de combat** : pendant un combat, un socle animé sous les deux jetons, bleu (allié), rouge (ennemi) ou vert (neutre), selon la disposition du jeton. Il disparaît à la fin des coups.
+- Réglage **Animations personnalisées (JSON)** : une clé indiquée remplace sa liste par défaut ; l'aide du réglage liste toutes les clés.
+- Le moment de l'impact reste réglé par type d'arme (*Moment de l'impact par arme*).
 
 ### Checklist 0.10.0
 
-- [ ] Plusieurs attaques à l'épée d'affilée : l'animation change d'un coup à l'autre (JB2A et BLFX si le Pack 01 est installé).
-- [ ] Désactiver le module BLFX : les attaques jouent toujours une animation JB2A, sans erreur dans la console.
-- [ ] Réglage JSON `{"soin": ["jb2a.healing_generic.200px.yellow"]}` : le sceptre Soin ne joue plus que celle-ci.
+- [ ] Plusieurs attaques à l'Épée fer : l'animation change entre les variantes 1, 3 et 5.
+- [ ] Cuiracide, Épée longue, Dague, Fer létal, Caballucide, Lance létale, Hache noire : chacune a son animation.
+- [ ] Javelot à 2 cases : la lance est lancée ; au contact, coup de lance.
+- [ ] Baliste à 3 cases puis à 8 cases : le carreau n'est pas déformé.
+- [ ] Thoron : la foudre tombe sur la cible ; Purge : Châtiment sur le lanceur puis sur la cible.
+- [ ] Coup critique : charge, craquement, message « Critique » ; esquive : fumée et « Miss » ; unité vaincue : crâne.
+- [ ] Pendant le combat : socle bleu sous l'allié, rouge sous l'ennemi ; il disparaît à la fin.
+- [ ] Sans Sequencer ou sans JB2A : le combat se déroule sans erreur dans la console.
 
 ## 0.9.1 : corrections validées par Teco
 

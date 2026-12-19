@@ -3,7 +3,7 @@
  */
 import { combatExpAfter, staffExpAfter } from "./experience.js";
 import {
-  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE,
+  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE,
   HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, TRAIT_RULES, ART_DUR_COST, INDOOR_TERRAINS, TRAITS, isUnitActor, propsOf, propPath
 } from "./config.js";
 import {
@@ -413,19 +413,23 @@ async function executeCombat(attTok, defTok, f) {
   // Coups un par un : animation puis PV
   const tok = { A: attTok, D: defTok };
   const lastHp = { A: f.A.hp, D: f.D.hp };
+  const stage = startCombatStage([attTok, defTok]);
+  try {
   for (const s of result.log) {
     const other = s.who === "A" ? "D" : "A";
-    // Épée magique : animation de magie (lumière pour l'Épée-lumière, ténèbres pour l'Épée runique)
     const sw = f[s.who].weapon;
-    const animWeapon = f[s.who].magicSword && sw ? { ...sw, type: sw.special === "runique" ? "tenebres" : "lumiere" } : sw;
     if (s.requiem) showFloat(tok[other], "Requiem !", "info");
-    await playStrike(tok[s.who], tok[other], animWeapon, s);
+    await playStrike(tok[s.who], tok[other], sw, s, { magicSword: !!f[s.who].magicSword });
     const hpOps = [];
     for (const k of ["A", "D"]) {
       if (s.hpAfter[k] !== lastHp[k]) { hpOps.push(propsUpdate(tok[k].actor, { pv: s.hpAfter[k] })); lastHp[k] = s.hpAfter[k]; }
     }
     await applyOperations(hpOps);
   }
+  } finally {
+    endCombatStage(stage);
+  }
+  for (const k of ["A", "D"]) if (result.fallen[k]) playOn(tok[k], "mort");
   if (result.fallen.A || result.fallen.D) setTimeout(() => playSound("mort"), 300);
   for (const k of ["A", "D"]) if (result.fallen[k] && camp(tok[k]) === "ennemis") dropOnDeath(tok[k].actor);
 
@@ -604,14 +608,39 @@ function animationTable() {
   return { ...DEFAULT_ANIMATIONS, ...custom };
 }
 
+const ANIM_ROLES = ["lanceur", "projectile", "cible"];
+
+/** Pure : clé d'animation tirée d'un nom (« Épée longue » -> « epee_longue »). */
+export function animationSlug(name) {
+  return String(name ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+/** Pure : étapes d'une entrée du tableau. Une liste seule va dans le rôle par défaut. */
+export function animationSteps(entry, defaultRole = "cible") {
+  const steps = { lanceur: [], projectile: [], cible: [] };
+  if (entry == null) return steps;
+  if (Array.isArray(entry) || typeof entry === "string") { steps[defaultRole] = [].concat(entry); return steps; }
+  if (typeof entry === "object") for (const r of ANIM_ROLES) steps[r] = [].concat(entry[r] ?? []);
+  return steps;
+}
+
 /**
- * Chemin d'animation d'une fonction : tiré au hasard parmi les chemins de sa liste présents dans la base Sequencer
- * (JB2A, BLFX…). Un chemin raccourci (ex. « jb2a.sword.melee ») laisse en plus Sequencer tirer une variante.
+ * Pure : clés d'animation d'une arme, de la plus précise à la plus générale :
+ * nom de l'arme, épée magique, lignée d'Anima, arme lancée (2 cases ou plus), baliste, type.
  */
-export function findAnimation(kind) {
-  if (!game.modules.get("sequencer")?.active || !window.Sequencer?.Database) return null;
-  const exists = (key) => { try { return Sequencer.Database.entryExists(key); } catch (e) { return false; } };
-  return pickAnimation(animationTable()[kind], exists);
+export function weaponAnimationKeys(weapon, { distance = 1, magicSword = false } = {}) {
+  if (!weapon) return [];
+  const keys = [animationSlug(weapon.name)];
+  const type = weapon.type;
+  if (magicSword) keys.push("epee_magique", weapon.special === "runique" ? "tenebres" : "lumiere");
+  if (type === "anima") {
+    const line = Object.entries(ANIMA_LINES).find(([, names]) => names.includes(weapon.name))?.[0];
+    if (line) keys.push(`anima_${line}`);
+  }
+  if (["epee", "lance", "hache"].includes(type) && distance >= 2) keys.push(`${type}_distance`);
+  if (type === "arc" && Number(weapon.porMin) >= 3) keys.push("baliste");
+  keys.push(type);
+  return [...new Set(keys.filter(Boolean))];
 }
 
 /** Pure : un chemin au hasard parmi ceux de la liste qui existent (null si aucun). */
@@ -619,6 +648,40 @@ export function pickAnimation(list, exists = () => true, rng = Math.random) {
   const found = [...new Set([].concat(list ?? []).map(k => String(k ?? "").trim()).filter(Boolean))].filter(k => exists(k));
   if (!found.length) return null;
   return found[Math.min(found.length - 1, Math.floor(rng() * found.length))];
+}
+
+/**
+ * Pure : étapes à jouer pour la première clé dont au moins un chemin est installé ;
+ * chaque étape reçoit un chemin tiré au hasard (ou null).
+ */
+export function resolveAnimation(table, keys, { defaultRole = "cible", exists = () => true, rng = Math.random } = {}) {
+  for (const key of [].concat(keys)) {
+    if (!(key in (table ?? {}))) continue;
+    const steps = animationSteps(table[key], defaultRole);
+    const out = Object.fromEntries(ANIM_ROLES.map(r => [r, pickAnimation(steps[r], exists, rng)]));
+    if (ANIM_ROLES.some(r => out[r])) return { key, ...out };
+  }
+  return null;
+}
+
+function sequencerReady() {
+  return !!(game.modules.get("sequencer")?.active && window.Sequencer?.Database && globalThis.Sequence);
+}
+const animExists = (key) => { try { return Sequencer.Database.entryExists(key); } catch (e) { return false; } };
+function animationsOn() {
+  try { return game.settings.get(MODULE_ID, "animations_on") !== false; } catch (e) { return true; }
+}
+
+/** Étapes d'animation d'une ou plusieurs clés (null sans Sequencer ou sans chemin installé). */
+export function animationFor(keys, defaultRole = "cible") {
+  if (!sequencerReady()) return null;
+  return resolveAnimation(animationTable(), keys, { defaultRole, exists: animExists });
+}
+
+/** Chemin d'animation d'une fonction jouée sur un jeton (tiré au hasard parmi ceux installés). */
+export function findAnimation(kind) {
+  const a = animationFor(kind);
+  return a ? (a.cible ?? a.projectile ?? a.lanceur) : null;
 }
 
 /** Délai (ms) entre le début de l'animation d'arme et l'impact : réglages, sinon valeurs par défaut. */
@@ -636,13 +699,13 @@ export function computeImpactDelay(type, custom = {}, offset = 0) {
   return Math.max(0, Math.round((Number.isFinite(base) ? base : DEFAULT_IMPACT_DELAYS.defaut) + offset));
 }
 
-async function playStrike(src, tgt, weapon, strike) {
+async function playStrike(src, tgt, weapon, strike, opts = {}) {
   const impact = () => {
     if (impact.fired) return;
     impact.fired = true;
     if (strike.crit) triggerCritHook(src, tgt, weapon, strike);
     const victim = strike.selfHit ? src : tgt; // Hache noire : le porteur se blesse
-    playImpactEffects(src, victim, strike);
+    playImpactEffects(src, tgt, victim, weapon, strike);
     const fl = strikeFloat(strike);
     playSound(strikeSound(strike));
     if (strike.hit) showShake(victim, !!strike.crit);
@@ -652,7 +715,7 @@ async function playStrike(src, tgt, weapon, strike) {
     if (strike.siphon) showFloat(src, `+${strike.siphon} Siphon`, "soin");
     if (strike.broke) { showFloat(src, `${strike.broke} se brise !`, "info"); setTimeout(() => playSound("arme_brisee"), 350); }
   };
-  await playStrikeAnimation(src, tgt, weapon, strike, impact);
+  await playStrikeAnimation(src, tgt, weapon, strike, impact, opts);
   impact(); // sans animation, ou si l'animation a échoué avant l'impact
 }
 
@@ -704,19 +767,41 @@ function playCritCutIn(src, tgt, weapon, strike) {
   }
 }
 
-/** Impact : craquement et secousse d'écran du critique, animation de raté éventuelle. Ne bloque pas. */
-function playImpactEffects(src, tgt, strike) {
-  if (!game.settings.get(MODULE_ID, "animations_on") || !globalThis.Sequence) return;
+/** Ajoute à la séquence une animation jouée sur un jeton. */
+function addOn(seq, token, kind, scale = 1.5) {
+  const a = animationFor(kind);
+  const file = a ? (a.cible ?? a.projectile ?? a.lanceur) : null;
+  if (!file || !token) return false;
+  seq.effect().file(file).atLocation(token).scaleToObject(scale);
+  return true;
+}
+
+/**
+ * Impact : critique (craquement, message, secousse), coup physique, esquive et « Raté », Hache noire,
+ * Miracle, Requiem, Nosferatu. Ne bloque pas.
+ */
+function playImpactEffects(src, tgt, victim, weapon, strike) {
+  if (!animationsOn() || !sequencerReady()) return;
   try {
     const seq = new Sequence();
     let any = false;
     if (strike.crit) {
-      const crack = findAnimation("critique");
-      if (crack) { seq.effect().file(crack).atLocation(tgt).scaleToObject(1.6); any = true; }
+      any = addOn(seq, victim, "critique", 1.6) || any;
+      any = addOn(seq, victim, "critique_message", 1.2) || any;
       try { seq.canvasPan().shake({ duration: 450, strength: 12, rotation: false }); any = true; } catch (e) { /* Sequencer trop ancien */ }
-    } else if (!strike.hit) {
-      const miss = findAnimation("rate");
-      if (miss) { seq.effect().file(miss).atLocation(tgt).scaleToObject(1.2); any = true; }
+    } else if (strike.hit) {
+      if (!WEAPON_TYPES[weapon?.type]?.magic) any = addOn(seq, victim, "impact", 1.2) || any;
+    } else {
+      any = addOn(seq, tgt, "esquive", 1.2) || any;
+      any = addOn(seq, tgt, "rate", 1.2) || any;
+    }
+    if (strike.hit && strike.selfHit) any = addOn(seq, src, "hache_noire_blesse", 1.3) || any;
+    if (strike.miracle) any = addOn(seq, tgt, "miracle", 1.6) || any;
+    if (strike.requiem) any = addOn(seq, tgt, "requiem", 1.6) || any;
+    if (strike.drain) {
+      const beam = animationFor("nosferatu", "projectile");
+      const file = beam ? (beam.projectile ?? beam.cible) : null;
+      if (file) { seq.effect().file(file).atLocation(tgt).stretchTo(src); any = true; }
     }
     if (any) seq.play();
   } catch (err) {
@@ -724,10 +809,11 @@ function playImpactEffects(src, tgt, strike) {
   }
 }
 
-async function playStrikeAnimation(src, tgt, weapon, strike, onImpact) {
-  if (!game.settings.get(MODULE_ID, "animations_on")) return;
-  const key = weapon ? findAnimation(weapon.type) : null;
-  if (!key) { await new Promise(r => setTimeout(r, 250)); return; }
+async function playStrikeAnimation(src, tgt, weapon, strike, onImpact, { magicSword = false } = {}) {
+  if (!animationsOn()) return;
+  const distance = src && tgt ? gridDistance(tokenOffset(src), tokenOffset(tgt)) : 1;
+  const anim = weapon ? animationFor(weaponAnimationKeys(weapon, { distance, magicSword }), "projectile") : null;
+  if (!anim) { await new Promise(r => setTimeout(r, 250)); return; }
   const delay = impactDelay(weapon.type);
   try {
     const seq = new Sequence();
@@ -736,9 +822,13 @@ async function playStrikeAnimation(src, tgt, weapon, strike, onImpact) {
       const charge = findAnimation("critique_charge");
       if (charge) seq.effect().file(charge).atLocation(src).scaleToObject(1.8).waitUntilFinished(-500);
     }
+    // Étape sur le lanceur (Purge…)
+    if (anim.lanceur) seq.effect().file(anim.lanceur).atLocation(src).scaleToObject(1.8).waitUntilFinished(-300);
     // L'impact (son, chiffres, tremblement) part à un délai fixe après le début de l'animation d'arme
     seq.thenDo(() => { setTimeout(onImpact, delay); });
-    seq.effect().file(key).atLocation(src).stretchTo(tgt).missed(!strike.hit).waitUntilFinished(-300);
+    // Sequencer choisit la longueur (15ft, 30ft…) qui correspond à la distance
+    if (anim.projectile) seq.effect().file(anim.projectile).atLocation(src).stretchTo(tgt).missed(!strike.hit).waitUntilFinished(anim.cible ? -600 : -300);
+    if (anim.cible) seq.effect().file(anim.cible).atLocation(tgt).scaleToObject(1.5).missed(!strike.hit).waitUntilFinished(-300);
     await seq.play();
     // Laisse le temps à l'impact de partir si l'animation est plus courte que le délai
     const t0 = performance.now();
@@ -748,8 +838,43 @@ async function playStrikeAnimation(src, tgt, weapon, strike, onImpact) {
   }
 }
 
+/** Pure : clé du socle de combat selon la disposition du jeton (1 amical, -1 hostile, sinon neutre). */
+export function combatStageKey(disposition) {
+  return disposition === 1 ? "combat_allie" : (disposition === -1 ? "combat_ennemi" : "combat_neutre");
+}
+
+/** Socle animé sous les jetons pendant le combat (effet persistant, retiré par endCombatStage). */
+function startCombatStage(tokens) {
+  if (!animationsOn() || !sequencerReady()) return null;
+  const name = `fe-combat-stage-${foundry.utils.randomID()}`;
+  try {
+    const seq = new Sequence();
+    let any = false;
+    for (const t of tokens) {
+      const a = t ? animationFor(combatStageKey(t.document?.disposition)) : null;
+      const file = a ? (a.cible ?? a.projectile ?? a.lanceur) : null;
+      if (!file) continue;
+      seq.effect().file(file).attachTo(t, { bindVisibility: true }).scaleToObject(1.6).belowTokens().persist().name(name).fadeIn(300).fadeOut(300);
+      any = true;
+    }
+    if (!any) return null;
+    seq.play();
+    return name;
+  } catch (err) {
+    console.warn(`${MODULE_ID} | socle de combat`, err);
+    return null;
+  }
+}
+
+function endCombatStage(name) {
+  if (!name) return;
+  setTimeout(() => {
+    try { Sequencer.EffectManager.endEffects({ name }); } catch (err) { console.warn(`${MODULE_ID} | socle de combat`, err); }
+  }, 600);
+}
+
 async function playOn(target, kind) {
-  if (!game.settings.get(MODULE_ID, "animations_on")) return;
+  if (!animationsOn()) return;
   const key = findAnimation(kind);
   if (!key) return;
   try { await new Sequence().effect().file(key).atLocation(target).scaleToObject(1.5).play(); } catch (e) { /* ignore */ }
