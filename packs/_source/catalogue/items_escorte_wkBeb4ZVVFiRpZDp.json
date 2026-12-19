@@ -1,0 +1,31 @@
+{
+  "_key": "!items!wkBeb4ZVVFiRpZDp",
+  "_id": "wkBeb4ZVVFiRpZDp",
+  "name": "Escorte",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Cavalier",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au début de sa phase, chaque allié à pied qui lui est adjacent gagne +1 Mouvement pour la phase"
+  },
+  "folder": "0AsLJ0DL3XpkdRH1",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -13,14 +13,17 @@ const armes = groups.filter(([p]) => p[0] === "Armes").map(([p, l]) => [p[1], l.
 assert.deepEqual(armes.map(a => a[0]), ["Épées", "Lances", "Haches", "Arcs", "Tomes de Lumière", "Tomes de Ténèbres", "Tomes d'Anima", "Sceptres"]);
 assert.equal(armes.reduce((s, a) => s + a[1], 0), C.WEAPONS.length + C.TOMES.length + C.STAVES.length);
 assert.ok(armes.every(([, n]) => n > 0));
-assert.deepEqual(groups.filter(([p]) => p[0] !== "Armes" && p[0] !== "Traits").map(([p]) => p.join("/")), ["Objets", "Classes", "Mots-clés"]);
+assert.deepEqual(groups.filter(([p]) => p[0] !== "Armes" && p[0] !== "Traits").map(([p]) => p.join("/")), ["Objets", "Classes/Base", "Classes/Avancées", "Mots-clés"]);
+assert.equal(groups.find(([p]) => p.join("/") === "Classes/Avancées")[1].length, 18);
 // Traits rangés en dossiers (18/12/2026) : Communs, Base › une classe par dossier, Partagés
 const traitPaths = groups.filter(([p]) => p[0] === "Traits").map(([p]) => p.slice(1).join("/"));
 assert.equal(traitPaths[0], "Communs");
 assert.equal(traitPaths.at(-1), "Partagés");
 assert.deepEqual(traitPaths.filter(p => p.startsWith("Base/")).map(p => p.slice(5)), Object.keys(C.CLASSES));
+// 19/12/2026 : Avancée › une classe par dossier
+assert.deepEqual(traitPaths.filter(p => p.startsWith("Avancée/")).map(p => p.slice(8)), Object.keys(C.ADVANCED_CLASSES));
 assert.equal(groups.filter(([p]) => p[0] === "Traits").reduce((n, [, l]) => n + l.length, 0), C.TRAITS.length);
-assert.deepEqual(groups.find(([p]) => p.join("/") === "Traits/Partagés")[1].map(d => d.name), ["Transport", "Forestier", "Miracle"]);
+assert.deepEqual(groups.find(([p]) => p.join("/") === "Traits/Partagés")[1].map(d => d.name), ["Vision nocturne", "Canto", "Transport", "Forestier", "Miracle", "Ralliement Résistance"]);
 for (const [path, list] of groups.filter(([p]) => p[0] === "Armes" && p[1] !== "Sceptres")) {
   const type = S.WEAPON_FOLDERS.find(([, l]) => l === path[1])[0];
   assert.ok(list.every(d => d.system.type_arme === type), path[1]);

@@ -9,7 +9,7 @@
   "type": "script",
   "img": "icons/svg/skull.svg",
   "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.dangerZone();",
-  "sort": 2000,
+  "sort": 2100,
   "flags": {
     "fe-tactique": {
       "macro": true

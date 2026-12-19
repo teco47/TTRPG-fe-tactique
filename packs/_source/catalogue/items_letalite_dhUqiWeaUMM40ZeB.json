@@ -1,0 +1,31 @@
+{
+  "_key": "!items!dhUqiWeaUMM40ZeB",
+  "_id": "dhUqiWeaUMM40ZeB",
+  "name": "Létalité",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Assassin",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand il touche, si 1d100 ≤ Tech/2 : la cible tombe à 0 PV (sauf boss)"
+  },
+  "folder": "kAVU4ZcrPIcEiJzJ",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

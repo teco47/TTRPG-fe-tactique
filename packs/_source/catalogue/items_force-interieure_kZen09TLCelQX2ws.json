@@ -1,0 +1,31 @@
+{
+  "_key": "!items!kZen09TLCelQX2ws",
+  "_id": "kZen09TLCelQX2ws",
+  "name": "Force intérieure",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Druide",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (tome d'Anima, à 1 case, −5 Dur) : le coup utilise la plus haute de For ou Mag, +2 Puissance, contre la Rés"
+  },
+  "folder": "A8Gk3rozBntBKVj7",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -9,7 +9,7 @@
   "type": "script",
   "img": "icons/svg/down.svg",
   "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.exportScene();",
-  "sort": 2400,
+  "sort": 2500,
   "flags": {
     "fe-tactique": {
       "macro": true

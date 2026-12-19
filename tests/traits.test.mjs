@@ -26,8 +26,9 @@ const tr = (...names) => names.map(name => ({ name, equipped: true, type: C.ARTS
 const seq = (arr) => { let i = 0; return () => arr[i++ % arr.length]; };
 
 // Catalogue
-assert.equal(C.TRAITS.filter(t => t.type === "art").length, 11);
-assert.ok(C.TRAITS.filter(t => t.type === "art").every(t => t.prix === 4));
+const baseArts = C.TRAITS.filter(t => t.type === "art" && t.classes.split(/,\s*/).every(c => C.CLASSES[c]));
+assert.equal(baseArts.length, 11);
+assert.ok(baseArts.every(t => t.prix === 4));
 for (const n of C.RETIRED_TRAITS) assert.ok(!C.TRAITS.some(t => t.nom === n), n);
 assert.equal(C.TRAITS.find(t => t.nom === "Coup de poignard").effet, "Art de combat (épée, à 1 case, −5 Dur) : +10 Critique");
 assert.equal(C.TRAITS.find(t => t.nom === "Tir courbé").effet, "Art de combat (arc, à 2 cases ou plus, −5 Dur) : +1 portée");

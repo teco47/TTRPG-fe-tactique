@@ -7,6 +7,7 @@
   "system": {
     "classes": "Scribe, Moine",
     "prix_pm": 6,
+    "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
@@ -17,7 +18,7 @@
     "effet": "S'il a au moins 50 % de ses PV et qu'un coup devrait le tuer, il survit à 1 PV"
   },
   "folder": "7DkdM6kApKkwAS0o",
-  "sort": 300,
+  "sort": 500,
   "effects": [],
   "ownership": {
     "default": 0

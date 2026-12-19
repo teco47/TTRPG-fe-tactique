@@ -9,7 +9,7 @@
   "type": "script",
   "img": "icons/svg/regen.svg",
   "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.reanchorAll();",
-  "sort": 1500,
+  "sort": 1600,
   "flags": {
     "fe-tactique": {
       "macro": true

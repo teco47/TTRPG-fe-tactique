@@ -1,0 +1,31 @@
+{
+  "_key": "!items!xlWUgLAI6Tm2XzBj",
+  "_id": "xlWUgLAI6Tm2XzBj",
+  "name": "Moisson",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Occultiste",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand une attaque magique met un ennemi KO : +2 jetons Esprit et récupère 5 PV"
+  },
+  "folder": "Xha2exe8RPXyWj8D",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

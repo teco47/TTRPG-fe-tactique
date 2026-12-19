@@ -5,8 +5,9 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Écuyer",
+    "classes": "Écuyer, Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour",
     "prix_pm": 6,
+    "prix_classes": "Cavalier: 0; Chevalier Pégase: 0; Monteur de hibou: 0; Chevalier vouivre: 0; Troubadour: 0",
     "type_trait": "manuel",
     "boost_stat": "aucun",
     "boost_val": 0,
@@ -16,7 +17,7 @@
     "equipe": false,
     "effet": "Après une action (attaque, objet, dialogue…), il peut utiliser le reste de son Mouvement"
   },
-  "folder": "DDAEgoOJsT1DzTK1",
+  "folder": "7DkdM6kApKkwAS0o",
   "sort": 200,
   "effects": [],
   "ownership": {

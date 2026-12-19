@@ -1,0 +1,38 @@
+{
+  "_key": "!items!oxAiRyy9K9FW86qQ",
+  "_id": "oxAiRyy9K9FW86qQ",
+  "name": "Prêtre",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 2,
+    "cl_mod_for": 0,
+    "cl_mod_mag": 2,
+    "cl_mod_def": 0,
+    "cl_mod_res": 4,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 1,
+    "cl_promos": "Évêque, Sage, Parangon",
+    "cl_de1": "mag",
+    "cl_de2": "res",
+    "cl_armes": "lumiere, sceptre",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Scribe, Moine, Apprentie."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 1700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!KiaoTtA3xVkiefT0",
+  "_id": "KiaoTtA3xVkiefT0",
+  "name": "Soulagement",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier Pégase",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au début de sa phase, si aucune unité n'est à 2 cases ou moins : récupère 5 PV"
+  },
+  "folder": "2MrpjCgiOxLlJ32T",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

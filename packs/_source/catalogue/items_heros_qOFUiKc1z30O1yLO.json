@@ -1,0 +1,38 @@
+{
+  "_key": "!items!qOFUiKc1z30O1yLO",
+  "_id": "qOFUiKc1z30O1yLO",
+  "name": "Héros",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 4,
+    "cl_mod_for": 2,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 1,
+    "cl_mod_res": 1,
+    "cl_mod_tech": 1,
+    "cl_mod_vit": 1,
+    "cl_promos": "Chevalier noir, Parangon, Tyran, Grand Chevalier",
+    "cl_de1": "for",
+    "cl_de2": "tech",
+    "cl_armes": "epee, hache",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Brute, Mercenaire."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

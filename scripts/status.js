@@ -14,7 +14,7 @@ export function registerStatusEffects() {
   CONFIG.statusEffects = list;
 }
 
-const COUNTED = ["bouclier", "aile", "esprit", "blessure"];
+const COUNTED = ["bouclier", "aile", "esprit", "fureur", "blessure"];
 
 function findStatusEffect(actor, statusId) {
   return actor.effects.find(e => e.statuses?.has?.(statusId));

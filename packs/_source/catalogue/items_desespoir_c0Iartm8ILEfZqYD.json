@@ -7,6 +7,7 @@
   "system": {
     "classes": "Sauvage",
     "prix_pm": 6,
+    "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,

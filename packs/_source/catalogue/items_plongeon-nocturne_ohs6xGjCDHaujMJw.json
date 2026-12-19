@@ -1,0 +1,31 @@
+{
+  "_key": "!items!ohs6xGjCDHaujMJw",
+  "_id": "ohs6xGjCDHaujMJw",
+  "name": "Plongeon nocturne",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Monteur de hibou",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+10 Critique contre une cible qui ne peut pas riposter"
+  },
+  "folder": "ia51BgeqFzbQ9nO9",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

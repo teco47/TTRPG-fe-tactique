@@ -1,0 +1,38 @@
+{
+  "_key": "!items!elC0SpbFO7GFKubz",
+  "_id": "elC0SpbFO7GFKubz",
+  "name": "Chevalier Pégase",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 7,
+    "cl_mod_pv": 0,
+    "cl_mod_for": 1,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 0,
+    "cl_mod_res": 2,
+    "cl_mod_tech": 1,
+    "cl_mod_vit": 2,
+    "cl_promos": "Paladin, Chevalier faucon, Monteur de licorne",
+    "cl_de1": "vit",
+    "cl_de2": "res",
+    "cl_armes": "lance",
+    "cl_depart": "",
+    "cl_trait": "Canto, Vent arrière",
+    "cl_mots": "volant, cavalier",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Écuyer, Coursier."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 700,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

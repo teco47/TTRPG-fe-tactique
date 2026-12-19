@@ -7,6 +7,7 @@
   "system": {
     "classes": "Shaman",
     "prix_pm": 0,
+    "prix_classes": "",
     "type_trait": "jetons",
     "boost_stat": "aucun",
     "boost_val": 0,

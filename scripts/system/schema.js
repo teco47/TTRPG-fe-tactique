@@ -72,6 +72,7 @@ export const FIELDS = {
     ["jet_bouclier", "n", 0, "Jetons Bouclier"],
     ["jet_aile", "n", 0, "Jetons Ailé"],
     ["jet_esprit", "n", 0, "Jetons Esprit"],
+    ["jet_fureur", "n", 0, "Jetons Fureur"],
     ["bon_prec", "n", 0, "Bonus Précision"],
     ["bon_esq", "n", 0, "Bonus Esquive"],
     ["bon_crit", "n", 0, "Bonus Critique"],
@@ -140,6 +141,7 @@ export const FIELDS = {
   ],
   trait: [
     ["prix_pm", "n", 2, "Prix (PM)"],
+    ["prix_classes", "s", "", "Prix par classe (« Voleur: 2; Monteur de hibou: 4 »)"],
     ["type_trait", "c", "manuel", "Type", [["manuel", "Manuel"], ["auto", "Automatique"], ["boost", "Boost"], ["jetons", "Jetons"], ["art", "Art de combat"], ["special", "Capacité spéciale"]]],
     ["classes", "s", "", "Classe(s)"],
     ["boost_stat", "c", "aucun", "Stat boostée", [...STATS_CHOIX, ["prec", "Précision"], ["esq", "Esquive"], ["crit", "Critique"]]],

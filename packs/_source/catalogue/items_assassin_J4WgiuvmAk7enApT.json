@@ -1,0 +1,38 @@
+{
+  "_key": "!items!J4WgiuvmAk7enApT",
+  "_id": "J4WgiuvmAk7enApT",
+  "name": "Assassin",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 6,
+    "cl_mod_pv": 0,
+    "cl_mod_for": 1,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 0,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 3,
+    "cl_mod_vit": 3,
+    "cl_promos": "Seigneur des serres, Ombre, Maître d'arme, Sorcelâme",
+    "cl_de1": "vit",
+    "cl_de2": "tech",
+    "cl_armes": "epee",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Voleur, Mercenaire."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

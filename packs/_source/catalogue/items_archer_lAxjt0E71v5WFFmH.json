@@ -1,0 +1,38 @@
+{
+  "_key": "!items!lAxjt0E71v5WFFmH",
+  "_id": "lAxjt0E71v5WFFmH",
+  "name": "Archer",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ar.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 2,
+    "cl_mod_for": 2,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 0,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 3,
+    "cl_mod_vit": 2,
+    "cl_promos": "Maître d'arme, Tireur d'élite, Archer monté, Seigneur des serres",
+    "cl_de1": "tech",
+    "cl_de2": "vit",
+    "cl_armes": "arc",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Chasseur, Voleur."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "_key": "!items!qAtx6wQGW29CvI9Z",
+  "_id": "qAtx6wQGW29CvI9Z",
+  "name": "Mage",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-an.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 2,
+    "cl_mod_for": 0,
+    "cl_mod_mag": 3,
+    "cl_mod_def": 0,
+    "cl_mod_res": 1,
+    "cl_mod_tech": 2,
+    "cl_mod_vit": 1,
+    "cl_promos": "Sage, Invocateur, Sorcelâme, Augure céleste",
+    "cl_de1": "mag",
+    "cl_de2": "tech",
+    "cl_armes": "anima",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Apprentie."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 1600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

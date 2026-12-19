@@ -7,6 +7,7 @@
   "system": {
     "classes": "Scribe",
     "prix_pm": 2,
+    "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!5pispJxf9M3McXiQ",
+  "_id": "5pispJxf9M3McXiQ",
+  "name": "Fente longue",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Lancier",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (lance de corps à corps, à 2 cases, −5 Dur) : attaque à 2 cases"
+  },
+  "folder": "KlXgtNA70AR7ZjOc",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

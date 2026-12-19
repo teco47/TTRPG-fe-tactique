@@ -1,0 +1,31 @@
+{
+  "_key": "!items!DNDZsQRfoeDABvvE",
+  "_id": "DNDZsQRfoeDABvvE",
+  "name": "PV +10",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Guerrier",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "boost",
+    "boost_stat": "pv",
+    "boost_val": 10,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+10 PV max"
+  },
+  "folder": "dBPQBUVq6cqImeqM",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

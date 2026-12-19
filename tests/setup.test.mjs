@@ -75,9 +75,16 @@ const lvl = { ...bruteProps, niveau: 9 };
 const bruteItem = { ...brute, id: "b1" };
 slots = K.classSlots([bruteItem], lvl);
 el = K.classEligibility(advC, slots, lvl, () => false);
-assert.equal(el.mode, "promotion"); assert.deepEqual(el.reasons, ["niveau 10 requis", "objet « Magister » manquant"]);
+// 0.9.0 : la Brute du catalogue liste ses promotions (Héros, Guerrier, Berserker, Prêtre de bataille)
+assert.equal(el.mode, "promotion"); assert.deepEqual(el.reasons, ["niveau 10 requis", "pas une promotion de Brute", "objet « Magister » manquant"]);
 el = K.classEligibility(advC, slots, { ...lvl, niveau: 10 }, (x) => x === "Magister");
-assert.deepEqual(el.reasons, []);
+assert.deepEqual(el.reasons, ["pas une promotion de Brute"]);
+for (const nom of ["Héros", "Guerrier", "Berserker", "Prêtre de bataille"]) {
+  const real = E.readClass({ ...S.classItemData(nom), id: nom });
+  assert.equal(real.palier, 2, nom);
+  assert.deepEqual(K.classEligibility(real, slots, { ...lvl, niveau: 10 }, (x) => x === "Magister").reasons, [], nom);
+}
+assert.deepEqual(K.classEligibility(E.readClass({ ...S.classItemData("Chevalier"), id: "c" }), slots, { ...lvl, niveau: 10 }, (x) => x === "Magister").reasons, ["pas une promotion de Brute"]);
 plan = K.planClassChange(lvl, slots, advC, "promotion");
 assert.equal(plan.updates.base_for, undefined); assert.equal(plan.updates.des_for, bruteProps.des_for + 1);
 assert.equal(plan.updates.base_mvt, 6); assert.equal(plan.updates.palier, "2"); assert.equal(plan.lost.length, 0);

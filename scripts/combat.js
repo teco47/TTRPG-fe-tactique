@@ -4,13 +4,13 @@
 import { combatExpAfter, staffExpAfter } from "./experience.js";
 import {
   MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE,
-  HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, TRAIT_RULES, ART_DUR_COST, isUnitActor, propsOf, propPath
+  HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, TRAIT_RULES, ART_DUR_COST, INDOOR_TERRAINS, TRAITS, isUnitActor, propsOf, propPath
 } from "./config.js";
 import {
   readUnit, buildForecast, resolveCombat, weaponRestriction, weaponRange, equippedWeapon, effectiveStats,
-  hasTrait, gridDistance, itemCategory, strikeCount, isImmune, availableArts, weaponReach
+  hasTrait, gridDistance, itemCategory, strikeCount, isImmune, availableArts, weaponReach, HEAL_EFFECTS, tokenMax
 } from "./engine.js";
-import { gardeFermeNow, murDeBoucliers, recueillement, interposers, afterCombatTraits } from "./traits.js";
+import { gardeFermeNow, murDeBoucliers, recueillement, interposers, afterCombatTraits, artAfterEffects, unitsWithin, movedFromStart } from "./traits.js";
 import { battleState } from "./battle-hud.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -24,6 +24,8 @@ import { combatSupport, awardSupportPoints } from "./supports.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
+/** Réglages de l'art de sceptre Miraculé (catalogue des traits). */
+const TRAITS_STAFF_ART = () => TRAITS.find(t => t.nom === "Miraculé")?.artSceptre ?? { soin: 5, dur: 5, portee: [1, 1] };
 
 /* ================================================================== */
 /*  Contexte de plateau                                                */
@@ -78,8 +80,45 @@ function situational(unit, token, terrain, foeToken) {
     const helped = adjacentTokens(foeToken).some(t => t !== token && camp(t) === camp(foeToken));
     if (!helped) { s.prec += 10; s.esq += 10; notes.push("Duelliste"); }
   }
+  // Classes avancées (19/12/2026)
+  const phase = battleState(canvas.scene).phase;
+  const ownPhase = phaseCamp(token) === phase;
+  const alliesWithin = (n) => unitsWithin(token, n).filter(t => camp(t) === camp(token));
+  if (hasTrait(unit, "Combat en intérieur") && INDOOR_TERRAINS.includes(terrain)) { s.prec += R.interieur.prec; s.esq += R.interieur.esq; notes.push("Combat en intérieur"); }
+  if (hasTrait(unit, "Combat en plaine") && terrain === "plaine") { s.prec += R.plaine.prec; s.vitAtt = (s.vitAtt ?? 0) + R.plaine.vitAtt; notes.push("Combat en plaine"); }
+  if (hasTrait(unit, "Phalange")) {
+    const spear = adjacentTokens(token).some(t => t.actor && isUnitActor(t.actor) && camp(t) === camp(token)
+      && equippedWeapon(readUnit(t.actor, { token: t.document }))?.type === "lance");
+    if (spear) { s.for = (s.for ?? 0) + R.phalange.for; s.prec += R.phalange.prec; notes.push("Phalange"); }
+  }
+  if (hasTrait(unit, "Patience") && !ownPhase) { s.prec += R.patience.prec; s.esq += R.patience.esq; notes.push("Patience"); }
+  if (hasTrait(unit, "Formation")) {
+    const fliers = Math.min(R.formation.max, alliesWithin(R.formation.portee).filter(t => readUnit(t.actor, { token: t.document }).keywords.includes("volant")).length);
+    if (fliers) { s.prec += R.formation.par * fliers; s.esq += R.formation.par * fliers; notes.push(`Formation (+${R.formation.par * fliers})`); }
+  }
+  if (hasTrait(unit, "Tantivy") && !alliesWithin(R.tantivy.portee).length) { s.prec += R.tantivy.prec; s.esq += R.tantivy.esq; notes.push("Tantivy"); }
+  if (hasTrait(unit, "Concentration") && !alliesWithin(R.concentration.portee).length) { s.crit += R.concentration.crit; notes.push("Concentration"); }
+  if (hasTrait(unit, "Communion") && terrain === "foret") { s.mag += R.communion.mag; notes.push("Communion"); }
+  if (hasTrait(unit, "Incantation") && ownPhase && !movedFromStart(token)) { s.mag += R.incantation.mag; notes.push("Incantation"); }
+  if (hasTrait(unit, "Furie") && unit.jetons.fureur > 0) notes.push(`Furie (+${TRAIT_RULES.furie.crit * Math.min(10, unit.jetons.fureur)} Crit)`);
+  // Maléfice : les ennemis adjacents à un Occultiste perdent 1 Esquive par jeton Esprit de celui-ci
+  const hex = adjacentTokens(token).filter(t => t.actor && isUnitActor(t.actor) && camp(t) !== camp(token) && camp(t) !== "neutres" && camp(token) !== "neutres")
+    .map(t => readUnit(t.actor, { token: t.document })).filter(u => hasTrait(u, "Maléfice") && u.hp > 0)
+    .reduce((m, u) => Math.max(m, Math.min(R.malefice.max, u.jetons.esprit)), 0);
+  if (hex) { s.esq -= hex; notes.push(`Maléfice (−${hex} Esq)`); }
   return { s, notes };
 }
+
+/** Cases à cocher de la prévision cochées d'office : élan des arts Piétinement et Piqué brutal (4 cases ou plus depuis la case de départ). */
+function autoActivations(token) {
+  const unit = readUnit(token.actor, { token: token.document });
+  const out = {};
+  for (const [name, a] of Object.entries(COMBAT_ACTIVATIONS)) {
+    if (a.art && hasTrait(unit, name) && movedFromStart(token) >= (ARTS_ELAN[name] ?? 99)) out[name] = true;
+  }
+  return out;
+}
+const ARTS_ELAN = { "Piétinement": 4, "Piqué brutal": 4 };
 
 /* ================================================================== */
 /*  Prévision                                                          */
@@ -111,7 +150,7 @@ function computeForecast(attTok, defTok0, choice) {
     situationalA: sitA.s, situationalD: sitD.s, artA: choice.art || null
   });
   if (guard) { f.interposition = { by: guard.name, for: defTok0.name }; f.defTok = guard; }
-  f.notes = { A: sitA.notes, D: sitD.notes };
+  f.notes = { A: [...sitA.notes, ...(f.traitNotes?.A ?? [])], D: [...sitD.notes, ...(f.traitNotes?.D ?? [])] };
   f.support = { A: supA, D: supD };
   f.terrain = { A: terrainA, D: terrainD };
   return f;
@@ -149,7 +188,10 @@ function sideHtml(side, f, key) {
     : (key === "D" && f.A.art && f.A.art.counterHit !== side.hit ? `${Math.min(100, f.A.art.counterHit)} % <small>puis ${Math.min(100, side.hit)} %</small>` : `${Math.min(100, side.hit)} %`);
   const critTxt = !show ? "—" : art ? `${Math.min(100, art.crit)} %${n > 1 ? ` <small>puis ${Math.min(100, side.crit)} %</small>` : ""}` : `${Math.min(100, side.crit)} %`;
   const tags = [];
-  if (art) tags.push(`Art : ${art.name} (1er coup, −${ART_DUR_COST} Dur)`);
+  if (art) tags.push(`Art : ${art.name} (1er coup, −${art.dur ?? ART_DUR_COST} Dur)`);
+  if (art?.spend) tags.push(`dépense ${art.spend.n} jeton${art.spend.n > 1 ? "s" : ""} ${art.spend.jeton === "aile" ? "Ailé" : art.spend.jeton}`);
+  if (art?.elan === false) tags.push("sans élan : pas de bonus");
+  if (art?.double) tags.push("double garanti avant la riposte");
   if (art?.effective && !side.effective) tags.push("Efficace avec l'art (Pui ×3)");
   if (key === "D" && f.interposition) tags.push(`Interposition : prend les coups à la place de ${f.interposition.for}`);
   if (side.effective) tags.push("Efficace (Pui ×3)");
@@ -188,7 +230,7 @@ function forecastBodyHtml(f) {
   return `
   <div class="fe-forecast">
     ${sideHtml(f.A, f, "A")}
-    <div class="fe-vs">VS<small>${f.distance} case${f.distance > 1 ? "s" : ""}</small>${f.desperation ? `<small>Désespoir</small>` : ""}</div>
+    <div class="fe-vs">VS<small>${f.distance} case${f.distance > 1 ? "s" : ""}</small>${f.desperation ? `<small>Désespoir</small>` : ""}${f.vantage ? `<small>${esc(f.vantage)}</small>` : ""}</div>
     ${sideHtml(f.D, f, "D")}
   </div>`;
 }
@@ -235,16 +277,16 @@ function supportPanelHtml(token, other) {
 function traitPanelHtml(token, key, active = {}, other = null) {
   const U = readUnit(token.actor, { token: token.document });
   const equipped = U.traits.filter(t => t.equipped);
-  const acts = equipped.filter(t => COMBAT_ACTIVATIONS[t.name]).map(t => {
+  const acts = equipped.filter(t => COMBAT_ACTIVATIONS[t.name] && !(COMBAT_ACTIVATIONS[t.name].art && key === "D")).map(t => {
     const a = COMBAT_ACTIVATIONS[t.name];
     const enough = !a.jeton || U.jetons[a.jeton] >= a.cout;
     const left = a.jeton ? ` <small>(${U.jetons[a.jeton]} jeton${U.jetons[a.jeton] > 1 ? "s" : ""})</small>` : "";
     return `<label class="fe-act ${enough ? "" : "off"}"><input type="checkbox" name="act_${key}_${esc(t.name)}" ${active[t.name] ? "checked" : ""} ${enough ? "" : "disabled"}> ${esc(a.label)}${left}</label>`;
   }).join("");
-  const autos = equipped.filter(t => !COMBAT_ACTIVATIONS[t.name] && TRAIT_TYPE_LABEL[t.type]).map(t => `<li>${esc(t.name)}${t.type === "special" ? " <small>(menu d'action)</small>" : ""}</li>`).join("");
-  const arts = key === "A" ? equipped.filter(t => t.type === "art").map(t => `<li>${esc(t.name)}</li>`).join("") : "";
+  const autos = equipped.filter(t => !COMBAT_ACTIVATIONS[t.name] && TRAIT_TYPE_LABEL[t.type] && t.type !== "art").map(t => `<li>${esc(t.name)}${t.type === "special" ? " <small>(menu d'action)</small>" : ""}</li>`).join("");
+  const arts = key === "A" ? equipped.filter(t => t.type === "art" && !COMBAT_ACTIVATIONS[t.name]?.art).map(t => `<li>${esc(t.name)}</li>`).join("") : "";
   const manual = equipped.filter(t => !COMBAT_ACTIVATIONS[t.name] && !TRAIT_TYPE_LABEL[t.type] && t.type !== "art").map(t => `<li>${esc(t.name)}</li>`).join("");
-  const jetons = Object.entries({ Bouclier: U.jetons.bouclier, "Ailé": U.jetons.aile, Esprit: U.jetons.esprit }).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`).join(" · ");
+  const jetons = Object.entries({ Bouclier: U.jetons.bouclier, "Ailé": U.jetons.aile, Esprit: U.jetons.esprit, Fureur: U.jetons.fureur }).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`).join(" · ");
   return `
   <aside class="fe-traits fe-traits-${key}">
     <h4>${key === "A" ? "Attaquant" : "Défenseur"} : ${esc(U.name)}</h4>
@@ -289,7 +331,7 @@ export async function attackMacro(opts = {}) {
   const choices = weaponChoices(attTok, defTok);
   const first = choices.find(c => c.w.id === eq?.id && c.ok) ?? choices.find(c => c.ok) ?? choices[0];
   if (!first) return ui.notifications.warn(`${A.name} n'a aucune arme.`);
-  let choice = { weaponId: first.w.id, activations: {}, activationsD: {}, art: null, interpose: null };
+  let choice = { weaponId: first.w.id, activations: autoActivations(attTok), activationsD: {}, art: null, interpose: null };
   // Cible hors de portée normale mais atteignable avec un art (Tir courbé) : l'art est choisi d'office
   {
     const d = gridDistance(tokenOffset(attTok), tokenOffset(defTok));
@@ -297,7 +339,7 @@ export async function attackMacro(opts = {}) {
     if (d > mx) choice.art = availableArts(A, first.w, d).find(a => !a.reason)?.name ?? null;
   }
 
-  const content = `<div class="fe-forecast-root">${controlsHtml(attTok, defTok, choice)}<div class="fe-forecast-layout">${traitPanelHtml(attTok, "A", {}, defTok)}<div class="fe-forecast-body">${forecastBodyHtml(computeForecast(attTok, defTok, choice))}</div>${traitPanelHtml(defTok, "D", {}, attTok)}</div></div>`;
+  const content = `<div class="fe-forecast-root">${controlsHtml(attTok, defTok, choice)}<div class="fe-forecast-layout">${traitPanelHtml(attTok, "A", choice.activations, defTok)}<div class="fe-forecast-body">${forecastBodyHtml(computeForecast(attTok, defTok, choice))}</div>${traitPanelHtml(defTok, "D", {}, attTok)}</div></div>`;
 
   let bound = false;
   const bind = (root) => {
@@ -356,7 +398,7 @@ function propsUpdate(actor, data) {
 }
 
 async function executeCombat(attTok, defTok, f) {
-  const { roll, rng } = await rollPool(48); // jusqu'à 8 coups (double attaque et armes braves), 3 jets chacun
+  const { roll, rng } = await rollPool(96); // jusqu'à 8 coups (double attaque et armes braves), jusqu'à 7 jets chacun (traits de classe avancée)
   const result = resolveCombat(f, rng, { durabilityOnMiss: game.settings.get(MODULE_ID, "durabilityOnMiss") });
   const ops = [];
 
@@ -398,6 +440,17 @@ async function executeCombat(attTok, defTok, f) {
     if (st.jetons.bouclier !== j.bouclier) jUpd.jet_bouclier = st.jetons.bouclier;
     if (st.jetons.aile !== j.aile) jUpd.jet_aile = st.jetons.aile;
     if (st.jetons.esprit !== j.esprit) jUpd.jet_esprit = st.jetons.esprit;
+    if (st.jetons.fureur !== (j.fureur ?? 0)) jUpd.jet_fureur = st.jetons.fureur;
+    // Traits cochés dans la prévision qui coûtent : Déchaînement (5 jetons Fureur), Pacte (10 PV, +2 jetons Esprit)
+    for (const [name, on] of Object.entries(side.activations ?? {})) {
+      const a = on ? COMBAT_ACTIVATIONS[name] : null;
+      if (!a || !hasTrait(side.unit, name)) continue;
+      if (a.jeton && a.cout) { const key = `jet_${a.jeton}`; jUpd[key] = Math.max(0, (jUpd[key] ?? st.jetons[a.jeton] ?? 0) - a.cout); }
+      for (const [kind, n] of Object.entries(a.gain ?? {})) { const key = `jet_${kind}`; jUpd[key] = Math.min(tokenMax(side.unit, kind), (jUpd[key] ?? st.jetons[kind] ?? 0) + n); }
+      if (a.pv && st.hp > 0) jUpd.pv = Math.max(1, st.hp - a.pv);
+    }
+    // Second souffle : une fois par bataille
+    if (st.secondSouffle) ops.push({ op: "update", uuid: actor.uuid, data: { [`flags.${MODULE_ID}.secondSouffle`]: true } });
     const fall = result.fallen[k];
     if (fall && camp(tok[k]) === "joueurs") jUpd.blessures = fall.wounds;
     if (Object.keys(jUpd).length) ops.push(propsUpdate(actor, jUpd));
@@ -405,9 +458,12 @@ async function executeCombat(attTok, defTok, f) {
       ops.push({ op: "status", uuid: actor.uuid, statusId: CONFIG.specialStatusEffects?.DEFEATED ?? "dead", active: true, overlay: true });
     }
   }
-  // Poison, malus des tomes, Aegis
+  // Poison, malus des tomes, Aegis, effets des arts (Lame empoisonnée, Brise-garde, Tir entravant, Racines, Prière, Piétinement, Serres)
   const after = combatAfterEffects(tok, f, result);
   ops.push(...after.ops);
+  const artFx = artAfterEffects(tok, f, result);
+  ops.push(...artFx.ops);
+  after.lines.push(...artFx.lines);
   const acted = actedOperation(attTok);
   if (acted) ops.push(acted);
   await applyOperations(ops);
@@ -415,11 +471,12 @@ async function executeCombat(attTok, defTok, f) {
   // Prime : l'or va au convoi
   if (result.fallen.D && hasTrait(f.A.unit, "Prime") && camp(defTok) === "ennemis") await addGold(25, { reason: "Prime" });
   // Traits après le combat : Larcin, Hantise, Barrel Roll, « a combattu » (Méditation)
-  const tr = afterCombatTraits(tok, f, result);
+  const tr = await afterCombatTraits(tok, f, result);
   await applyOperations(tr.ops);
   if (tr.gold > 0) await addGold(tr.gold, { reason: "Larcin" });
 
   let expHtml = [...after.lines, ...tr.lines].map(l => `<li class="fe-effect">${l}</li>`).join("") + await combatExpAfter(tok, f, result.fallen);
+  if (tr.exp?.length) { const { grantExp } = await import("./experience.js"); expHtml += await grantExp(tr.exp); }
   // Jauges de soutien : +1 entre chaque combattant et ses alliés liés à 2 cases ou moins
   const supportLine = await awardSupportPoints([attTok, defTok], [attTok, defTok]);
   if (supportLine) expHtml += `<li class="fe-support-gain">🤝 ${supportLine}</li>`;
@@ -485,6 +542,18 @@ function combatAfterEffects(tok, f, result) {
 /*  Message de chat                                                    */
 /* ================================================================== */
 
+/** Traits déclenchés par un coup (jets de d100) : Pavois, Muscles d'acier, Cœur pur, Sol, Second souffle. */
+function procText(s) {
+  const p = [];
+  if (s.pavois) p.push(`Pavois, jet ${s.pavoisRoll} : ÷ 2`);
+  if (s.muscles) p.push(`Muscles d'acier, jet ${s.musclesRoll} : −20 %`);
+  if (s.coeurPur) p.push(`Cœur pur, jet ${s.coeurRoll} : ÷ 2`);
+  if (s.lethal) p.push(`jet ${s.lethalRoll}`);
+  if (s.sol) p.push(`Sol : +${s.sol} PV`);
+  if (s.secondSouffle) p.push(`Second souffle : +${s.secondSouffle} PV`);
+  return p.length ? ` <small>(${p.join(" · ")})</small>` : "";
+}
+
 async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") {
   const rows = result.log.map(s => {
     const rate = s.rate >= 100 ? "auto" : `${s.rate} %`;
@@ -492,7 +561,7 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
     const res = s.selfHit
       ? `<b class="fe-miss">Se retourne contre ${esc(s.attacker)} !</b> −${s.dmg} PV <small>(Hache noire, jet ${s.devilRoll})</small>`
       : s.hit
-      ? `${s.art ? `<i>${esc(s.art)}</i> : ` : ""}<b class="fe-hit">${s.requiemStrike ? "Riposte du Requiem ! " : ""}${s.crit ? "CRITIQUE ! " : "Touché"}</b> −${s.dmg} PV${s.miracle ? " (Miracle !)" : ""}${s.requiem ? ` (Requiem : ${esc(s.defender)} survit à ${s.hpAfter[s.who === "A" ? "D" : "A"]} PV)` : ""}${s.drain ? `, +${s.drain} PV drainés` : ""}`
+      ? `${s.art ? `<i>${esc(s.art)}</i> : ` : ""}<b class="fe-hit">${s.requiemStrike ? "Riposte du Requiem ! " : ""}${s.lethal ? "LÉTALITÉ ! " : ""}${s.crit ? "CRITIQUE ! " : "Touché"}</b> −${s.dmg} PV${procText(s)}${s.miracle ? " (Miracle !)" : ""}${s.requiem ? ` (Requiem : ${esc(s.defender)} survit à ${s.hpAfter[s.who === "A" ? "D" : "A"]} PV)` : ""}${s.drain ? `, +${s.drain} PV drainés` : ""}`
       : `${s.art ? `<i>${esc(s.art)}</i> : ` : ""}<span class="fe-miss">${s.requiemStrike ? "Riposte du Requiem : raté" : "Raté"}</span>`;
     return `<tr><td>${esc(s.attacker)}</td><td>${rate}${dice}</td><td>${res}${s.broke ? `<br><i>${esc(s.broke)} se brise !</i>` : ""}</td></tr>`;
   }).join("");
@@ -696,24 +765,31 @@ export async function staffMacro(srcTok, tgtTok) {
     const ok = !r && distance >= mn && distance <= mx;
     return `<option value="${w.id}" ${ok ? "" : "disabled"}>${esc(w.name)} (${w.dur}/${w.durMax})${ok ? "" : ` – ${esc(r ?? "hors de portée")}`}</option>`;
   }).join("");
+  // Miraculé (Troubadour) : art de sceptre, choisi au moment de soigner, à 1 case
+  const miracArt = TRAITS_STAFF_ART();
+  const canMiracle = hasTrait(S, "Miraculé") && distance >= miracArt.portee[0] && distance <= miracArt.portee[1];
   const choice = await DialogV2().wait({
     window: { title: `Sceptre : ${S.name} → ${tgtTok.name}`, icon: "fa-solid fa-wand-sparkles" },
-    content: `<label>Sceptre : <select name="staff">${opts}</select></label><p>Distance : ${distance} case(s).</p>`,
+    content: `<label>Sceptre : <select name="staff">${opts}</select></label><p>Distance : ${distance} case(s).</p>
+      ${canMiracle ? `<label><input type="checkbox" name="miracule"> Miraculé : +${miracArt.soin} PV de soin et effet de Miracle jusqu'au début de ta prochaine phase (sceptre de soin, −${miracArt.dur} Dur)</label>` : ""}`,
     buttons: [
-      { action: "use", label: "Utiliser", default: true, callback: (e, b) => b.form.elements.staff.value },
+      { action: "use", label: "Utiliser", default: true, callback: (e, b) => ({ id: b.form.elements.staff.value, miracule: !!b.form.elements.miracule?.checked }) },
       { action: "cancel", label: "Annuler" }
     ],
     rejectClose: false
   }).catch(() => null);
   if (!choice || choice === "cancel") return;
-  const w = staves.find(s => s.id === choice);
+  const w = staves.find(s => s.id === choice.id);
   if (!w) return;
+  const miracule = choice.miracule && HEAL_EFFECTS.includes(w.effetCle);
   const st = effectiveStats(S);
   const T = readUnit(tgtTok.actor);
   const tStats = effectiveStats(T);
   const ops = [];
   let text = "";
-  const heal = w.soin + Math.floor(st.mag / 2);
+  // Toucher guérisseur : +5 PV avec les sceptres de soin (Soin, Guérison, Fortifiant, Halo) ; Miraculé : +5 PV
+  const healBonus = (hasTrait(S, "Toucher guérisseur") ? TRAIT_RULES.toucherGuerisseur.soin : 0) + (miracule ? miracArt.soin : 0);
+  const heal = w.soin + Math.floor(st.mag / 2) + healBonus;
   const ALTER = { silence: ["Silence", 1, "est réduit au Silence (ni tome ni sceptre)"], sommeil: ["Endormi", 1, "s'endort : ni déplacement ni action"], folie: ["Folie", 3, "est pris de Folie : il attaque l'unité la plus proche pendant 3 tours"] };
   if (w.effetCle === "soin" || w.effetCle === "recouvrement") {
     const amount = w.effetCle === "recouvrement" ? tStats.pvMax : heal;
@@ -722,6 +798,13 @@ export async function staffMacro(srcTok, tgtTok) {
     ops.push(propsUpdate(tgtTok.actor, { pv: newHp }));
     text = `${esc(T.name)} récupère ${newHp - T.hp} PV (${newHp}/${tStats.pvMax}).`;
     showFloat(tgtTok, `+${newHp - T.hp}`, "soin");
+    if (miracule) {
+      for (const e of tgtTok.actor.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === "miracule") ops.push({ op: "deleteEffect", uuid: e.uuid });
+      const data = timedEffectData({ kind: "bonus", name: `Miraculé (Miracle, de ${S.name})`, bonus: {}, expireCamp: otherCamp(phaseCamp(srcTok)), phases: 1, origin: "miracule" });
+      data.flags[MODULE_ID].miracle = true;
+      ops.push({ op: "createEffect", uuid: tgtTok.actor.uuid, data });
+      text += ` Miraculé : s'il a au moins 50 % de ses PV, un coup mortel le laisse à 1 PV, jusqu'au début de la prochaine phase de ${esc(S.name)}.`;
+    }
   } else if (w.effetCle === "halo") {
     // Halo : soigne tous les alliés adjacents au lanceur
     const allies = adjacentTokens(srcTok).filter(t => t.actor && isUnitActor(t.actor) && camp(t) === camp(srcTok));
@@ -744,6 +827,11 @@ export async function staffMacro(srcTok, tgtTok) {
     for (const e of gone) ops.push({ op: "deleteEffect", uuid: e.uuid });
     await playOn(tgtTok, "soin");
     text = gone.length ? `${esc(T.name)} est libéré de : ${gone.map(e => esc(e.name)).join(", ")}.` : `${esc(T.name)} n'avait aucun état négatif.`;
+    // Folie du Berserker : les jetons Fureur retombent à 5
+    if (T.jetons.fureur > TRAIT_RULES.frenesie.sain) {
+      ops.push(propsUpdate(tgtTok.actor, { jet_fureur: TRAIT_RULES.frenesie.sain }));
+      text += ` Jetons Fureur ramenés à ${TRAIT_RULES.frenesie.sain}.`;
+    }
   } else if (ALTER[w.effetCle]) {
     const [name, phases, verb] = ALTER[w.effetCle];
     if (isImmune(T, w.effetCle)) {
@@ -763,7 +851,7 @@ export async function staffMacro(srcTok, tgtTok) {
   } else {
     text = `${esc(w.name)} est utilisé : effet à appliquer par le MJ.`;
   }
-  const dur = Math.max(0, w.dur - 1);
+  const dur = Math.max(0, w.dur - (miracule ? miracArt.dur : 1));
   // Le sceptre utilisé devient l'arme équipée : les autres armes sont déséquipées
   for (const o of S.weapons) if (o.id !== w.id && o.equipped) ops.push({ op: "update", uuid: o.uuid, data: { [propPath("equipee")]: false } });
   ops.push({ op: "update", uuid: w.uuid, data: { [propPath("dur")]: dur, [propPath("equipee")]: true } });

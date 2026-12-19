@@ -1,0 +1,31 @@
+{
+  "_key": "!items!uXilTQYH4DYv7ny6",
+  "_id": "uXilTQYH4DYv7ny6",
+  "name": "Combat en intérieur",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "En intérieur (bâtiment, fort, salle du trône) : +10 Précision et +10 Esquive"
+  },
+  "folder": "ZcKChoxKXBdXrNhh",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

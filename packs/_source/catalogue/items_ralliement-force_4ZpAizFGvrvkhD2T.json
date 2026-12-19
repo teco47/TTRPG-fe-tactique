@@ -1,0 +1,31 @@
+{
+  "_key": "!items!4ZpAizFGvrvkhD2T",
+  "_id": "4ZpAizFGvrvkhD2T",
+  "name": "Ralliement Force",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Guerrier",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : les alliés à 2 cases ou moins ont +2 For jusqu'au début de la prochaine phase de l'unité"
+  },
+  "folder": "dBPQBUVq6cqImeqM",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

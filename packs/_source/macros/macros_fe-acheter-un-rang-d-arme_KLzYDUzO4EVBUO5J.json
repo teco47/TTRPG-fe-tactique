@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!KLzYDUzO4EVBUO5J",
+  "_id": "KLzYDUzO4EVBUO5J",
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Acheter un rang d'arme",
+  "type": "script",
+  "img": "icons/svg/sword.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.buyRank();",
+  "sort": 1200,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  },
+  "folder": "sIVeuNxP74V8X2t6"
+}

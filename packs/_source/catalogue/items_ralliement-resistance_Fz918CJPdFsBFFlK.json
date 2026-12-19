@@ -1,0 +1,31 @@
+{
+  "_key": "!items!Fz918CJPdFsBFFlK",
+  "_id": "Fz918CJPdFsBFFlK",
+  "name": "Ralliement Résistance",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Prêtre de bataille, Prêtre, Troubadour",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : les alliés à 2 cases ou moins ont +3 Rés jusqu'au début de la prochaine phase de l'unité"
+  },
+  "folder": "7DkdM6kApKkwAS0o",
+  "sort": 600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}
