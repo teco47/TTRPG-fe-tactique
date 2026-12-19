@@ -3,7 +3,8 @@
  *
  * Données (réglage monde "data") :
  * {
- *   tolerance: 10,          // écart toléré par couleur, en unités 0-255 (décodage vidéo, compression)
+ *   tolerance: 16,          // écart toléré par couleur, en unités 0-255 (décodage vidéo, gestion des couleurs)
+ *   blockSize: 0,           // taille d'un pixel du dessin dans l'image (8 pour un sprite 16 px agrandi en 128) ; 0 = détection
  *   pixelArt: true,         // affichage sans lissage des jetons recoloriés
  *   palettes: [             // palettes[0] = palette de base : les couleurs à chercher dans les sprites
  *     { id: "base", name: "Base", colors: ["#17edf7", …], grayRest: false },
@@ -34,7 +35,8 @@ export const FE_PALETTES = [
 export function defaultData() {
   const [ally, enemy, neutral, gray] = FE_PALETTES;
   return {
-    tolerance: 10,
+    tolerance: 16,
+    blockSize: 0,
     pixelArt: true,
     palettes: [
       { id: BASE_ID, name: "Base", colors: [...ally], grayRest: false },
@@ -75,6 +77,7 @@ export function normalizeData(raw) {
   const tol = Number(src.tolerance);
   const out = {
     tolerance: Number.isFinite(tol) ? Math.max(0, Math.min(128, tol)) : def.tolerance,
+    blockSize: [0, 1, 2, 4, 8, 16, 32].includes(Number(src.blockSize)) ? Number(src.blockSize) : 0,
     pixelArt: src.pixelArt !== false,
     palettes: [],
     auto: {}
@@ -176,23 +179,95 @@ export function countColors(pixels, minAlpha = 128) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([hex, count]) => ({ hex, count }));
 }
 
-/** Code GLSL (ES 1.0, compatible avec les filtres PIXI v7). Couleurs comparées non prémultipliées. */
+export const BLOCK_SIZES = [32, 16, 8, 4, 2];
+
+/**
+ * Taille d'un pixel du dessin dans l'image : le plus grand k (32…2) tel que l'image soit faite de carrés k×k
+ * unis, alignés sur le coin haut gauche. On compare la luminance et l'opacité : le navigateur décode les .webm
+ * (YUV 4:2:0) avec une chrominance lissée, mais la luminance reste exacte pixel par pixel.
+ * Renvoie 1 si l'image n'est pas agrandie, null si elle est vide (vidéo pas encore décodée).
+ */
+export function detectBlock(pixels, width, height, { lumaTol = 12, maxOff = 0.03 } = {}) {
+  let opaque = 0;
+  for (let p = 3; p < pixels.length; p += 4) if (pixels[p] >= 128) opaque++;
+  if (!opaque) return null;
+  const luma = p => 0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2];
+  for (const k of BLOCK_SIZES) {
+    if (width % k || height % k || width / k < 2 || height / k < 2) continue;
+    // Pixels qui s'écartent du centre de leur carré ; quelques-uns sont tolérés (couleurs saturées écrêtées au décodage).
+    const limit = Math.max(1, Math.floor(opaque * maxOff));
+    let off = 0;
+    for (let by = 0; off <= limit && by < height; by += k) {
+      for (let bx = 0; off <= limit && bx < width; bx += k) {
+        const c = ((by + (k >> 1)) * width + bx + (k >> 1)) * 4;
+        const on = pixels[c + 3] >= 128, y0 = luma(c);
+        for (let y = by; y < by + k; y++) {
+          for (let x = bx; x < bx + k; x++) {
+            const p = (y * width + x) * 4;
+            if ((pixels[p + 3] >= 128) !== on || (on && Math.abs(luma(p) - y0) > lumaTol)) off++;
+          }
+        }
+      }
+    }
+    if (off <= limit) return k;
+  }
+  return 1;
+}
+
+/** Donne à chaque carré k×k la couleur de son centre (même lecture que le shader), alpha compris. */
+export function snapPixels(pixels, width, height, k) {
+  if (!(k > 1)) return pixels;
+  const src = pixels.slice();
+  for (let y = 0; y < height; y++) {
+    const cy = Math.min(height - 1, Math.floor(y / k) * k + (k >> 1));
+    for (let x = 0; x < width; x++) {
+      const cx = Math.min(width - 1, Math.floor(x / k) * k + (k >> 1));
+      const p = (y * width + x) * 4, c = (cy * width + cx) * 4;
+      pixels[p] = src[c]; pixels[p + 1] = src[c + 1]; pixels[p + 2] = src[c + 2]; pixels[p + 3] = src[c + 3];
+    }
+  }
+  return pixels;
+}
+
+/**
+ * Shaders du rendu hors écran : le sprite d'origine est redessiné à sa taille réelle dans une texture,
+ * en lisant chaque pixel au centre de son carré k×k (couleur exacte, jamais un mélange de deux voisins),
+ * puis en remplaçant sa couleur. Le jeton affiche ensuite cette texture. GLSL ES 1.0 (PIXI v7).
+ */
+export const VERTEX_SHADER = `
+attribute vec2 aVertexPosition;
+attribute vec2 aUvs;
+uniform mat3 translationMatrix;
+uniform mat3 projectionMatrix;
+varying vec2 vUvs;
+void main() {
+  vUvs = aUvs;
+  gl_Position = vec4((projectionMatrix * translationMatrix * vec3(aVertexPosition, 1.0)).xy, 0.0, 1.0);
+}
+`;
+
 export const FRAGMENT_SHADER = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 vTextureCoord;
+varying vec2 vUvs;
 uniform sampler2D uSampler;
+uniform vec2 uTexSize;
+uniform vec4 uFrame;
+uniform float uBlock;
 uniform vec3 uFrom[${MAX_COLORS}];
 uniform vec3 uTo[${MAX_COLORS}];
 uniform float uCount;
 uniform float uTol;
 uniform float uGray;
 void main() {
-  vec4 c = texture2D(uSampler, vTextureCoord);
-  if (c.a <= 0.0) { gl_FragColor = c; return; }
+  vec2 texel = vUvs * uTexSize - uFrame.xy;
+  vec2 snapped = floor(texel / uBlock) * uBlock + uBlock * 0.5;
+  snapped = clamp(snapped, vec2(0.5), uFrame.zw - 0.5);
+  vec4 c = texture2D(uSampler, (snapped + uFrame.xy) / uTexSize);
+  if (c.a <= 0.0) { gl_FragColor = vec4(0.0); return; }
   vec3 rgb = c.rgb / c.a;
   float best = uTol + 0.0001;
   vec3 res = rgb;

@@ -1,6 +1,8 @@
 # FE Palettes
 
 Module Foundry VTT (v13 et v14) : échange de palette des jetons, comme Fire Emblem sur GBA.
+Le sprite du jeton est redessiné, à sa taille réelle, dans une texture recoloriée que le jeton affiche à la place
+de l'originale (une par sprite et par palette, redessinée à chaque image pour les .webm).
 Un seul sprite par classe ; la macro le passe en rouge, vert, gris… sans toucher au fichier.
 Marche sur les images (.png, .webp) et les vidéos animées (.webm). Fait pour FE Tactique, utilisable avec n'importe quel système.
 
@@ -23,9 +25,13 @@ Active le module dans le monde. Au premier lancement, le MJ reçoit la macro **F
 - **+ Palette / + Couleur** : jusqu'à 32 couleurs, autant de palettes que tu veux.
 - **Aperçu** : *Choisir un sprite* montre ses couleurs exactes (clique sur une couleur pour l'ajouter à la Base) et
   le rendu de chaque palette.
-- **Tolérance** : écart permis entre la couleur du sprite et celle de la Base. Le navigateur décode les .webm avec
-  un écart de 1 ou 2 ; 10 par défaut. Mets 0 pour du PNG exact.
-- **Pixel art** : affiche les jetons recoloriés sans lissage, pour que chaque pixel garde une couleur exacte de la palette.
+- **Taille des pixels du dessin** : détectée toute seule (8 × 8 pour un sprite 16 px agrandi en 128 px).
+  Chaque pixel du dessin est lu en son centre, dans l'image d'origine. Le navigateur décode les .webm avec des bords
+  de couleur flous (chrominance 4:2:0 lissée) ; lus au centre, ces bords n'existent plus et chaque pixel retrouve
+  sa couleur exacte.
+- **Tolérance** : écart permis entre la couleur lue et celle de la Base (16 par défaut), pour les petits écarts
+  de décodage. L'augmenter beaucoup n'est pas utile : une couleur mélangée finirait sur la mauvaise couleur.
+- **Pixel art** : affiche les jetons recoloriés sans lissage.
 - **Palette automatique selon la disposition** : par exemple Hostiles → Ennemie. Le choix fait avec la macro passe avant.
 
 Les palettes livrées sont les 4 palettes d'unité de Fire Emblem GBA, 15 couleurs chacune : **Base** (Ally, avec les
