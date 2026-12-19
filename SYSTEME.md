@@ -1,9 +1,29 @@
-# FE Tactique – système autonome (0.11.0)
+# FE Tactique – système autonome (0.12.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.12.0 : sprites des classes de base (19/12/2026)
+
+- **Sprites** : les 12 classes de base ont un sprite animé (`assets/sprites/*.webm`, 128 px, fond transparent), utilisé comme **jeton par défaut**. Le **portrait** est la première image du sprite (`.png`), pour qu'il s'affiche partout (fiche, barre latérale, HUD de bataille, chat), agrandi sans flou.
+- **Genre** : nouveau champ *Genre* dans l'onglet Profil : *Par défaut*, *Masculin* ou *Féminin*. Par défaut, le sprite est la version sans suffixe, sinon (M), sinon (F) (le Shaman a les trois : sans suffixe, la version à capuche). Avec un genre, sa version si elle existe, sinon celle par défaut. Brute, Coursier, Sauvage et Soldat n'ont qu'un sprite.
+- **Au hasard** : le générateur d'ennemis a un choix *Sprite* (au hasard par défaut) qui tire une des versions de la classe ; la macro *Nouvelle unité* a un choix *Genre* (par défaut, M, F ou au hasard).
+- **Quand** : à la création d'une unité qui a déjà une classe, quand on lui donne ou retire une classe, et quand on change son genre. Une classe avancée sans sprite garde celui de la classe de base.
+- **Images choisies à la main** : jamais remplacées. Seuls la silhouette de Foundry, une image vide ou un autre sprite de classe sont changés. Les jetons liés déjà posés sur les scènes suivent, s'ils ont aussi une image par défaut.
+- **Mondes existants** : au premier lancement en 0.12.0, les unités dont le portrait ou le jeton est encore l'image par défaut reçoivent le sprite de leur classe.
+- Le module FE Palettes recolore ces sprites tels quels (palette Base à régler sur leurs bleus).
+
+### Checklist 0.12.0
+
+- [ ] Nouvelle unité, choisir Voleur : portrait et jeton du Voleur M ; passer le Genre à Féminin : les deux deviennent Voleur F.
+- [ ] Nouvelle unité Shaman, genre par défaut : la version à capuche.
+- [ ] Générer plusieurs ennemis Shaman avec Sprite « Au hasard » : les trois versions sortent.
+- [ ] Poser le jeton sur une scène : le sprite est animé.
+- [ ] Unité avec un portrait personnalisé : changer de classe ne le remplace pas.
+- [ ] Promouvoir un Soldat en Chevalier : le sprite du Soldat reste.
+- [ ] Monde existant : les unités à silhouette ont leur sprite après la mise à jour.
 
 ## 0.11.0 : bilan d'équilibrage des traits (19/12/2026)
 

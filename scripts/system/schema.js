@@ -91,6 +91,7 @@ export const FIELDS = {
     ["role", "c", "secondaire", "Type d'unité", [["principal", "Personnage principal (joueur)"], ["secondaire", "Personnage secondaire (joueur)"], ["neutre", "Neutre ou allié"], ["ennemi", "Ennemi"]]],
     ["palier", "c", "1", "Palier", PALIER],
     ["classe", "s", "", "Classe (texte, si pas d'objet Classe)"],
+    ["genre", "c", "defaut", "Genre (sprite de classe)", [["defaut", "Par défaut"], ["m", "Masculin"], ["f", "Féminin"]]],
     ["tags", "s", "", "Autres mots-clés (séparés par des virgules)"],
     ["notes", "t", "", "Notes"]
   ],

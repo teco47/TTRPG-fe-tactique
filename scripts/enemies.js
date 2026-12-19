@@ -8,6 +8,7 @@
  * ses stats de classe à chaque palier de 10 niveaux, comme un joueur qui dépense ses PM.
  */
 import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, propsOf, propPath } from "./config.js";
+import { randomGenre } from "./sprites.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -257,6 +258,7 @@ function dialogContent() {
     <div class="form-group"><label>Nom</label><input type="text" name="nom" placeholder="Classe par défaut (ex. Brute)"></div>
     <div class="form-group"><label>Difficulté</label><select name="difficulte">${optionList(Object.entries(DIFFICULTIES).map(([k, d]) => [k, d.label]), "normal")}</select></div>
     <div class="form-group"><label>Croissance</label><select name="croissance">${optionList([["moyenne", "Moyenne attendue (stable)"], ["des", "Lancée aux dés (comme un joueur)"]], "moyenne")}</select></div>
+    <div class="form-group"><label>Sprite</label><select name="genre">${optionList([["aleatoire", "Au hasard"], ["defaut", "Par défaut"], ["m", "Masculin"], ["f", "Féminin"]], "aleatoire")}</select></div>
     <div class="form-group"><label>Boss</label><input type="checkbox" name="boss"></div>
     <div class="form-group"><label>Comportement (MJ)</label><select name="behavior">${optionList(Object.entries(BEHAVIORS).map(([k, b]) => [k, `${b.label} – ${b.tip}`]), "fonce")}</select></div>
     <hr>
@@ -284,7 +286,7 @@ export async function enemyMacro() {
           const f = button.form.elements;
           return {
             classe: f.classe.value, niveau: Number(f.niveau.value) || 1, nom: f.nom.value.trim(), difficulte: f.difficulte.value,
-            croissance: f.croissance.value, boss: f.boss.checked, behavior: f.behavior.value,
+            croissance: f.croissance.value, genre: f.genre.value, boss: f.boss.checked, behavior: f.behavior.value,
             arme: f.arme.value, arme2: f.arme2.value, objet: f.objet.value, drop: f.drop.checked, place: f.place.checked
           };
         }
@@ -298,7 +300,7 @@ export async function enemyMacro() {
 }
 
 /** Crée l'acteur (et le jeton). Utilisable en script : api.createEnemy({ classe: "Brute", niveau: 5, boss: true }). */
-export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "normal", croissance = "moyenne", boss = false, behavior = "fonce", arme = "", arme2 = "", objet = "aleatoire", drop = true, place = false }) {
+export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "normal", croissance = "moyenne", genre = "aleatoire", boss = false, behavior = "fonce", arme = "", arme2 = "", objet = "aleatoire", drop = true, place = false }) {
   const { createUnit } = await import("./setup.js");
   const gen = generateEnemyStats({ classe, niveau, difficulte, boss, croissance });
   const c = CLASSES[classe];
@@ -307,7 +309,7 @@ export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "
   const items = [weapon, arme2, carried].filter(Boolean);
   const name = nom || `${classe}${boss ? " (boss)" : ""}`;
 
-  const props = { niveau: gen.level, role: "ennemi", totals: gen.totals, pm: 0 };
+  const props = { niveau: gen.level, role: "ennemi", totals: gen.totals, pm: 0, genre: genre === "aleatoire" ? randomGenre(classe) : genre };
   for (const s of STATS) props[`des_${s}`] = gen.dice[s];
   for (const t of c.armes ?? []) props[`rang_${t}`] = gen.rank;
   const diffLabel = DIFFICULTIES[difficulte]?.label ?? difficulte;

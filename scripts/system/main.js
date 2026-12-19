@@ -14,6 +14,7 @@ import { FeActor, FeItem } from "./documents.js";
 import { registerSheets } from "./sheets.js";
 import { TYPE_LABELS } from "./schema.js";
 import { importCsbDialog, convertExport, importConverted } from "./import-csb.js";
+import { registerClassSprites, applyClassSprite } from "../sprites.js";
 
 Hooks.once("init", () => {
   console.log(`${MODULE_ID} | système FE Tactique ${game.system.version}`);
@@ -35,6 +36,7 @@ Hooks.once("init", () => {
   CONFIG.Actor.trackableAttributes = { unite: { bar: ["barre_pv"], value: ["pv", "blessures", "exp", "pm"] }, convoi: { bar: [], value: ["or", "pool_exp"] } };
 
   registerSheets();
+  registerClassSprites();
   foundry.applications.handlebars.loadTemplates([
     `${MODULE_PATH}/templates/_field.hbs`,
     `${MODULE_PATH}/templates/_items.hbs`
@@ -43,7 +45,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "systemVersion", { scope: "world", config: false, type: String, default: "" });
 
   // L'API commune (macros) est posée par ../main.js sur game.system.api : on y ajoute l'import.
-  game.system.api = Object.assign(game.system.api ?? {}, { config, engine, importCsb: importCsbDialog, convertExport, importConverted });
+  game.system.api = Object.assign(game.system.api ?? {}, { config, engine, importCsb: importCsbDialog, convertExport, importConverted, applyClassSprite });
 });
 
 /** Bouton « Importer depuis CSB » en bas de l'onglet Acteurs (MJ). */
@@ -97,6 +99,11 @@ Hooks.once("ready", async () => {
   if (foundry.utils.isNewerVersion("0.9.1", done || "0.0.0")) { await migrateTraits(); await migrateAdvancedRank(); }
   // 0.11.0 : bilan d'équilibrage des traits ; Canto en trois niveaux, Transport retiré
   if (foundry.utils.isNewerVersion("0.11.0", done || "0.0.0")) { await migrateTraits(); await migrateCanto(); }
+  // 0.12.0 : sprites des classes de base ; les unités dont le portrait ou le jeton est encore l'image par défaut reçoivent celui de leur classe
+  if (foundry.utils.isNewerVersion("0.12.0", done || "0.0.0")) {
+    for (const actor of game.actors) await applyClassSprite(actor);
+    for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
+  }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
