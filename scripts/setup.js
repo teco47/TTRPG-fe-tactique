@@ -5,6 +5,7 @@
 import {
   MODULE_ID, MODULE_PATH, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, ADVANCED_CLASSES, ADVANCED_RANK, basePromotions, prixClassesText, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, ringEnabled, isUnitActor, propsOf, propPath, isUnitSheet, fePackage, API_EXPR
 } from "./config.js";
+import { SPRITE_DIR, tokenTexture } from "./sprites.js";
 import { ensureConvoy } from "./convoi.js";
 import { STAT_BASELINE } from "./engine.js";
 import { unitPropsFromClass } from "./progression.js";
@@ -531,9 +532,12 @@ export function tokenLook(role, { disposition = null, ring = null } = {}) {
 export async function applyTokenLook(actor, { keepDisposition = false } = {}) {
   const role = propsOf(actor)?.role ?? "secondaire";
   const look = tokenLook(role, { disposition: keepDisposition ? actor.prototypeToken.disposition : null });
-  await actor.update({ prototypeToken: look });
+  // Un jeton à sprite de classe garde l'échelle de son sprite (0,75 carré, 1 grand sprite).
+  const withSprite = (texture) => String(texture?.src ?? "").includes(`/${SPRITE_DIR}/`)
+    ? { ...look, texture: { ...look.texture, ...tokenTexture(texture.src) } } : look;
+  await actor.update({ prototypeToken: withSprite(actor.prototypeToken.texture) });
   for (const t of actor.getActiveTokens?.(false, true) ?? []) {
-    if (t.isOwner) await t.update(look);
+    if (t.isOwner) await t.update(withSprite(t.texture));
   }
 }
 

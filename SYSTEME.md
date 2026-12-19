@@ -1,9 +1,25 @@
-# FE Tactique – système autonome (0.13.0)
+# FE Tactique – système autonome (0.14.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.14.0 : grands sprites et profondeur des jetons (19/12/2026)
+
+- **Portrait des grands sprites** (Écuyer, Coursier : 16 × 32 px de jeu) : carré cadré depuis le bas, remonté de 4 px de jeu pour couper le sol. `tools/sprite-portraits.sh` refait les portraits de tous les sprites (à relancer quand on en ajoute).
+- **Jetons à sprite** : l'image prend la largeur d'une case sans être déformée (ajustement « largeur »). Un grand sprite déborde vers le haut : 1 case de large, 2 de haut, les pieds sur le bas de sa case. Le jeton occupe toujours une seule case (déplacement, portée, sélection). Échelle des jetons à sprite carré (1 × 1) : 0,75 ; la macro *Couleurs des jetons* et le changement de type d'unité la gardent.
+- **Profondeur des jetons** (réglage, coché par défaut) : un jeton plus bas sur la carte passe devant ceux du dessus, en suivant sa position pendant un déplacement ; les jetons sélectionnés ou ciblés passent devant tout le monde. Affichage seulement : rien n'est écrit dans la scène. L'élévation reste prioritaire.
+- **Mondes existants** : au premier lancement en 0.14.0, les jetons qui montrent un sprite de classe sont remis à la bonne taille.
+- L'anneau dynamique est pensé pour des jetons carrés : avec un grand sprite, le débordement se voit mieux anneau décoché.
+
+### Checklist 0.14.0
+
+- [ ] Brute posée : échelle 0,75 ; changer son type d'unité ne la remet pas à 1.
+- [ ] Écuyer posé : 1 case de large, 2 de haut, pieds sur sa case, sprite non déformé ; FE Palettes le recolore toujours.
+- [ ] Écuyer sous une autre unité : l'unité du dessous passe devant ; en le déplaçant vers le bas, il passe devant.
+- [ ] Sélectionner ou cibler une unité derrière un Écuyer : elle passe devant.
+- [ ] Portrait de l'Écuyer et du Coursier sur la fiche : carré, cadré depuis le bas (le haut de la tête et la pointe de la lance sont coupés).
 
 ## 0.13.0 : anneau dynamique au choix (19/12/2026)
 

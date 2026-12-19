@@ -74,3 +74,41 @@ globalThis.game = { settings: { get: (m, k) => (k === "tokenRing" ? false : unde
 assert.equal(tokenLook("principal").ring.enabled, false);
 delete globalThis.game;
 console.log("anneau : ok");
+
+// Grands sprites : rapport lu dans l'en-tête WebM (PixelWidth 0xB0, PixelHeight 0xBA), portrait carré.
+const webmSize = (file) => {
+  const b = fs.readFileSync(file);
+  // Élément Video (0xE0) : enfants PixelWidth (0xB0) et PixelHeight (0xBA), taille codée sur 1 octet (0x8n : n octets).
+  let i = b.indexOf(Buffer.from([0xe0])) + 2;
+  const out = {};
+  while (out.w === undefined || out.h === undefined) {
+    const id = b[i], len = b[i + 1] & 0x7f;
+    const v = b.readUIntBE(i + 2, len);
+    if (id === 0xb0) out.w = v;
+    if (id === 0xba) out.h = v;
+    i += 2 + len;
+  }
+  return out;
+};
+const pngSize = (file) => { const b = fs.readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
+for (const file of new Set(Object.values(S.CLASS_SPRITES).flatMap(e => Object.values(e)))) {
+  const { w, h } = webmSize(`${S.SPRITE_DIR}/${file}.webm`);
+  assert.equal(S.spriteRatio(`${P}${file}.webm`), h / w, `${file} : rapport ${h}/${w}`);
+  const p = pngSize(`${S.SPRITE_DIR}/${file}.png`);
+  assert.equal(p.w, p.h, `${file} : portrait carré`);
+}
+
+// Jeton : largeur d'une case, grand sprite ancré pour déborder vers le haut.
+assert.deepEqual(S.tokenTexture(`${P}ecuyer-m.webm`), { src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 1, scaleY: 1 });
+assert.deepEqual(S.tokenTexture(`${P}brute.webm`), { src: `${P}brute.webm`, fit: "width", anchorX: 0.5, anchorY: 0.5, scaleX: 0.75, scaleY: 0.75 });
+assert.ok(S.textureNeedsFix({ src: `${P}brute.webm`, fit: "width", anchorX: 0.5, anchorY: 0.5, scaleX: 1, scaleY: 1 }));
+assert.ok(S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "contain", anchorX: 0.5, anchorY: 0.5 }));
+assert.ok(!S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 1, scaleY: 1 }));
+assert.ok(!S.textureNeedsFix({ src: "worlds/x/perso.webm", fit: "contain" }));
+
+// Profondeur : plus bas = devant ; sélectionné ou ciblé devant tout le monde.
+const D = await import("../scripts/depth.js");
+assert.ok(D.depthSort(300, 100) > D.depthSort(200, 100));
+assert.ok(D.depthSort(0, 100, { raised: true }) > D.depthSort(100000, 100));
+assert.equal(D.depthSort(250, 100), 2.5);
+console.log("débordement et profondeur : ok");
