@@ -64,3 +64,13 @@ assert.ok(FIELDS.unite.some(f => f[0] === "genre"));
 assert.equal(defaultsOf("unite").genre, "defaut");
 
 console.log("sprites : ok");
+
+// Anneau dynamique : suit le réglage (activé par défaut, hors Foundry), forçable.
+const { tokenLook } = await import("../scripts/setup.js");
+assert.equal(tokenLook("ennemi").ring.enabled, true);
+assert.equal(tokenLook("ennemi").ring.colors.ring, "#ff0000");
+assert.equal(tokenLook("ennemi", { ring: false }).ring.enabled, false);
+globalThis.game = { settings: { get: (m, k) => (k === "tokenRing" ? false : undefined) } };
+assert.equal(tokenLook("principal").ring.enabled, false);
+delete globalThis.game;
+console.log("anneau : ok");

@@ -994,6 +994,10 @@ export const UNIT_ROLES = {
 /** Jeton à taille normale ; c'est le portrait qui rétrécit dans l'anneau (Subject Scale Correction). */
 export const TOKEN_SCALE = 1;
 export const RING_SUBJECT_SCALE = 0.85;
+/** Réglage « Anneau dynamique des jetons » (activé hors Foundry et tant que le réglage n'est pas enregistré). */
+export function ringEnabled() {
+  try { return globalThis.game?.settings?.get(MODULE_ID, "tokenRing") !== false; } catch (e) { return true; }
+}
 
 /* ------------------------------------------------------------------ */
 /*  Animations JB2A et BLFX (un chemin installé tiré au hasard)        */

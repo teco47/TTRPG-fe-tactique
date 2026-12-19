@@ -1,9 +1,20 @@
-# FE Tactique – système autonome (0.12.0)
+# FE Tactique – système autonome (0.13.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.13.0 : anneau dynamique au choix (19/12/2026)
+
+- **Réglage du monde** *Anneau dynamique des jetons* (coché par défaut, comme avant) : coché, les jetons des unités ont l'anneau dynamique de Foundry, coloré selon le type d'unité ; décoché, le sprite seul, sans anneau.
+- Changer la case met à jour toutes les unités (jeton prototype) et les jetons posés sur les scènes. Les nouvelles unités, les ennemis générés, la macro *Couleurs des jetons* et le changement de type d'unité suivent le réglage. Un jeton peut toujours être réglé à la main dans sa configuration.
+
+### Checklist 0.13.0
+
+- [ ] Décocher le réglage : les jetons posés perdent l'anneau, le sprite animé reste à sa taille.
+- [ ] Générer un ennemi réglage décoché : pas d'anneau. Recocher : l'anneau rouge revient partout.
+- [ ] Avec FE Palettes et l'anneau : vérifier que la couleur de l'anneau n'est pas modifiée par la palette.
 
 ## 0.12.0 : sprites des classes de base (19/12/2026)
 
