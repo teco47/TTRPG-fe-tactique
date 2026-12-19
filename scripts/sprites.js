@@ -3,8 +3,9 @@
  *
  * Chaque classe de base a un sprite animé (.webm, 128 px, fond transparent) et une image fixe tirée de sa première
  * image (.png) pour le portrait, qui s'affiche partout où Foundry attend une image (fiche, barre latérale, HUD, chat).
- * Le sprite suit le genre de l'unité (champ « Genre » de l'onglet Profil) ; une classe qui n'a qu'un sprite le donne
- * aux deux genres. Les classes avancées sans sprite gardent celui de la classe de base.
+ * Le sprite suit le genre de l'unité (champ « Genre » de l'onglet Profil) : sans genre, la version sans suffixe, sinon
+ * (M), sinon (F) ; avec un genre, sa version si elle existe, sinon celle par défaut. Le générateur d'ennemis peut tirer
+ * le genre au hasard parmi les sprites de la classe. Les classes avancées sans sprite gardent celui de la classe de base.
  *
  * Le système ne remplace que les images par défaut (silhouette de Foundry, vide, ou un autre sprite de classe) :
  * un portrait ou un jeton choisi à la main n'est jamais touché.
@@ -13,30 +14,49 @@ import { MODULE_PATH } from "./config.js";
 
 export const SPRITE_DIR = "assets/sprites";
 
-/** Classe → fichier (sans extension) par genre. */
+/**
+ * Classe → fichiers (sans extension) : n = version sans suffixe, m = (M), f = (F).
+ * Sprite par défaut (genre non précisé) : n, sinon m, sinon f (règle de Teco : Nom > (M) > (F)).
+ */
 export const CLASS_SPRITES = {
-  "Soldat":     { m: "soldat", f: "soldat" },
+  "Soldat":     { n: "soldat" },
   "Écuyer":     { m: "ecuyer-m", f: "ecuyer-f" },
-  "Coursier":   { m: "coursier", f: "coursier" },
+  "Coursier":   { n: "coursier" },
   "Chasseur":   { m: "chasseur-m", f: "chasseur-f" },
   "Voleur":     { m: "voleur-m", f: "voleur-f" },
-  "Brute":      { m: "brute", f: "brute" },
+  "Brute":      { n: "brute" },
   "Mercenaire": { m: "mercenaire-m", f: "mercenaire-f" },
   "Scribe":     { m: "scribe-m", f: "scribe-f" },
-  "Sauvage":    { m: "sauvage", f: "sauvage" },
+  "Sauvage":    { n: "sauvage" },
   "Moine":      { m: "moine-m", f: "moine-f" },
   "Apprentie":  { m: "apprentie-m", f: "apprentie-f" },
-  "Shaman":     { m: "shaman-m", f: "shaman-f" }
+  "Shaman":     { n: "shaman", m: "shaman-m", f: "shaman-f" }
 };
+
+/** Ordre de recherche selon le genre. */
+const ORDER = { defaut: ["n", "m", "f"], m: ["m", "n", "f"], f: ["f", "n", "m"] };
+
+/** Genres qui donnent un sprite distinct pour une classe : "defaut" (sans suffixe), "m", "f". */
+export function spriteGenres(className) {
+  const entry = CLASS_SPRITES[String(className ?? "").trim()];
+  if (!entry) return [];
+  return [["n", "defaut"], ["m", "m"], ["f", "f"]].filter(([k]) => entry[k]).map(([, g]) => g);
+}
+
+/** Genre tiré au hasard parmi les sprites de la classe (unités générées). */
+export function randomGenre(className, rng = Math.random) {
+  const list = spriteGenres(className);
+  return list.length ? list[Math.floor(rng() * list.length)] : "defaut";
+}
 
 const DEFAULT_IMAGES = new Set(["", "icons/svg/mystery-man.svg"]);
 
-/** Sprite d'une classe pour un genre ("m" par défaut) : { token, portrait } ou null. */
-export function classSprite(className, genre = "m") {
+/** Sprite d'une classe pour un genre ("defaut", "m", "f") : { token, portrait } ou null. */
+export function classSprite(className, genre = "defaut") {
   const entry = CLASS_SPRITES[String(className ?? "").trim()];
   if (!entry) return null;
-  const file = entry[genre === "f" ? "f" : "m"];
-  const base = `${MODULE_PATH}/${SPRITE_DIR}/${file}`;
+  const key = (ORDER[genre] ?? ORDER.defaut).find(k => entry[k]);
+  const base = `${MODULE_PATH}/${SPRITE_DIR}/${entry[key]}`;
   return { token: `${base}.webm`, portrait: `${base}.png` };
 }
 
