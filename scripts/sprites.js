@@ -60,6 +60,35 @@ export function classSprite(className, genre = "defaut") {
   return { token: `${base}.webm`, portrait: `${base}.png` };
 }
 
+/**
+ * Grands sprites (16 × 32 px de jeu, image 128 × 256) : rapport hauteur / largeur. Les autres sont carrés.
+ * Le portrait de ces sprites est un carré cadré depuis le bas (tools/sprite-portraits.sh).
+ */
+export const TALL_SPRITES = { "coursier": 2, "ecuyer-m": 2, "ecuyer-f": 2 };
+
+/** Rapport hauteur / largeur du sprite d'un chemin (1 si carré ou inconnu). */
+export function spriteRatio(src) {
+  const m = String(src ?? "").match(new RegExp(`/${SPRITE_DIR}/([^/]+)\\.webm$`));
+  return (m && TALL_SPRITES[m[1]]) || 1;
+}
+
+/**
+ * Image du jeton pour un sprite : largeur d'une case, sans déformation ; un grand sprite déborde vers le haut
+ * (2 cases de haut), les pieds sur le bas de la case. anchorY = 1 − 0,5 / rapport (0,5 carré, 0,75 pour 16 × 32).
+ */
+export function tokenTexture(src) {
+  const ratio = spriteRatio(src);
+  return { src, fit: "width", anchorX: 0.5, anchorY: 1 - 0.5 / ratio };
+}
+
+/** Vrai si le jeton (texture { src, fit, anchorX, anchorY }) montre un sprite de classe mal posé. */
+export function textureNeedsFix(texture) {
+  const src = texture?.src;
+  if (!String(src ?? "").includes(`/${SPRITE_DIR}/`)) return false;
+  const want = tokenTexture(src);
+  return texture.fit !== want.fit || Number(texture.anchorX ?? 0.5) !== want.anchorX || Number(texture.anchorY ?? 0.5) !== want.anchorY;
+}
+
 /** Vrai si l'image est une image par défaut que le système peut remplacer (vide, silhouette, sprite de classe). */
 export function isDefaultImage(src) {
   const s = String(src ?? "").trim();
@@ -97,7 +126,12 @@ export function spritePlan({ classes, genre, img, tokenSrc }) {
 const classesOf = (actor) => actor.items.filter(i => i.type === "classe")
   .map(i => ({ nom: i.name, palier: Number(i.system?.cl_palier) || 1 }));
 
-/** Applique le sprite de classe à une unité (fiche, prototype du jeton, jetons posés qui ont une image par défaut). */
+const textureUpdate = (prefix, src) => Object.fromEntries(Object.entries(tokenTexture(src)).map(([k, v]) => [`${prefix}${k}`, v]));
+
+/**
+ * Applique le sprite de classe à une unité (fiche, prototype du jeton, jetons posés qui ont une image par défaut).
+ * Un jeton qui montre déjà un sprite est remis à la bonne taille (largeur d'une case, grands sprites qui débordent).
+ */
 export async function applyClassSprite(actor) {
   if (!actor || actor.type !== "unite" || !actor.isOwner) return;
   const classes = classesOf(actor);
@@ -107,21 +141,25 @@ export async function applyClassSprite(actor) {
     const token = actor.token;
     const plan = spritePlan({ classes, genre, img: actor.img, tokenSrc: token?.texture?.src });
     if (plan.img) await actor.update({ img: plan.img });
-    if (plan.token && token) await token.update({ "texture.src": plan.token });
+    if (token && (plan.token || textureNeedsFix(token.texture))) await token.update(textureUpdate("texture.", plan.token ?? token.texture.src));
     return;
   }
-  const plan = spritePlan({ classes, genre, img: actor.img, tokenSrc: actor.prototypeToken?.texture?.src });
+  const proto = actor.prototypeToken?.texture;
+  const plan = spritePlan({ classes, genre, img: actor.img, tokenSrc: proto?.src });
   const changes = {};
   if (plan.img) changes.img = plan.img;
-  if (plan.token) changes["prototypeToken.texture.src"] = plan.token;
+  if (plan.token || textureNeedsFix(proto)) Object.assign(changes, textureUpdate("prototypeToken.texture.", plan.token ?? proto.src));
   if (Object.keys(changes).length) await actor.update(changes);
   // Jetons liés déjà posés sur les scènes.
   const sprite = classSprite(spriteClass(classes), genre);
-  if (!sprite) return;
   for (const scene of game.scenes ?? []) {
     if (!scene.canUserModify?.(game.user, "update")) continue;
-    const updates = scene.tokens.filter(t => t.actorLink && t.actorId === actor.id && isDefaultImage(t.texture?.src) && t.texture?.src !== sprite.token)
-      .map(t => ({ _id: t.id, "texture.src": sprite.token }));
+    const updates = scene.tokens.filter(t => t.actorLink && t.actorId === actor.id).map(t => {
+      const src = t.texture?.src;
+      if (sprite && isDefaultImage(src) && src !== sprite.token) return { _id: t.id, ...textureUpdate("texture.", sprite.token) };
+      if (textureNeedsFix(t.texture)) return { _id: t.id, ...textureUpdate("texture.", src) };
+      return null;
+    }).filter(Boolean);
     if (updates.length) await scene.updateEmbeddedDocuments("Token", updates);
   }
 }
