@@ -1,9 +1,32 @@
-# FE Tactique – système autonome (0.10.0)
+# FE Tactique – système autonome (0.10.1)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.10.1 : animations des sceptres et des objets
+
+Liste de Teco, avec le même tirage au hasard que les armes (réglage *Animations personnalisées (JSON)*) :
+
+| Fonction | Clé | Animation |
+|---|---|---|
+| Soin, Guérison, Fortifiant | `soin` | `jb2a.healing_generic.200px.green` |
+| Recouvrement | `recouvrement` | `jb2a.cure_wounds.400px.green` |
+| Halo (sur le lanceur ; chaque allié soigné joue `soin`) | `halo` | `jb2a.template_circle.out_pulse.02.burst.greenorange` |
+| Restauration | `restauration` | `jb2a.markers.light.complete.green` |
+| Silence | `silence` | `jb2a.markers.mute.purple.02` |
+| Sommeil | `sommeil` | `jb2a.sleep.target.dark_purple` |
+| Folie | `folie` | `jb2a.markers.stun.purple.01` |
+| Téléporte, Secours (sur l'allié déplacé) | `teleporte` | `jb2a.teleport.01.green` |
+| Objets : Potion, Concoction, Élixir, Antidote, boosters, Eau bénite, Peau de pierre | `objet` | comme `soin` |
+
+Avant, Sommeil et Folie jouaient l'animation du Silence, et l'Antidote, les boosters et les bonus temporaires n'en jouaient aucune.
+
+### Checklist 0.10.1
+
+- [ ] Sceptres Soin, Recouvrement, Halo, Restauration, Silence, Sommeil, Folie, Secours : chacun joue son animation.
+- [ ] Potion et Antidote depuis la fiche (▶) : l'animation de soin se joue sur le jeton.
 
 ## 0.10.0 : animations au choix de Teco, tirées au hasard
 
