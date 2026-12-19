@@ -532,7 +532,7 @@ export function tokenLook(role, { disposition = null, ring = null } = {}) {
 export async function applyTokenLook(actor, { keepDisposition = false } = {}) {
   const role = propsOf(actor)?.role ?? "secondaire";
   const look = tokenLook(role, { disposition: keepDisposition ? actor.prototypeToken.disposition : null });
-  // Un jeton à sprite de classe garde l'échelle de son sprite (0,75 carré, 1 grand sprite).
+  // Un jeton à sprite de classe garde l'échelle et l'ancrage de son sprite (0,75).
   const withSprite = (texture) => String(texture?.src ?? "").includes(`/${SPRITE_DIR}/`)
     ? { ...look, texture: { ...look.texture, ...tokenTexture(texture.src) } } : look;
   await actor.update({ prototypeToken: withSprite(actor.prototypeToken.texture) });

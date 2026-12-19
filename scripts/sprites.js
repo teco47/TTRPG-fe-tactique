@@ -75,12 +75,12 @@ export function spriteRatio(src) {
 /**
  * Image du jeton pour un sprite : largeur d'une case, sans déformation ; un grand sprite déborde vers le haut
  * (2 cases de haut), les pieds sur le bas de la case. anchorY = 1 − 0,5 / rapport (0,5 carré, 0,75 pour 16 × 32).
- * Échelle : 0,75 pour un sprite carré (1 × 1), 1 pour un grand sprite.
+ * Échelle 0,75 pour tous : le jeton tourne autour de son ancre, donc carrés et grands sprites ont les pieds à la même hauteur.
  */
-export const SQUARE_SPRITE_SCALE = 0.75;
+export const SPRITE_SCALE = 0.75;
 export function tokenTexture(src) {
   const ratio = spriteRatio(src);
-  const scale = ratio > 1 ? 1 : SQUARE_SPRITE_SCALE;
+  const scale = SPRITE_SCALE;
   return { src, fit: "width", anchorX: 0.5, anchorY: 1 - 0.5 / ratio, scaleX: scale, scaleY: scale };
 }
 
