@@ -13,10 +13,9 @@ import { MODULE_PATH } from "./config.js";
 
 export const SPRITE_DIR = "assets/sprites";
 
-/** Classe → fichier (sans extension) par genre. Le Lancier sert aussi au Soldat (lance et bouclier). */
+/** Classe → fichier (sans extension) par genre. */
 export const CLASS_SPRITES = {
-  "Soldat":     { m: "lancier", f: "lancier" },
-  "Lancier":    { m: "lancier", f: "lancier" },
+  "Soldat":     { m: "soldat", f: "soldat" },
   "Écuyer":     { m: "ecuyer-m", f: "ecuyer-f" },
   "Coursier":   { m: "coursier", f: "coursier" },
   "Chasseur":   { m: "chasseur-m", f: "chasseur-f" },

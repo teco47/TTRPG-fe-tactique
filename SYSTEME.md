@@ -8,7 +8,7 @@ Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip
 ## 0.12.0 : sprites des classes de base (19/12/2026)
 
 - **Sprites** : les 12 classes de base ont un sprite animé (`assets/sprites/*.webm`, 128 px, fond transparent), utilisé comme **jeton par défaut**. Le **portrait** est la première image du sprite (`.png`), pour qu'il s'affiche partout (fiche, barre latérale, HUD de bataille, chat), agrandi sans flou.
-- **Genre** : nouveau champ *Genre* (Masculin par défaut, ou Féminin) dans l'onglet Profil. Il choisit la version M ou F du sprite ; Brute, Coursier, Sauvage et Soldat n'ont qu'un sprite, donné aux deux. Le sprite *Lancier* sert au Soldat et au Lancier.
+- **Genre** : nouveau champ *Genre* (Masculin par défaut, ou Féminin) dans l'onglet Profil. Il choisit la version M ou F du sprite ; Brute, Coursier, Sauvage et Soldat n'ont qu'un sprite, donné aux deux.
 - **Quand** : à la création d'une unité qui a déjà une classe, quand on lui donne ou retire une classe, et quand on change son genre. Une classe avancée sans sprite garde celui de la classe de base.
 - **Images choisies à la main** : jamais remplacées. Seuls la silhouette de Foundry, une image vide ou un autre sprite de classe sont changés. Les jetons liés déjà posés sur les scènes suivent, s'ils ont aussi une image par défaut.
 - **Mondes existants** : au premier lancement en 0.12.0, les unités dont le portrait ou le jeton est encore l'image par défaut reçoivent le sprite de leur classe.

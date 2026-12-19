@@ -23,7 +23,7 @@ assert.equal(S.classSprite("Cavalier"), null);
 
 // Classe donnant le sprite : plus haut palier qui en a un (une promotion sans sprite garde la classe de base).
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Cavalier", palier: 2 }]), "Soldat");
-assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Lancier", palier: 2 }]), "Lancier");
+assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Lancier", palier: 2 }]), "Soldat");
 assert.equal(S.spriteClass([]), null);
 
 // Images remplaçables : vide, silhouette, autre sprite. Une image choisie à la main reste.
