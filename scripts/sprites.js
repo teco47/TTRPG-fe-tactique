@@ -75,10 +75,13 @@ export function spriteRatio(src) {
 /**
  * Image du jeton pour un sprite : largeur d'une case, sans déformation ; un grand sprite déborde vers le haut
  * (2 cases de haut), les pieds sur le bas de la case. anchorY = 1 − 0,5 / rapport (0,5 carré, 0,75 pour 16 × 32).
+ * Échelle : 0,75 pour un sprite carré (1 × 1), 1 pour un grand sprite.
  */
+export const SQUARE_SPRITE_SCALE = 0.75;
 export function tokenTexture(src) {
   const ratio = spriteRatio(src);
-  return { src, fit: "width", anchorX: 0.5, anchorY: 1 - 0.5 / ratio };
+  const scale = ratio > 1 ? 1 : SQUARE_SPRITE_SCALE;
+  return { src, fit: "width", anchorX: 0.5, anchorY: 1 - 0.5 / ratio, scaleX: scale, scaleY: scale };
 }
 
 /** Vrai si le jeton (texture { src, fit, anchorX, anchorY }) montre un sprite de classe mal posé. */
@@ -86,7 +89,8 @@ export function textureNeedsFix(texture) {
   const src = texture?.src;
   if (!String(src ?? "").includes(`/${SPRITE_DIR}/`)) return false;
   const want = tokenTexture(src);
-  return texture.fit !== want.fit || Number(texture.anchorX ?? 0.5) !== want.anchorX || Number(texture.anchorY ?? 0.5) !== want.anchorY;
+  return texture.fit !== want.fit || Number(texture.anchorX ?? 0.5) !== want.anchorX || Number(texture.anchorY ?? 0.5) !== want.anchorY
+    || Math.abs(Number(texture.scaleX ?? 1)) !== want.scaleX || Number(texture.scaleY ?? 1) !== want.scaleY;
 }
 
 /** Vrai si l'image est une image par défaut que le système peut remplacer (vide, silhouette, sprite de classe). */
