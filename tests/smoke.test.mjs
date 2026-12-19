@@ -170,12 +170,14 @@ console.log("flottants OK");
 }
 {
   const Cb = await import("../scripts/combat.js");
-  assert.equal(Cb.computeImpactDelay("epee"), C.DEFAULT_IMPACT_DELAYS.epee);
-  assert.equal(Cb.computeImpactDelay("arc", { arc: 900 }), 900);
-  assert.equal(Cb.computeImpactDelay("epee", {}, -200), C.DEFAULT_IMPACT_DELAYS.epee - 200);
-  assert.equal(Cb.computeImpactDelay("epee", {}, -5000), 0);
-  assert.equal(Cb.computeImpactDelay("inconnu"), C.DEFAULT_IMPACT_DELAYS.defaut);
-  assert.equal(Cb.computeImpactDelay("hache", { hache: "abc" }), C.DEFAULT_IMPACT_DELAYS.defaut);
+  assert.equal(Cb.computeImpactFromEnd("epee"), C.DEFAULT_IMPACT_FROM_END);
+  assert.equal(Cb.computeImpactFromEnd("epee", {}, -200), -200);
+  assert.equal(Cb.computeImpactFromEnd("arc", { arc: -100 }, -200), -100);
+  assert.equal(Cb.computeImpactFromEnd("arc", { arc: 0 }, -200), 0);
+  assert.equal(Cb.computeImpactFromEnd("epee", { arc: -100 }, 150), 150);
+  assert.equal(Cb.computeImpactFromEnd("hache", { hache: "abc" }, -300), -300);
+  assert.equal(Cb.computeImpactFromEnd("epee", {}, ""), C.DEFAULT_IMPACT_FROM_END);
+  assert.equal(Cb.computeImpactFromEnd("epee", {}, -99999), -5000);
   console.log("impact OK");
   // Animations : un chemin installé tiré au hasard
   const pool = ["a.un", "b.deux", "c.trois"];
@@ -215,6 +217,8 @@ console.log("flottants OK");
   assert.equal(r3.key, "epee");
   assert.equal(Cb.resolveAnimation(T, ["inconnue"]), null);
   assert.equal(Cb.resolveAnimation(T, ["mort"]).cible, "jb2a.icon.skull.dark_red");
+  for (const k of ["soin", "recouvrement", "halo", "restauration", "silence", "sommeil", "folie", "teleporte", "objet"]) assert.ok(Cb.resolveAnimation(T, [k])?.cible, k);
+  assert.equal(Cb.resolveAnimation(T, ["objet"]).cible, Cb.resolveAnimation(T, ["soin"]).cible);
   assert.equal(Cb.combatStageKey(1), "combat_allie");
   assert.equal(Cb.combatStageKey(-1), "combat_ennemi");
   assert.equal(Cb.combatStageKey(0), "combat_neutre");

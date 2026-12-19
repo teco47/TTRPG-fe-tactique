@@ -1003,17 +1003,16 @@ export function ringEnabled() {
 /*  Animations JB2A et BLFX (un chemin installé tiré au hasard)        */
 /* ------------------------------------------------------------------ */
 /**
- * Délai (ms) entre le début de l'animation d'arme et le moment où le coup porte : son, chiffres, tremblement.
- * Réglable par type dans « Moment de l'impact (JSON) », plus un décalage global.
+ * Moment de l'impact (son, chiffres, tremblement), en ms depuis la FIN de l'animation d'arme :
+ * -250 = 250 ms avant la fin, 0 = à la fin, +100 = 100 ms après. Réglable en global et par type d'arme.
  */
-export const DEFAULT_IMPACT_DELAYS = {
-  epee: 500, lance: 500, hache: 600, arc: 700, anima: 750, lumiere: 750, tenebres: 750, sceptre: 500, defaut: 500
-};
+export const DEFAULT_IMPACT_FROM_END = -250;
 
 // Chaque entrée : une liste de chemins (un chemin installé est tiré au hasard), ou des étapes
 // { lanceur: [...], projectile: [...], cible: [...] } : sur l'attaquant, de l'attaquant vers la cible, sur la cible.
 // Une liste seule vaut « projectile » pour une arme et « cible » pour les autres fonctions.
 // Sans longueur (15ft, 30ft…) au bout du chemin, Sequencer prend celle qui correspond à la distance.
+const SOIN = ["jb2a.healing_generic.200px.green"];
 const V024 = (path) => [0, 2, 4].map(i => `${path}.${i}`);
 export const DEFAULT_ANIMATIONS = {
   // Armes : nom de l'arme, puis variante, puis type (voir weaponAnimationKeys)
@@ -1061,9 +1060,17 @@ export const DEFAULT_ANIMATIONS = {
   combat_allie: ["jb2a.token_stage.round.blue.01.04"],
   combat_ennemi: ["jb2a.token_stage.round.red.01.04"],
   combat_neutre: ["jb2a.token_stage.round.green.01.04"],
-  // Sceptres et objets
-  soin: ["jb2a.healing_generic.200px.green", "jb2a.cure_wounds.400px.blue", "blfx.spell.melee.heal1.particles1.glow.green"],
-  silence: ["jb2a.markers.mute.purple", "jb2a.markers.light.complete.purple", "blfx.condition.silence1.color1"]
+  // Sceptres
+  soin: SOIN, // Soin, Guérison, Fortifiant
+  recouvrement: ["jb2a.cure_wounds.400px.green"],
+  halo: ["jb2a.template_circle.out_pulse.02.burst.greenorange"], // sur le lanceur ; chaque allié soigné joue « soin »
+  restauration: ["jb2a.markers.light.complete.green"],
+  silence: ["jb2a.markers.mute.purple.02"],
+  sommeil: ["jb2a.sleep.target.dark_purple"],
+  folie: ["jb2a.markers.stun.purple.01"],
+  teleporte: ["jb2a.teleport.01.green"], // Téléporte et Secours, sur l'allié déplacé
+  // Objets utilisés (Potion, Élixir, Antidote, boosters, Eau bénite…) : comme le soin
+  objet: SOIN
 };
 
 /** Lignées des tomes d'Anima, pour leurs animations. */

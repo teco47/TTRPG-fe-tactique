@@ -3,7 +3,7 @@
  */
 import { combatExpAfter, staffExpAfter } from "./experience.js";
 import {
-  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_DELAYS, TOKEN_MAX, SUPPORT_RANGE,
+  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_FROM_END, TOKEN_MAX, SUPPORT_RANGE,
   HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, TRAIT_RULES, ART_DUR_COST, INDOOR_TERRAINS, TRAITS, isUnitActor, propsOf, propPath
 } from "./config.js";
 import {
@@ -701,19 +701,20 @@ export function findAnimation(kind) {
   return a ? (a.cible ?? a.projectile ?? a.lanceur) : null;
 }
 
-/** Délai (ms) entre le début de l'animation d'arme et l'impact : réglages, sinon valeurs par défaut. */
-export function impactDelay(type) {
+/** Moment de l'impact d'un type d'arme, en ms depuis la fin de son animation (réglages, sinon défaut). */
+export function impactFromEnd(type) {
   let custom = {};
-  try { custom = JSON.parse(game.settings.get(MODULE_ID, "impactTiming") || "{}"); } catch (e) { /* JSON invalide : ignoré */ }
-  let offset = 0;
-  try { offset = Number(game.settings.get(MODULE_ID, "impactOffset")) || 0; } catch (e) { /* ignore */ }
-  return computeImpactDelay(type, custom, offset);
+  try { custom = JSON.parse(game.settings.get(MODULE_ID, "impactEndByWeapon") || "{}"); } catch (e) { /* JSON invalide : ignoré */ }
+  let global = DEFAULT_IMPACT_FROM_END;
+  try { global = game.settings.get(MODULE_ID, "impactEnd"); } catch (e) { /* ignore */ }
+  return computeImpactFromEnd(type, custom, global);
 }
 
-/** Pure : délai d'impact d'un type d'arme, avec surcharges et décalage global (jamais négatif). */
-export function computeImpactDelay(type, custom = {}, offset = 0) {
-  const base = Number(custom?.[type] ?? DEFAULT_IMPACT_DELAYS[type] ?? DEFAULT_IMPACT_DELAYS.defaut);
-  return Math.max(0, Math.round((Number.isFinite(base) ? base : DEFAULT_IMPACT_DELAYS.defaut) + offset));
+/** Pure : ms depuis la fin de l'animation (négatif = avant la fin) ; surcharge par type, sinon réglage global. */
+export function computeImpactFromEnd(type, custom = {}, global = DEFAULT_IMPACT_FROM_END) {
+  const pick = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+  const value = pick(custom?.[type]) ?? pick(global) ?? DEFAULT_IMPACT_FROM_END;
+  return Math.max(-5000, Math.min(5000, Math.round(value)));
 }
 
 async function playStrike(src, tgt, weapon, strike, opts = {}) {
@@ -831,7 +832,7 @@ async function playStrikeAnimation(src, tgt, weapon, strike, onImpact, { magicSw
   const distance = src && tgt ? gridDistance(tokenOffset(src), tokenOffset(tgt)) : 1;
   const anim = weapon ? animationFor(weaponAnimationKeys(weapon, { distance, magicSword }), "projectile") : null;
   if (!anim) { await new Promise(r => setTimeout(r, 250)); return; }
-  const delay = impactDelay(weapon.type);
+  const fromEnd = impactFromEnd(weapon.type);
   try {
     const seq = new Sequence();
     // Critique : l'attaquant se charge avant de frapper
@@ -839,17 +840,16 @@ async function playStrikeAnimation(src, tgt, weapon, strike, onImpact, { magicSw
       const charge = findAnimation("critique_charge");
       if (charge) seq.effect().file(charge).atLocation(src).scaleToObject(1.8).waitUntilFinished(-500);
     }
+    // L'impact se règle sur la fin de la dernière animation de l'arme (sur la cible, sinon le projectile, sinon le lanceur)
+    const last = anim.cible ? "cible" : (anim.projectile ? "projectile" : "lanceur");
     // Étape sur le lanceur (Purge…)
-    if (anim.lanceur) seq.effect().file(anim.lanceur).atLocation(src).scaleToObject(1.8).waitUntilFinished(-300);
-    // L'impact (son, chiffres, tremblement) part à un délai fixe après le début de l'animation d'arme
-    seq.thenDo(() => { setTimeout(onImpact, delay); });
+    if (anim.lanceur) seq.effect().file(anim.lanceur).atLocation(src).scaleToObject(1.8).waitUntilFinished(last === "lanceur" ? fromEnd : -300);
     // Sequencer choisit la longueur (15ft, 30ft…) qui correspond à la distance
-    if (anim.projectile) seq.effect().file(anim.projectile).atLocation(src).stretchTo(tgt).missed(!strike.hit).waitUntilFinished(anim.cible ? -600 : -300);
-    if (anim.cible) seq.effect().file(anim.cible).atLocation(tgt).scaleToObject(1.5).missed(!strike.hit).waitUntilFinished(-300);
+    if (anim.projectile) seq.effect().file(anim.projectile).atLocation(src).stretchTo(tgt).missed(!strike.hit).waitUntilFinished(last === "projectile" ? fromEnd : -600);
+    if (anim.cible) seq.effect().file(anim.cible).atLocation(tgt).scaleToObject(1.5).missed(!strike.hit).waitUntilFinished(fromEnd);
+    // Son, chiffres et tremblement : fromEnd ms par rapport à la fin (négatif = avant la fin)
+    seq.thenDo(() => onImpact());
     await seq.play();
-    // Laisse le temps à l'impact de partir si l'animation est plus courte que le délai
-    const t0 = performance.now();
-    while (performance.now() - t0 < delay + 50 && !onImpact.fired) await new Promise(r => setTimeout(r, 50));
   } catch (err) {
     console.warn(`${MODULE_ID} | animation`, err);
   }
@@ -944,7 +944,7 @@ export async function staffMacro(srcTok, tgtTok) {
   if (w.effetCle === "soin" || w.effetCle === "recouvrement") {
     const amount = w.effetCle === "recouvrement" ? tStats.pvMax : heal;
     const newHp = Math.min(tStats.pvMax, T.hp + amount);
-    await playOn(tgtTok, "soin");
+    await playOn(tgtTok, w.effetCle === "recouvrement" ? "recouvrement" : "soin");
     ops.push(propsUpdate(tgtTok.actor, { pv: newHp }));
     text = `${esc(T.name)} récupère ${newHp - T.hp} PV (${newHp}/${tStats.pvMax}).`;
     showFloat(tgtTok, `+${newHp - T.hp}`, "soin");
@@ -959,6 +959,7 @@ export async function staffMacro(srcTok, tgtTok) {
     // Halo : soigne tous les alliés adjacents au lanceur
     const allies = adjacentTokens(srcTok).filter(t => t.actor && isUnitActor(t.actor) && camp(t) === camp(srcTok));
     const parts = [];
+    playOn(srcTok, "halo");
     for (const t of allies) {
       const U = readUnit(t.actor, { token: t.document });
       const max = effectiveStats(U).pvMax;
@@ -975,7 +976,7 @@ export async function staffMacro(srcTok, tgtTok) {
     const gone = (tgtTok.actor.effects ?? []).filter(e => kinds.some(id => e.statuses?.has?.(id))
       || Object.values(e.flags?.[MODULE_ID]?.bonus ?? {}).reduce((a, v) => a + (Number(v) || 0), 0) < 0);
     for (const e of gone) ops.push({ op: "deleteEffect", uuid: e.uuid });
-    await playOn(tgtTok, "soin");
+    await playOn(tgtTok, "restauration");
     text = gone.length ? `${esc(T.name)} est libéré de : ${gone.map(e => esc(e.name)).join(", ")}.` : `${esc(T.name)} n'avait aucun état négatif.`;
     // Folie du Berserker : les jetons Fureur retombent à 5
     if (T.jetons.fureur > TRAIT_RULES.frenesie.sain) {
@@ -988,15 +989,17 @@ export async function staffMacro(srcTok, tgtTok) {
       showFloat(tgtTok, "Insensible", "info");
       text = `${esc(T.name)} est insensible : ${esc(w.name)} n'a aucun effet.`;
     } else {
-      await playOn(tgtTok, "silence");
+      await playOn(tgtTok, w.effetCle);
       showFloat(tgtTok, name, "info");
       // Touche toujours. Silence et Sommeil : jusqu'au début de la prochaine phase du lanceur ; Folie : 3 tours.
       ops.push(...alterationOps(tgtTok.actor, w.effetCle, name, phases, phaseCamp(tgtTok), w.name));
       text = `${esc(T.name)} ${verb}${phases === 1 ? ` jusqu'au début de la prochaine phase de ${esc(S.name)}` : ""}.`;
     }
   } else if (w.effetCle === "secours") {
+    playOn(tgtTok, "teleporte");
     text = `${esc(w.name)} : déplace ${esc(T.name)} sur une case adjacente à ${esc(S.name)}.`;
   } else if (w.effetCle === "teleporte") {
+    playOn(tgtTok, "teleporte");
     text = `${esc(w.name)} : déplace ${esc(T.name)} sur une case libre à ${weaponRange(S, w)[1]} cases ou moins.`;
   } else {
     text = `${esc(w.name)} est utilisé : effet à appliquer par le MJ.`;
@@ -1050,7 +1053,7 @@ export async function useObject(item) {
     ops.push(propsUpdate(actor, { pv: newHp }));
     text = `${esc(actor.name)} récupère ${newHp - unit.hp} PV (${newHp}/${st.pvMax}).`;
     const t = actor.getActiveTokens?.()[0];
-    if (t) { playOn(t, "soin"); showFloat(t, `+${newHp - unit.hp}`, "soin"); }
+    if (t) showFloat(t, `+${newHp - unit.hp}`, "soin");
   } else if (effet === "antidote") {
     const gone = effectsWithStatus(actor, STATUS.poison.id);
     if (!gone.length) return ui.notifications.warn(`${actor.name} n'est pas empoisonné.`);
@@ -1090,6 +1093,10 @@ export async function useObject(item) {
     text = `${esc(actor.name)} utilise ${esc(item.name)} : ${esc(p.effet ?? "effet à appliquer par le MJ")}.`;
   }
   ops.push({ op: "update", uuid: item.uuid, data: { [propPath("uses")]: uses - 1 } });
+  if (["soin", "antidote", "booster", "bonus"].includes(effet)) {
+    const t = actor.getActiveTokens?.()[0];
+    if (t) playOn(t, "objet");
+  }
   await applyOperations(ops);
   ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><h3>${esc(item.name)}</h3><p>${text}</p><p class="fe-sub">Utilisations restantes : ${uses - 1}</p></div>` });
   return true;
