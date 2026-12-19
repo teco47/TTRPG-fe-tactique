@@ -1,0 +1,16 @@
+{
+  "id": "fe-palettes",
+  "title": "FE Palettes",
+  "description": "Échange de palette façon Fire Emblem GBA : une palette de base, des palettes de remplacement (Ennemie, Neutre, Grisé…) et une macro qui recolorie les jetons sélectionnés. Marche sur les images et les .webm animés. Pensé pour le système FE Tactique, utilisable avec n'importe quel système.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14.365"
+  },
+  "authors": [{ "name": "Teco" }],
+  "esmodules": ["scripts/main.js"],
+  "styles": ["styles/fe-palettes.css"],
+  "url": "https://github.com/teco47/TTRPG-fe-tactique",
+  "manifest": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/modules/fe-palettes/module.json",
+  "download": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/dist/fe-palettes-0.1.0.zip"
+}
