@@ -6,7 +6,7 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, HACHE_NOIRE_CHANCE, POISON, REQUIEM, DOME_OBSTACLE,
-  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
+  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, ADVANCED_RANK, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
   masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX
@@ -38,14 +38,14 @@ function pageIntro() {
 ${ul([
     "<b>Créer son unité</b> : stats de départ, points et dés libres, personnage principal.",
     "<b>Les stats</b> : ce que fait chaque stat et comment on calcule Attaque, Précision, Esquive et Critique.",
-    "<b>Classes et promotions</b> : les 12 classes de base, la promotion et le Magister.",
+    "<b>Classes et promotions</b> : les 12 classes de base, les 18 classes avancées, la promotion et le Magister.",
     "<b>Armes et rangs</b> : types d'arme, rangs, durabilité, poids, portée.",
     "<b>Triangle des armes</b> : qui bat qui, et de combien.",
     "<b>Le combat</b> : déroulé d'une attaque, double attaque, riposte, critique, efficacité.",
     "<b>Sceptres et objets</b> : soins, altérations, potions, boosters, Magister ; <b>États et durées</b> : poison, sommeil, folie, malus.",
     "<b>Terrain et déplacement</b> : bonus de terrain et coûts de déplacement par profil.",
     "<b>Tour de jeu</b> : phases, actions possibles, menu d'action.",
-    "<b>Traits</b> : emplacements, prix en PM, jetons Bouclier, Ailé et Esprit, liste des traits des classes de base.",
+    "<b>Traits</b> : emplacements, prix en PM, jetons Bouclier, Ailé, Esprit et Fureur, liste des traits des classes de base et avancées.",
     "<b>Blessures et mort</b> : ce qui arrive quand une unité tombe.",
     "<b>Expérience et niveaux</b> : gains d'EXP, montée de niveau aux d6, points de maîtrise.",
     "<b>Soutiens</b> : relations, jauges, rangs, profil de soutien et bonus en combat.",
@@ -183,7 +183,14 @@ ${table(["Changement", "Condition", "Effet"], [
     ["Magister d'équivalence", "Un soutien de rang <b>A</b> ou plus avec un allié de la classe visée (vérifié par le MJ), et un objet <b>Magister d'équivalence</b>", "Passe dans la classe de ce partenaire : perd les modificateurs et les dés de la classe actuelle, gagne ceux de la nouvelle."]
   ])}
 <p>Lors d'un changement de classe, on <b>garde</b> le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits. Le Mouvement, les mots-clés de classe (donc le déplacement), le malus de blessure et les armes maniables suivent la nouvelle classe. Une classe peut indiquer les classes vers lesquelles elle mène (« Promotions possibles »).</p>
-${note("Les classes avancées et d'élite sont en cours d'écriture : le MJ les ajoute au fil de la campagne.")}`;
+<h2>Les 18 classes avancées</h2>
+<p>Une classe avancée s'ajoute à la classe de base (qui reste et continue de compter) : ses <b>bonus de promotion</b> s'ajoutent aux modificateurs de la classe de base, elle donne <b>2 dés</b> de plus, le rang <b>${ADVANCED_RANK}</b> dans ses types d'arme, et son Mouvement, ses mots-clés et ses armes remplacent ceux de la classe de base. Les traits marqués « défaut » sont offerts à la promotion.</p>
+${table(["Classe", "Depuis", "PV", "For", "Mag", "Déf", "Rés", "Tech", "Vit", "Mvt", "Profil", "Dés", "Armes", "Traits par défaut"], Object.entries(ADVANCED_CLASSES).map(([nom, c]) => [
+    `<b>${esc(nom)}</b>`, esc(c.de.join(", ")),
+    ...["pv", "for", "mag", "def", "res", "tech", "vit"].map(k => signed(c.mods[k])),
+    c.mvt, PROFILE_OF[profileFromKeywords(c.motsCles)], c.des.map(s => STAT_SHORT[s]).join(" + "), esc(weapons(c)), esc(c.traitsDefaut.join(", ") || "—")
+  ]))}
+${note("Les classes d'élite sont en cours d'écriture : leurs noms apparaissent dans les promotions possibles des classes avancées.")}`;
 }
 
 function pageWeapons() {
@@ -197,7 +204,7 @@ function pageWeapons() {
 ${table(["Type", "Nature", "Couleur du triangle", "Portée habituelle"], types)}
 <p>Une unité ne manie que les types d'arme de ses classes. Une seule arme est <b>équipée</b> à la fois (☆ dans l'inventaire) : c'est elle qui sert en attaque et en riposte.</p>
 <h2>Les rangs d'arme</h2>
-<p>Chaque type d'arme a un rang : <b>${RANKS.join(" → ")}</b>. Ta classe de base te donne le rang <b>D</b> dans ses types d'arme. Une arme demande un rang minimum (colonne Rang du catalogue) : en dessous, l'unité ne peut pas l'utiliser.</p>
+<p>Chaque type d'arme a un rang : <b>${RANKS.join(" → ")}</b>. Ta classe (de base ou avancée) te donne le rang <b>D</b> dans ses types d'arme. Les rangs suivants s'achètent avec des PM, dans l'ordre : <b>C ${WEAPON_RANK_COST.C} PM</b>, <b>B ${WEAPON_RANK_COST.B} PM</b>, <b>A ${WEAPON_RANK_COST.A} PM</b> (bouton <i>Acheter un rang</i> de la fiche). Une arme demande un rang minimum (colonne Rang du catalogue) : en dessous, l'unité ne peut pas l'utiliser.</p>
 <p>Pour l'instant, la montée des rangs au-delà de D se décide avec le MJ, qui la note sur la fiche (onglet Stats).</p>
 <p>Chaque rang au-dessus de E donne <b>+${RANK_BONUS.pui} Attaque</b>, <b>+${RANK_BONUS.prec} Précision</b> et <b>+${RANK_BONUS.crit} Critique</b> avec ce type d'arme, et renforce le triangle des armes.</p>
 <h2>Les caractéristiques d'une arme</h2>
@@ -401,7 +408,7 @@ ${ul([
     "Chaque chapitre a un <b>objectif principal</b> et souvent un <b>objectif secondaire</b>.",
     "À la fin de la carte, chaque unité déployée gagne +50 EXP, et l'objectif principal remplit le pool d'EXP du convoi.",
     `Les paires déployées ensemble gagnent +${SUPPORT_GAINS.chapter} points de soutien, le MJ offre un groupe de soutien (+${SUPPORT_GAINS.group}) et les jauges pleines font monter leur paire d'un rang (voir <i>Soutiens</i>).`,
-    "Au chapitre suivant, les jetons Bouclier, Ailé et Esprit repartent de zéro."
+    "Au chapitre suivant, les jetons Bouclier, Ailé, Esprit et Fureur repartent de zéro (Carapace : 3 jetons Bouclier, Vent arrière : 3 jetons Ailé), Second souffle redevient utilisable et chaque Assassin avec Contrat lance son 1d6."
   ])}`;
 }
 
@@ -409,8 +416,12 @@ function pageTraits() {
   const byClass = {};
   for (const t of TRAITS) for (const c of t.classes.split(/,\s*/)) (byClass[c] ??= []).push(t);
   const label = { jetons: "auto (jetons)", boost: "auto", auto: "auto", manuel: "à annoncer", art: "art de combat (prévision)", special: "menu d'action" };
-  const sections = Object.keys(CLASSES).filter(c => byClass[c]).map(c => `<h3>${esc(c)}</h3>${table(["Trait", "Prix", "Effet", "Application"],
-    byClass[c].map(t => [`<b>${esc(t.nom)}</b>`, t.prix ? `${t.prix} PM` : "par défaut", esc(t.effet), COMBAT_ACTIVATIONS[t.nom] ? "à activer dans la prévision" : label[t.type] ?? t.type]))}`).join("");
+  const priceOf = (t, c) => t.prixClasses?.[c] ?? t.prix;
+  const apply = (t) => t.artSceptre ? "art de sceptre (fenêtre du sceptre)" : COMBAT_ACTIVATIONS[t.nom] ? (t.type === "art" ? "art de combat (élan coché dans la prévision)" : "à activer dans la prévision") : label[t.type] ?? t.type;
+  const section = (names) => names.filter(c => byClass[c]).map(c => `<h3>${esc(c)}</h3>${table(["Trait", "Prix", "Effet", "Application"],
+    byClass[c].map(t => [`<b>${esc(t.nom)}</b>`, priceOf(t, c) ? `${priceOf(t, c)} PM` : "par défaut", esc(t.effet), apply(t)]))}`).join("");
+  const sections = section(Object.keys(CLASSES));
+  const advSections = section(Object.keys(ADVANCED_CLASSES));
   const slots = [1, 10, 20, 30, 40].map(l => `${traitSlots(l)} au niveau ${l}`).join(", ");
   return `
 <p>Les traits sont les talents de ton unité. Chaque classe a ses traits ; on les <b>débloque</b> en dépensant des PM, puis on les <b>équipe</b> dans un emplacement.</p>
@@ -440,14 +451,25 @@ ${ul([
     "Ces effets passent au bouton <b>Fin de phase</b> du MJ."
   ])}
 <h2>Les jetons</h2>
-<p>Trois traits par défaut remplissent des jetons (maximum <b>${TOKEN_MAX}</b> chacun), dépensés par d'autres traits de la même classe. Ils sont affichés sur la fiche et sur le jeton, et reviennent à zéro à chaque nouveau chapitre.</p>
+<p>Des traits par défaut remplissent des jetons (maximum <b>${TOKEN_MAX}</b> chacun, 15 jetons Esprit avec Âme liée), dépensés par d'autres traits de la même famille. Ils sont affichés sur la fiche et sur le jeton, et reviennent à zéro à chaque nouveau chapitre (Carapace et Vent arrière : 3 jetons au départ).</p>
 ${table(["Jeton", "Classe", "Se gagne"], [
-    ["Bouclier", "Soldat", "+1 par coup reçu"],
-    ["Ailé", "Coursier", "+1 par coup esquivé"],
-    ["Esprit", "Shaman", "+1 par attaque magique qui inflige des dégâts"]
+    ["Bouclier", "Soldat (et ses promotions)", "+1 par coup reçu"],
+    ["Ailé", "Coursier, Chevalier Pégase (Vent arrière)", "+1 par coup esquivé"],
+    ["Esprit", "Shaman (et ses promotions)", "+1 par attaque magique qui inflige des dégâts"],
+    ["Fureur", "Berserker (Frénésie)", `+1 par coup porté ou reçu ; −${TRAIT_RULES.frenesie.perte} à la fin de chacune de ses phases ; Folie à ${TRAIT_RULES.frenesie.folie}, sain à ${TRAIT_RULES.frenesie.sain} ou moins (Restauration retire la Folie et ramène à ${TRAIT_RULES.frenesie.sain})`]
   ])}
 <h2>Traits des classes de base</h2>
 ${sections}
+<h2>Traits des classes avancées</h2>
+<p>Un trait de classe avancée s'achète une fois la promotion faite. Un trait partagé peut avoir un prix différent selon la classe (Vision nocturne : 2 PM pour le Voleur, 4 PM pour le Monteur de hibou ; Canto est offert aux classes montées et volantes). Les durées « jusqu'au début de la prochaine phase de l'unité » comptent la phase de l'unité qui a le trait.</p>
+${ul([
+    "<b>Ralliements</b> et <b>Rugissement</b> (menu d'action) : touchent les unités à 2 cases ou moins et comptent comme l'action.",
+    "<b>Piétinement</b> et <b>Piqué brutal</b> : la case « a utilisé au moins 4 de Mouvement » de la prévision est cochée d'office si le jeton est à 4 cases ou plus de sa case de départ ; décoche-la ou coche-la selon le vrai trajet.",
+    "<b>Pavois</b>, <b>Muscles d'acier</b>, <b>Cœur pur</b>, <b>Létalité</b>, <b>Sol</b> : jets de d100 faits par le système à chaque coup, affichés dans le journal du combat.",
+    "<b>Miraculé</b> : case à cocher dans la fenêtre du sceptre, à 1 case, avec un sceptre de soin.",
+    "<b>Combat en intérieur</b> : forts, trônes, portes et Régions dont le nom contient « intérieur », « salle » ou « couloir » (terrain Intérieur)."
+  ])}
+${advSections}
 <h2>Traits communs</h2>
 <p>Toutes les classes peuvent les débloquer.</p>
 ${table(["Trait", "Prix", "Condition", "Effet"], TRAITS.filter(t => !t.classes).map(t => [`<b>${esc(t.nom)}</b>`, `${t.prix} PM`,
@@ -504,8 +526,9 @@ ${table(["Niveau avant la montée", "Référence de PM"], ranges)}
 ${table(["Niveau", "Dés max par stat"], dice)}
 <h2>Dépenser ses PM</h2>
 ${table(["Achat", "Prix"], [
-    ["Débloquer un trait", "Son prix (2, 4 ou 6 PM pour les classes de base)"],
-    ["Un dé de stat", "3 PM (dans la limite de dés par stat)"]
+    ["Débloquer un trait", "Son prix (2 à 8 PM)"],
+    ["Un dé de stat", "3 PM (dans la limite de dés par stat)"],
+    ["Un rang d'arme", `C ${WEAPON_RANK_COST.C} PM, B ${WEAPON_RANK_COST.B} PM, A ${WEAPON_RANK_COST.A} PM, dans l'ordre et dans les types d'arme de tes classes`]
   ])}`;
 }
 
@@ -623,6 +646,7 @@ ${table(["Macro", "Usage"], [
     ["FE – Utiliser un sceptre", "Soin, Recouvrement ou Silence sur l'unité ciblée."],
     ["FE – Montée de niveau", "Lance les réserves de d6 de l'unité sélectionnée (aussi via le bouton du chat)."],
     ["FE – Acheter un dé de stat", "3 PM le dé."],
+    ["FE – Acheter un rang d'arme", `C ${WEAPON_RANK_COST.C} PM, B ${WEAPON_RANK_COST.B} PM, A ${WEAPON_RANK_COST.A} PM.`],
     ["FE – Soutiens", "Voir les soutiens de l'unité sélectionnée."],
     ["FE – Classe et promotion", "Choisir sa classe de départ ou se promouvoir."],
     ["FE – Pool d'EXP", "Dépenser le pool d'EXP du convoi."],

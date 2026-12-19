@@ -1,0 +1,31 @@
+{
+  "_key": "!items!9uf4L979D0FcA4tk",
+  "_id": "9uf4L979D0FcA4tk",
+  "name": "Serres",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Monteur de hibou",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (épée, à 1 case, −5 Dur) : après le combat, place la cible sur n'importe quelle case adjacente à l'unité où elle peut se tenir"
+  },
+  "folder": "ia51BgeqFzbQ9nO9",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

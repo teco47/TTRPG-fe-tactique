@@ -1,0 +1,31 @@
+{
+  "_key": "!items!Bw8BWw8UheRf59By",
+  "_id": "Bw8BWw8UheRf59By",
+  "name": "Muscles d'acier",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Guerrier",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand un coup le touche, si 1d100 ≤ Tech : les dégâts de ce coup sont réduits de 20 %"
+  },
+  "folder": "dBPQBUVq6cqImeqM",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

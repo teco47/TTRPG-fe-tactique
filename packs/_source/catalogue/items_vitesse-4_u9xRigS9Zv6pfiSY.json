@@ -1,0 +1,31 @@
+{
+  "_key": "!items!u9xRigS9Zv6pfiSY",
+  "_id": "u9xRigS9Zv6pfiSY",
+  "name": "Vitesse +4",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier Pégase",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "boost",
+    "boost_stat": "vit",
+    "boost_val": 4,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+4 Vit"
+  },
+  "folder": "2MrpjCgiOxLlJ32T",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

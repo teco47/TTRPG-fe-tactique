@@ -6,7 +6,7 @@
  * la nouvelle, ajuste les PV actuels et le Mouvement. Le niveau, les stats gagnées, les points libres, les dés achetés,
  * les rangs d'arme et les traits débloqués ne bougent pas.
  */
-import { MODULE_ID, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc, isSystemMode } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc, isSystemMode, traitPriceFor, parsePrixClasses } from "./config.js";
 import { readClass, classFromConfig, itemCategory } from "./engine.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -123,10 +123,10 @@ export function describePlan(plan, cls) {
 export function classTraitList(className, worldTraits = []) {
   const hit = (classes) => String(classes ?? "").split(/[,;]+/).map(x => x.trim().toLowerCase()).includes(className.trim().toLowerCase());
   const out = new Map();
-  for (const t of TRAITS) if (hit(t.classes)) out.set(t.nom, { nom: t.nom, prix: t.prix, effet: t.effet, uuid: null });
+  for (const t of TRAITS) if (hit(t.classes)) out.set(t.nom, { nom: t.nom, prix: traitPriceFor(t.prix, t.prixClasses, [className]), effet: t.effet, uuid: null });
   for (const i of worldTraits) {
     const p = propsOf(i) ?? {};
-    if (hit(p.classes) && !out.has(i.name)) out.set(i.name, { nom: i.name, prix: n(p.prix_pm), effet: p.effet ?? "", uuid: i.uuid ?? null });
+    if (hit(p.classes) && !out.has(i.name)) out.set(i.name, { nom: i.name, prix: traitPriceFor(n(p.prix_pm), parsePrixClasses(p.prix_classes), [className]), effet: p.effet ?? "", uuid: i.uuid ?? null });
   }
   return [...out.values()].sort((a, b) => a.prix - b.prix || a.nom.localeCompare(b.nom));
 }
@@ -215,21 +215,25 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
       consumed = it.name;
     }
   }
-  // Trait par défaut de la nouvelle classe
-  if (cls.traitDefaut && !actor.items.some(i => i.name === cls.traitDefaut)) {
+  // Traits par défaut de la nouvelle classe (plusieurs, séparés par des virgules : Canto, Vent arrière…), gratuits et équipés
+  const defaults = String(cls.traitDefaut ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+  const granted = [];
+  for (const name of defaults) {
+    if (actor.items.some(i => i.name === name)) continue;
     const { catalogItemData } = await import("./setup.js");
-    const t = catalogItemData(cls.traitDefaut);
-    if (t) {
-      delete t.flags?.[MODULE_ID]?.catalog;
-      propsOf(t).equipe = true;
-      await actor.createEmbeddedDocuments("Item", [t], { feNoCost: true });
-    }
+    const t = catalogItemData(name);
+    if (!t) continue;
+    delete t.flags?.[MODULE_ID]?.catalog;
+    propsOf(t).equipe = true;
+    await actor.createEmbeddedDocuments("Item", [t], { feNoCost: true });
+    granted.push(name);
   }
 
   const title = { initial: "Classe choisie", promotion: "Promotion", equivalence: "Changement de classe" }[finalMode];
   const lines = [esc(describePlan(plan, cls))];
   if (consumed) lines.push(`Objet utilisé : ${esc(consumed)}.`);
   if (cls.armes.length) lines.push(`Armes maniables : ${esc(cls.armes.join(", "))}.`);
+  if (granted.length) lines.push(`Trait${granted.length > 1 ? "s" : ""} par défaut : ${esc(granted.join(", "))} (gratuit${granted.length > 1 ? "s" : ""}, équipé${granted.length > 1 ? "s" : ""}).`);
   ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="fe-chat"><h3>${title} : ${esc(actor.name)}</h3>${lines.map(l => `<p>${l}</p>`).join("")}</div>`

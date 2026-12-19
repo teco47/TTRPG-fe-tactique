@@ -11,7 +11,7 @@ import { FIELDS, TYPE_LABELS, BONUS_CHOIX, choicesOf } from "./schema.js";
 import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES, STATUS, SUPPORT_RANKS, SUPPORT_LINE_MAX } from "../config.js";
 import { itemCategory, readUnit, traitBoosts, woundMalus, effectiveStats } from "../engine.js";
 import { toggleEquip, useObject, BONUS_LABELS, unitCamp } from "../combat.js";
-import { levelUp, buyDie, computeLevelUp } from "../progression.js";
+import { levelUp, buyDie, buyWeaponRank, computeLevelUp } from "../progression.js";
 import { classMacro } from "../classes.js";
 import { supportsDialog, supportRows, supportProfileRows, lockSupportProfile, resetSupportProfile } from "../supports.js";
 import { portraitDialog } from "../levelup-anim.js";
@@ -163,6 +163,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       effectToggle: UniteSheet.#onEffectToggle,
       levelUp: function () { return levelUp(this.document); },
       buyDie: function () { return buyDie(this.document); },
+      buyRank: function () { return buyWeaponRank(this.document); },
       classe: function () { return classMacro({ actor: this.document }); },
       supports: function () { return supportsDialog(this.document); },
       lockProfile: function () { return lockSupportProfile(this.document); },
@@ -256,7 +257,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       supportRelations: supportRows(actor),
       soutienFields: fieldsContext("unite", sys, sys.role === "ennemi" ? ["sout_actifs"] : ["sout_bonus"]),
       profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "tags"]),
-      jetonFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit"]),
+      jetonFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit", "jet_fureur"]),
       bonusFields: fieldsContext("unite", sys, ["bon_atq", "bon_prec", "bon_crit", "bon_esq", "bon_def"])
     });
   }
@@ -445,7 +446,7 @@ const EDIT_GROUPS = {
   arme: [["Identité", ["type_arme", "rang_req", "special"]], ["Combat", ["pui", "prec", "crit", "poids", "prix"]], ["Portée et usure", ["por_min", "por_max", "dur", "dur_max"]], ["Avancé", ["bonus_esq", "bonus_def", "bonus_res", "efficace", "malus_stat", "malus_val"]]],
   sceptre: [["Identité", ["rang_req", "effet_sceptre", "soin_base", "prix"]], ["Portée et utilisations", ["por_min", "por_max", "dur", "dur_max"]]],
   objet: [["Effet", ["effet_objet", "valeur", "prix", "booster_stat"]], ["Bonus temporaire", ["tmp_stat", "tmp_tours"]], ["Utilisations", ["uses", "uses_max"]]],
-  trait: [["Réglages", ["prix_pm", "type_trait", "classes"]], ["Boost", ["boost_stat", "boost_val"]]],
+  trait: [["Réglages", ["prix_pm", "type_trait", "classes", "prix_classes"]], ["Boost", ["boost_stat", "boost_val"]]],
   classe: [["Identité", ["cl_palier", "cl_mvt", "cl_rang"]], ["Modificateurs", ["cl_mod_pv", "cl_mod_for", "cl_mod_mag", "cl_mod_def", "cl_mod_res", "cl_mod_tech", "cl_mod_vit"]], ["Dés et équipement", ["cl_de1", "cl_de2", "cl_armes", "cl_depart", "cl_trait", "cl_mots", "cl_promos"]]],
   motcle: [["Réglages", ["mc_cle"]]]
 };

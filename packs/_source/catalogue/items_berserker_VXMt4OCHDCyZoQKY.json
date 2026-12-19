@@ -1,0 +1,38 @@
+{
+  "_key": "!items!VXMt4OCHDCyZoQKY",
+  "_id": "VXMt4OCHDCyZoQKY",
+  "name": "Berserker",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 6,
+    "cl_mod_for": 4,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 0,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 1,
+    "cl_promos": "Tyran, Maître d'arme",
+    "cl_de1": "for",
+    "cl_de2": "pv",
+    "cl_armes": "hache",
+    "cl_depart": "",
+    "cl_trait": "Frénésie",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Brute, Sauvage."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 1100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

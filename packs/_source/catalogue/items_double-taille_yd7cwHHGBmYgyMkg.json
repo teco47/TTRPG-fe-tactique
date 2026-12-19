@@ -1,0 +1,31 @@
+{
+  "_key": "!items!yd7cwHHGBmYgyMkg",
+  "_id": "yd7cwHHGBmYgyMkg",
+  "name": "Double taille",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Épéiste",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (épée, à 1 case, −8 Dur) : double coup garanti ; le second coup part avant la riposte de la cible, sauf si la cible frappe en premier (Avantage…)"
+  },
+  "folder": "QOXkFGS5kjfJ9iOz",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

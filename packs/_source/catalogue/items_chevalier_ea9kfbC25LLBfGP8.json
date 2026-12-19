@@ -1,0 +1,38 @@
+{
+  "_key": "!items!ea9kfbC25LLBfGP8",
+  "_id": "ea9kfbC25LLBfGP8",
+  "name": "Chevalier",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 4,
+    "cl_mod_pv": 8,
+    "cl_mod_for": 2,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 5,
+    "cl_mod_res": -1,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 0,
+    "cl_promos": "Général, Grand Chevalier",
+    "cl_de1": "def",
+    "cl_de2": "for",
+    "cl_armes": "lance",
+    "cl_depart": "",
+    "cl_trait": "Carapace",
+    "cl_mots": "blinde",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Soldat."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

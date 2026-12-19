@@ -15,7 +15,7 @@ import { registerSocket } from "./socket.js";
 import { registerStatusEffects, registerStatusHooks, syncCounters } from "./status.js";
 import { registerBadgeHooks } from "./badge.js";
 import { attackMacro, staffMacro, useObject, toggleEquip } from "./combat.js";
-import { levelUp, buyDie, endPhase, newUnitDialog, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
+import { levelUp, buyDie, buyWeaponRank, endPhase, newUnitDialog, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
 import { installAll, openRules, offerInstall, bonusDialog, newChapter, createUnit, catalogItemData, tokenLookMacro, regenerateCatalog } from "./setup.js";
 import { classMacro, registerClassHooks, applyClassChange } from "./classes.js";
 import { exportSceneMacro, buildSceneExport } from "./export.js";
@@ -123,7 +123,7 @@ Hooks.once("init", () => {
   registerVnHooks();
   config.fePackage().api = {
     // Macros
-    attack: attackMacro, staff: staffMacro, regenCatalog: regenerateCatalog, classe: classMacro, levelUp, buyDie, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? config.feApi()), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, combatSupport, endOfChapterSupports, lockSupportProfile, resetSupportProfile, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
+    attack: attackMacro, staff: staffMacro, regenCatalog: regenerateCatalog, classe: classMacro, levelUp, buyDie, buyRank: buyWeaponRank, endPhase, bonusDialog, newChapter, newUnit: newUnitDialog, regions: regionsMacro, tokenLook: tokenLookMacro, exportScene: exportSceneMacro, playSound, loot: lootMacro, enemy: enemyMacro, createEnemy, behavior: behaviorMacro, setBehavior, convoi: convoyMacro, toConvoy, fromConvoy, convoyCount, addGold, findConvoy, buildSceneExport: (api) => buildSceneExport(api ?? config.feApi()), showRange, clearRange, toggleAnchor, terrainView: toggleTerrainView, drawTerrainView, clearTerrainView, dangerZone: toggleDangerZone, drawDangerZone, clearDangerZone, reanchorAll, reanchorTokens, unitPanel: toggleUnitPanel, battleFloat: toggleBattleFloat, phaseBanner: showPhaseBanner, advanceBattle, resetBattle, gainExp: expMacro, endOfMap: endOfMapMacro, expPool: poolMacro, levelPortrait: (actor) => portraitDialog(actor, { readUnit, computeLevelUp }), playLevelAnim, vnStage, supports: supportsDialog, buySupportPoint, supportOptions, combatSupport, endOfChapterSupports, lockSupportProfile, resetSupportProfile, actionMenu: actionMenuMacro, openActionMenu: openMenu, closeActionMenu: closeMenu,
     // Installation
     install: installAll, rules: openRules,
     // Fiche

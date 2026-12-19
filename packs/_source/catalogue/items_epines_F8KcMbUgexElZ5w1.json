@@ -1,0 +1,31 @@
+{
+  "_key": "!items!F8KcMbUgexElZ5w1",
+  "_id": "F8KcMbUgexElZ5w1",
+  "name": "Épines",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Druide",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Un ennemi qui l'attaque au corps à corps subit 3 dégâts après le combat"
+  },
+  "folder": "A8Gk3rozBntBKVj7",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

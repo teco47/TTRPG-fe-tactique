@@ -1,0 +1,31 @@
+{
+  "_key": "!items!b171yjHZGY819srX",
+  "_id": "b171yjHZGY819srX",
+  "name": "Coup de bouclier",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (lance, à 1 case, −5 Dur) : +1 Puissance par tranche de 2 jetons Bouclier qu'il a au moment du coup (jusqu'à +5). Ne dépense pas de jetons"
+  },
+  "folder": "ZcKChoxKXBdXrNhh",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

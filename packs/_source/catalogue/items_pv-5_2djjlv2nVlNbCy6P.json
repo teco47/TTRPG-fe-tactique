@@ -1,20 +1,21 @@
 {
-  "_key": "!items!D9sUiY8bgWIfPw6e",
-  "_id": "D9sUiY8bgWIfPw6e",
-  "name": "Boost [+10 PV]",
+  "_key": "!items!2djjlv2nVlNbCy6P",
+  "_id": "2djjlv2nVlNbCy6P",
+  "name": "PV +5",
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
     "classes": "Brute",
-    "prix_pm": 4,
+    "prix_pm": 2,
+    "prix_classes": "",
     "type_trait": "boost",
     "boost_stat": "pv",
-    "boost_val": 10,
+    "boost_val": 5,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "+10 PV max"
+    "effet": "+5 PV max"
   },
   "folder": "jgWm1cZvIquf9F0u",
   "sort": 300,

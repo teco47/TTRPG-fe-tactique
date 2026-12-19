@@ -1,0 +1,31 @@
+{
+  "_key": "!items!B4cl8wUCNsh3scfF",
+  "_id": "B4cl8wUCNsh3scfF",
+  "name": "Âme liée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Occultiste",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Le maximum de jetons Esprit passe à 15"
+  },
+  "folder": "Xha2exe8RPXyWj8D",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

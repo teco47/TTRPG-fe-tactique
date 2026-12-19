@@ -6,7 +6,7 @@
  */
 import { MODULE_ID, TERRAINS, isUnitActor, propsOf } from "./config.js";
 import { readUnit, weaponRestriction, weaponRange, weaponReach, effectiveStats, gridDistance, itemCategory, cannotAttack } from "./engine.js";
-import { siphonTargets, useSiphon, rescueTargets, rescueAlly, dropCells, dropAlly } from "./traits.js";
+import { siphonTargets, useSiphon, rescueTargets, rescueAlly, dropCells, dropAlly, rallyOptions, useRally, healTargets, useHealTrait, canWhirl, useWhirl, swapTargets, useSwap } from "./traits.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { attackMacro, staffMacro, useObject, toggleEquip, camp } from "./combat.js";
 import { applyOperations } from "./socket.js";
@@ -26,7 +26,9 @@ const TRADEABLE = ["arme", "tome", "sceptre", "objet"];
 /**
  * Entrées du menu racine à partir d'un contexte déjà calculé.
  * ctx : { acted, isGM, attackTargets[], staff: { label, targets[] } | null, items[], tradePartners[], convoy, visit,
- *         siphon[], rescue[], drop[] } (capacités spéciales des traits Siphon et Transport)
+ *         siphon[], rescue[], drop[], rally[], imposition[], engeance[], whirl, swap[] }
+ *         (capacités spéciales : Siphon, Transport ; classes avancées : Ralliements, Rugissement, Imposition, Engeance impie,
+ *          Hache tournoyante, Permutation)
  * Chaque entrée : { id, label, icon, sub? (nombre d'éléments du sous-menu) }.
  */
 export function rootEntries(ctx) {
@@ -41,6 +43,11 @@ export function rootEntries(ctx) {
   if (ctx.siphon?.length) out.push({ id: "siphon", label: "Siphon", icon: "fa-ghost", sub: ctx.siphon.length });
   if (ctx.rescue?.length) out.push({ id: "recuperer", label: "Récupérer un allié", icon: "fa-hands-holding-child", sub: ctx.rescue.length });
   if (ctx.drop?.length) out.push({ id: "placer", label: "Placer l'allié", icon: "fa-person-arrow-down-to-line", sub: ctx.drop.length });
+  for (const r of ctx.rally ?? []) out.push({ id: `ralliement:${r.id}`, label: r.label, icon: r.id === "Rugissement" ? "fa-dragon" : "fa-flag" });
+  if (ctx.imposition?.length) out.push({ id: "imposition", label: "Imposition", icon: "fa-hand-holding-heart", sub: ctx.imposition.length });
+  if (ctx.engeance?.length) out.push({ id: "engeance", label: "Engeance impie", icon: "fa-skull", sub: ctx.engeance.length });
+  if (ctx.whirl) out.push({ id: "hache-tournoyante", label: "Hache tournoyante", icon: "fa-tornado" });
+  if (ctx.swap?.length) out.push({ id: "permutation", label: "Permutation", icon: "fa-arrows-rotate", sub: ctx.swap.length });
   if (ctx.visit) out.push({ id: "visiter", label: ctx.visit, icon: "fa-house-chimney" });
   if (ctx.items?.length) out.push({ id: "objet", label: "Objet", icon: "fa-sack", sub: ctx.items.length });
   if (ctx.tradePartners?.length) out.push({ id: "echanger", label: "Échanger", icon: "fa-right-left", sub: ctx.tradePartners.length });
@@ -174,6 +181,11 @@ export function menuContext(token) {
     siphon: siphonTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
     rescue: rescueTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
     drop: dropCells(token),
+    rally: rallyOptions(token, unit),
+    imposition: healTargets(token, unit, "imposition").map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
+    engeance: healTargets(token, unit, "engeance").map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
+    whirl: canWhirl(unit),
+    swap: swapTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: "" })),
     visit, terrain: TERRAINS[terrain]?.label ?? ""
   };
 }
@@ -255,7 +267,10 @@ function showSub(id) {
     echanger: { title: "Échanger avec…", list: c.tradePartners.map(t => ({ ...t, icon: "fa-user" })) },
     siphon: { title: "Siphon : quel ennemi ?", list: (c.siphon ?? []).map(t => ({ ...t, icon: "fa-ghost" })) },
     recuperer: { title: "Récupérer quel allié ?", list: (c.rescue ?? []).map(t => ({ ...t, icon: "fa-user" })) },
-    placer: { title: "Placer l'allié où ?", list: (c.drop ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) }
+    placer: { title: "Placer l'allié où ?", list: (c.drop ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) },
+    imposition: { title: "Imposition : quel allié ?", list: (c.imposition ?? []).map(t => ({ ...t, icon: "fa-heart" })) },
+    engeance: { title: "Engeance impie : quel mort-vivant ?", list: (c.engeance ?? []).map(t => ({ ...t, icon: "fa-skull" })) },
+    permutation: { title: "Permutation : avec quel allié ?", list: (c.swap ?? []).map(t => ({ ...t, icon: "fa-user" })) }
   };
   const l = lists[id];
   if (!l) return;
@@ -342,6 +357,16 @@ async function activate() {
       if (!target) return;
       return level === "siphon" ? await useSiphon(token, target) : await rescueAlly(token, target);
     }
+    if (level === "imposition" || level === "engeance") {
+      const target = canvas.tokens.get(e.id);
+      if (target) await useHealTrait(token, target, level);
+      return;
+    }
+    if (level === "permutation") {
+      const ally = canvas.tokens.get(e.id);
+      if (ally) await useSwap(token, ally);
+      return openMenu(token);
+    }
     if (level === "placer") {
       const cell = (ctx.drop ?? []).find(c => c.id === e.id);
       if (cell) await dropAlly(token, cell);
@@ -358,6 +383,8 @@ async function activate() {
 }
 
 async function rootAction(id, token) {
+  if (id.startsWith("ralliement:")) return useRally(token, id.slice("ralliement:".length));
+  if (id === "hache-tournoyante") return useWhirl(token);
   switch (id) {
     case "attendre":
       await markActed(token);

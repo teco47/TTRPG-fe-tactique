@@ -1,0 +1,31 @@
+{
+  "_key": "!items!wR6M7DK9oXIFWLfE",
+  "_id": "wR6M7DK9oXIFWLfE",
+  "name": "Lance céleste",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier Pégase",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (lance, à 1 case, −5 Dur) : dépense jusqu'à 5 jetons Ailé, +1 Puissance par jeton"
+  },
+  "folder": "2MrpjCgiOxLlJ32T",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

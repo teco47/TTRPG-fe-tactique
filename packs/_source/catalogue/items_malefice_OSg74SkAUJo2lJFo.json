@@ -1,0 +1,31 @@
+{
+  "_key": "!items!OSg74SkAUJo2lJFo",
+  "_id": "OSg74SkAUJo2lJFo",
+  "name": "Maléfice",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Occultiste",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Les ennemis qui lui sont adjacents ont −1 Esquive par jeton Esprit (jusqu'à −15)"
+  },
+  "folder": "Xha2exe8RPXyWj8D",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

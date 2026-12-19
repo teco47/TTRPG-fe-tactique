@@ -90,6 +90,9 @@ Hooks.once("ready", async () => {
   if (foundry.utils.isNewerVersion("0.7.1", done || "0.0.0")) await fixLegacyImages();
   // 0.8.0 : révision des traits (noms, types, effets) sur les fiches ; le prix payé ne change pas
   if (foundry.utils.isNewerVersion("0.8.0", done || "0.0.0")) await migrateTraits();
+  // 0.9.0 : classes avancées ; Boost [+10 PV] devient PV +5, Canto et Vision nocturne ont un prix par classe,
+  // les classes de base des fiches reçoivent leurs promotions possibles
+  if (foundry.utils.isNewerVersion("0.9.0", done || "0.0.0")) { await migrateTraits(); await migrateClassPromotions(); }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
@@ -109,6 +112,23 @@ async function migrateTraits() {
   for (const scene of game.scenes) for (const t of scene.tokens) {
     if (t.actorLink || !t.actor) continue;
     const items = fix(t.actor);
+    if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
+  }
+}
+
+/** 0.9.0 : promotions possibles (champ vide) des classes de base posées sur les fiches et dans le monde. */
+async function migrateClassPromotions() {
+  const fix = (items) => items.filter(i => i.type === "classe" && config.CLASSES[i.name] && !String(i.system?.cl_promos ?? "").trim())
+    .map(i => ({ _id: i.id, "system.cl_promos": config.basePromotions(i.name).join(", ") }));
+  const world = fix(game.items.contents);
+  if (world.length) await Item.updateDocuments(world);
+  for (const actor of game.actors) {
+    const items = fix(actor.items.contents);
+    if (items.length) await actor.updateEmbeddedDocuments("Item", items);
+  }
+  for (const scene of game.scenes) for (const t of scene.tokens) {
+    if (t.actorLink || !t.actor) continue;
+    const items = fix(t.actor.items.contents);
     if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
   }
 }

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!bfZDPY9G6rViKsGT",
+  "_id": "bfZDPY9G6rViKsGT",
+  "name": "Contre rapproché",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Archer",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Peut riposter à 1 case avec un arc"
+  },
+  "folder": "nqt9PZEdBVpLHuHr",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

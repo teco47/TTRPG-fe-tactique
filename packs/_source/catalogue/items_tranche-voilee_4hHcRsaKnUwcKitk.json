@@ -1,0 +1,31 @@
+{
+  "_key": "!items!4hHcRsaKnUwcKitk",
+  "_id": "4hHcRsaKnUwcKitk",
+  "name": "Tranche voilée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Épéiste",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (épée, à 1 case, −5 Dur) : +20 Esquive pendant ce combat"
+  },
+  "folder": "QOXkFGS5kjfJ9iOz",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

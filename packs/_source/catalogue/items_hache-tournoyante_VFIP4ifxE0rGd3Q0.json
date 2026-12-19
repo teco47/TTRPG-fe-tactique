@@ -1,0 +1,31 @@
+{
+  "_key": "!items!VFIP4ifxE0rGd3Q0",
+  "_id": "VFIP4ifxE0rGd3Q0",
+  "name": "Hache tournoyante",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Berserker",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : dépense jusqu'à 4 jetons Fureur. Chaque jeton inflige 2 dégâts à chaque unité adjacente, alliée comme ennemie (8 au plus)"
+  },
+  "folder": "MPUvOEdiTJqTcc1G",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

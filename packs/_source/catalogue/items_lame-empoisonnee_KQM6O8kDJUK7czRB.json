@@ -1,0 +1,31 @@
+{
+  "_key": "!items!KQM6O8kDJUK7czRB",
+  "_id": "KQM6O8kDJUK7czRB",
+  "name": "Lame empoisonnée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Assassin",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (épée, à 1 case, −5 Dur) : si le coup touche, la cible est empoisonnée (règle du poison de l'Arc venin)"
+  },
+  "folder": "kAVU4ZcrPIcEiJzJ",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

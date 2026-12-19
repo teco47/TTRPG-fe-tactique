@@ -1,0 +1,38 @@
+{
+  "_key": "!items!VCJhybCtpsSloLxZ",
+  "_id": "VCJhybCtpsSloLxZ",
+  "name": "Guerrier",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 8,
+    "cl_mod_for": 3,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 0,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 1,
+    "cl_mod_vit": 0,
+    "cl_promos": "Maître d'arme, Tireur d'élite",
+    "cl_de1": "for",
+    "cl_de2": "pv",
+    "cl_armes": "hache, arc",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Chasseur, Brute."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

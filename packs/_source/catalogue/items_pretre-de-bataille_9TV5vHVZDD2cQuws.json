@@ -1,0 +1,38 @@
+{
+  "_key": "!items!9TV5vHVZDD2cQuws",
+  "_id": "9TV5vHVZDD2cQuws",
+  "name": "Prêtre de bataille",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 4,
+    "cl_mod_for": 2,
+    "cl_mod_mag": 2,
+    "cl_mod_def": 1,
+    "cl_mod_res": 1,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 0,
+    "cl_promos": "Parangon, Héraut",
+    "cl_de1": "for",
+    "cl_de2": "mag",
+    "cl_armes": "hache, lumiere",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Scribe, Brute."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 1200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

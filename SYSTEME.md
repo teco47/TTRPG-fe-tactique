@@ -1,9 +1,37 @@
-# FE Tactique – système autonome (0.8.0)
+# FE Tactique – système autonome (0.9.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.9.0 : classes avancées
+
+Les 18 classes avancées validées par Teco (révision du 19/12/2026, artefact « Classes avancées ») entrent dans le système, avec leurs 4 à 5 traits chacune.
+
+- **Classes** : objets Classe de palier 2 dans le catalogue (dossier Classes › Avancées) : bonus de promotion, 2 dés, Mouvement, armes, mots-clés, trait(s) par défaut gratuits. Chaque classe de base indique ses promotions ; l'éligibilité le signale sans bloquer. Le rang offert à la promotion est **D** (à confirmer).
+- **Changements de l'arbre** : Brute → Prêtre de bataille ; Canto chez toutes les classes montées (gratuit pour elles, 6 PM pour l'Écuyer) ; Boost [+10 PV] devient **PV +5** (2 PM) ; Vision nocturne partagée Voleur (2 PM) / Monteur de hibou (4 PM) ; prix par classe pour les traits partagés.
+- **Rangs d'arme** : achat de D→C (4 PM), C→B (6), B→A (8) depuis la fiche (« Acheter un rang ») ou la macro *FE – Acheter un rang d'arme*.
+- **Jetons Fureur** (Berserker, max 10, Folie Furieuse à 10) et état **Entravé** (Mouvement 0). Nouveau terrain **Intérieur**.
+- **Arts de combat avancés** (6 PM) : bonus, coût en Dur, élan (case cochée automatiquement après 4 cases parcourues), dépense de jetons (Lance céleste dépense le maximum), coup magique, double garanti, recul automatique si la case est libre, poison, malus et Entravé posés après le combat.
+- **Automatisés en combat** : vantage (Contre-charge, Avantage), Contre rapproché, Écailles, Brise-épée, Furtivité, Contre-sort, Plongeon nocturne, Furie, Ferveur des tomes, Déchaînement et Pacte (cases de la prévision), procs Létalité, Pavois, Muscles d'acier (arrondi), Cœur pur, Sol, Second souffle (1 fois par bataille), Miraculé (Miracle temporaire posé par le sceptre), gains de jetons (Frénésie, Vent arrière, Âme liée 15).
+- **Bonus de situation** : Combat en intérieur / en plaine, Phalange, Patience, Formation, Tantivy, Concentration, Communion, Incantation, Maléfice.
+- **Après le combat** : boutons Représailles, Épines, Soif de sang, Litanie, Moisson, Prémonition et Repli (Représailles, Épines et Hache tournoyante peuvent mettre KO).
+- **Menu d'action** : Ralliements (Précision, Force, Résistance, Rugissement), Imposition, Engeance impie, Hache tournoyante, Permutation.
+- **Phases et chapitres** : Frénésie −2 en fin de phase, Soulagement, Communion, Escorte au début ; jetons de départ (Carapace, Vent arrière) et jets de Contrat au nouveau chapitre.
+- **Soutien Protection** est lu comme « +1 point de soutien dans la ligne Protection » (à confirmer par Teco).
+- Restent manuels : Vision nocturne, gains du Contrat, Serres, déplacement de Repli.
+- **Mondes existants** : au premier lancement en 0.9.0, le MJ met à jour les traits (PV +5, prix par classe) et les promotions des classes de base.
+
+### Checklist 0.9.0
+
+- [ ] Promouvoir un Soldat en Chevalier : bonus +8 PV, +2 For, +5 Déf, −1 Rés, Mvt 4, trait Carapace gratuit.
+- [ ] Chevalier avec 7 Bouclier et Coup de bouclier : +3 Pui sur l'art, −5 Dur.
+- [ ] Cavalier qui parcourt 4 cases avant Piétinement : élan coché, +4 Pui, la cible recule d'une case.
+- [ ] Lancier avec Contre-charge attaqué par un cavalier : la riposte frappe en premier.
+- [ ] Berserker : jetons Fureur après chaque coup, Folie Furieuse à 10, −2 en fin de phase.
+- [ ] Troubadour avec Ralliement Résistance : menu d'action, +4 Rés aux alliés à 2 cases jusqu'à leur prochaine phase.
+- [ ] Acheter un rang C→B : 6 PM retirés, rang mis à jour.
 
 ## 0.8.0 : révision des traits des classes de base
 

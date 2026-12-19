@@ -1,0 +1,31 @@
+{
+  "_key": "!items!EsVi9SaQaA56UKQD",
+  "_id": "EsVi9SaQaA56UKQD",
+  "name": "Contre-sort",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Mage",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+15 Esquive contre les attaques magiques"
+  },
+  "folder": "MnAiACtsrYwTK6yp",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

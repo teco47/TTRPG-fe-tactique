@@ -7,6 +7,7 @@
   "system": {
     "classes": "Écuyer",
     "prix_pm": 2,
+    "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,
@@ -17,7 +18,7 @@
     "effet": "+10 Précision s'il est adjacent à un personnage principal (un autre que lui s'il en est un)"
   },
   "folder": "DDAEgoOJsT1DzTK1",
-  "sort": 300,
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

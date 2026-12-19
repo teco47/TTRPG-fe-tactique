@@ -2,7 +2,7 @@
  * FE Tactique – montée de niveau (réserves de d6), fin de phase, nouvelle unité.
  */
 import { playSound } from "./sounds.js";
-import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
+import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, nextWeaponRank, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
 import { readUnit, effectiveStats, readTrait, traitPrice, bestSupportRank, supportRankIndex } from "./engine.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -110,6 +110,38 @@ export async function buyDie(actor) {
   ui.notifications.info(`${actor.name} : +1 dé de ${STAT_LABELS[stat]}.`);
 }
 
+/**
+ * Acheter un rang d'arme avec des PM (révision du 19/12/2026) : C 4 PM, B 6 PM, A 8 PM, dans les types d'arme des classes de l'unité.
+ * Le rang D vient de la classe ; on achète les rangs dans l'ordre.
+ */
+export async function buyWeaponRank(actor) {
+  actor ??= targetActors()[0];
+  if (!isUnitActor(actor)) return ui.notifications.warn("Sélectionne une unité FE.");
+  const p = propsOf(actor);
+  const unit = readUnit(actor);
+  const types = [...new Set(unit.classList.flatMap(c => c.armes ?? []))].filter(t => WEAPON_TYPES[t]);
+  if (!types.length) return ui.notifications.warn(`${actor.name} n'a pas de type d'arme de classe.`);
+  const pm = Number(p.pm ?? 0);
+  const options = types.map(t => {
+    const cur = unit.ranks[t] ?? "E";
+    const { next, cost } = nextWeaponRank(cur);
+    const ok = next && cost !== null;
+    return `<option value="${t}" ${ok ? "" : "disabled"}>${WEAPON_TYPES[t].label} : ${cur}${ok ? ` → ${next} (${cost} PM)` : " (ne s'achète pas)"}</option>`;
+  }).join("");
+  const type = await DialogV2().wait({
+    window: { title: `Acheter un rang d'arme – ${actor.name}` },
+    content: `<p>PM disponibles : ${pm}. Rang C : ${WEAPON_RANK_COST.C} PM, B : ${WEAPON_RANK_COST.B} PM, A : ${WEAPON_RANK_COST.A} PM (le rang D vient de la classe).</p><select name="type">${options}</select>`,
+    buttons: [{ action: "ok", label: "Acheter", default: true, callback: (e, b) => b.form.elements.type.value }, { action: "cancel", label: "Annuler" }],
+    rejectClose: false
+  }).catch(() => null);
+  if (!type || type === "cancel") return;
+  const { next, cost } = nextWeaponRank(unit.ranks[type]);
+  if (!next || cost === null) return;
+  if (pm < cost) return ui.notifications.warn(`Pas assez de PM (${cost} PM pour le rang ${next}).`);
+  await actor.update({ [propPath(`rang_${type}`)]: next, [propPath("pm")]: pm - cost });
+  ui.notifications.info(`${actor.name} : rang ${next} en ${WEAPON_TYPES[type].label} (−${cost} PM).`);
+}
+
 /* ------------------------------------------------------------------ */
 /*  Changement de phase                                                */
 /* ------------------------------------------------------------------ */
@@ -192,7 +224,7 @@ export function unitPropsFromClass(className, overrides = {}) {
   const props = {
     classe: className, niveau: 1, exp: 0, pm: 5, role: "secondaire", palier: "1", tags: "",
     base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: c.mvt,
-    pv: c.pv, blessures: 0, jet_bouclier: 0, jet_aile: 0, jet_esprit: 0,
+    pv: c.pv, blessures: 0, jet_bouclier: 0, jet_aile: 0, jet_esprit: 0, jet_fureur: 0,
     bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0
   };
   for (const s of STATS) props[`niv_${s}`] = 0;
@@ -293,6 +325,9 @@ export function registerDefaultHooks() {
     const { itemCategory } = await import("./engine.js");
     if (itemCategory(item) !== "trait") return;
     const t = readTrait(item);
+    // Prix de la classe de l'unité s'il diffère (Vision nocturne : 2 PM pour le Voleur, Canto : défaut pour les classes montées)
+    const { traitPriceForUnit } = await import("./engine.js");
+    t.prix = traitPriceForUnit(t, readUnit(actor));
     const owned = actor.items.filter(i => i.id !== item.id && itemCategory(i) === "trait").map(i => i.name);
     const { total: price, detail } = traitPrice(t, owned, traitLookup(actor));
     // « Remplace » : le trait remplacé quitte la fiche, sans remboursement ; le nouveau reprend son emplacement.
@@ -347,7 +382,7 @@ export function registerDefaultHooks() {
 /* ------------------------------------------------------------------ */
 export const UNIT_DEFAULTS = {
   niveau: 1, exp: 0, pm: 5, pv: 15, blessures: 0, role: "secondaire", palier: "1",
-  jet_bouclier: 0, jet_aile: 0, jet_esprit: 0,
+  jet_bouclier: 0, jet_aile: 0, jet_esprit: 0, jet_fureur: 0,
   bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0,
   base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,
   niv_pv: 0, niv_for: 0, niv_mag: 0, niv_def: 0, niv_res: 0, niv_tech: 0, niv_vit: 0,

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!Z9GNZUJPgtTUAuCo",
+  "_id": "Z9GNZUJPgtTUAuCo",
+  "name": "Flèche perforante",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Archer",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (arc, à 2-3 cases, −5 Dur) : ignore la moitié de la Déf de la cible"
+  },
+  "folder": "nqt9PZEdBVpLHuHr",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

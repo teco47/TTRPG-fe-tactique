@@ -1,0 +1,38 @@
+{
+  "_key": "!items!7EdURGdvzVeXGMyj",
+  "_id": "7EdURGdvzVeXGMyj",
+  "name": "Monteur de hibou",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ep.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 7,
+    "cl_mod_pv": 2,
+    "cl_mod_for": 1,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 0,
+    "cl_mod_res": 1,
+    "cl_mod_tech": 2,
+    "cl_mod_vit": 1,
+    "cl_promos": "Seigneur des serres, Chevalier faucon, Augure céleste",
+    "cl_de1": "tech",
+    "cl_de2": "vit",
+    "cl_armes": "epee, arc",
+    "cl_depart": "",
+    "cl_trait": "Canto",
+    "cl_mots": "volant",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Coursier, Chasseur."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 900,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

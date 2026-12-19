@@ -1,0 +1,31 @@
+{
+  "_key": "!items!wAAecuo8cfzgeGIA",
+  "_id": "wAAecuo8cfzgeGIA",
+  "name": "Brise-épée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier vouivre",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Avec une hache équipée, contre un adversaire armé d'une épée : +20 Précision et +20 Esquive"
+  },
+  "folder": "GPaNzmEVs9q7ROir",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

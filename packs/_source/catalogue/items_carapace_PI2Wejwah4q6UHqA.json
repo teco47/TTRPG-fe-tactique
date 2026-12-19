@@ -1,0 +1,31 @@
+{
+  "_key": "!items!PI2Wejwah4q6UHqA",
+  "_id": "PI2Wejwah4q6UHqA",
+  "name": "Carapace",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Commence chaque bataille avec 3 jetons Bouclier"
+  },
+  "folder": "ZcKChoxKXBdXrNhh",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

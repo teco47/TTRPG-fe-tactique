@@ -1,0 +1,31 @@
+{
+  "_key": "!items!jFQDdD1kj7PHjSGc",
+  "_id": "jFQDdD1kj7PHjSGc",
+  "name": "Pacte",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Occultiste",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Perd 10 PV (jamais sous 1) : +2 jetons Esprit et +5 Mag pour sa prochaine attaque"
+  },
+  "folder": "Xha2exe8RPXyWj8D",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

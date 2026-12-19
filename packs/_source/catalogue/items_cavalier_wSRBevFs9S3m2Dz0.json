@@ -1,0 +1,38 @@
+{
+  "_key": "!items!wSRBevFs9S3m2Dz0",
+  "_id": "wSRBevFs9S3m2Dz0",
+  "name": "Cavalier",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 7,
+    "cl_mod_pv": 2,
+    "cl_mod_for": 2,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 1,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 1,
+    "cl_mod_vit": 1,
+    "cl_promos": "Général, Paladin, Chevalier faucon, Archer monté, Grand Chevalier",
+    "cl_de1": "for",
+    "cl_de2": "def",
+    "cl_armes": "lance",
+    "cl_depart": "",
+    "cl_trait": "Canto",
+    "cl_mots": "cavalier",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Soldat, Écuyer."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

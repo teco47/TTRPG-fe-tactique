@@ -3,7 +3,7 @@
  * Le catalogue, les macros et le journal des règles sont livrés dans les compendiums du système (tools/build-packs.mjs).
  */
 import {
-  MODULE_ID, MODULE_PATH, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor, propsOf, propPath, isUnitSheet, fePackage, API_EXPR
+  MODULE_ID, MODULE_PATH, WEAPONS, TOMES, STAVES, OBJECTS, TRAITS, CLASSES, ADVANCED_CLASSES, ADVANCED_RANK, basePromotions, prixClassesText, KEYWORDS, WEAPON_TYPES, UNIT_ROLES, TOKEN_SCALE, RING_SUBJECT_SCALE, isUnitActor, propsOf, propPath, isUnitSheet, fePackage, API_EXPR
 } from "./config.js";
 import { ensureConvoy } from "./convoi.js";
 import { STAT_BASELINE } from "./engine.js";
@@ -86,7 +86,7 @@ export function traitItemData(t, { equipped = false } = {}) {
     name: t.nom, type: "equippableItem", img: "icons/svg/aura.svg",
     system: {
       props: {
-        classes: t.classes, prix_pm: t.prix, type_trait: t.type, boost_stat: t.stat ?? "aucun", boost_val: t.valeur ?? 0,
+        classes: t.classes, prix_pm: t.prix, prix_classes: prixClassesText(t.prixClasses), type_trait: t.type, boost_stat: t.stat ?? "aucun", boost_val: t.valeur ?? 0,
         requis: t.requis ?? "", remplace: t.remplace ?? "", requis_soutien: t.soutien ?? "aucun",
         equipe: equipped, effet: t.effet
       }
@@ -96,6 +96,7 @@ export function traitItemData(t, { equipped = false } = {}) {
 }
 
 export function classItemData(nom) {
+  if (ADVANCED_CLASSES[nom]) return advancedClassItemData(nom);
   const c = CLASSES[nom];
   return asPackageItem({
     name: nom, type: "equippableItem", img: icon(c.armes?.[0] ?? "epee"),
@@ -103,10 +104,31 @@ export function classItemData(nom) {
       props: {
         cl_palier: "1", cl_mvt: c.mvt,
         cl_mod_pv: c.pv - STAT_BASELINE.pv, cl_mod_for: c.for - 5, cl_mod_mag: c.mag - 5, cl_mod_def: c.def - 5,
-        cl_mod_res: c.res - 5, cl_mod_tech: c.tech - 5, cl_mod_vit: c.vit - 5, cl_promos: "",
+        cl_mod_res: c.res - 5, cl_mod_tech: c.tech - 5, cl_mod_vit: c.vit - 5, cl_promos: basePromotions(nom).join(", "),
         cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun",
         cl_armes: (c.armes ?? []).join(", "), cl_depart: c.depart ?? "", cl_trait: c.traitDefaut ?? "",
         cl_mots: (c.motsCles ?? []).join(", "), cl_rang: "D", effet: ""
+      }
+    },
+    flags: { [MODULE_ID]: { catalog: "classe" } }
+  }, "classe");
+}
+
+/** Classe avancée (révision du 19/12/2026) : bonus de promotion, 2 dés, armes au rang D, Mouvement, traits par défaut. */
+export function advancedClassItemData(nom) {
+  const c = ADVANCED_CLASSES[nom];
+  const m = c.mods;
+  return asPackageItem({
+    name: nom, type: "equippableItem", img: icon(c.armes?.[0] ?? "epee"),
+    system: {
+      props: {
+        cl_palier: "2", cl_mvt: c.mvt,
+        cl_mod_pv: m.pv, cl_mod_for: m.for, cl_mod_mag: m.mag, cl_mod_def: m.def, cl_mod_res: m.res, cl_mod_tech: m.tech, cl_mod_vit: m.vit,
+        cl_promos: c.promotions.join(", "),
+        cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun",
+        cl_armes: c.armes.join(", "), cl_depart: "", cl_trait: c.traitsDefaut.join(", "),
+        cl_mots: c.motsCles.join(", "), cl_rang: ADVANCED_RANK,
+        effet: `Classe avancée, depuis : ${c.de.join(", ")}.`
       }
     },
     flags: { [MODULE_ID]: { catalog: "classe" } }
@@ -132,7 +154,7 @@ export function catalogItemData(name) {
   if (o) return objectItemData(o);
   const t = TRAITS.find(x => x.nom.toLowerCase() === n);
   if (t) return traitItemData(t);
-  const c = Object.keys(CLASSES).find(x => x.toLowerCase() === n);
+  const c = [...Object.keys(CLASSES), ...Object.keys(ADVANCED_CLASSES)].find(x => x.toLowerCase() === n);
   if (c) return classItemData(c);
   const k = KEYWORDS.find(x => x.nom.toLowerCase() === n || x.cle === n);
   if (k) return keywordItemData(k);
@@ -153,15 +175,17 @@ export const WEAPON_FOLDERS = [
 
 /** Groupes du catalogue : [chemin de dossiers, données d'objets]. */
 /**
- * Dossiers des traits (révision du 18/12/2026) : Communs, Base › une classe par dossier, Partagés (traits de plusieurs classes).
- * Plus tard : Avancée et Élite.
+ * Dossiers des traits (révision du 18/12/2026) : Communs, Base › une classe par dossier, Avancée › une classe par dossier (19/12/2026),
+ * Partagés (traits de plusieurs classes). Plus tard : Élite.
  */
 export function traitFolders() {
   const out = [[["Communs"], TRAITS.filter(t => !t.classes.trim())]];
   const classesOf = (t) => t.classes.split(/,\s*/).filter(Boolean);
-  for (const c of Object.keys(CLASSES)) {
-    const list = TRAITS.filter(t => { const cl = classesOf(t); return cl.length === 1 && cl[0] === c; });
-    if (list.length) out.push([["Base", c], list]);
+  for (const [tier, names] of [["Base", Object.keys(CLASSES)], ["Avancée", Object.keys(ADVANCED_CLASSES)]]) {
+    for (const c of names) {
+      const list = TRAITS.filter(t => { const cl = classesOf(t); return cl.length === 1 && cl[0] === c; });
+      if (list.length) out.push([[tier, c], list]);
+    }
   }
   const shared = TRAITS.filter(t => classesOf(t).length > 1);
   if (shared.length) out.push([["Partagés"], shared]);
@@ -175,7 +199,8 @@ export function catalogGroups() {
       type === "sceptre" ? STAVES.map(staffItemData) : weapons.filter(w => w.type === type).map(weaponItemData)]),
     [["Objets"], OBJECTS.map(objectItemData)],
     ...traitFolders().map(([p, list]) => [["Traits", ...p], list.map(t => traitItemData(t))]),
-    [["Classes"], Object.keys(CLASSES).map(classItemData)],
+    [["Classes", "Base"], Object.keys(CLASSES).map(classItemData)],
+    [["Classes", "Avancées"], Object.keys(ADVANCED_CLASSES).map(classItemData)],
     [["Mots-clés"], KEYWORDS.map(keywordItemData)]
   ];
 }
@@ -320,6 +345,7 @@ export const MACROS = [
   ["FE – Fin de carte (EXP)", "icons/svg/combat.svg", `${API}.endOfMap();`],
   ["FE – Pool d'EXP", "icons/svg/item-bag.svg", `${API}.expPool();`],
   ["FE – Acheter un dé de stat", "icons/svg/d20-grey.svg", `${API}.buyDie();`],
+  ["FE – Acheter un rang d'arme", "icons/svg/sword.svg", `${API}.buyRank();`],
   ["FE – Soutiens", "icons/svg/regen.svg", `${API}.supports();`],
   ["FE – Fin de phase", "icons/svg/clockwork.svg", `${API}.endPhase();`],
   ["FE – Zone ancrée (on/off)", "icons/svg/target.svg", `${API}.toggleAnchor();`],
@@ -346,7 +372,7 @@ export const MACROS = [
 /** Dossiers des macros (compendium FE – Macros et dossier « FE Tactique » du monde), dans l'ordre d'affichage. */
 export const MACRO_FOLDERS = [
   ["Combat", ["FE – Attaquer", "FE – Menu d'action", "FE – Utiliser un sceptre", "FE – Bonus temporaire", "FE – Fin de phase", "FE – Comportement"]],
-  ["Unités et progression", ["FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Acheter un dé de stat", "FE – Soutiens"]],
+  ["Unités et progression", ["FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Acheter un dé de stat", "FE – Acheter un rang d'arme", "FE – Soutiens"]],
   ["Carte et affichage", ["FE – Zone ancrée (on/off)", "FE – Réancrer les zones", "FE – Réinitialiser le mouvement (sélection)", "FE – Filtre de terrain (on/off)", "FE – Zone de danger (on/off)", "FE – Terrain des Régions", "FE – Couleurs des jetons", "FE – Fiche de l'unité (afficher/masquer)", "FE – Cadre de bataille (fenêtre)"]],
   ["Campagne et MJ", ["FE – Règles du jeu", "FE – Convoi", "FE – Loot", "FE – Générer un ennemi", "FE – Nouveau chapitre (jetons à zéro)", "FE – Mettre en scène (visual novel)", "FE – Exporter la scène (JSON)", "FE – Régénérer le catalogue"]]
 ];
@@ -463,12 +489,22 @@ export async function bonusDialog() {
 
 export async function newChapter() {
   if (!game.user.isGM) return;
-  const ok = await DialogV2().confirm({ window: { title: "Nouveau chapitre" }, content: "<p>Remettre à zéro les jetons Bouclier, Ailé et Esprit de toutes les unités du monde, et repartir du tour 1 sur la scène affichée ?</p>", rejectClose: false }).catch(() => false);
+  const ok = await DialogV2().confirm({ window: { title: "Nouveau chapitre" }, content: "<p>Remettre à zéro les jetons Bouclier, Ailé, Esprit et Fureur de toutes les unités du monde (sauf Carapace et Vent arrière : 3 jetons), et repartir du tour 1 sur la scène affichée ?</p>", rejectClose: false }).catch(() => false);
   if (!ok) return;
   await resetBattle();
-  for (const a of game.actors.filter(a => isUnitActor(a))) {
-    await a.update({ [propPath("jet_bouclier")]: 0, [propPath("jet_aile")]: 0, [propPath("jet_esprit")]: 0 });
+  const { readUnit } = await import("./engine.js");
+  const { battleStartTokens, rollContracts } = await import("./traits.js");
+  // Fiches du monde, puis jetons non liés de la scène (ennemis)
+  const actors = [...game.actors.filter(a => isUnitActor(a)), ...(canvas?.scene?.tokens ?? []).filter(t => !t.actorLink && t.actor && isUnitActor(t.actor)).map(t => t.actor)];
+  for (const a of actors) {
+    const j = battleStartTokens(readUnit(a));
+    await a.update({
+      [propPath("jet_bouclier")]: j.bouclier, [propPath("jet_aile")]: j.aile, [propPath("jet_esprit")]: j.esprit, [propPath("jet_fureur")]: j.fureur,
+      [`flags.${MODULE_ID}.secondSouffle`]: false
+    });
   }
+  const contracts = await rollContracts();
+  if (contracts.length) ChatMessage.create({ content: `<div class="fe-chat"><h3>Contrats</h3><ul>${contracts.map(l => `<li>${l}</li>`).join("")}</ul></div>` });
   ui.notifications.info("Jetons remis à zéro.");
 }
 

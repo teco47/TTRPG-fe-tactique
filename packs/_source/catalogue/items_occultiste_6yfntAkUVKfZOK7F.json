@@ -1,0 +1,38 @@
+{
+  "_key": "!items!6yfntAkUVKfZOK7F",
+  "_id": "6yfntAkUVKfZOK7F",
+  "name": "Occultiste",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-te.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 4,
+    "cl_mod_for": 0,
+    "cl_mod_mag": 3,
+    "cl_mod_def": 0,
+    "cl_mod_res": 2,
+    "cl_mod_tech": 1,
+    "cl_mod_vit": 0,
+    "cl_promos": "Invocateur, Chevalier noir, Belliciste",
+    "cl_de1": "mag",
+    "cl_de2": "res",
+    "cl_armes": "tenebres",
+    "cl_depart": "",
+    "cl_trait": "Âme liée",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Shaman."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 1400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

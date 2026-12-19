@@ -1,0 +1,22 @@
+{
+  "_key": "!items!nfBrgu6qvSPSsK9c",
+  "_id": "nfBrgu6qvSPSsK9c",
+  "name": "Boss",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "boss",
+    "effet": "Chef ennemi : Létalité (Assassin) ne le met pas à 0 PV"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

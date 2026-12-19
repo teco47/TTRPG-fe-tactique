@@ -1,0 +1,38 @@
+{
+  "_key": "!items!f2F9eJxG71OiBH5v",
+  "_id": "f2F9eJxG71OiBH5v",
+  "name": "Lancier",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-la.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 5,
+    "cl_mod_pv": 4,
+    "cl_mod_for": 2,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 2,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 1,
+    "cl_mod_vit": 1,
+    "cl_promos": "Général, Maître d'arme, Héraut",
+    "cl_de1": "for",
+    "cl_de2": "tech",
+    "cl_armes": "lance",
+    "cl_depart": "",
+    "cl_trait": "",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Soldat."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

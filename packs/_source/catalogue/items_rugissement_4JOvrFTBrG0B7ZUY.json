@@ -1,0 +1,31 @@
+{
+  "_key": "!items!4JOvrFTBrG0B7ZUY",
+  "_id": "4JOvrFTBrG0B7ZUY",
+  "name": "Rugissement",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier vouivre",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : les ennemis à 2 cases ou moins ont −10 Précision jusqu'au début de la prochaine phase de l'unité"
+  },
+  "folder": "GPaNzmEVs9q7ROir",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

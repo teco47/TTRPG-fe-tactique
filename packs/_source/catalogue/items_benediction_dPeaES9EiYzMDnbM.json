@@ -7,6 +7,7 @@
   "system": {
     "classes": "Moine",
     "prix_pm": 4,
+    "prix_classes": "",
     "type_trait": "auto",
     "boost_stat": "aucun",
     "boost_val": 0,

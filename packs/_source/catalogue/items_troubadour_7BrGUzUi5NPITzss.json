@@ -1,0 +1,38 @@
+{
+  "_key": "!items!7BrGUzUi5NPITzss",
+  "_id": "7BrGUzUi5NPITzss",
+  "name": "Troubadour",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-sc.png",
+  "system": {
+    "cl_palier": "2",
+    "cl_mvt": 7,
+    "cl_mod_pv": 0,
+    "cl_mod_for": 0,
+    "cl_mod_mag": 2,
+    "cl_mod_def": 0,
+    "cl_mod_res": 3,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 1,
+    "cl_promos": "Évêque, Monteur de licorne",
+    "cl_de1": "res",
+    "cl_de2": "mag",
+    "cl_armes": "sceptre",
+    "cl_depart": "",
+    "cl_trait": "Canto",
+    "cl_mots": "cavalier",
+    "cl_rang": "D",
+    "effet": "Classe avancée, depuis : Moine."
+  },
+  "folder": "hWNOxqEBwohH3RX8",
+  "sort": 1800,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

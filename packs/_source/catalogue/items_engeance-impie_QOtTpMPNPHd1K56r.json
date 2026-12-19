@@ -1,0 +1,31 @@
+{
+  "_key": "!items!QOtTpMPNPHd1K56r",
+  "_id": "QOtTpMPNPHd1K56r",
+  "name": "Engeance impie",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Occultiste",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : soigne une unité Mort-vivant adjacente de 5 + Mag/2 PV, sans sceptre"
+  },
+  "folder": "Xha2exe8RPXyWj8D",
+  "sort": 500,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}
