@@ -17,6 +17,7 @@ const pending = new Map();
  *  { op: "status", uuid (acteur), statusId, active, overlay }
  *  { op: "createEffect", uuid (acteur), data }
  *  { op: "deleteEffect", uuid (effet) }
+ *  { op: "camp", uuid (scène), add | del | done } : programme de l'interlude
  */
 async function runOperations(ops) {
   for (const o of ops) {
@@ -36,6 +37,9 @@ async function runOperations(ops) {
       } else if (o.op === "delete") {
         const doc = await fromUuid(o.uuid);
         if (doc) await doc.delete();
+      } else if (o.op === "camp") {
+        const { runCampOperation } = await import("./camp.js"); // import différé : camp.js utilise ce fichier
+        await runCampOperation(o);
       } else if (o.op === "deleteEffect") {
         const effect = await fromUuid(o.uuid);
         if (effect) await effect.delete();

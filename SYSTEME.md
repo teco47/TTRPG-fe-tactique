@@ -1,9 +1,47 @@
-# FE Tactique – système autonome (0.14.2)
+# FE Tactique – système autonome (0.16.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.16.0 : carte d'interlude, gestion de l'armée, fenêtre de création (21/12/2026)
+
+Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A. La Boutique viendra plus tard.
+
+### Type de carte
+
+- À la création d'une scène, le MJ choisit **Bataille**, **Interlude** ou **Autre**. Le choix se change dans la configuration de la scène (*Type de carte FE*). Les scènes d'avant restent des batailles.
+- *Autre* : le cadre garde le titre, sans tour ni phase.
+
+### Interlude
+
+- Teco fournit l'image de fond. La macro **FE – Préparer l'interlude** pose les Tiles et règle ce que le MJ propose : entraînements, lieux de fouille, plats, soins (*Tirer au hasard* en propose).
+- Nouvelles **Zones FE** dans la configuration d'une Tile : cinq lieux (Entraînement, Étude, Fouille, Repas, Repos), le panneau de l'action, la barre des unités. Un lieu garde l'image de sa Tile ; un clic ouvre son action dans le panneau.
+- **Alt+B** affiche le panneau et la barre dans la fenêtre flottante, comme le cadre de bataille.
+- Tous les joueurs voient le même programme. Le MJ clique sur *Résoudre* : prix, dés, EXP, PM, motivation, blessures, soutien, or et matériaux du convoi sont appliqués, avec un message dans le chat.
+- Motivation : 0 à 3 par unité, +1 à chaque nouvel intermède. Les goûts d'une unité se règlent pendant un repas (crayon sous son portrait).
+- Un entraînement réussi baisse le prix du prochain rang d'arme, compté dans *Acheter un rang d'arme*.
+
+### Gestion de l'armée
+
+- Macro **FE – Gestion de l'armée** : tableau flottant, triable et filtrable par joueur. À côté de *Combat*, le MJ change le joueur de l'unité ; l'ancien joueur peut encore voir la fiche.
+- *Poser sur la carte* place les unités choisies dans la Région dont le nom contient « déploiement », sinon au centre de la vue. Maximum de 8, modifiable en haut du tableau.
+
+### Création d'une unité
+
+- **FE – Générer un ennemi** et **FE – Nouvelle unité** ouvrent la même fenêtre (Ennemi ou Personnage). L'aperçu montre les vraies stats : l'unité créée est celle qu'on voit, même avec la croissance aux dés.
+
+### Checklist 0.16.0
+
+- [ ] Nouvelle scène : la question du type apparaît. Choisir Interlude, mettre l'image, lancer FE – Préparer l'interlude : 7 Tiles.
+- [ ] Déplacer et redimensionner une Tile de lieu, lui donner une image : l'étiquette suit et l'image reste visible.
+- [ ] Un joueur ajoute une action, le MJ la voit et la résout : or du convoi, EXP et motivation changent.
+- [ ] Repas : régler les goûts, vérifier que les matériaux sortent du convoi.
+- [ ] Alt+B sur la carte d'interlude : fenêtre « Camp ». Sur une bataille : le cadre habituel.
+- [ ] FE – Gestion de l'armée : changer le joueur d'une unité ; ce joueur peut ouvrir et modifier la fiche.
+- [ ] Région « Déploiement » puis Poser sur la carte : les unités arrivent dans la zone.
+- [ ] Ennemi aux dés : les stats de la fiche sont celles de l'aperçu. Personnage : points et dés placés, bon joueur.
 
 ## 0.14.2 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
 

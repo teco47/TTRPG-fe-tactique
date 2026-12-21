@@ -9,7 +9,7 @@
   "type": "script",
   "img": "icons/svg/mystery-man.svg",
   "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.vnStage();",
-  "sort": 3200,
+  "sort": 3400,
   "flags": {
     "fe-tactique": {
       "macro": true
