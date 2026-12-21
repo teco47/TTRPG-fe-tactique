@@ -18,6 +18,7 @@ const pending = new Map();
  *  { op: "createEffect", uuid (acteur), data }
  *  { op: "deleteEffect", uuid (effet) }
  *  { op: "shop", uuid (convoi), name, buyer (id d'acteur) } : achat, toujours traité par le MJ
+ *  { op: "forge", uuid (convoi), holder (id d'acteur ou "convoi"), item, kind (reparer | forger), n (forges avant) } : toujours traité par le MJ
  *  { op: "camp", uuid (scène), add | del | done } : programme de l'interlude
  */
 async function runOperations(ops) {
@@ -41,6 +42,9 @@ async function runOperations(ops) {
       } else if (o.op === "shop") {
         const { runPurchase } = await import("./shop.js");
         await runPurchase(o);
+      } else if (o.op === "forge") {
+        const { runForge } = await import("./shop.js");
+        await runForge(o);
       } else if (o.op === "camp") {
         const { runCampOperation } = await import("./camp.js"); // import différé : camp.js utilise ce fichier
         await runCampOperation(o);
@@ -57,7 +61,7 @@ async function runOperations(ops) {
 function canRunLocally(ops) {
   if (game.user.isGM) return true;
   return ops.every(o => {
-    if (o.op === "shop") return false; // le stock est un réglage du monde
+    if (o.op === "shop" || o.op === "forge") return false; // or, stock et matériaux communs
     const doc = o.op === "deleteEffect" ? fromUuidSync(o.uuid) : fromUuidSync(o.uuid);
     return doc?.isOwner;
   });

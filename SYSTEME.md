@@ -7,7 +7,7 @@ Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip
 
 ## 0.16.0 : carte d'interlude, gestion de l'armée, fenêtre de création (21/12/2026)
 
-Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, Boutique D. La Forge viendra plus tard.
+Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, Boutique D, Forge (centre de C).
 
 ### Type de carte
 
@@ -38,6 +38,14 @@ Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, B
 - Le MJ clique sur *Préparer* pour choisir les articles, leur stock (vide = illimité), le nom, le portrait et la phrase de chaque vendeur, ou retirer un rayon. *Ouvrir aux joueurs* affiche la fenêtre chez eux ; la refermer la ferme.
 - L'or vient du convoi. Armes et objets vont à l'unité, matériaux au convoi. Prix du catalogue ; boosters et gemmes ne s'achètent pas. La revente n'est pas encore faite.
 
+### Forge et armes brisées
+
+- Onglet **Forge** de la boutique : réparer ou forger (+1 à +4) les armes d'une unité ou du convoi. Prix en or et en matériaux du document « Intermède et tests hors combat ». Le MJ peut retirer la forge de l'étape (*Préparer*).
+- Nouveau champ **Forge (0 à 4)** sur les armes, tomes et sceptres. La Puissance et les autres valeurs de l'objet ne changent pas : le bonus s'ajoute à la lecture, et le nom s'affiche avec « +2 ».
+- **Règle changée** : une arme à 0 de durabilité n'est plus inutilisable, elle est *brisée* (Pui ÷ 2, Préc −25, Crit −5, ni art, ni effet spécial, ni bonus de forge). Une arme qui se brise en plein combat ne frappe plus jusqu'à la fin de ce combat.
+- Sceptres de soin brisés : soins ÷ 2. Restauration : inutilisable jusqu'à la réparation. Silence, Sommeil, Folie, Secours, Téléporte : détruits à 0.
+- Une arme de rang « Perso » se paie comme un rang S (choix à confirmer).
+
 ### Checklist 0.16.0
 
 - [ ] Nouvelle scène : la question du type apparaît. Choisir Interlude, mettre l'image, lancer FE – Préparer l'interlude : 7 Tiles.
@@ -49,6 +57,8 @@ Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, B
 - [ ] Région « Déploiement » puis Poser sur la carte : les unités arrivent dans la zone.
 - [ ] Boutique : préparer un stock de 1, ouvrir aux joueurs ; un joueur achète, l'or du convoi baisse, l'article est épuisé chez tout le monde.
 - [ ] Boutique : changer d'acheteur, mettre un portrait de vendeur, acheter un matériau (il va au convoi).
+- [ ] Forge : réparer, puis forger une arme depuis un joueur ; or et matériaux du convoi baissent, le nom prend « +1 », la prévision de combat monte.
+- [ ] Arme à 0 de durabilité : elle attaque avec son malus ; un sceptre Silence à 0 disparaît.
 - [ ] Ennemi aux dés : les stats de la fiche sont celles de l'aperçu. Personnage : points et dés placés, bon joueur.
 
 ## 0.14.2 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)

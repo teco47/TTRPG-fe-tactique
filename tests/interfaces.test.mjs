@@ -136,4 +136,50 @@ assert.equal(cmp[0].bon, true); assert.equal(cmp[3].bon, false); // plus lourd n
 assert.deepEqual(Sh.compareWeapons(null, arm()), []);
 const view = (o = {}, isGM = false) => Sh.shopHTML({ tab: "bazar", sel: "Potion", buyer: "", ...o }, { shop, units: [], or: 1000, isGM });
 assert.match(view(), /Aucune unité/); assert.doesNotMatch(view(), /data-do="(edit|ouvrir)"/); assert.match(view({}, true), /data-do="edit"/);
+
+/* Forge et armes brisées */
+const Fo = await import("../scripts/forge-rules.js");
+const En = await import("../scripts/engine.js");
+const it = (type, system) => ({ id: "i", uuid: "i", name: "Arme", type, img: "", system });
+const base = { type_arme: "epee", rang_req: "C", pui: 11, prec: 80, crit: 0, poids: 2, por_min: 1, por_max: 1, dur: 20, dur_max: 20, efficace: "cavalier", special: "dual", bonus_def: 3 };
+const read = (o = {}, type = "arme") => En.readWeapon(it(type, { ...base, ...o }));
+assert.deepEqual([read().pui, read().label, read().broken], [11, "Arme", false]); // sans forge, rien ne change
+assert.deepEqual([read({ forge: 4 }).pui, read({ forge: 4 }).crit, read({ forge: 4 }).label, read({ forge: 4 }).name], [16, 15, "Arme +4", "Arme"]);
+assert.equal(read({ forge: 3, type_arme: "lance" }).prec, 90);
+assert.equal(read({ forge: 4, type_arme: "hache" }).poids, 0); // jamais sous 0
+assert.deepEqual([read({ forge: 4, type_arme: "arc", por_min: 2, por_max: 2 }).porMax, read({ forge: 3, type_arme: "arc", por_max: 2 }).porMax], [3, 2]);
+const br = read({ dur: 0, forge: 4 });
+assert.deepEqual([br.pui, br.prec, br.crit, br.poids, br.efficace, br.special, br.bonusDef, br.broken], [5, 55, -5, 2, "", "aucun", 0, true]);
+assert.equal(read({ dur: 0, special: "dome" }, "tome").special, "dome");
+const staff = (o) => En.readWeapon(it("sceptre", { rang_req: "E", effet_sceptre: "soin", soin_base: 10, dur: 30, dur_max: 30, ...o }));
+assert.deepEqual([staff({ forge: 3 }).soin, staff({ forge: 3 }).bonusDef, staff({ forge: 3 }).bonusRes], [16, 2, 2]);
+assert.equal(Fo.forgeText("tenebres", 4), "+5 Pui, −3 Poids");
+assert.deepEqual(Fo.workCost(read(), "reparer"), { or: 300, mats: { "Pierre d'affûtage": 3 } }); // exemples du document
+assert.deepEqual(Fo.workCost(read({ forge: 2 }), "reparer"), { or: 600, mats: { "Pierre d'affûtage": 6 } });
+assert.deepEqual(Fo.workCost(read({ forge: 3 }), "forger"), { or: 1200, mats: { "Pierre d'affûtage": 12, "Rougalith": 12 } });
+assert.deepEqual(Object.keys(Fo.workCost(staff(), "forger").mats), ["Parchemin", "Ivoryline"]);
+const rich = { or: 9999, stock: () => 99 };
+assert.equal(Fo.workProblem(read(), "forger", rich), null);
+assert.match(Fo.workProblem(read({ forge: 4 }), "forger", rich), /maximum/);
+assert.match(Fo.workProblem(read(), "reparer", rich), /parfait/);
+assert.match(Fo.workProblem(read({ dur: 1 }), "reparer", { or: 9999, stock: () => 1 }), /2 × Pierre/);
+assert.match(Fo.workProblem(read({ dur: 1 }), "reparer", { or: 299, stock: () => 99 }), /or/);
+assert.match(Fo.workProblem(staff({ dur: 0, effet_sceptre: "folie" }), "reparer", rich), /détruit/);
+assert.equal(Fo.workProblem(staff({ dur: 0, effet_sceptre: "restauration" }), "reparer", rich), null);
+assert.deepEqual(Sh.workChanges(it("arme", { ...base, dur: 0, forge: 1 }), "reparer").map(l => l.n), ["Durabilité", "Puissance", "Précision", "Critique"]);
+// Une arme brisée reste maniable, un sceptre brisé seulement s'il soigne, et jamais avec un art
+const who = { classData: null, ranks: Object.fromEntries(["epee", "sceptre"].map(k => [k, "S"])), traits: [{ name: "Tir courbé", equipped: true }], weapons: [] };
+assert.equal(En.weaponRestriction(who, br), null);
+assert.equal(En.weaponRestriction(who, staff({ dur: 0 })), null);
+assert.equal(En.weaponRestriction(who, staff({ dur: 0, effet_sceptre: "restauration" })), "sceptre brisé");
+assert.equal(En.artRestriction(who, { ...br, type: "arc" }, "Tir courbé", 2), "arme brisée");
+// Déjà brisée avant le combat : elle frappe à chaque fois ; elle ne « se brise » pas de nouveau
+const fighter = (w) => ({ name: "X", className: "", classData: null, classList: [], level: 1, role: "secondaire", keywords: [], tags: "", base: { pv: 40, for: 5, mag: 5, def: 5, res: 5, tech: 5, vit: 20, mvt: 5 }, hp: 40, wounds: 0, jetons: {}, manual: { prec: 0, esq: 0, crit: 0, atq: 0, def: 0 }, temp: {}, ranks: { epee: "S" }, traits: [], weapons: [w], objects: [] });
+const slow = fighter(read({ special: "aucun" })); slow.base.vit = 5;
+const fc = En.buildForecast(fighter(br), slow, br, slow.weapons[0], { distance: 1 });
+const res = En.resolveCombat(fc, () => 50);
+assert.equal(res.log.filter(l => l.who === "A").length, 2); assert.ok(!res.log.some(l => l.who === "A" && l.broke)); assert.equal(res.state.A.dur, 0);
+const convoy = { items: [it("arme", { ...base, dur: 3 })] };
+assert.match(Sh.shopHTML({ tab: "forge", buyer: "convoi" }, { shop, units: [], or: 5000, convoy, convoyCount: () => 20 }), /Forger en \+1 pour 300 or/);
+assert.match(Sh.shopHTML({ tab: "forge" }, { shop, units: [], or: 0 }), /Aucune arme/);
 console.log("interfaces OK");

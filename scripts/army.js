@@ -24,7 +24,7 @@ const COLS = { nom: "Unité", niv: "Niv.", pv: "PV", ...STAT_COLS, mot: "Motiv."
 export function armyAlerts(u) {
   return [
     u.blessures > 0 && { t: `Blessure ${u.blessures}/${u.blessuresMax}`, c: "bad" },
-    !u.arme && { t: "Aucune arme utilisable", c: "bad" },
+    !u.arme && { t: "Aucune arme en état", c: "bad" },
     u.pv <= u.pvm / 2 && { t: "PV bas", c: "warn" },
     u.exp >= 100 && { t: "Niveau à monter", c: "info" }
   ].filter(Boolean);

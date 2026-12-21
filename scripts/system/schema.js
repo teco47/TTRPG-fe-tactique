@@ -49,6 +49,7 @@ const combatFields = (types, porMax) => [
   ["por_max", "n", porMax, "Portée max"],
   ["dur", "n", 40, "Durabilité"],
   ["dur_max", "n", 40, "Durabilité max"],
+  ["forge", "n", 0, "Forge (0 à 4)"],
   ["special", "c", "aucun", "Spécial", SPECIAL],
   ["sans_riposte", "b", false, "L'adversaire ne riposte pas"],
   ["bonus_esq", "n", 0, "Bonus d'esquive"],
@@ -123,6 +124,7 @@ export const FIELDS = {
     ["portee_mag", "b", false, "Portée max = Mag / 2"],
     ["dur", "n", 20, "Utilisations"],
     ["dur_max", "n", 20, "Utilisations max"],
+    ["forge", "n", 0, "Forge (0 à 4)"],
     ["equipee", "b", false, "Équipé"],
     ["lootable", "b", false, "Lâché à la mort"],
     ["effet", "t", "", "Description"]

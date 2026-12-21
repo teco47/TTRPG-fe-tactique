@@ -1,6 +1,7 @@
 /**
  * FE Tactique – fenêtre de prévision façon tactical RPG, résolution du combat, sceptres et objets.
  */
+import { DESTROYED_STAVES } from "./forge-rules.js";
 import { combatExpAfter, staffExpAfter } from "./experience.js";
 import {
   MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_FROM_END, TOKEN_MAX, SUPPORT_RANGE,
@@ -211,7 +212,7 @@ function sideHtml(side, f, key) {
   return `
   <div class="fe-side fe-side-${key}">
     <div class="fe-name">${esc(side.unit.name)}</div>
-    <div class="fe-weapon">${icon}<span>${w ? esc(w.name) : "Aucune arme"}</span>${triIcon(side.triangle, side.triMod)}</div>
+    <div class="fe-weapon">${icon}<span>${w ? esc(w.label ?? w.name) : "Aucune arme"}</span>${triIcon(side.triangle, side.triMod)}</div>
     <div class="fe-hp"><span>PV</span><b>${side.hp}</b><small>/ ${side.pvMax}</small></div>
     <div class="fe-hpbar"><div style="width:${hpPct}%"></div></div>
     <table class="fe-numbers">
@@ -237,7 +238,7 @@ function forecastBodyHtml(f) {
 
 function controlsHtml(attTok, defTok, choice) {
   const opts = weaponChoices(attTok, defTok).map(({ w, ok, reason }) =>
-    `<option value="${w.id}" ${w.id === choice.weaponId ? "selected" : ""} ${ok ? "" : "disabled"}>${esc(w.name)} (${w.dur}/${w.durMax})${ok ? "" : ` – ${esc(reason)}`}</option>`).join("");
+    `<option value="${w.id}" ${w.id === choice.weaponId ? "selected" : ""} ${ok ? "" : "disabled"}>${esc(w.label ?? w.name)} (${w.broken ? "brisée" : `${w.dur}/${w.durMax}`})${ok ? "" : ` – ${esc(reason)}`}</option>`).join("");
   return `
   <div class="fe-controls">
     <label>Arme : <select name="weaponId">${opts}</select></label>
@@ -601,7 +602,7 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
   <div class="fe-chat">
     <h3>${esc(f.A.unit.name)} ⚔ ${esc(f.D.unit.name)}</h3>
     ${f.interposition ? `<p class="fe-sub">🛡 ${esc(f.interposition.by)} s'interpose pour ${esc(f.interposition.for)}.</p>` : ""}
-    <p class="fe-sub">${esc(f.A.weapon?.name ?? "")} contre ${esc(f.D.weapon?.name ?? "aucune arme")} · ${f.distance} case(s)${f.D.can ? "" : ` · pas de riposte (${esc(f.D.restriction ?? "")})`}</p>
+    <p class="fe-sub">${esc(f.A.weapon?.label ?? "")} contre ${esc(f.D.weapon?.label ?? "aucune arme")} · ${f.distance} case(s)${f.D.can ? "" : ` · pas de riposte (${esc(f.D.restriction ?? "")})`}</p>
     ${["A", "D"].filter(k => f.support?.[k]).map(k => `<p class="fe-sub">🤝 ${esc(f[k].unit.name)} soutenu par ${esc(f.support[k].names)} : ${esc(f.support[k].text)}</p>`).join("")}
     <table class="fe-log"><tr><th>Attaquant</th><th>Toucher (2RN)</th><th>Résultat</th></tr>${rows}</table>
     <p class="fe-final">${esc(f.A.unit.name)} : ${result.state.A.hp}/${f.A.pvMax} PV · ${esc(f.D.unit.name)} : ${result.state.D.hp}/${f.D.pvMax} PV</p>
@@ -913,7 +914,7 @@ export async function staffMacro(srcTok, tgtTok) {
     const r = weaponRestriction(S, w);
     const [mn, mx] = weaponRange(S, w);
     const ok = !r && distance >= mn && distance <= mx;
-    return `<option value="${w.id}" ${ok ? "" : "disabled"}>${esc(w.name)} (${w.dur}/${w.durMax})${ok ? "" : ` – ${esc(r ?? "hors de portée")}`}</option>`;
+    return `<option value="${w.id}" ${ok ? "" : "disabled"}>${esc(w.label ?? w.name)} (${w.broken ? "brisée" : `${w.dur}/${w.durMax}`})${ok ? "" : ` – ${esc(r ?? "hors de portée")}`}</option>`;
   }).join("");
   // Miraculé (Troubadour) : art de sceptre, choisi au moment de soigner, à 1 case
   const miracArt = TRAITS_STAFF_ART();
@@ -931,7 +932,7 @@ export async function staffMacro(srcTok, tgtTok) {
   if (!choice || choice === "cancel") return;
   const w = staves.find(s => s.id === choice.id);
   if (!w) return;
-  const miracule = choice.miracule && HEAL_EFFECTS.includes(w.effetCle);
+  const miracule = choice.miracule && !w.broken && HEAL_EFFECTS.includes(w.effetCle);
   const st = effectiveStats(S);
   const T = readUnit(tgtTok.actor);
   const tStats = effectiveStats(T);
@@ -939,10 +940,11 @@ export async function staffMacro(srcTok, tgtTok) {
   let text = "";
   // Toucher guérisseur : +5 PV avec les sceptres de soin (Soin, Guérison, Fortifiant, Halo) ; Miraculé : +5 PV
   const healBonus = (hasTrait(S, "Toucher guérisseur") ? TRAIT_RULES.toucherGuerisseur.soin : 0) + (miracule ? miracArt.soin : 0);
-  const heal = w.soin + Math.floor(st.mag / 2) + healBonus;
+  const halved = (n) => (w.broken ? Math.floor(n / 2) : n); // sceptre brisé : soins ÷ 2
+  const heal = halved(w.soin + Math.floor(st.mag / 2) + healBonus);
   const ALTER = { silence: ["Silence", 1, "est réduit au Silence (ni tome ni sceptre)"], sommeil: ["Endormi", 1, "s'endort : ni déplacement ni action"], folie: ["Folie", 3, "est pris de Folie : il attaque l'unité la plus proche pendant 3 tours"] };
   if (w.effetCle === "soin" || w.effetCle === "recouvrement") {
-    const amount = w.effetCle === "recouvrement" ? tStats.pvMax : heal;
+    const amount = w.effetCle === "recouvrement" ? halved(tStats.pvMax) : heal;
     const newHp = Math.min(tStats.pvMax, T.hp + amount);
     await playOn(tgtTok, w.effetCle === "recouvrement" ? "recouvrement" : "soin");
     ops.push(propsUpdate(tgtTok.actor, { pv: newHp }));
@@ -1007,7 +1009,8 @@ export async function staffMacro(srcTok, tgtTok) {
   const dur = Math.max(0, w.dur - (miracule ? miracArt.dur : 1));
   // Le sceptre utilisé devient l'arme équipée : les autres armes sont déséquipées
   for (const o of S.weapons) if (o.id !== w.id && o.equipped) ops.push({ op: "update", uuid: o.uuid, data: { [propPath("equipee")]: false } });
-  ops.push({ op: "update", uuid: w.uuid, data: { [propPath("dur")]: dur, [propPath("equipee")]: true } });
+  const destroyed = dur === 0 && DESTROYED_STAVES.includes(w.effetCle);
+  ops.push(destroyed ? { op: "delete", uuid: w.uuid } : { op: "update", uuid: w.uuid, data: { [propPath("dur")]: dur, [propPath("equipee")]: true } });
   const acted = actedOperation(srcTok);
   if (acted) ops.push(acted);
   await applyOperations(ops);
@@ -1017,7 +1020,7 @@ export async function staffMacro(srcTok, tgtTok) {
   if (supportLine) expHtml += `<li class="fe-support-gain">🤝 ${supportLine}</li>`;
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token: srcTok.document }),
-    content: `<div class="fe-chat"><h3>${esc(S.name)} utilise ${esc(w.name)}</h3><p>${text}</p><p class="fe-sub">Durabilité ${dur}/${w.durMax}${dur === 0 ? " : le sceptre se brise !" : ""}</p>${expHtml ? `<ul class="fe-exp">${expHtml}</ul>` : ""}</div>`
+    content: `<div class="fe-chat"><h3>${esc(S.name)} utilise ${esc(w.label ?? w.name)}</h3><p>${text}</p><p class="fe-sub">Durabilité ${dur}/${w.durMax}${destroyed ? " : le sceptre est détruit !" : w.broken ? " : sceptre brisé, soins ÷ 2" : dur === 0 ? " : le sceptre se brise !" : ""}</p>${expHtml ? `<ul class="fe-exp">${expHtml}</ul>` : ""}</div>`
   });
 }
 
