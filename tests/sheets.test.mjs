@@ -110,7 +110,7 @@ assert.equal(made[0].flags["fe-tactique"].expireCamp, "joueurs");
 assert.deepEqual(updates[0], { "system.uses": 0 });
 
 // 0.15.0 : onglet Bio
-const bioKeys = ["bio_age", "bio_origine", "bio_occupation", "bio_personnalite", "bio_motivation", "bio_histoire", "bio_liens", "bio_secret", "bio_gout_pref", "bio_gout_deteste", "bio_aliment_pref", "bio_aliment_deteste"];
+const bioKeys = ["bio_age", "bio_origine", "bio_occupation", "bio_personnalite", "bio_motivation", "bio_histoire", "bio_liens", "bio_secret", "bio_gout_pref", "bio_gout_pref2", "bio_gout_deteste", "bio_aliment_pref", "bio_aliment_pref2", "bio_aliment_deteste"];
 for (const k of bioKeys) assert.ok(FIELDS.unite.some(e => e[0] === k), k);
 assert.equal(defaultsOf("unite").bio_secret, "");
 assert.equal(defaultsOf("unite").bio_gout_pref, "aucun");

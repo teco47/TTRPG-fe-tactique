@@ -10,7 +10,7 @@ Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip
 Demandé par Teco le 21/12/2026 pour le côté RP.
 
 - Nouvel onglet **Bio** après Profil : Âge, Origine, Avant l'armée (une ligne chacun), puis Personnalité, Motivation, Histoire et Liens (texte libre).
-- Bloc **Repas** : goût préféré et détesté (sucré, salé, épicé, acide, amer), aliment préféré et détesté (poisson, viande, légumes, fruits, céréales), pour les repas de l'intermède.
+- Bloc **Repas** : deux goûts préférés et un détesté (sucré, salé, épicé, acide, amer), deux aliments préférés et un détesté (poisson, viande, légumes, fruits, céréales), pour les repas de l'intermède.
 - Champ **Secret** : affiché seulement au propriétaire de l'unité et au MJ (les autres joueurs qui voient la fiche ne le voient pas).
 - Le champ Notes reste dans l'onglet Profil. Les fiches existantes ont des champs Bio vides, rien à migrer.
 
@@ -18,7 +18,7 @@ Demandé par Teco le 21/12/2026 pour le côté RP.
 
 - [ ] Fiche d'unité : l'onglet Bio apparaît après Profil ; remplir chaque champ, fermer et rouvrir la fiche : les textes sont gardés.
 - [ ] Joueur observateur sur la fiche d'un autre : l'onglet Bio s'affiche sans le Secret.
-- [ ] Bloc Repas : les quatre listes proposent « — » puis les goûts ou les aliments ; le choix est gardé.
+- [ ] Bloc Repas : les six listes proposent « — » puis les goûts ou les aliments ; le choix est gardé.
 - [ ] Propriétaire et MJ : le Secret s'affiche, avec un trait rouge à gauche.
 
 ## 0.14.2 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
