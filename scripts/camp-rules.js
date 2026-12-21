@@ -53,6 +53,16 @@ export const PLACES = {
 
 /** Goût → condiment. */
 export const TASTES = { "sucré": "Miel", "salé": "Sel", "épicé": "Épices", "acide": "Vinaigre", "amer": "Herbes amères" };
+/** Matériaux du convoi : prix au marché et usage. */
+export const MATERIALS = {
+  "Rougalith": { prix: 100, effet: "Forge : épée, Lumière" }, "Azuline": { prix: 100, effet: "Forge : lance, Ténèbres" },
+  "Jadeïth": { prix: 100, effet: "Forge : hache, Anima" }, "Ivoryline": { prix: 100, effet: "Forge : arc, sceptre" },
+  "Pierre d'affûtage": { prix: 30, effet: "Répare épée, lance, hache et arc" }, "Parchemin": { prix: 30, effet: "Répare tomes et sceptres" },
+  "Poisson": { prix: 20, effet: "Aliment" }, "Viande": { prix: 20, effet: "Aliment" }, "Légumes": { prix: 20, effet: "Aliment" },
+  "Fruits": { prix: 20, effet: "Aliment" }, "Céréales": { prix: 20, effet: "Aliment" },
+  "Miel": { prix: 20, effet: "Condiment sucré" }, "Sel": { prix: 20, effet: "Condiment salé" }, "Épices": { prix: 20, effet: "Condiment épicé" },
+  "Vinaigre": { prix: 20, effet: "Condiment acide" }, "Herbes amères": { prix: 20, effet: "Condiment amer" }
+};
 export const FOODS = ["Poisson", "Viande", "Légumes", "Fruits", "Céréales"];
 const DISH_NAMES = {
   "Poisson":  ["Truite au miel", "Hareng salé", "Poisson grillé aux épices", "Saumon mariné au vinaigre", "Brochet aux herbes"],

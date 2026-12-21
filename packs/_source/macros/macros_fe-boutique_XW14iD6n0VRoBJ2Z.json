@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!XW14iD6n0VRoBJ2Z",
+  "_id": "XW14iD6n0VRoBJ2Z",
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Boutique",
+  "type": "script",
+  "img": "icons/svg/coins.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.shop();",
+  "sort": 2100,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  },
+  "folder": "BhTmCrBE9IHg4emI"
+}

@@ -44,7 +44,7 @@ export function campState(scene) {
 export const motivationOf = (actor) => Math.max(0, Math.min(R.MOTIVATION_MAX, Number(propsOf(actor)?.motivation ?? R.MOTIVATION_MAX)));
 const tastesOf = (actor) => R.cleanTastes(actor?.getFlag?.(MODULE_ID, "gouts"));
 
-function stockItem(convoy, name) {
+export function stockItem(convoy, name) {
   const n = name.toLowerCase();
   return convoy?.items?.find(i => i.type === "objet" && i.name.trim().toLowerCase() === n) ?? null;
 }
@@ -336,7 +336,7 @@ export function stockOps(convoyUuid, changes, find) {
       const left = Number(propsOf(item)?.uses ?? 0) + n;
       if (left <= 0) ops.push({ op: "delete", uuid: item.uuid });
       else ops.push({ op: "update", uuid: item.uuid, data: { [propPath("uses")]: left, [propPath("uses_max")]: Math.max(left, Number(propsOf(item)?.uses_max ?? 0)) } });
-    } else if (n > 0) create.push({ name, type: "objet", img: materialImg(name), system: { effet_objet: "autre", uses: n, uses_max: n, prix: /ite?h$|ïth$|line$/.test(name) ? 100 : /affûtage|Parchemin/.test(name) ? 30 : 20, effet: "Matériau de camp." } });
+    } else if (n > 0) create.push({ name, type: "objet", img: materialImg(name), system: { effet_objet: "autre", uses: n, uses_max: n, prix: R.MATERIALS[name]?.prix ?? 20, effet: R.MATERIALS[name]?.effet ?? "Matériau de camp" } });
   }
   if (create.length) ops.push({ op: "createItems", uuid: convoyUuid, data: create });
   return ops;

@@ -512,3 +512,50 @@ table.fe-sout-list td, table.fe-sout-list th, table.fe-sout-edit td, table.fe-so
 .fe-gen-stat.cls :is(span, b) { color: #ffcf3d; } .fe-gen-stat.cls u { background: #ffcf3d; }
 .fe-gen-arme { display: flex; justify-content: space-between; gap: 10px; } .fe-gen-arme b { display: block; font-size: 18px; } .fe-gen-arme > span + span { text-align: right; } .fe-gen-arme > span + span b { font-size: 22px; color: #ffcf3d; }
 .fe-gen-note { display: flex; justify-content: space-between; gap: 10px; }
+
+/* ------------------------------------------------------------------ */
+/* Boutique : onglets, articles, vendeur, acheteur, comparaison       */
+/* ------------------------------------------------------------------ */
+#fe-shop .window-content { padding: 0; }
+.fe-shop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 25%); grid-template-rows: 10% minmax(0, 1fr) 20%; height: 100%; }
+.fe-shop button:not(.fe-win-btn) { width: auto; height: auto; min-height: 0; color: #fff; font: inherit; line-height: 1.2; cursor: pointer; }
+.fe-shop img { border: 0; object-fit: contain; }
+.fe-shop-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.fe-shop-tabs { display: flex; align-items: flex-end; gap: 6px; padding: 10px 14px 0; background: #081430; border-bottom: 2px solid #c9a74a; }
+.fe-shop-tabs > button { align-self: stretch; padding: 0 18px; border: 2px solid #c9a74a; border-bottom: 0; border-radius: 9px 9px 0 0; background: #0f2c66; font-weight: 700; font-size: 17px; }
+.fe-shop-tabs > button:hover { background: #1d4fa8; }
+.fe-shop-tabs > button.on { color: #1b1406; background: linear-gradient(#ffe48a, #e0b23a); }
+.fe-shop-gm { display: flex; align-items: center; gap: 8px; margin-left: auto; align-self: center; }
+.fe-shop-gm b { font: 800 21px "FE Alegreya Sans SC", "Signika", sans-serif; color: #ffcf3d; white-space: nowrap; }
+.fe-shop-list { display: flex; flex-direction: column; min-height: 0; padding: 0 12px 8px; background: linear-gradient(180deg, #14306a, #0b1a3e); }
+.fe-shop .fe-shop-row { display: grid; gap: 8px; align-items: center; width: 100%; min-height: 44px; margin-bottom: 4px; padding: 0 10px 0 6px; text-align: left; border: 2px solid transparent; border-radius: 6px; background: rgba(8,20,48,0.62); font-size: 16px; font-variant-numeric: tabular-nums; }
+.fe-shop .armes .fe-shop-row { grid-template-columns: 36px minmax(0, 1fr) repeat(6, 44px) 62px 84px; }
+.fe-shop :is(.bazar, .marche) .fe-shop-row { grid-template-columns: 36px minmax(120px, 0.55fr) minmax(0, 1fr) 62px 84px; }
+.fe-shop .edit .fe-shop-row { grid-template-columns: 36px minmax(0, 1fr) 190px 84px; }
+.fe-shop .edit .fe-shop-row label { display: flex; align-items: center; gap: 6px; } .fe-shop .edit .fe-shop-row input[type="number"] { width: 100px; }
+.fe-shop .edit .fe-shop-row.head { grid-template-columns: 36px minmax(0, 1fr) 190px 84px; } .fe-shop .edit .head .n { text-align: left; }
+.fe-shop .fe-shop-row.head { min-height: 32px; margin: 0; padding-right: 22px; background: none; color: #ffcf3d; font-weight: 700; font-size: 14px; }
+.fe-shop-row img { width: 32px; height: 32px; } .fe-shop-row .n, .fe-shop-row .p { text-align: right; } .fe-shop-row b.p { color: #ffe48a; }
+.fe-shop button.fe-shop-row:hover { background: #1d4fa8; } .fe-shop button.fe-shop-row.on { border-color: #ffcf3d; background: #2a63c9; }
+.fe-shop-row.off > b:not(.p) { color: #a9bbdf; } .fe-shop-row.off img { opacity: 0.55; }
+.fe-shop-face, .fe-shop-talk { grid-row: 3; border-top: 2px solid #c9a74a; background: #081430; }
+.fe-shop { --face: 150px; }
+.fe-shop-face { grid-column: 1; width: var(--face); display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 60%, #3d6fd0, #0f2c66); border-right: 2px solid #c9a74a; }
+.fe-shop-face { position: relative; } .fe-shop-face img { position: absolute; inset: 4%; width: 92%; height: 92%; }
+.fe-shop button.fe-shop-row:not(.fe-win-btn) { width: 100%; min-height: 44px; font-size: 16px; }
+.fe-shop-talk { grid-column: 1; margin-left: var(--face); display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 6px 22px; min-height: 0; overflow: auto; }
+.fe-shop-talk h2 { font-size: 20px; } .fe-shop-talk p { margin: 0; font-size: 20px; line-height: 1.3; }
+.fe-shop-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; } .fe-shop-edit label { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 6px; } .fe-shop-edit .w { grid-column: 1 / -1; } .fe-shop-edit label > span { display: flex; gap: 4px; } .fe-shop-edit label:last-child { display: flex; }
+.fe-shop aside { grid-column: 2; grid-row: 1 / 4; display: grid; grid-template-rows: 10% 30% minmax(0, 1fr) 10%; min-height: 0; border-left: 2px solid #c9a74a; background: #0b1a3e; }
+.fe-shop .fe-shop-buyer { display: flex; align-items: center; gap: 10px; min-height: 0; padding: 0 12px; text-align: left; border: 0; border-bottom: 2px solid #c9a74a; border-radius: 0; background: linear-gradient(180deg, #2a63c9, #1d4fa8); }
+.fe-shop-buyer img { height: 90%; width: 56px; } .fe-shop-buyer span { flex: 1; min-width: 0; } .fe-shop-buyer b { display: block; font: 800 21px/1.05 "FE Alegreya Sans SC", "Signika", sans-serif; } .fe-shop-buyer i { color: #ffcf3d; }
+.fe-shop-units { grid-row: 2 / 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(80px, max-content); gap: 8px; padding: 10px; overflow-y: auto; }
+.fe-shop .fe-shop-units button { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #45577f; border-radius: 7px; background: rgba(8,20,48,0.62); }
+.fe-shop .fe-shop-units button:hover, .fe-shop .fe-shop-units button.on { border-color: #ffcf3d; background: #1d4fa8; } .fe-shop-units img { width: 56px; height: 56px; }
+.fe-shop-inv { display: flex; flex-direction: column; gap: 4px; min-height: 0; padding: 8px 12px; background: linear-gradient(180deg, #14306a, #0f2454); border-bottom: 2px solid #c9a74a; }
+.fe-shop-inv .fe-shop-scroll > div { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 3px; padding: 0 8px; border-radius: 6px; background: rgba(8,20,48,0.62); } .fe-shop-inv img { width: 24px; height: 24px; } .fe-shop-inv b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-shop-inv em { padding: 0 7px; border-radius: 9px; background: #ffcf3d; color: #1b1406; font: 700 12px/1.5 "FE Alegreya Sans", sans-serif; } .fe-shop-inv .fe-win-empty { padding: 6px; }
+.fe-shop-info { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px; overflow-y: auto; } .fe-shop-info header { display: flex; align-items: center; gap: 10px; } .fe-shop-info header img { width: 46px; height: 46px; } .fe-shop-info header b { display: block; font: 800 21px/1.05 "FE Alegreya Sans SC", "Signika", sans-serif; }
+.fe-shop-info table { width: 100%; margin: 0; border: 0; border-collapse: collapse; background: none; color: #fff; font-variant-numeric: tabular-nums; } .fe-shop-info :is(tr, th, td, thead) { background: none; border: 0; text-shadow: none; color: inherit; } .fe-shop-info :is(th, td) { padding: 3px 0; text-align: right; font-weight: 400; } .fe-shop-info thead th { font-size: 13px; color: #cfe0ff; } .fe-shop-info tbody tr { border-top: 1px solid #2c4a86; } .fe-shop-info th[scope="row"] { text-align: left; }
+.fe-shop-info td.up { color: #9ff07a; font-weight: 700; } .fe-shop-info td.down { color: #ff9a9a; font-weight: 700; } .fe-shop-info p { margin: 0; } .fe-shop-info .note { margin-top: auto; font-weight: 700; color: #ffb38a; }
+.fe-shop-pay { display: grid; padding: 8px 10px; background: #050d22; border-top: 2px solid #c9a74a; } .fe-shop-pay .fe-win-btn { width: 100%; font-size: 18px; }

@@ -113,4 +113,27 @@ assert.match(G.genHTML({ ...G.defaultState("personnage") }, { isGM: true }), /À
 const player = G.genHTML({ ...G.defaultState("personnage") }, { isGM: false });
 assert.doesNotMatch(player, /data-val="ennemi"|name="joueur"/);
 assert.doesNotMatch(G.genHTML({ ...G.defaultState(), nom: "<b>x" }), /<b>x/);
+
+/* Boutique */
+const Sh = await import("../scripts/shop.js");
+const shop = Sh.cleanShop(null);
+assert.equal(shop.ouverte, false);
+for (const shelf of Object.keys(Sh.SHELVES)) { assert.ok(Sh.catalogOf(shelf).length > 5); assert.ok(Sh.catalogOf(shelf).some(a => shop.stock[a.nom] !== undefined)); }
+const sold = Object.keys(Sh.SHELVES).flatMap(k => Sh.catalogOf(k));
+assert.equal(new Set(sold.map(a => a.nom)).size, sold.length); // un nom = un seul article
+assert.ok(sold.every(a => a.prix > 0) && !sold.some(a => /Gemme|Robe sainte|Bottes/.test(a.nom))); // gemmes et boosters ne s'achètent pas
+assert.deepEqual(Object.keys(R.MATERIALS).sort(), [...new Set([...mats, ...Object.keys(R.MATERIALS)])].sort()); // chaque matériau trouvé a son prix
+assert.equal(Sh.purchaseProblem(shop, "Potion", 300), null);
+assert.match(Sh.purchaseProblem(shop, "Potion", 299), /or/);
+assert.match(Sh.purchaseProblem({ ...shop, stock: { Potion: 0 } }, "Potion", 999), /épuisé/);
+assert.match(Sh.purchaseProblem(shop, "Gemme rouge", 9999), /pas en vente/);
+assert.match(Sh.purchaseProblem(Sh.cleanShop({ vendeurs: { bazar: { ferme: true } } }), "Potion", 999), /pas en vente/);
+assert.deepEqual(Sh.cleanShop({ stock: { Potion: -4, Miel: 2.7, Inconnu: 3 } }).stock, { Potion: -1, Miel: 2 });
+const arm = (o) => ({ cat: "arme", pui: 5, prec: 90, crit: 0, poids: 1, dur: 40, ...o });
+const cmp = Sh.compareWeapons(arm(), arm({ pui: 7, poids: 4 }));
+assert.deepEqual(cmp.map(r => r.d), [2, 0, 0, 3, 0]);
+assert.equal(cmp[0].bon, true); assert.equal(cmp[3].bon, false); // plus lourd n'est pas mieux
+assert.deepEqual(Sh.compareWeapons(null, arm()), []);
+const view = (o = {}, isGM = false) => Sh.shopHTML({ tab: "bazar", sel: "Potion", buyer: "", ...o }, { shop, units: [], or: 1000, isGM });
+assert.match(view(), /Aucune unité/); assert.doesNotMatch(view(), /data-do="(edit|ouvrir)"/); assert.match(view({}, true), /data-do="edit"/);
 console.log("interfaces OK");
