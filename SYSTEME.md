@@ -1,9 +1,23 @@
-# FE Tactique – système autonome (0.14.2)
+# FE Tactique – système autonome (0.15.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.15.0 : onglet Bio de la fiche d'unité (21/12/2026)
+
+Demandé par Teco le 21/12/2026 pour le côté RP.
+
+- Nouvel onglet **Bio** après Profil : Âge, Origine, Avant l'armée (une ligne chacun), puis Personnalité, Motivation, Histoire et Liens (texte libre).
+- Champ **Secret** : affiché seulement au propriétaire de l'unité et au MJ (les autres joueurs qui voient la fiche ne le voient pas).
+- Le champ Notes reste dans l'onglet Profil. Les fiches existantes ont des champs Bio vides, rien à migrer.
+
+### Checklist 0.15.0
+
+- [ ] Fiche d'unité : l'onglet Bio apparaît après Profil ; remplir chaque champ, fermer et rouvrir la fiche : les textes sont gardés.
+- [ ] Joueur observateur sur la fiche d'un autre : l'onglet Bio s'affiche sans le Secret.
+- [ ] Propriétaire et MJ : le Secret s'affiche, avec un trait rouge à gauche.
 
 ## 0.14.2 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
 

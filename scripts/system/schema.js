@@ -93,7 +93,16 @@ export const FIELDS = {
     ["classe", "s", "", "Classe (texte, si pas d'objet Classe)"],
     ["genre", "c", "defaut", "Genre (sprite de classe)", [["defaut", "Par défaut"], ["m", "Masculin"], ["f", "Féminin"]]],
     ["tags", "s", "", "Autres mots-clés (séparés par des virgules)"],
-    ["notes", "t", "", "Notes"]
+    ["notes", "t", "", "Notes"],
+    // 0.15.0 : onglet Bio
+    ["bio_age", "s", "", "Âge"],
+    ["bio_origine", "s", "", "Origine"],
+    ["bio_occupation", "s", "", "Avant l'armée"],
+    ["bio_personnalite", "t", "", "Personnalité"],
+    ["bio_motivation", "t", "", "Motivation"],
+    ["bio_histoire", "t", "", "Histoire"],
+    ["bio_liens", "t", "", "Liens"],
+    ["bio_secret", "t", "", "Secret (visible du joueur et du MJ)"]
   ],
   convoi: [
     ["or", "n", 0, "Or"],
