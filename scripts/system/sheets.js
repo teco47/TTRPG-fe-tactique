@@ -260,6 +260,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       soutienFields: fieldsContext("unite", sys, sys.role === "ennemi" ? ["sout_actifs"] : ["sout_bonus"]),
       profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "genre", "tags"]),
       bioIdFields: fieldsContext("unite", sys, ["bio_age", "bio_origine", "bio_occupation"]),
+      bioTasteFields: fieldsContext("unite", sys, ["bio_gout_pref", "bio_gout_deteste", "bio_aliment_pref", "bio_aliment_deteste"]),
       bioFields: fieldsContext("unite", sys, ["bio_personnalite", "bio_motivation", "bio_histoire", "bio_liens"]),
       bioSecret: (actor.isOwner || game.user?.isGM) ? fieldsContext("unite", sys, ["bio_secret"]) : [],
       jetonFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit", "jet_fureur"]),

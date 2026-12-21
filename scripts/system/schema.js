@@ -62,6 +62,10 @@ const combatFields = (types, porMax) => [
   ["effet", "t", "", "Effet"]
 ];
 
+/** Goûts et aliments des repas de l'intermède (préférences de la Bio). */
+export const GOUTS = [["aucun", "—"], ["sucre", "Sucré"], ["sale", "Salé"], ["epice", "Épicé"], ["acide", "Acide"], ["amer", "Amer"]];
+export const ALIMENTS = [["aucun", "—"], ["poisson", "Poisson"], ["viande", "Viande"], ["legumes", "Légumes"], ["fruits", "Fruits"], ["cereales", "Céréales"]];
+
 export const FIELDS = {
   unite: [
     ["niveau", "n", 1, "Niveau"],
@@ -102,7 +106,12 @@ export const FIELDS = {
     ["bio_motivation", "t", "", "Motivation"],
     ["bio_histoire", "t", "", "Histoire"],
     ["bio_liens", "t", "", "Liens"],
-    ["bio_secret", "t", "", "Secret (visible du joueur et du MJ)"]
+    ["bio_secret", "t", "", "Secret (visible du joueur et du MJ)"],
+    // Préférences pour les repas de l'intermède
+    ["bio_gout_pref", "c", "aucun", "Goût préféré", GOUTS],
+    ["bio_gout_deteste", "c", "aucun", "Goût détesté", GOUTS],
+    ["bio_aliment_pref", "c", "aucun", "Aliment préféré", ALIMENTS],
+    ["bio_aliment_deteste", "c", "aucun", "Aliment détesté", ALIMENTS]
   ],
   convoi: [
     ["or", "n", 0, "Or"],
