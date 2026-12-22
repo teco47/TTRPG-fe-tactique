@@ -110,6 +110,8 @@ Hooks.once("ready", async () => {
     for (const actor of game.actors) await applyClassSprite(actor);
     for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
   }
+  // 0.17.0 : Spectre du Shaman codé (capacité du menu d'action) ; le trait des fiches prend son nouveau type et son effet
+  if (foundry.utils.isNewerVersion("0.17.0", done || "0.0.0")) await migrateTraits();
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 

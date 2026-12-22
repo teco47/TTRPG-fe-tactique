@@ -7,10 +7,10 @@ globalThis.game = { system: { id: "fe-tactique" }, items: [], actors: new Map(),
 const C = await import("../scripts/config.js");
 const S = await import("../scripts/setup.js");
 
-// Un dossier « Armes » avec 8 sous-dossiers, dans l'ordre demandé
+// Un dossier « Armes » avec 9 sous-dossiers, dans l'ordre demandé (Griffes des invocations en 0.17.0)
 const groups = S.catalogGroups();
 const armes = groups.filter(([p]) => p[0] === "Armes").map(([p, l]) => [p[1], l.length]);
-assert.deepEqual(armes.map(a => a[0]), ["Épées", "Lances", "Haches", "Arcs", "Tomes de Lumière", "Tomes de Ténèbres", "Tomes d'Anima", "Sceptres"]);
+assert.deepEqual(armes.map(a => a[0]), ["Épées", "Lances", "Haches", "Arcs", "Tomes de Lumière", "Tomes de Ténèbres", "Tomes d'Anima", "Sceptres", "Griffes (invocations)"]);
 assert.equal(armes.reduce((s, a) => s + a[1], 0), C.WEAPONS.length + C.TOMES.length + C.STAVES.length);
 assert.ok(armes.every(([, n]) => n > 0));
 assert.deepEqual(groups.filter(([p]) => p[0] !== "Armes" && p[0] !== "Traits").map(([p]) => p.join("/")), ["Objets", "Classes/Base", "Classes/Avancées", "Mots-clés"]);
@@ -19,6 +19,8 @@ assert.equal(groups.find(([p]) => p.join("/") === "Classes/Avancées")[1].length
 const traitPaths = groups.filter(([p]) => p[0] === "Traits").map(([p]) => p.slice(1).join("/"));
 assert.equal(traitPaths[0], "Communs");
 assert.equal(traitPaths.at(-1), "Partagés");
+assert.equal(traitPaths.at(-2), "Invocations"); // 0.17.0 : Tranche esprit du Spectre
+assert.deepEqual(groups.find(([p]) => p.join("/") === "Traits/Invocations")[1].map(d => d.name), ["Tranche esprit"]);
 assert.deepEqual(traitPaths.filter(p => p.startsWith("Base/")).map(p => p.slice(5)), Object.keys(C.CLASSES));
 // 19/12/2026 : Avancée › une classe par dossier
 assert.deepEqual(traitPaths.filter(p => p.startsWith("Avancée/")).map(p => p.slice(8)), Object.keys(C.ADVANCED_CLASSES));

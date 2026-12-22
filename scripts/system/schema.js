@@ -21,7 +21,7 @@ const PALIER = [["1", "Base"], ["2", "Avancée"], ["3", "Élite"]];
 const SPECIAL = [
   ["aucun", "Aucun"], ["dual", "Dual (double attaque garantie)"], ["inverse", "Inverse le triangle"], ["magique", "Magique (Mag contre Rés)"],
   ["diabolique", "Diabolique"], ["poison", "Poison"], ["malus", "Malus à la cible"], ["luna", "Luna"], ["nosferatu", "Nosferatu"], ["eclipse", "Éclipse"],
-  ["aegis", "Aegis"], ["dome", "Dôme"], ["requiem", "Requiem"],
+  ["aegis", "Aegis"], ["dome", "Dôme"], ["requiem", "Requiem"], ["infinie", "Durabilité infinie (invocation)"],
   // anciennes valeurs (objets créés avant la 0.7.0)
   ["brave", "Brave (ancien : frappe deux fois)"], ["lumiere", "Lumière (ancien)"], ["runique", "Runique (ancien)"]
 ];
@@ -34,7 +34,7 @@ const statFields = Object.entries(STAT_NOMS).flatMap(([k, nom]) => [
   [`niv_${k}`, "n", 0, `${nom} : niveaux`],
   [`des_${k}`, "n", 1, `${nom} : dés`]
 ]);
-const ARMES = { epee: "Épée", lance: "Lance", hache: "Hache", arc: "Arc", lumiere: "Lumière", anima: "Anima", tenebres: "Ténèbres", sceptre: "Sceptre" };
+const ARMES = { epee: "Épée", lance: "Lance", hache: "Hache", arc: "Arc", lumiere: "Lumière", anima: "Anima", tenebres: "Ténèbres", sceptre: "Sceptre", griffe: "Griffe" };
 
 const combatFields = (types, porMax) => [
   ["type_arme", "c", types[0][0], "Type", types],
@@ -129,7 +129,7 @@ export const FIELDS = {
     ]),
     ["notes", "t", "", "Journal de l'équipe"]
   ],
-  arme: combatFields([["epee", "Épée"], ["lance", "Lance"], ["hache", "Hache"], ["arc", "Arc"]], 1),
+  arme: combatFields([["epee", "Épée"], ["lance", "Lance"], ["hache", "Hache"], ["arc", "Arc"], ["griffe", "Griffe"]], 1),
   tome: combatFields([["lumiere", "Lumière"], ["anima", "Anima"], ["tenebres", "Ténèbres"]], 2),
   sceptre: [
     ["rang_req", "c", "E", "Rang requis", RANG],

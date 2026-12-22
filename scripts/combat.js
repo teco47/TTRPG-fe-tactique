@@ -22,6 +22,7 @@ import { addGold } from "./convoi.js";
 import { dropOnDeath } from "./enemies.js";
 import { actedOperation } from "./battle-hud.js";
 import { combatSupport, awardSupportPoints } from "./supports.js";
+import { isSpectre, spectresAfterCombat } from "./spectre.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -189,7 +190,7 @@ function sideHtml(side, f, key) {
     : (key === "D" && f.A.art && f.A.art.counterHit !== side.hit ? `${Math.min(100, f.A.art.counterHit)} % <small>puis ${Math.min(100, side.hit)} %</small>` : `${Math.min(100, side.hit)} %`);
   const critTxt = !show ? "—" : art ? `${Math.min(100, art.crit)} %${n > 1 ? ` <small>puis ${Math.min(100, side.crit)} %</small>` : ""}` : `${Math.min(100, side.crit)} %`;
   const tags = [];
-  if (art) tags.push(`Art : ${art.name} (1er coup, −${art.dur ?? ART_DUR_COST} Dur)`);
+  if (art) tags.push(`Art : ${art.name} (1er coup, ${art.coutPV ? `−${art.coutPV} PV` : `−${art.dur ?? ART_DUR_COST} Dur`})`);
   if (art?.spend) tags.push(`dépense ${art.spend.n} jeton${art.spend.n > 1 ? "s" : ""} ${art.spend.jeton === "aile" ? "Ailé" : art.spend.jeton}`);
   if (art?.elan === false) tags.push("sans élan : pas de bonus");
   if (art?.double) tags.push("double garanti avant la riposte");
@@ -474,7 +475,7 @@ async function executeCombat(attTok, defTok, f) {
     // Second souffle : une fois par bataille
     if (st.secondSouffle) ops.push({ op: "update", uuid: actor.uuid, data: { [`flags.${MODULE_ID}.secondSouffle`]: true } });
     const fall = result.fallen[k];
-    if (fall && camp(tok[k]) === "joueurs") jUpd.blessures = fall.wounds;
+    if (fall && camp(tok[k]) === "joueurs" && !isSpectre(actor)) jUpd.blessures = fall.wounds;
     if (Object.keys(jUpd).length) ops.push(propsUpdate(actor, jUpd));
     if (fall) {
       ops.push({ op: "status", uuid: actor.uuid, statusId: CONFIG.specialStatusEffects?.DEFEATED ?? "dead", active: true, overlay: true });
@@ -502,7 +503,11 @@ async function executeCombat(attTok, defTok, f) {
   // Jauges de soutien : +1 entre chaque combattant et ses alliés liés à 2 cases ou moins
   const supportLine = await awardSupportPoints([attTok, defTok], [attTok, defTok]);
   if (supportLine) expHtml += `<li class="fe-support-gain">🤝 ${supportLine}</li>`;
+  // Spectre : un Spectre tombé disparaît, un Shaman tombé emporte tous ses Spectres (après le message, qui lit encore les fiches)
+  const spectres = spectresAfterCombat(tok, result.fallen);
+  expHtml += spectres.lines.map(l => `<li class="fe-effect">${l}</li>`).join("");
   await postCombatMessage(attTok, defTok, f, result, roll, expHtml);
+  await spectres.dismiss();
 }
 
 /**
@@ -592,6 +597,7 @@ async function postCombatMessage(attTok, defTok, f, result, roll, expHtml = "") 
     const fall = result.fallen[k];
     if (!fall) return "";
     const name = esc(f[k].unit.name);
+    if (isSpectre(tokenRef?.actor)) return `<p class="fe-fall">${name} tombe et se dissipe.</p>`;
     if (camp(tokenRef) !== "joueurs") return `<p class="fe-fall">${name} est vaincu.</p>`;
     if (fall.dead) return `<p class="fe-fall dead">${name} tombe et reçoit sa ${fall.wounds}e blessure : <b>mort définitive</b> (voir avec le MJ).</p>`;
     return `<p class="fe-fall">${name} tombe : ${fall.wounds}e blessure, il quitte la carte.</p>`;

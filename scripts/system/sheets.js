@@ -244,7 +244,8 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         ["Atq", calc.atq], ["Préc", calc.prec], ["Crit", calc.crit], ["Esq", calc.esq],
         ["Vit. att.", calc.vit_att], ["Esq. crit", calc.esq_crit], ["Portée", calc.portee], ["Mvt", calc.mvt]
       ].map(([label, value]) => ({ label, value: value ?? "—" })),
-      ranks: Object.entries(WEAPON_TYPES).map(([k, w]) => ({
+      // Griffe (invocations) : seulement sur les fiches qui y ont un rang (Spectre)
+      ranks: Object.entries(WEAPON_TYPES).filter(([k, w]) => !w.invocation || unit.ranks[k] !== "E").map(([k, w]) => ({
         key: k, label: w.label, name: `system.rang_${k}`, value: sys[`rang_${k}`], effective: unit.ranks[k],
         dim: unit.ranks[k] === "E", icon: `${MODULE_PATH}/assets/icons/${w.icon}`,
         options: RANKS.map(r => ({ value: r, label: r, selected: sys[`rang_${k}`] === r }))
@@ -374,7 +375,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 /* ================================================================== */
 const CONVOY_FILTERS = [
   { id: "tout", label: "Tout", glyph: "★" },
-  ...Object.entries(WEAPON_TYPES).map(([id, w]) => ({ id, label: w.label, icon: `${MODULE_PATH}/assets/icons/${w.icon}` })),
+  ...Object.entries(WEAPON_TYPES).filter(([, w]) => !w.invocation).map(([id, w]) => ({ id, label: w.label, icon: `${MODULE_PATH}/assets/icons/${w.icon}` })),
   { id: "objet", label: "Objets", glyph: "✚" },
   { id: "autre", label: "Traits, classes et mots-clés", glyph: "…" }
 ];

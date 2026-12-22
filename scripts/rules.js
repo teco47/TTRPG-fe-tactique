@@ -9,7 +9,7 @@ import {
   WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, ADVANCED_RANK, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
-  masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX
+  masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats
 } from "./config.js";
 import { EXP_RULES } from "./experience.js";
 
@@ -462,6 +462,7 @@ ${table(["Jeton", "Classe", "Se gagne"], [
   ])}
 <h2>Traits des classes de base</h2>
 ${sections}
+${pageSpectre()}
 <h2>Traits des classes avancées</h2>
 <p>Un trait de classe avancée s'achète une fois la promotion faite. Un trait partagé peut avoir un prix différent selon la classe (Vision nocturne : 2 PM pour le Voleur, 4 PM pour le Monteur de hibou ; Canto inférieur est offert à l'Écuyer et au Coursier, Canto aux classes montées et volantes, qui remplace Canto inférieur ; les élites auront Canto supérieur, 3 cases). Les durées « jusqu'au début de la prochaine phase de l'unité » comptent la phase de l'unité qui a le trait.</p>
 ${ul([
@@ -612,9 +613,26 @@ ${ul([
   ])}`;
 }
 
+/** 0.17.0 : règles du Spectre (trait du Shaman). */
+function pageSpectre() {
+  const R = TRAIT_RULES.spectre;
+  const st = spectreStats(10, 6);
+  const tr = TRAITS.find(t => t.nom === R.art);
+  return `
+<h3>Invocation : le Spectre du Shaman</h3>
+${ul([
+    `<b>Invoquer</b> (menu d'action, compte comme l'action) : le Shaman dépense <b>${R.jetons} jetons Esprit</b> et choisit une case adjacente libre. Il peut en invoquer autant qu'il veut, tant qu'il a les jetons.`,
+    "<b>Contrôle</b> : le Spectre joue dans le camp du Shaman, avec le même joueur. Il agit à partir de la phase suivante.",
+    `<b>Stats</b>, fixées à l'invocation d'après la Magie et la Résistance du Shaman (moitiés arrondies à l'inférieur) : PV 10 + Mag, For 6 + Mag/2, Mag 6 + Mag/2, Déf 3 + Rés/2, Rés 7 + Rés/2, Tech 5 + Mag/2, Vit 5 + Mag/2. Mvt ${R.mvt}, <b>Volant</b>. Exemple, Shaman à 10 Mag et 6 Rés : PV ${st.pv}, For ${st.for}, Mag ${st.mag}, Déf ${st.def}, Rés ${st.res}, Tech ${st.tech}, Vit ${st.vit}.`,
+    `<b>Arme</b> : ${esc(R.arme)} (Griffe, physique, rang ${R.rang}), 4 Pui, 80 Préc, 5 Crit, 1 Poids, durabilité infinie. Il ne peut rien porter d'autre.`,
+    `<b>${esc(R.art)}</b> : ${esc(tr?.effet ?? "")}. Les PV sont payés au début du combat ; il faut en avoir plus de ${tr?.art?.coutPV ?? 5}.`,
+    "<b>Fin</b> : le Spectre ne gagne pas d'EXP et ne reçoit pas de blessure. Il disparaît s'il tombe, quand son Shaman tombe (tous ses Spectres avec lui) et à la fin de la bataille (Fin de carte ou Nouveau chapitre)."
+  ])}`;
+}
+
 function pageCatalog() {
   const crit = (c) => (c === null ? `−${BRONZE_CRIT_MALUS}` : c);
-  const byType = (type) => WEAPONS.filter(w => w.type === type).map(w => [`<b>${esc(w.nom)}</b>`, w.rang, w.pui, w.prec, crit(w.crit), w.poids, range(w.porMin, w.porMax), w.dur, w.prix || "—", esc(w.effet || "")]);
+  const byType = (type) => WEAPONS.filter(w => w.type === type).map(w => [`<b>${esc(w.nom)}</b>`, w.rang, w.pui, w.prec, crit(w.crit), w.poids, range(w.porMin, w.porMax), w.special === "infinie" ? "∞" : w.dur, w.prix || "—", esc(w.effet || "")]);
   const head = ["Arme", "Rang", "Pui", "Préc", "Crit", "Poids", "Portée", "Dur", "Prix", "Effet"];
   const atk = (t, v) => (t.special === "dome" ? "—" : v);
   const tomes = (school) => TOMES.filter(t => t.type === school).map(t => [`<b>${esc(t.nom)}</b>`, t.rang, atk(t, t.pui), atk(t, t.prec), atk(t, t.crit), t.poids, range(t.porMin, t.porMax), t.dur, t.prix || "—", esc(t.effet || "")]);
@@ -625,6 +643,7 @@ function pageCatalog() {
 <h2>Haches</h2>${table(head, byType("hache"))}
 <h2>Arcs</h2>${table(head, byType("arc"))}
 <p>Les balistes sont des engins posés sur la carte par le MJ.</p>
+<h2>Griffes (invocations)</h2>${table(head, byType("griffe"))}
 <h2>Tomes d'Anima</h2>${table(head, tomes("anima"))}
 <h2>Tomes de Lumière</h2>${table(head, tomes("lumiere"))}
 <h2>Tomes de Ténèbres</h2>${table(head, tomes("tenebres"))}

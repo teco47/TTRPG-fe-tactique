@@ -6,6 +6,7 @@
  */
 import { MODULE_ID, TERRAINS, isUnitActor, propsOf } from "./config.js";
 import { readUnit, weaponRestriction, weaponRange, weaponReach, effectiveStats, gridDistance, itemCategory, cannotAttack } from "./engine.js";
+import { spectreCells, summonSpectre } from "./spectre.js";
 import { siphonTargets, useSiphon, rescueTargets, rescueAlly, dropCells, dropAlly, rallyOptions, useRally, healTargets, useHealTrait, canWhirl, useWhirl, swapTargets, useSwap } from "./traits.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { attackMacro, staffMacro, useObject, toggleEquip, camp } from "./combat.js";
@@ -26,8 +27,8 @@ const TRADEABLE = ["arme", "tome", "sceptre", "objet"];
 /**
  * Entrées du menu racine à partir d'un contexte déjà calculé.
  * ctx : { acted, isGM, attackTargets[], staff: { label, targets[] } | null, items[], tradePartners[], convoy, visit,
- *         siphon[], rescue[], drop[], rally[], imposition[], engeance[], whirl, swap[] }
- *         (capacités spéciales : Siphon, Transport ; classes avancées : Ralliements, Rugissement, Imposition, Engeance impie,
+ *         siphon[], spectre[], rescue[], drop[], rally[], imposition[], engeance[], whirl, swap[] }
+ *         (capacités spéciales : Siphon, Spectre (cases libres), Transport ; classes avancées : Ralliements, Rugissement, Imposition, Engeance impie,
  *          Hache tournoyante, Permutation)
  * Chaque entrée : { id, label, icon, sub? (nombre d'éléments du sous-menu) }.
  */
@@ -41,6 +42,7 @@ export function rootEntries(ctx) {
   if (ctx.attackTargets?.length) out.push({ id: "attaque", label: "Attaque", icon: "fa-hand-fist", sub: ctx.attackTargets.length });
   if (ctx.staff?.targets?.length) out.push({ id: "sceptre", label: ctx.staff.label, icon: "fa-wand-sparkles", sub: ctx.staff.targets.length });
   if (ctx.siphon?.length) out.push({ id: "siphon", label: "Siphon", icon: "fa-ghost", sub: ctx.siphon.length });
+  if (ctx.spectre?.length) out.push({ id: "spectre", label: "Spectre", icon: "fa-person-rays", sub: ctx.spectre.length });
   if (ctx.rescue?.length) out.push({ id: "recuperer", label: "Récupérer un allié", icon: "fa-hands-holding-child", sub: ctx.rescue.length });
   if (ctx.drop?.length) out.push({ id: "placer", label: "Placer l'allié", icon: "fa-person-arrow-down-to-line", sub: ctx.drop.length });
   for (const r of ctx.rally ?? []) out.push({ id: `ralliement:${r.id}`, label: r.label, icon: r.id === "Rugissement" ? "fa-dragon" : "fa-flag" });
@@ -179,6 +181,7 @@ export function menuContext(token) {
     attackTargets, staff, items, tradePartners,
     convoy: !!findConvoy() && camp(token) === "joueurs",
     siphon: siphonTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
+    spectre: spectreCells(token, unit),
     rescue: rescueTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
     drop: dropCells(token),
     rally: rallyOptions(token, unit),
@@ -266,6 +269,7 @@ function showSub(id) {
     objet: { title: "Objet", list: c.items.map(t => ({ ...t, icon: t.kind === "equip" ? "fa-shield-halved" : "fa-flask" })) },
     echanger: { title: "Échanger avec…", list: c.tradePartners.map(t => ({ ...t, icon: "fa-user" })) },
     siphon: { title: "Siphon : quel ennemi ?", list: (c.siphon ?? []).map(t => ({ ...t, icon: "fa-ghost" })) },
+    spectre: { title: "Spectre : sur quelle case ?", list: (c.spectre ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) },
     recuperer: { title: "Récupérer quel allié ?", list: (c.rescue ?? []).map(t => ({ ...t, icon: "fa-user" })) },
     placer: { title: "Placer l'allié où ?", list: (c.drop ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) },
     imposition: { title: "Imposition : quel allié ?", list: (c.imposition ?? []).map(t => ({ ...t, icon: "fa-heart" })) },
@@ -366,6 +370,11 @@ async function activate() {
       const ally = canvas.tokens.get(e.id);
       if (ally) await useSwap(token, ally);
       return openMenu(token);
+    }
+    if (level === "spectre") {
+      const cell = (ctx.spectre ?? []).find(c => c.id === e.id);
+      if (cell) await summonSpectre(token, cell);
+      return;
     }
     if (level === "placer") {
       const cell = (ctx.drop ?? []).find(c => c.id === e.id);

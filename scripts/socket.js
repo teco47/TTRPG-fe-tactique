@@ -20,6 +20,7 @@ const pending = new Map();
  *  { op: "shop", uuid (convoi), name, buyer (id d'acteur) } : achat, toujours traité par le MJ
  *  { op: "forge", uuid (convoi), holder (id d'acteur ou "convoi"), item, kind (reparer | forger), n (forges avant) } : toujours traité par le MJ
  *  { op: "camp", uuid (scène), add | del | done } : programme de l'interlude
+ *  { op: "spectre", kind (summon | dismiss), … } : Spectre du Shaman, toujours traité par le MJ (création d'acteurs)
  */
 async function runOperations(ops) {
   for (const o of ops) {
@@ -48,6 +49,9 @@ async function runOperations(ops) {
       } else if (o.op === "camp") {
         const { runCampOperation } = await import("./camp.js"); // import différé : camp.js utilise ce fichier
         await runCampOperation(o);
+      } else if (o.op === "spectre") {
+        const { runSpectreOperation } = await import("./spectre.js");
+        await runSpectreOperation(o);
       } else if (o.op === "deleteEffect") {
         const effect = await fromUuid(o.uuid);
         if (effect) await effect.delete();
@@ -61,7 +65,7 @@ async function runOperations(ops) {
 function canRunLocally(ops) {
   if (game.user.isGM) return true;
   return ops.every(o => {
-    if (o.op === "shop" || o.op === "forge") return false; // or, stock et matériaux communs
+    if (o.op === "shop" || o.op === "forge" || o.op === "spectre") return false; // or, stock et matériaux communs ; acteurs créés par le MJ
     const doc = o.op === "deleteEffect" ? fromUuidSync(o.uuid) : fromUuidSync(o.uuid);
     return doc?.isOwner;
   });

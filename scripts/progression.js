@@ -237,7 +237,7 @@ export function unitPropsFromClass(className, overrides = {}) {
   for (const s of STATS) props[`niv_${s}`] = 0;
   for (const s of STATS) props[`des_${s}`] = 1;
   for (const d of c.des) props[`des_${d}`] += 1;
-  for (const t of ["epee", "lance", "hache", "arc", "lumiere", "anima", "tenebres", "sceptre"]) props[`rang_${t}`] = (c.armes ?? []).includes(t) ? "D" : "E";
+  for (const t of Object.keys(WEAPON_TYPES)) props[`rang_${t}`] = (c.armes ?? []).includes(t) ? "D" : "E";
   // totals : stats totales voulues. L'écart avec la classe va dans les points libres (niveau 1) ou les gains de niveau.
   const { totals, ...rest } = overrides;
   const out = { ...props, ...rest };
@@ -376,7 +376,7 @@ export const UNIT_DEFAULTS = {
   base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,
   niv_pv: 0, niv_for: 0, niv_mag: 0, niv_def: 0, niv_res: 0, niv_tech: 0, niv_vit: 0,
   des_pv: 1, des_for: 1, des_mag: 1, des_def: 1, des_res: 1, des_tech: 1, des_vit: 1,
-  rang_epee: "E", rang_lance: "E", rang_hache: "E", rang_arc: "E", rang_lumiere: "E", rang_anima: "E", rang_tenebres: "E", rang_sceptre: "E"
+  rang_epee: "E", rang_lance: "E", rang_hache: "E", rang_arc: "E", rang_lumiere: "E", rang_anima: "E", rang_tenebres: "E", rang_sceptre: "E", rang_griffe: "E"
 };
 
 /** Champs manquants ou vides d'une unité (null, "" ou absent). */
