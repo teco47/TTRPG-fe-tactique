@@ -102,6 +102,8 @@ export function chapterReferenceLevel(scene = canvas?.scene) {
   return Math.round(foes.reduce((s, t) => s + levelOf(t.actor), 0) / foes.length);
 }
 
+/** Drapeau du convoi : points d'action en plus pour le prochain intermède (objectif secondaire). */
+export const CAMP_BONUS_FLAG = "campBonus";
 const autoOn = () => { try { return game.settings.get(MODULE_ID, "autoExp") !== false; } catch (e) { return true; } };
 
 /* ------------------------------------------------------------------ */
@@ -222,7 +224,18 @@ export async function endOfMapMacro() {
   }
   // Soutiens (règle du 17/12/2026, groupe de soutien retiré en 0.16.1) : +5 aux paires déployées, puis montées de rang
   const supportHtml = await endOfChapterSupports(deployed);
-  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}${supportHtml}`);
+  // Objectif secondaire (0.16.1) : +1 point d'action au prochain intermède, gardé sur le convoi jusqu'à « Préparer l'interlude »
+  let secondLine = "";
+  if (res.second) {
+    const convoy = findConvoy();
+    if (!convoy) ui.notifications.warn("Aucun convoi : crée-le avec la macro « FE – Convoi » pour garder le point d'action de l'objectif secondaire.");
+    else {
+      const bonus = Math.max(0, Number(convoy.getFlag(MODULE_ID, CAMP_BONUS_FLAG)) || 0) + 1;
+      await convoy.setFlag(MODULE_ID, CAMP_BONUS_FLAG, bonus);
+      secondLine = `<p>Objectif secondaire : <b>+1 point d'action</b> au prochain intermède.</p>`;
+    }
+  }
+  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}${secondLine}${supportHtml}`);
 }
 
 /** Macro « FE – Pool d'EXP » : dépense le pool du convoi pour une unité de l'armée, au prix relatif à l'armée. */

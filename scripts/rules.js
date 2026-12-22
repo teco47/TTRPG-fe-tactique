@@ -408,6 +408,7 @@ ${table(["Action", "Quand", "Termine l'action ?"], [
 ${ul([
     "Chaque chapitre a un <b>objectif principal</b> et souvent un <b>objectif secondaire</b>.",
     "À la fin de la carte, chaque unité déployée gagne +50 EXP, et l'objectif principal remplit le pool d'EXP du convoi.",
+    "L'objectif secondaire rempli donne <b>+1 point d'action</b> au prochain intermède. Le MJ fixe les points d'action de chaque intermède (repère : environ la moitié des unités de l'armée).",
     `Les paires déployées ensemble gagnent +${SUPPORT_GAINS.chapter} points de soutien et les jauges pleines font monter leur paire d'un rang (voir <i>Soutiens</i>).`,
     "Au chapitre suivant, les jetons Bouclier, Ailé, Esprit et Fureur repartent de zéro (Carapace : 3 jetons Bouclier, Vent arrière : 3 jetons Ailé), Second souffle redevient utilisable et chaque Assassin avec Contrat lance son 1d6."
   ])}`;
