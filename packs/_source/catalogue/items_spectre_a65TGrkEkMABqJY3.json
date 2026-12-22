@@ -8,14 +8,14 @@
     "classes": "Shaman",
     "prix_pm": 6,
     "prix_classes": "",
-    "type_trait": "manuel",
+    "type_trait": "special",
     "boost_stat": "aucun",
     "boost_val": 0,
     "requis": "",
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Dépense 10 jetons Esprit : invoque un spectre qu'il contrôle jusqu'à la fin de la bataille (règles d'invocation à venir)"
+    "effet": "Action : dépense 10 jetons Esprit, invoque un Spectre sur une case adjacente libre. Il le contrôle jusqu'à la fin de la bataille ; il peut en invoquer autant qu'il veut, tous disparaissent s'il tombe"
   },
   "folder": "MFy3rulnWLXJC2U8",
   "sort": 400,

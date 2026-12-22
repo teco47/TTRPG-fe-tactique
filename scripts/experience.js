@@ -126,7 +126,8 @@ function gainLine(actor, amount, why) {
 
 /** Applique des gains et renvoie le HTML des lignes (avant mise à jour). */
 export async function grantExp(gains) {
-  const list = gains.filter(g => g.actor && g.amount > 0);
+  // Les invocations (Spectre du Shaman) ne gagnent pas d'EXP
+  const list = gains.filter(g => g.actor && g.amount > 0 && !g.actor.flags?.[MODULE_ID]?.spectre);
   if (!list.length) return "";
   const html = list.map(g => gainLine(g.actor, g.amount, g.why)).join("");
   await applyOperations(gainOps(list));
@@ -235,7 +236,11 @@ export async function endOfMapMacro() {
       secondLine = `<p>Objectif secondaire : <b>+1 point d'action</b> au prochain intermède.</p>`;
     }
   }
-  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}${secondLine}${supportHtml}`);
+  // Fin de la bataille : les Spectres disparaissent
+  const { dismissAllSpectres } = await import("./spectre.js");
+  const gone = await dismissAllSpectres();
+  const spectreLine = gone ? `<p>${gone} Spectre${gone > 1 ? "s se dissipent" : " se dissipe"}.</p>` : "";
+  return chat(`<h3>Fin de carte</h3><ul>${html || "<li>Aucune unité déployée.</li>"}</ul>${poolLine}${secondLine}${supportHtml}${spectreLine}`);
 }
 
 /** Macro « FE – Pool d'EXP » : dépense le pool du convoi pour une unité de l'armée, au prix relatif à l'armée. */

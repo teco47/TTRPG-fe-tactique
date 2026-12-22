@@ -371,6 +371,7 @@ export function artRestriction(unit, w, name, distance) {
   if (!a) return "art inconnu";
   if (!hasTrait(unit, name)) return "trait non équipé";
   if (w?.broken) return "arme brisée";
+  if (a.coutPV && num(unit.hp) <= a.coutPV) return `il faut plus de ${a.coutPV} PV`;
   if (!artFitsWeapon(unit, w, name)) return a.tomes ? "il faut un tome du Vent" : (a.corpsACorps && [a.arme].flat().includes(w?.type) ? "lance de corps à corps seulement" : "mauvais type d'arme");
   if (a.portee && (distance < a.portee[0] || distance > a.portee[1])) return a.portee[1] >= 99 ? `à ${a.portee[0]} cases ou plus` : `à ${a.portee[0]}-${a.portee[1]} cases`;
   const [mn, mx] = weaponRange(unit, w, {}, name);
@@ -663,7 +664,7 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
       spend: spent ? { jeton: artDef.depense.jeton, n: spent } : null, elan: artDef.elan ? elan : null,
       esqCombat: !!artDef.esqCombat, double: !!artDef.double,
       poison: !!artDef.poison, malus: artDef.malus ?? null, entrave: !!artDef.entrave, priere: !!artDef.priere,
-      serres: !!artDef.serres, recul: !!artDef.recul && elan, avance: !!artDef.avance, bloque: artDef.bloque ?? 0,
+      serres: !!artDef.serres, recul: !!artDef.recul && elan, avance: !!artDef.avance, bloque: artDef.bloque ?? 0, coutPV: artDef.coutPV ?? 0,
       contre: artDef.contre ? artDef.contre.some(k => hasKeyword(D, k)) : null
     };
   }
@@ -749,6 +750,8 @@ export function resolveCombat(f, rng, options = {}) {
     st.A.jetons[s.jeton] = Math.max(0, num(st.A.jetons[s.jeton]) - s.n);
     st.A.spent = s;
   }
+  // Tranche esprit : l'art coûte des PV au lieu de la durabilité, payés au début du combat
+  if (f.A.can && f.A.art?.coutPV) st.A.hp = Math.max(1, st.A.hp - f.A.art.coutPV);
   const log = [];
   let artPending = !!f.A.art; // l'art ne porte que sur la première attaque de l'attaquant
   let prevArt = false;
@@ -862,7 +865,7 @@ export function resolveCombat(f, rng, options = {}) {
       if (hasTrait(f[other].unit, "Ailé") || hasTrait(f[other].unit, "Vent arrière")) gain(other, "aile");
     }
     // Durabilité
-    if (w && (h.hit || durOnMiss)) {
+    if (w && w.special !== "infinie" && (h.hit || durOnMiss)) {
       // Un coup avec un art consomme la durabilité de l'art au total (5, Double taille 8)
       st[who].dur = Math.max(0, st[who].dur - (useArt ? (f.A.art.dur ?? ART_DUR_COST) : 1));
       if (st[who].dur <= 0 && !w.broken) { st[who].broken = true; entry.broke = w.name; }
@@ -884,7 +887,7 @@ export function resolveCombat(f, rng, options = {}) {
         st[other].hits += 1;
         re.dmg = rdmg;
       }
-      if (rw && (rh.hit || durOnMiss)) {
+      if (rw && rw.special !== "infinie" && (rh.hit || durOnMiss)) {
         st[other].dur = Math.max(0, st[other].dur - 1);
         if (st[other].dur <= 0 && !rw.broken) { st[other].broken = true; re.broke = rw.name; }
       }

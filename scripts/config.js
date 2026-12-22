@@ -107,7 +107,9 @@ export const WEAPON_TYPES = {
   lumiere:  { label: "Lumière",  magic: true,  color: "rouge", icon: "icone-lu.png" },
   anima:    { label: "Anima",    magic: true,  color: "vert",  icon: "icone-an.png" },
   tenebres: { label: "Ténèbres", magic: true,  color: "bleu",  icon: "icone-te.png" },
-  sceptre:  { label: "Sceptre",  magic: true,  color: null,    icon: "icone-sc.png" }
+  sceptre:  { label: "Sceptre",  magic: true,  color: null,    icon: "icone-sc.png" },
+  // 0.17.0 : arme des invocations (Spectre du Shaman), hors triangle ; invocation : masquée des fiches qui n'y ont pas de rang
+  griffe:   { label: "Griffe",   magic: false, color: null,    icon: "icone-gr.png", invocation: true }
 };
 
 /** Rouge bat vert, vert bat bleu, bleu bat rouge. */
@@ -220,7 +222,9 @@ export const WEAPONS = [
   // Balistes : posées sur la carte par le MJ
   ["Baliste", "arc", 8, 70, 0, 9, 5, 0, "E", { ...SIEGE, effet: "Baliste : portée 3-10, pas de riposte" }],
   ["Baliste-fer", "arc", 12, 60, 0, 9, 5, 0, "E", { portee: [3, 15], sansRiposte: true, effet: "Baliste : portée 3-15, pas de riposte" }],
-  ["Baliste létale", "arc", 12, 65, 10, 9, 5, 0, "E", { ...SIEGE, effet: "Baliste : portée 3-10, pas de riposte" }]
+  ["Baliste létale", "arc", 12, 65, 10, 9, 5, 0, "E", { ...SIEGE, effet: "Baliste : portée 3-10, pas de riposte" }],
+  // Invocations (0.17.0) : ne se vendent pas (prix 0)
+  ["Griffe spectrale", "griffe", 4, 80, 5, 1, 99, 0, "D", { special: "infinie", effet: "Arme du Spectre : durabilité infinie" }]
 ].map(([nom, type, pui, prec, crit, poids, dur, prix, rang, o = {}]) => catalogWeapon({ nom, type, pui, prec, crit, poids, dur, prix, rang }, o));
 
 /** Forme commune d'une arme ou d'un tome du catalogue. */
@@ -474,11 +478,12 @@ export const ART_DUR_COST = 5;
 /** Tomes d'Anima de la ligne du Vent (art Tornade). */
 export const VENT_TOMES = ["Bourrasque", "Vent", "Tempête", "Excalibur"];
 const art = (arme, portee, effet, opts = {}) => ({ arme, portee, ...opts, effetArt: effet });
-const ARME_LABEL = { epee: "épée", lance: "lance", hache: "hache", arc: "arc", lumiere: "tome de Lumière", anima: "tome d'Anima" };
+const ARME_LABEL = { epee: "épée", lance: "lance", hache: "hache", arc: "arc", lumiere: "tome de Lumière", anima: "tome d'Anima", griffe: "Griffe spectrale" };
 function artText(a) {
   const where = a.portee ? (a.portee[1] >= 99 ? `à ${a.portee[0]} cases ou plus` : a.portee[0] === a.portee[1] ? `à ${a.portee[0]} case${a.portee[0] > 1 ? "s" : ""}` : `à ${a.portee[0]}-${a.portee[1]} cases`) : "";
   const arme = a.tomes ? "tome d'Anima du Vent" : [a.arme].flat().map(x => ARME_LABEL[x]).join(" ou ");
-  return `Art de combat (${[arme, where, `−${ART_DUR_COST} Dur`].filter(Boolean).join(", ")}) : ${a.effetArt}`;
+  const cout = a.coutPV ? `−${a.coutPV} PV` : `−${ART_DUR_COST} Dur`;
+  return `Art de combat (${[arme, where, cout].filter(Boolean).join(", ")}) : ${a.effetArt}`;
 }
 const T = (nom, classes, prix, type, effet, extra = {}) => ({ nom, classes, prix, type, effet, ...extra });
 const A = (nom, classes, a, { prix = 4, effet = null } = {}) => ({ nom, classes, prix, type: "art", art: a, effet: effet ?? artText(a) });
@@ -490,7 +495,8 @@ const A = (nom, classes, a, { prix = 4, effet = null } = {}) => ({ nom, classes,
 //   defMult (part de la Déf de la cible qui compte), magique (Mag contre Rés), statMax (plus haute de For ou Mag),
 //   esqCombat (le bonus d'Esquive vaut pour tout le combat), double (double coup garanti, avant la riposte),
 //   poison, malus { stat: valeur } (jusqu'au début de la prochaine phase de l'unité), entrave (ne peut plus se déplacer),
-//   priere (les alliés adjacents récupèrent 1/4 des dégâts), serres (rappel : placer la cible).
+//   priere (les alliés adjacents récupèrent 1/4 des dégâts), serres (rappel : placer la cible),
+//   coutPV (0.17.0 : l'art coûte ces PV à l'unité au lieu de la durabilité ; il faut en avoir plus).
 const ART_ADV = { prix: 6 };
 
 export const TRAITS = [
@@ -546,7 +552,7 @@ export const TRAITS = [
   T("Esprit", "Shaman", 0, "jetons", "+1 jeton Esprit par attaque magique qui inflige des dégâts, maximum 10"),
   T("Hantise", "Shaman", 4, "auto", "Après un combat où il a subi des dégâts : dépense 4 jetons Esprit, l'adversaire a −10 Esquive et −3 Rés jusqu'au début de la prochaine phase du Shaman"),
   T("Siphon", "Shaman", 4, "special", "Action : dépense 5 jetons Esprit, un ennemi adjacent subit 5 dégâts et il récupère 5 PV"),
-  T("Spectre", "Shaman", 6, "manuel", "Dépense 10 jetons Esprit : invoque un spectre qu'il contrôle jusqu'à la fin de la bataille (règles d'invocation à venir)"),
+  T("Spectre", "Shaman", 6, "special", "Action : dépense 10 jetons Esprit, invoque un Spectre sur une case adjacente libre. Il le contrôle jusqu'à la fin de la bataille ; il peut en invoquer autant qu'il veut, tous disparaissent s'il tombe"),
   // Moine
   T("Bénédiction", "Moine", 4, "auto", "Au début de chacune de ses phases, soigne 2 PV à chaque allié adjacent"),
   T("Méditation", "Moine", 2, "auto", "Au début de sa phase, s'il n'a pas combattu depuis la fin de sa phase précédente : se soigne de 5 PV"),
@@ -665,7 +671,9 @@ export const TRAITS = [
     { artSceptre: { soin: 5, dur: 5, portee: [1, 1] } }),
   // Traits communs (toutes classes) : plafond du bonus de soutien reçu (règle du 17/12/2026)
   { nom: "Camaraderie", classes: "", prix: 4, type: "auto", soutien: "B", effet: "Le bonus de soutien reçu peut monter jusqu'à +25 en Esq, Préc et Crit et +7 en Atq, Déf et Rés (au lieu de +15 et +5)" },
-  { nom: "Amitié", classes: "", prix: 4, type: "auto", soutien: "A", remplace: "Camaraderie", effet: "Le bonus de soutien reçu peut monter jusqu'à +40 en Esq, Préc et Crit et +10 en Atq, Déf et Rés" }
+  { nom: "Amitié", classes: "", prix: 4, type: "auto", soutien: "A", remplace: "Camaraderie", effet: "Le bonus de soutien reçu peut monter jusqu'à +40 en Esq, Préc et Crit et +10 en Atq, Déf et Rés" },
+  // Invocations (0.17.0) : traits donnés aux unités invoquées, qui ne s'achètent pas
+  { ...A("Tranche esprit", "Spectre", art("griffe", [1, 1], "le coup utilise la Magie du Spectre contre la Résistance de la cible", { magique: true, coutPV: 5, dur: 0 }), { prix: 0 }), invocation: true }
 ];
 
 /** Traits retirés par la révision du 18/12/2026 (ils restent sur les fiches mais n'ont plus d'effet). */
@@ -715,6 +723,16 @@ export function traitMigration(name, props) {
 }
 
 /**
+ * Pur : stats du Spectre (0.17.0), calculées à l'invocation à partir de la Magie et de la Résistance du Shaman
+ * (moitiés arrondies à l'inférieur). Le Spectre garde ces stats jusqu'à la fin de la bataille.
+ */
+export function spectreStats(mag, res) {
+  const m = Math.floor(Number(mag) || 0), r = Math.floor(Number(res) || 0);
+  const hm = Math.floor(m / 2), hr = Math.floor(r / 2);
+  return { pv: 10 + m, for: 6 + hm, mag: 6 + hm, def: 3 + hr, res: 7 + hr, tech: 5 + hm, vit: 5 + hm, mvt: TRAIT_RULES.spectre.mvt };
+}
+
+/**
  * Pur : Canto en trois niveaux (0.11.0). Pour une unité (noms de ses classes et de ses traits) :
  * rename = son Canto vient de l'Écuyer (aucune classe avancée ne l'offre) → devient Canto inférieur, PM remboursés ;
  * add = Écuyer ou Coursier sans aucun Canto → reçoit Canto inférieur (trait par défaut).
@@ -745,6 +763,8 @@ export const TRAIT_RULES = {
   hantise: { jetons: 4, esq: -10, res: -3 },
   barrelRoll: { jetons: 4, cases: 3 },
   siphon: { jetons: 5, degats: 5, soin: 5 },
+  // 0.17.0 : Spectre (invocation du Shaman), voir spectreStats
+  spectre: { jetons: 10, mvt: 5, rang: "D", arme: "Griffe spectrale", art: "Tranche esprit", mots: "volant" },
   interposition: { mult: 2 },
   // Classes avancées (19/12/2026)
   carapace: { jetons: 3 }, ventArriere: { jetons: 3 },
@@ -1037,6 +1057,7 @@ export const DEFAULT_ANIMATIONS = {
   arc: ["jb2a.arrow.physical.white.01"],
   arc_venin: ["jb2a.arrow.poison.green.02"],
   baliste: ["jb2a.bolt.physical.white"],
+  griffe: { cible: ["jb2a.claws.400px.red", "jb2a.claws.200px.red"] }, // Griffe spectrale (0.17.0)
   anima: ["jb2a.fire_bolt.orange"],
   anima_feu: ["jb2a.fire_bolt.orange"],
   anima_vent: ["jb2a.ranged_slash.instant.001.greenyellow"],

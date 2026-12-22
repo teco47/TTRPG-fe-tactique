@@ -10,7 +10,7 @@ import {
   WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
-  masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX
+  masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats
 } from "./config.js";
 import { EXP_RULES } from "./experience.js";
 import {
@@ -375,11 +375,29 @@ ${table(["Trait", "Prix", "Condition", "Effet"], TRAITS.filter(t => !t.classes).
 ${section(Object.keys(CLASSES))}
 <h2>Classes avancées</h2>
 ${section(Object.keys(ADVANCED_CLASSES))}
+${pageSpectre()}
 <h2>Précisions</h2>
 ${ul([
     "<b>Canto, Repli, Barrel Roll</b> : le joueur déplace le jeton lui-même.",
     "<b>Piétinement, Piqué brutal</b> : la case « a utilisé au moins 4 de Mouvement » se coche seule selon la distance parcourue. Corrige-la si le trajet réel était différent.",
     "<b>Combat en intérieur</b> : vaut aussi sur un fort, un trône ou une porte."
+  ])}`;
+}
+
+/** 0.17.0 : règles du Spectre (trait du Shaman). */
+function pageSpectre() {
+  const R = TRAIT_RULES.spectre;
+  const st = spectreStats(10, 6);
+  const tr = TRAITS.find(t => t.nom === R.art);
+  return `
+<h2>Invocation : le Spectre du Shaman</h2>
+${ul([
+    `<b>Invoquer</b> (menu, compte comme l'action) : le Shaman dépense <b>${R.jetons} jetons Esprit</b> et choisit une case adjacente libre. Il peut en invoquer autant qu'il veut, tant qu'il a les jetons.`,
+    "<b>Contrôle</b> : le Spectre joue dans le camp du Shaman, avec le même joueur. Il agit à partir de la phase suivante.",
+    `<b>Stats</b>, fixées à l'invocation d'après la Mag et la Rés du Shaman (moitiés arrondies à l'inférieur) : PV 10 + Mag, For 6 + Mag/2, Mag 6 + Mag/2, Déf 3 + Rés/2, Rés 7 + Rés/2, Tech 5 + Mag/2, Vit 5 + Mag/2. Mvt ${R.mvt}, <b>Volant</b>. Exemple, Shaman à 10 Mag et 6 Rés : PV ${st.pv}, For ${st.for}, Mag ${st.mag}, Déf ${st.def}, Rés ${st.res}, Tech ${st.tech}, Vit ${st.vit}.`,
+    `<b>Arme</b> : ${esc(R.arme)} (Griffe, physique, rang ${R.rang}), 4 Pui, 80 Préc, 5 Crit, 1 Poids, durabilité infinie.`,
+    `<b>${esc(R.art)}</b> : ${esc(tr?.effet ?? "")}. Les PV sont payés au début du combat, il faut en avoir plus de ${tr?.art?.coutPV ?? 5}.`,
+    "<b>Fin</b> : le Spectre ne gagne pas d'EXP et ne reçoit pas de blessure. Il disparaît s'il tombe, quand son Shaman tombe (tous ses Spectres avec lui) et à la fin de la bataille (Fin de carte ou Nouveau chapitre)."
   ])}`;
 }
 
@@ -576,7 +594,7 @@ function pageCatalog() {
   const head = ["Arme", "Rang", "Pui", "Préc", "Crit", "Poids", "Portée", "Dur", "Prix", "Effet"];
   const row = (w) => {
     const stats = w.special === "dome" ? ["—", "—", "—"] : [w.pui, w.prec, crit(w.crit)];
-    return [`<b>${esc(w.nom)}</b>`, w.rang, ...stats, w.poids, range(w.porMin, w.porMax), w.dur, w.prix || "—", esc(w.effet || "")];
+    return [`<b>${esc(w.nom)}</b>`, w.rang, ...stats, w.poids, range(w.porMin, w.porMax), w.special === "infinie" ? "∞" : w.dur, w.prix || "—", esc(w.effet || "")];
   };
   const list = (all, type) => table(head, all.filter(w => w.type === type).map(row));
   return `
@@ -586,6 +604,7 @@ function pageCatalog() {
 <h2>Haches</h2>${list(WEAPONS, "hache")}
 <h2>Arcs</h2>${list(WEAPONS, "arc")}
 <p>Les balistes sont des engins que le MJ pose sur la carte.</p>
+<h2>Griffes (invocations)</h2>${list(WEAPONS, "griffe")}
 <h2>Tomes d'Anima</h2>${list(TOMES, "anima")}
 <h2>Tomes de Lumière</h2>${list(TOMES, "lumiere")}
 <h2>Tomes de Ténèbres</h2>${list(TOMES, "tenebres")}`;

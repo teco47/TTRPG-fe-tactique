@@ -171,7 +171,7 @@ async function ensureFolder(name, type, parent = null, color = "#7a1f1f") {
 export const WEAPON_FOLDERS = [
   ["epee", "Épées"], ["lance", "Lances"], ["hache", "Haches"], ["arc", "Arcs"],
   ["lumiere", "Tomes de Lumière"], ["tenebres", "Tomes de Ténèbres"], ["anima", "Tomes d'Anima"],
-  ["sceptre", "Sceptres"]
+  ["sceptre", "Sceptres"], ["griffe", "Griffes (invocations)"]
 ];
 
 /** Groupes du catalogue : [chemin de dossiers, données d'objets]. */
@@ -188,6 +188,9 @@ export function traitFolders() {
       if (list.length) out.push([[tier, c], list]);
     }
   }
+  // 0.17.0 : traits des unités invoquées (Tranche esprit du Spectre)
+  const summoned = TRAITS.filter(t => t.invocation);
+  if (summoned.length) out.push([["Invocations"], summoned]);
   const shared = TRAITS.filter(t => classesOf(t).length > 1);
   if (shared.length) out.push([["Partagés"], shared]);
   return out;
@@ -498,6 +501,8 @@ export async function newChapter() {
   const ok = await DialogV2().confirm({ window: { title: "Nouveau chapitre" }, content: "<p>Remettre à zéro les jetons Bouclier, Ailé, Esprit et Fureur de toutes les unités du monde (sauf Carapace et Vent arrière : 3 jetons), et repartir du tour 1 sur la scène affichée ?</p>", rejectClose: false }).catch(() => false);
   if (!ok) return;
   await resetBattle();
+  const { dismissAllSpectres } = await import("./spectre.js");
+  await dismissAllSpectres();
   const { readUnit } = await import("./engine.js");
   const { battleStartTokens, rollContracts } = await import("./traits.js");
   // Fiches du monde, puis jetons non liés de la scène (ennemis)

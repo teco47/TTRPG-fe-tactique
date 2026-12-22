@@ -1,0 +1,42 @@
+{
+  "_key": "!items!QEyRAxTxnMcNM8Q2",
+  "_id": "QEyRAxTxnMcNM8Q2",
+  "name": "Griffe spectrale",
+  "type": "arme",
+  "img": "systems/fe-tactique/assets/icons/icone-gr.png",
+  "system": {
+    "type_arme": "griffe",
+    "rang_req": "D",
+    "pui": 4,
+    "prec": 80,
+    "crit": 5,
+    "sans_crit": false,
+    "poids": 1,
+    "por_min": 1,
+    "por_max": 1,
+    "dur": 99,
+    "dur_max": 99,
+    "prix": 0,
+    "efficace": "",
+    "special": "infinie",
+    "sans_riposte": false,
+    "bonus_esq": 0,
+    "bonus_def": 0,
+    "bonus_res": 0,
+    "malus_stat": "aucun",
+    "malus_val": 0,
+    "equipee": false,
+    "effet": "Arme du Spectre : durabilité infinie"
+  },
+  "folder": "3Xj50U9dcVg2kCBo",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "arme"
+    }
+  }
+}

@@ -2,6 +2,26 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.17.0 : Spectre du Shaman (22/12/2026)
+
+Profil validé par Teco (19/12/2026), codé le 22/12/2026.
+
+- **Spectre** (trait du Shaman, 6 PM) devient une capacité du **menu d'action** : 10 jetons Esprit, le Spectre apparaît sur une case adjacente libre au choix (nord, sud, ouest, est). Compte comme l'action du Shaman ; le Spectre agit à partir de la phase suivante. Pas de limite de nombre.
+- **Stats**, fixées à l'invocation d'après la Mag et la Rés du Shaman (bonus du moment compris, moitiés à l'inférieur) : PV 10 + Mag, For 6 + Mag/2, Mag 6 + Mag/2, Déf 3 + Rés/2, Rés 7 + Rés/2, Tech 5 + Mag/2, Vit 5 + Mag/2 ; Mvt 5, mot-clé Volant, rang D en Griffe.
+- Nouvelle catégorie d'arme **Griffe** (physique, hors triangle, icône `icone-gr.png`), masquée des fiches qui n'y ont pas de rang et des filtres du convoi. **Griffe spectrale** : 4 Pui, 80 Préc, 5 Crit, 1 Poids, durabilité infinie (spécial « Durabilité infinie »), ne se vend pas. Dossier *Armes › Griffes (invocations)* du catalogue.
+- **Tranche esprit** (art, Griffe spectrale, à 1 case) : Mag contre Rés ; coûte 5 PV au Spectre au lieu de la durabilité (payés au début du combat, il faut plus de 5 PV). Nouvelle option d'art `coutPV`. Dossier *Traits › Invocations*.
+- Le Spectre est un acteur du dossier *Spectres*, avec les droits du Shaman, l'image du Shaman en transparence bleutée. Il ne gagne pas d'EXP et ne reçoit pas de blessure. Il disparaît s'il tombe, quand son Shaman tombe en combat (tous ses Spectres) et à la fin de la bataille (*FE – Fin de carte*, *FE – Nouveau chapitre*). Création et suppression passent par le MJ connecté.
+- Règles : encadré *Invocation : le Spectre du Shaman* dans la page des traits, table des Griffes dans le catalogue.
+- Migration : le trait Spectre des fiches prend son nouveau type et son effet.
+
+### Checklist 0.17.0
+
+- [ ] Shaman avec Spectre équipé et 10 jetons Esprit : *Alt+A* propose « Spectre » ; choisir une case pose un jeton bleuté, le Shaman perd 10 jetons et a agi, le chat donne les stats. Avec 9 jetons, l'entrée n'apparaît pas.
+- [ ] Le joueur du Shaman peut déplacer le Spectre à la phase suivante ; sa fiche montre le rang D en Griffe, la Griffe spectrale équipée et Tranche esprit.
+- [ ] Attaque du Spectre avec Tranche esprit : la prévision indique « −5 PV », l'attaque est magique (Rés de la cible), les PV du Spectre baissent de 5 et la durabilité de la griffe ne bouge pas.
+- [ ] Spectre vaincu : « tombe et se dissipe » dans le message, jeton et fiche supprimés, pas de blessure. Shaman vaincu : ses Spectres disparaissent avec lui.
+- [ ] *FE – Fin de carte* : les Spectres restants disparaissent, sans EXP.
+
 ## 0.16.2 : règles et guide réécrits (22/12/2026)
 
 Le texte suit maintenant le système tel qu'il est. Une seule règle change, validée par Teco : le rang D s'achète.

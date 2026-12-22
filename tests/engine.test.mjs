@@ -198,8 +198,8 @@ console.log("activations OK");
   r = E.resolveCombat(t, seq(t.A.hit >= 100 ? [26, 100] : [1, 1, 26, 100, 100, 100]));
   assert.equal(r.log[0].selfHit, false); assert.ok(r.state.D.hp < sold.hp);
 
-  // Catalogue (révision 0.7.0) : 52 armes, 31 tomes, 11 sceptres, noms uniques, renommage des armes de base
-  assert.equal(C.WEAPONS.length, 52);
+  // Catalogue (révision 0.7.0) : 52 armes (+ Griffe spectrale en 0.17.0), 31 tomes, 11 sceptres, noms uniques, renommage des armes de base
+  assert.equal(C.WEAPONS.length, 53);
   assert.equal(C.TOMES.length, 31); assert.equal(C.STAVES.length, 11);
   const allNames = [...C.WEAPONS, ...C.TOMES, ...C.STAVES, ...C.OBJECTS].map(w => w.nom);
   assert.equal(new Set(allNames).size, allNames.length);
