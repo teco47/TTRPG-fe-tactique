@@ -408,7 +408,7 @@ ${table(["Action", "Quand", "Termine l'action ?"], [
 ${ul([
     "Chaque chapitre a un <b>objectif principal</b> et souvent un <b>objectif secondaire</b>.",
     "À la fin de la carte, chaque unité déployée gagne +50 EXP, et l'objectif principal remplit le pool d'EXP du convoi.",
-    `Les paires déployées ensemble gagnent +${SUPPORT_GAINS.chapter} points de soutien, le MJ offre un groupe de soutien (+${SUPPORT_GAINS.group}) et les jauges pleines font monter leur paire d'un rang (voir <i>Soutiens</i>).`,
+    `Les paires déployées ensemble gagnent +${SUPPORT_GAINS.chapter} points de soutien et les jauges pleines font monter leur paire d'un rang (voir <i>Soutiens</i>).`,
     "Au chapitre suivant, les jetons Bouclier, Ailé, Esprit et Fureur repartent de zéro (Carapace : 3 jetons Bouclier, Vent arrière : 3 jetons Ailé), Second souffle redevient utilisable et chaque Assassin avec Contrat lance son 1d6."
   ])}`;
 }
@@ -559,8 +559,7 @@ ${ul([
 <p>Chaque relation a sa jauge, visible dans l'onglet Soutiens des deux fiches. Elle se remplit ainsi :</p>
 ${table(["Source", "Points"], [
     [`Combat (en attaque ou en défense) ou sceptre, avec un allié lié à ${SUPPORT_RANGE} cases ou moins`, `+${SUPPORT_GAINS.action} avec chacun`],
-    ["Fin de chapitre, si les deux unités étaient déployées", `+${SUPPORT_GAINS.chapter}`],
-    ["Groupe de soutien : le MJ l'offre à une paire en fin de chapitre", `+${SUPPORT_GAINS.group}`]
+    ["Fin de chapitre, si les deux unités étaient déployées", `+${SUPPORT_GAINS.chapter}`]
   ])}
 <p>Échanger, parler, utiliser le convoi ou attendre ne rapporte pas de points. Tout est compté par Foundry.</p>
 ${table(["Rang visé", "C", "B", "A", "S"], [["Points de la jauge", t.C, t.B, t.A, t.S], ["Total cumulé", t.C, t.C + t.B, t.C + t.B + t.A, t.C + t.B + t.A + t.S]])}

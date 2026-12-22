@@ -4,7 +4,7 @@
  * - Le MJ définit l'arbre des relations (qui peut se lier avec qui). Chaque relation a un rang (possible, C, B, A, S)
  *   et une jauge de points qui la fait monter d'un rang en fin de chapitre.
  * - Points : +1 avec chaque allié lié à 2 cases ou moins à chaque combat (attaque ou défense) et à chaque sceptre,
- *   +5 en fin de chapitre avec chaque partenaire déployé, +15 pour le groupe de soutien choisi par le MJ.
+ *   +5 en fin de chapitre avec chaque partenaire déployé.
  * - Chaque unité a un profil de soutien (5 points fixés à la création) : ce qu'elle offre à ses partenaires,
  *   multiplié par le rang (C ×1, B ×1,5, A ×2, S ×2,5).
  * - En combat, une unité reçoit le bonus de tous ses partenaires à 2 cases ou moins, additionné, arrondi au supérieur,
@@ -193,11 +193,11 @@ function uniqueS() {
 }
 
 /**
- * Fin de chapitre : +5 aux paires dont les deux unités étaient déployées, +15 au groupe de soutien,
+ * Fin de chapitre : +5 aux paires dont les deux unités étaient déployées,
  * puis chaque jauge pleine fait monter sa paire d'un rang (surplus reporté). Renvoie le HTML du résumé.
- * deployed : acteurs déployés ; group : clé de paire « idA|idB » ou "".
+ * deployed : acteurs déployés.
  */
-export async function endOfChapterSupports(deployed, group = "") {
+export async function endOfChapterSupports(deployed) {
   const ids = new Set(deployed.map(a => a.id));
   const pairs = armyPairs();
   const thresholds = supportThresholds();
@@ -208,7 +208,6 @@ export async function endOfChapterSupports(deployed, group = "") {
   for (const p of pairs) {
     let gain = 0;
     if (ids.has(p.a.id) && ids.has(p.b.id)) gain += SUPPORT_GAINS.chapter;
-    if (group && pairKey(p.a.id, p.b.id) === group) gain += SUPPORT_GAINS.group;
     if (p.frozen || p.rank === "S") gain = 0;
     let points = p.points + gain;
     let rank = p.rank;
@@ -412,7 +411,7 @@ export async function supportsDialog(actor) {
     ${rows ? `<table class="fe-sout-edit"><tr><th>Partenaire</th><th>Rang</th><th>Jauge</th><th></th><th></th></tr>${rows}</table>` : "<p><i>Aucune relation pour l'instant.</i></p>"}
     <p><label>Ajouter : <select name="add"><option value="">—</option>${addOpts}</select></label>
        <select name="add_rank">${rankOpts("")}</select></p>
-    <p class="hint">Jauges : ${SUPPORT_RANKS.map(r => `${r} ${thresholds[r]}`).join(", ")} points. +${SUPPORT_GAINS.action} par combat ou sceptre à ${SUPPORT_RANGE} cases, +${SUPPORT_GAINS.chapter} en fin de chapitre si les deux sont déployés, +${SUPPORT_GAINS.group} pour le groupe de soutien. Un rang au plus par chapitre. 🔒 bloque la progression.${uniqueS() ? " Le rang S est unique." : ""}</p>`;
+    <p class="hint">Jauges : ${SUPPORT_RANKS.map(r => `${r} ${thresholds[r]}`).join(", ")} points. +${SUPPORT_GAINS.action} par combat ou sceptre à ${SUPPORT_RANGE} cases, +${SUPPORT_GAINS.chapter} en fin de chapitre si les deux sont déployés. Un rang au plus par chapitre. 🔒 bloque la progression.${uniqueS() ? " Le rang S est unique." : ""}</p>`;
   const data = await DialogV2().wait({
     window: { title: `Soutiens – ${actor.name}`, icon: "fa-solid fa-handshake" },
     content,
