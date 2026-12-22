@@ -1,8 +1,9 @@
 /**
  * FE Tactique – montée de niveau (réserves de d6), fin de phase, nouvelle unité.
  */
+import { reducedCost } from "./camp-rules.js";
 import { playSound } from "./sounds.js";
-import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, UNIT_ROLES, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, nextWeaponRank, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
+import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, nextWeaponRank, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
 import { readUnit, effectiveStats, readTrait, traitPrice, bestSupportRank, supportRankIndex } from "./engine.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -110,6 +111,12 @@ export async function buyDie(actor) {
   ui.notifications.info(`${actor.name} : +1 dé de ${STAT_LABELS[stat]}.`);
 }
 
+/** Prochain rang et prix, réductions d'entraînement comprises (interlude). */
+function rankPrice(actor, type, rank) {
+  const { next, cost } = nextWeaponRank(rank);
+  return { next, cost: reducedCost(cost, next, actor.getFlag?.(MODULE_ID, "reducRangs")?.[type]) };
+}
+
 /**
  * Acheter un rang d'arme avec des PM (révision du 19/12/2026) : C 4 PM, B 6 PM, A 8 PM, dans les types d'arme des classes de l'unité.
  * Le rang D vient de la classe ; on achète les rangs dans l'ordre.
@@ -124,18 +131,18 @@ export async function buyWeaponRank(actor) {
   const pm = Number(p.pm ?? 0);
   const options = types.map(t => {
     const cur = unit.ranks[t] ?? "E";
-    const { next, cost } = nextWeaponRank(cur);
+    const { next, cost } = rankPrice(actor, t, cur);
     const ok = next && cost !== null;
     return `<option value="${t}" ${ok ? "" : "disabled"}>${WEAPON_TYPES[t].label} : ${cur}${ok ? ` → ${next} (${cost} PM)` : " (ne s'achète pas)"}</option>`;
   }).join("");
   const type = await DialogV2().wait({
     window: { title: `Acheter un rang d'arme – ${actor.name}` },
-    content: `<p>PM disponibles : ${pm}. Rang C : ${WEAPON_RANK_COST.C} PM, B : ${WEAPON_RANK_COST.B} PM, A : ${WEAPON_RANK_COST.A} PM (le rang D vient de la classe).</p><select name="type">${options}</select>`,
+    content: `<p>PM disponibles : ${pm}. Rang C : ${WEAPON_RANK_COST.C} PM, B : ${WEAPON_RANK_COST.B} PM, A : ${WEAPON_RANK_COST.A} PM (le rang D vient de la classe). Les réductions d'entraînement sont comptées.</p><select name="type">${options}</select>`,
     buttons: [{ action: "ok", label: "Acheter", default: true, callback: (e, b) => b.form.elements.type.value }, { action: "cancel", label: "Annuler" }],
     rejectClose: false
   }).catch(() => null);
   if (!type || type === "cancel") return;
-  const { next, cost } = nextWeaponRank(unit.ranks[type]);
+  const { next, cost } = rankPrice(actor, type, unit.ranks[type]);
   if (!next || cost === null) return;
   if (pm < cost) return ui.notifications.warn(`Pas assez de PM (${cost} PM pour le rang ${next}).`);
   await actor.update({ [propPath(`rang_${type}`)]: next, [propPath("pm")]: pm - cost });
@@ -215,7 +222,7 @@ export async function endPhase(endingCamp) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Nouvelle unité depuis une classe                                   */
+/*  Stats d'une nouvelle unité (fenêtre : gen-window.js)               */
 /* ------------------------------------------------------------------ */
 
 export function unitPropsFromClass(className, overrides = {}) {
@@ -247,27 +254,6 @@ export function unitPropsFromClass(className, overrides = {}) {
   // Personnage principal : PV de départ en plus (ajoutés au maximum par le moteur)
   if (out.role === "principal" && rest.pv === undefined) out.pv = Number(out.pv) + LORD_BONUS.pv;
   return out;
-}
-
-export async function newUnitDialog() {
-  const options = Object.keys(CLASSES).map(c => `<option value="${c}">${c}</option>`).join("");
-  const res = await DialogV2().wait({
-    window: { title: "Nouvelle unité FE" },
-    content: `
-      <div class="form-group"><label>Nom</label><input name="name" type="text" value="Nouvelle unité"></div>
-      <div class="form-group"><label>Classe</label><select name="classe">${options}</select></div>
-      <div class="form-group"><label>Genre (sprite)</label><select name="genre"><option value="defaut">Par défaut</option><option value="m">Masculin</option><option value="f">Féminin</option><option value="aleatoire">Au hasard</option></select></div>
-      <div class="form-group"><label>Type</label><select name="role">${Object.entries(UNIT_ROLES).map(([k, r]) => `<option value="${k}" ${k === "secondaire" ? "selected" : ""}>${r.label}</option>`).join("")}</select></div>
-      <p class="hint">Neutre et Ennemi comptent comme secondaires. Le jeton prend la couleur d'anneau du type. Stats de classe, 1 dé par stat + 2 dés de classe, 5 PM et l'arme de départ. Les 3 points libres et les dés libres (4 par défaut) restent à placer sur la fiche.</p>`,
-    buttons: [{ action: "ok", label: "Créer", default: true, callback: (e, b) => ({ name: b.form.elements.name.value, classe: b.form.elements.classe.value, role: b.form.elements.role.value, genre: b.form.elements.genre.value }) }, { action: "cancel", label: "Annuler" }],
-    rejectClose: false
-  }).catch(() => null);
-  if (!res || res === "cancel") return;
-  const { createUnit } = await import("./setup.js");
-  const { randomGenre } = await import("./sprites.js");
-  const genre = res.genre === "aleatoire" ? randomGenre(res.classe) : res.genre;
-  const actor = await createUnit({ name: res.name, classe: res.classe, props: { role: res.role, genre } });
-  actor?.sheet?.render(true);
 }
 
 /** Recherche d'un trait par nom pour le calcul des surcoûts : catalogue du système, objets du monde, puis fiche. */

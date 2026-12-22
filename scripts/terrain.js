@@ -23,7 +23,7 @@ export function regionTerrain(region) {
   return null;
 }
 
-function regionContains(region, point) {
+export function regionContains(region, point) {
   try {
     if (region.polygonTree?.testPoint) return region.polygonTree.testPoint(point);
   } catch (e) { /* on tente la méthode suivante */ }

@@ -7,7 +7,7 @@
  * Les réserves suivent la limite de dés du niveau (3, 6, 9, 12) : l'ennemi « achète » un dé de plus dans
  * ses stats de classe à chaque palier de 10 niveaux, comme un joueur qui dépense ses PM.
  */
-import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, propsOf, propPath } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, propsOf, propPath } from "./config.js";
 import { randomGenre } from "./sprites.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
@@ -236,73 +236,17 @@ export async function behaviorMacro() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Fenêtre du MJ                                                      */
+/*  Création (la fenêtre est dans gen-window.js)                       */
 /* ------------------------------------------------------------------ */
 
 function optionList(entries, selected) {
   return entries.map(([v, l]) => `<option value="${esc(v)}" ${v === selected ? "selected" : ""}>${esc(l)}</option>`).join("");
 }
 
-function dialogContent() {
-  const classes = Object.keys(CLASSES).map(k => [k, k]);
-  const weaponNames = [
-    ...WEAPONS.map(w => [w.nom, `${w.nom} (${w.rang})`]),
-    ...TOMES.filter(t => RANKS.includes(t.rang)).map(t => [t.nom, `${t.nom} (${WEAPON_TYPES[t.type].label}, ${t.rang})`]),
-    ...STAVES.map(s => [s.nom, `${s.nom} (sceptre, ${s.rang})`])
-  ];
-  const objets = OBJECTS.map(o => [o.nom, o.nom]);
-  return `
-  <div class="fe-gen-root">
-    <div class="form-group"><label>Classe</label><select name="classe">${optionList(classes, "Brute")}</select></div>
-    <div class="form-group"><label>Niveau</label><input type="number" name="niveau" value="1" min="1" max="${MAX_LEVEL}"></div>
-    <div class="form-group"><label>Nom</label><input type="text" name="nom" placeholder="Classe par défaut (ex. Brute)"></div>
-    <div class="form-group"><label>Difficulté</label><select name="difficulte">${optionList(Object.entries(DIFFICULTIES).map(([k, d]) => [k, d.label]), "normal")}</select></div>
-    <div class="form-group"><label>Croissance</label><select name="croissance">${optionList([["moyenne", "Moyenne attendue (stable)"], ["des", "Lancée aux dés (comme un joueur)"]], "moyenne")}</select></div>
-    <div class="form-group"><label>Sprite</label><select name="genre">${optionList([["aleatoire", "Au hasard"], ["defaut", "Par défaut"], ["m", "Masculin"], ["f", "Féminin"]], "aleatoire")}</select></div>
-    <div class="form-group"><label>Boss</label><input type="checkbox" name="boss"></div>
-    <div class="form-group"><label>Comportement (MJ)</label><select name="behavior">${optionList(Object.entries(BEHAVIORS).map(([k, b]) => [k, `${b.label} – ${b.tip}`]), "fonce")}</select></div>
-    <hr>
-    <div class="form-group"><label>Arme principale</label><select name="arme"><option value="">Auto (selon classe et niveau)</option>${optionList(weaponNames, "")}</select></div>
-    <div class="form-group"><label>Arme en plus</label><select name="arme2"><option value="">Aucune</option>${optionList(weaponNames, "")}</select></div>
-    <div class="form-group"><label>Objet porté</label><select name="objet"><option value="aleatoire">Aléatoire (1 chance sur 3)</option><option value="">Aucun</option>${optionList(objets, "")}</select></div>
-    <div class="form-group"><label>Lâché à sa mort</label><input type="checkbox" name="drop" checked></div>
-    <div class="form-group"><label>Poser le jeton</label><input type="checkbox" name="place" checked></div>
-    <p class="hint">Mêmes règles que les joueurs : stats de classe, 3 points libres dans les stats de classe, puis une montée par niveau avec les réserves de dés (moyenne ou vrai lancer). Arme de base : bronze jusqu'au niveau 4, fer 5-9, acier 10-29, argent 30+. Rang d'arme D, C au niveau 10, B au 20, A au 30. Le boss gagne +3 partout, +8 PV, un dé de plus par stat et un rang d'arme.</p>
-  </div>`;
-}
-
-/** Macro : génère un ennemi. */
-export async function enemyMacro() {
-  if (!game.user.isGM) return ui.notifications.warn("Le générateur d'ennemis est réservé au MJ.");
-  const res = await DialogV2().wait({
-    window: { title: "Générer un ennemi", icon: "fa-solid fa-skull" },
-    classes: ["fe-gen-dialog"],
-    position: { width: 520 },
-    content: dialogContent(),
-    buttons: [
-      {
-        action: "ok", label: "Créer", icon: "fa-solid fa-skull", default: true,
-        callback: (event, button) => {
-          const f = button.form.elements;
-          return {
-            classe: f.classe.value, niveau: Number(f.niveau.value) || 1, nom: f.nom.value.trim(), difficulte: f.difficulte.value,
-            croissance: f.croissance.value, genre: f.genre.value, boss: f.boss.checked, behavior: f.behavior.value,
-            arme: f.arme.value, arme2: f.arme2.value, objet: f.objet.value, drop: f.drop.checked, place: f.place.checked
-          };
-        }
-      },
-      { action: "cancel", label: "Annuler", icon: "fa-solid fa-xmark" }
-    ],
-    rejectClose: false
-  }).catch(() => null);
-  if (!res || typeof res !== "object") return;
-  return createEnemy(res);
-}
-
 /** Crée l'acteur (et le jeton). Utilisable en script : api.createEnemy({ classe: "Brute", niveau: 5, boss: true }). */
-export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "normal", croissance = "moyenne", genre = "aleatoire", boss = false, behavior = "fonce", arme = "", arme2 = "", objet = "aleatoire", drop = true, place = false }) {
+export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "normal", croissance = "moyenne", genre = "aleatoire", boss = false, behavior = "fonce", arme = "", arme2 = "", objet = "aleatoire", drop = true, place = false, gen = null }) {
   const { createUnit } = await import("./setup.js");
-  const gen = generateEnemyStats({ classe, niveau, difficulte, boss, croissance });
+  gen ??= generateEnemyStats({ classe, niveau, difficulte, boss, croissance }); // gen : stats déjà tirées par la fenêtre
   const c = CLASSES[classe];
   const weapon = arme || defaultWeapon(classe, gen.level, gen.rank);
   const carried = objet === "aleatoire" ? randomDrop(Math.random, 1 / 3, gen.level) : (objet || null);

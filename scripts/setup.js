@@ -356,6 +356,9 @@ export const MACROS = [
   ["FE – Réinitialiser le mouvement (sélection)", "icons/svg/regen.svg", `${API}.reanchorTokens();`],
   ["FE – Bonus temporaire", "icons/svg/aura.svg", `${API}.bonusDialog();`],
   ["FE – Nouvelle unité", "icons/svg/mystery-man.svg", `${API}.newUnit();`],
+  ["FE – Gestion de l'armée", "icons/svg/shield.svg", `${API}.army();`],
+  ["FE – Boutique", "icons/svg/coins.svg", `${API}.shop();`],
+  ["FE – Préparer l'interlude", "icons/svg/fire.svg", `${API}.prepareCamp();`],
   ["FE – Filtre de terrain (on/off)", "icons/svg/terrain.svg", `${API}.terrainView();`],
   ["FE – Zone de danger (on/off)", "icons/svg/skull.svg", `${API}.dangerZone();`],
   ["FE – Terrain des Régions", "icons/svg/terrain.svg", `${API}.regions();`],
@@ -375,9 +378,9 @@ export const MACROS = [
 /** Dossiers des macros (compendium FE – Macros et dossier « FE Tactique » du monde), dans l'ordre d'affichage. */
 export const MACRO_FOLDERS = [
   ["Combat", ["FE – Attaquer", "FE – Menu d'action", "FE – Utiliser un sceptre", "FE – Bonus temporaire", "FE – Fin de phase", "FE – Comportement"]],
-  ["Unités et progression", ["FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Acheter un dé de stat", "FE – Acheter un rang d'arme", "FE – Soutiens"]],
+  ["Unités et progression", ["FE – Gestion de l'armée", "FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Acheter un dé de stat", "FE – Acheter un rang d'arme", "FE – Soutiens"]],
   ["Carte et affichage", ["FE – Zone ancrée (on/off)", "FE – Réancrer les zones", "FE – Réinitialiser le mouvement (sélection)", "FE – Filtre de terrain (on/off)", "FE – Zone de danger (on/off)", "FE – Terrain des Régions", "FE – Couleurs des jetons", "FE – Fiche de l'unité (afficher/masquer)", "FE – Cadre de bataille (fenêtre)"]],
-  ["Campagne et MJ", ["FE – Règles du jeu", "FE – Convoi", "FE – Loot", "FE – Générer un ennemi", "FE – Nouveau chapitre (jetons à zéro)", "FE – Mettre en scène (visual novel)", "FE – Exporter la scène (JSON)", "FE – Régénérer le catalogue"]]
+  ["Campagne et MJ", ["FE – Règles du jeu", "FE – Préparer l'interlude", "FE – Boutique", "FE – Convoi", "FE – Loot", "FE – Générer un ennemi", "FE – Nouveau chapitre (jetons à zéro)", "FE – Mettre en scène (visual novel)", "FE – Exporter la scène (JSON)", "FE – Régénérer le catalogue"]]
 ];
 /** Dossier d'une macro (« Divers » si elle n'est rangée nulle part). */
 export function macroFolder(name) {

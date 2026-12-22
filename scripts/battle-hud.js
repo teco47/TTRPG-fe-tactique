@@ -2,13 +2,17 @@
  * FE Tactique – cadre de bataille posé sur la scène, comme un plateau de jeu.
  * Le MJ pose des Tiles dans la marge de la carte et choisit leur « Zone FE » (titre, liste, fiche, boutons).
  * Le module affiche l'interface pile sur chaque Tile : elle bouge et zoome avec la carte.
+ * Une carte d'interlude utilise les mêmes Tiles avec les zones du camp (camp.js).
  * Tour et phase sont enregistrés sur la scène ; une unité qui a attaqué (ou utilisé un sceptre) est grisée jusqu'à la phase suivante de son camp.
  */
 import { MODULE_ID, isUnitActor, unitPortrait } from "./config.js";
 import { readUnit, effectiveStats } from "./engine.js";
+import { CAMP_ZONES, CAMP_FLOAT_ZONES, isPlaceZone, campZoneHTML, campFont, handleCampClick } from "./camp.js";
+import { sceneType } from "./scene-type.js";
 import { panelState, onPanelRefresh, refresh, currentToken, tokenPanelHTML, handleTabClick } from "./unit-panel.js";
 
-export const ZONES = { titre: "Titre, objectif et tour", liste: "Liste des unités", fiche: "Fiche de l'unité", boutons: "Boutons de macro" };
+export const BATTLE_ZONES = { titre: "Titre, objectif et tour", liste: "Liste des unités", fiche: "Fiche de l'unité", boutons: "Boutons de macro" };
+export const ZONES = { ...BATTLE_ZONES, ...CAMP_ZONES };
 const DEFAULT_BUTTONS = "Attaquer=FE – Attaquer; Sceptre=FE – Utiliser un sceptre; Convoi=FE – Convoi; Niveau=FE – Montée de niveau; Bonus=FE – Bonus temporaire";
 const DEFAULT_GM_BUTTONS = "Fin de phase=FE – Fin de phase; Loot=FE – Loot; Ennemi=FE – Générer un ennemi";
 const PHASES = { joueurs: "Phase joueur", ennemis: "Phase ennemie" };
@@ -56,12 +60,12 @@ export function sortRoster(entries) {
   return [...entries].sort((a, b) => Number(b.role === "principal") - Number(a.role === "principal") || a.name.localeCompare(b.name, "fr"));
 }
 
-export function titleHTML(st, { isGM = false } = {}) {
+export function titleHTML(st, { isGM = false, turns = true } = {}) {
   return `<div class="fe-bh-title${isGM ? " fe-bh-edit" : ""}" ${isGM ? 'data-action="edit" title="Cliquer pour modifier"' : ""}>
     <div class="fe-bh-chapter">${esc(st.chapter)}</div>
     ${st.objective ? `<div class="fe-bh-obj">Objectif : ${esc(st.objective)}</div>` : ""}
     ${st.objective2 ? `<div class="fe-bh-obj2">${esc(st.objective2)}</div>` : ""}
-    <div class="fe-bh-turn">Tour ${esc(st.turn)} <span class="fe-bh-phase fe-bh-${st.phase}">${PHASES[st.phase]}</span></div>
+    ${turns ? `<div class="fe-bh-turn">Tour ${esc(st.turn)} <span class="fe-bh-phase fe-bh-${st.phase}">${PHASES[st.phase]}</span></div>` : ""}
   </div>`;
 }
 
@@ -165,8 +169,8 @@ function injectTileConfig(app, element) {
   const div = document.createElement("div");
   div.className = "form-group";
   div.innerHTML = `<label>Zone FE</label><div class="form-fields"><select name="flags.${MODULE_ID}.zone">
-      <option value="">Aucune</option>${Object.entries(ZONES).map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${l}</option>`).join("")}
-    </select></div><p class="hint">FE Tactique affiche cette partie du cadre de bataille sur la Tile.</p>`;
+      <option value="">Aucune</option>${[["Bataille", BATTLE_ZONES], ["Interlude", CAMP_ZONES]].map(([g, zones]) => `<optgroup label="${g}">${Object.entries(zones).map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${l}</option>`).join("")}</optgroup>`).join("")}
+    </select></div><p class="hint">FE Tactique affiche cette partie de l'interface sur la Tile. Un lieu d'interlude garde l'image de la Tile et devient un bouton.</p>`;
   anchor.before(div);
   app.setPosition?.({ height: "auto" });
 }
@@ -313,7 +317,8 @@ function render() {
   const hadFiche = panelState.suppressed;
   const floatOn = floatOpen();
   // La fiche est déjà dans une Tile ou dans la fenêtre flottante : pas de panneau fixe en double.
-  panelState.suppressed = floatOn || tiles.some(t => t.getFlag(MODULE_ID, "zone") === "fiche");
+  // Sur une carte d'interlude, elle cacherait le panneau du camp.
+  panelState.suppressed = floatOn || sceneType(scene) === "interlude" || tiles.some(t => t.getFlag(MODULE_ID, "zone") === "fiche");
   renderFloat(floatOn);
   if (!tiles.length) {
     if (root) root.hidden = true;
@@ -324,14 +329,19 @@ function render() {
   root.classList.toggle("fe-bh-plain", !setting("battleHudBackground", true));
   layer.style.setProperty("--fe-bh-font", `${Math.round((scene.grid?.size ?? 100) * setting("battleHudText", 0.25))}px`);
   const st = battleState(scene);
+  const hasPlaces = tiles.some(t => isPlaceZone(t.getFlag(MODULE_ID, "zone")));
   const html = tiles.map(t => {
     const zone = t.getFlag(MODULE_ID, "zone");
-    const inner = zoneInner(zone, scene, st);
-    return `<div class="fe-bh-zone fe-bh-${zone}${t.hidden ? " fe-bh-hidden" : ""}" style="${zoneStyle(tileRect(t))}">${inner}</div>`;
+    const inner = zoneInner(zone, scene, st, { tabs: !hasPlaces }), rect = tileRect(t);
+    const font = CAMP_ZONES[zone] ? `;--fe-bh-font:${campFont(zone, rect)}px` : "";
+    return `<div class="fe-bh-zone fe-bh-${zone}${isPlaceZone(zone) ? " fe-bh-lieu" : ""}${t.hidden ? " fe-bh-hidden" : ""}" style="${zoneStyle(rect)}${font}">${inner}</div>`;
   }).join("");
   // Garde la position de défilement de la liste
   const scroll = layer.querySelector(".fe-bh-roster")?.scrollTop ?? 0;
+  const campScroll = layer.querySelector(".fe-camp-panel")?.scrollTop ?? 0;
   layer.innerHTML = html;
+  const campPanel = layer.querySelector(".fe-camp-panel");
+  if (campPanel) campPanel.scrollTop = campScroll;
   const roster = layer.querySelector(".fe-bh-roster");
   if (roster) roster.scrollTop = scroll;
   root.hidden = false;
@@ -341,9 +351,10 @@ function render() {
 }
 
 /** Contenu d'une zone du cadre (Tile ou fenêtre flottante). */
-function zoneInner(zone, scene, st) {
+function zoneInner(zone, scene, st, { tabs = false } = {}) {
   try {
-    if (zone === "titre") return titleHTML(st, { isGM: game.user.isGM });
+    if (CAMP_ZONES[zone]) return campZoneHTML(zone, scene, { tabs });
+    if (zone === "titre") return titleHTML(st, { isGM: game.user.isGM, turns: sceneType(scene) === "bataille" });
     if (zone === "liste") return rosterHTML(rosterEntries(scene), rosterCamp);
     if (zone === "boutons") return buttonsHTML(parseButtons(setting("battleButtons", DEFAULT_BUTTONS)), game.user.isGM ? parseButtons(setting("battleButtonsGM", DEFAULT_GM_BUTTONS)) : []);
     if (zone === "fiche") {
@@ -382,9 +393,9 @@ export function clampFloatRect(rect, vw, vh) {
   return { left, top, width, height, collapsed: !!r.collapsed };
 }
 
-/** Pur : contenu de la fenêtre, une section par zone. inner(zone) → HTML de la zone. */
-export function floatBodyHTML(inner) {
-  return FLOAT_ZONES.map(z => `<div class="fe-bh-zone fe-bh-${z}">${inner(z)}</div>`).join("");
+/** Pur : contenu de la fenêtre, une section par zone. inner(zone) → HTML de la zone. zones : celles du type de carte. */
+export function floatBodyHTML(inner, zones = FLOAT_ZONES) {
+  return zones.map(z => `<div class="fe-bh-zone fe-bh-${z}">${inner(z)}</div>`).join("");
 }
 
 /** Affiche (true), masque (false) ou bascule la fenêtre flottante. Réglage propre à ce joueur. */
@@ -400,7 +411,7 @@ function addFloatControlButton(controls) {
   if (!tokens) return;
   const tool = {
     name: "feBattleFloat",
-    title: "FE : cadre de bataille en fenêtre (pour toi seulement)",
+    title: "FE : interface de la carte en fenêtre, combat ou camp (pour toi seulement)",
     icon: "fa-solid fa-chess-board",
     toggle: true,
     active: floatOpen(),
@@ -506,11 +517,13 @@ function renderFloat(on) {
   ensureFloat();
   if (wasHidden) placeFloat();
   const scene = canvas?.scene;
+  const camp = !!scene && sceneType(scene) === "interlude";
+  floatEl.querySelector(".fe-bf-title").textContent = camp ? "Camp" : "Cadre de bataille";
   let html;
   if (!scene || !canvas?.ready) html = `<div class="fe-bh-empty">Aucune scène affichée</div>`;
   else {
     const st = battleState(scene);
-    html = floatBodyHTML((z) => zoneInner(z, scene, st));
+    html = floatBodyHTML((z) => zoneInner(z, scene, st, { tabs: true }), camp ? CAMP_FLOAT_ZONES : FLOAT_ZONES);
   }
   const scroll = floatBody.querySelector(".fe-bh-roster")?.scrollTop ?? 0;
   const bodyScroll = floatBody.scrollTop;
@@ -526,7 +539,7 @@ function tokenById(id) {
 }
 
 async function onClick(ev) {
-  if (handleTabClick(ev)) return;
+  if (handleTabClick(ev) || handleCampClick(ev)) return;
   const campTab = ev.target.closest?.("[data-camp]");
   if (campTab) { rosterCamp = campTab.dataset.camp; return refresh(); }
   if (ev.target.closest?.("[data-action='edit']")) return editTitle();

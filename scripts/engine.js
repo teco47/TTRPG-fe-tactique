@@ -3,6 +3,7 @@
  * Les fonctions « pures » (sans Foundry) sont en bas de fichier et testables hors Foundry.
  * La fiche CSB affiche les valeurs calculées ici, pour qu'il n'y ait qu'une seule source de vérité.
  */
+import { applyForge, BROKEN_HEAL } from "./forge-rules.js";
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
   TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, ARTS, ART_DUR_COST, TRAIT_RULES, STATUS, MODULE_ID, KEYWORDS, traitSlots, maxDicePerStat, FREE_POINTS, FREE_DICE, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE, REQUIEM, ALTERATIONS,
@@ -44,7 +45,7 @@ export function readWeapon(item) {
   if (!["arme", "tome", "sceptre"].includes(cat)) return null;
   const p = propsOf(item);
   const type = cat === "sceptre" ? "sceptre" : str(p.type_arme, cat === "tome" ? "anima" : "epee");
-  return {
+  return applyForge({
     id: item.id, uuid: item.uuid, name: item.name, cat, type,
     rang: str(p.rang_req, "E"),
     pui: num(p.pui), prec: num(p.prec), crit: num(p.crit) - (bool(p.sans_crit) ? BRONZE_CRIT_MALUS : 0), bronze: bool(p.sans_crit),
@@ -58,7 +59,7 @@ export function readWeapon(item) {
     malusStat: str(p.malus_stat, "aucun"), malusVal: num(p.malus_val),
     effetCle: str(p.effet_sceptre, "soin"), soin: num(p.soin_base), porteeMag: bool(p.portee_mag),
     equipped: bool(p.equipee)
-  };
+  }, p.forge);
 }
 
 export function readTrait(item) {
@@ -316,7 +317,8 @@ export function rankIndex(r) {
 /** L'unité peut-elle manier cette arme ? Renvoie null si oui, sinon la raison. */
 export function weaponRestriction(unit, w) {
   if (!w) return "aucune arme";
-  if (w.dur <= 0) return "arme cassée";
+  // Une arme brisée sert encore, avec un malus (applyForge) ; un sceptre seulement s'il soigne.
+  if (w.broken && w.cat === "sceptre" && !BROKEN_HEAL.includes(w.effetCle)) return "sceptre brisé";
   if (unit.classData && !unit.classData.armes.includes(w.type)) return `la classe ${unit.className} ne manie pas ce type d'arme`;
   if (w.rang !== "Perso" && RANKS.includes(w.rang) && rankIndex(unit.ranks[w.type]) < rankIndex(w.rang)) {
     return `rang ${w.rang} requis (${unit.ranks[w.type]} actuel)`;
@@ -353,7 +355,7 @@ export const HEAL_EFFECTS = ["soin", "recouvrement"];
 /** L'art peut-il se faire avec cette arme (trait équipé, type d'arme, tomes autorisés, arme utilisable) ? */
 export function artFitsWeapon(unit, w, name) {
   const a = ARTS[name];
-  if (!a || !w || !hasTrait(unit, name)) return false;
+  if (!a || !w || w.broken || !hasTrait(unit, name)) return false;
   if (![a.arme].flat().includes(w.type)) return false;
   if (a.tomes && !a.tomes.includes(w.name)) return false;
   if (a.corpsACorps && w.porMax > 1) return false; // Fente longue : lance de corps à corps
@@ -368,6 +370,7 @@ export function artRestriction(unit, w, name, distance) {
   const a = ARTS[name];
   if (!a) return "art inconnu";
   if (!hasTrait(unit, name)) return "trait non équipé";
+  if (w?.broken) return "arme brisée";
   if (!artFitsWeapon(unit, w, name)) return a.tomes ? "il faut un tome du Vent" : (a.corpsACorps && [a.arme].flat().includes(w?.type) ? "lance de corps à corps seulement" : "mauvais type d'arme");
   if (a.portee && (distance < a.portee[0] || distance > a.portee[1])) return a.portee[1] >= 99 ? `à ${a.portee[0]} cases ou plus` : `à ${a.portee[0]}-${a.portee[1]} cases`;
   const [mn, mx] = weaponRange(unit, w, {}, name);
@@ -666,6 +669,8 @@ export function buildForecast(A, D, wA, wD, ctx = {}) {
   }
   // Plongeon nocturne : +10 Critique contre une cible qui ne peut pas riposter
   const notesA = [...mA.notes], notesD = [...mD.notes];
+  if (wA?.broken) notesA.push("Arme brisée");
+  if (wD?.broken) notesD.push("Arme brisée");
   if (attackerCan && !defenderCan && hasTrait(A, "Plongeon nocturne")) {
     fa.crit += TRAIT_RULES.plongeon.crit;
     if (art) art.crit += TRAIT_RULES.plongeon.crit;
@@ -860,7 +865,7 @@ export function resolveCombat(f, rng, options = {}) {
     if (w && (h.hit || durOnMiss)) {
       // Un coup avec un art consomme la durabilité de l'art au total (5, Double taille 8)
       st[who].dur = Math.max(0, st[who].dur - (useArt ? (f.A.art.dur ?? ART_DUR_COST) : 1));
-      if (st[who].dur <= 0) { st[who].broken = true; entry.broke = w.name; }
+      if (st[who].dur <= 0 && !w.broken) { st[who].broken = true; entry.broke = w.name; }
     }
     entry.hpAfter = { A: st.A.hp, D: st.D.hp };
     log.push(entry);
@@ -881,7 +886,7 @@ export function resolveCombat(f, rng, options = {}) {
       }
       if (rw && (rh.hit || durOnMiss)) {
         st[other].dur = Math.max(0, st[other].dur - 1);
-        if (st[other].dur <= 0) { st[other].broken = true; re.broke = rw.name; }
+        if (st[other].dur <= 0 && !rw.broken) { st[other].broken = true; re.broke = rw.name; }
       }
       re.hpAfter = { A: st.A.hp, D: st.D.hp };
       log.push(re);
@@ -1093,7 +1098,7 @@ export function sheetSummary(unit) {
     malus: woundMalus(unit),
     slots: traitSlots(unit.level),
     slots_used: unit.traits.filter(t => t.equipped).length,
-    weapon: w ? w.name : "—",
+    weapon: w ? w.label ?? w.name : "—",
     classe: unit.className || "—",
     ...Object.fromEntries(Object.keys(STAT_BASELINE).flatMap(k => [
       [`cls_${k}`, signedNum(unit.parts.classe[k])], [`tot_${k}`, unit.base[k]]

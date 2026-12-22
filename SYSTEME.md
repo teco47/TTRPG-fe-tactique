@@ -1,9 +1,81 @@
-# FE Tactique – système autonome (0.14.2)
+# FE Tactique – système autonome (0.16.0)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.16.0 : carte d'interlude, gestion de l'armée, fenêtre de création (21/12/2026)
+
+Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, Boutique D, Forge (centre de C).
+
+### Type de carte
+
+- À la création d'une scène, le MJ choisit **Bataille**, **Interlude** ou **Autre**. Le choix se change dans la configuration de la scène (*Type de carte FE*). Les scènes d'avant restent des batailles.
+- *Autre* : le cadre garde le titre, sans tour ni phase.
+
+### Interlude
+
+- Teco fournit l'image de fond. La macro **FE – Préparer l'interlude** pose les Tiles et règle ce que le MJ propose : entraînements, lieux de fouille, plats, soins (*Tirer au hasard* en propose).
+- Nouvelles **Zones FE** dans la configuration d'une Tile : cinq lieux (Entraînement, Étude, Fouille, Repas, Repos), le panneau de l'action, la barre des unités. Un lieu garde l'image de sa Tile ; un clic ouvre son action dans le panneau.
+- **Alt+B** affiche le panneau et la barre dans la fenêtre flottante, comme le cadre de bataille.
+- Tous les joueurs voient le même programme. Le MJ clique sur *Résoudre* : prix, dés, EXP, PM, motivation, blessures, soutien, or et matériaux du convoi sont appliqués, avec un message dans le chat.
+- Motivation : 0 à 3 par unité, +1 à chaque nouvel intermède. Les goûts d'une unité sont ceux de son onglet Bio ; ils se règlent aussi pendant un repas (crayon sous son portrait).
+- Un entraînement réussi baisse le prix du prochain rang d'arme, compté dans *Acheter un rang d'arme*.
+
+### Gestion de l'armée
+
+- Macro **FE – Gestion de l'armée** : tableau flottant, triable et filtrable par joueur. À côté de *Combat*, le MJ change le joueur de l'unité ; l'ancien joueur peut encore voir la fiche.
+- *Poser sur la carte* place les unités choisies dans la Région dont le nom contient « déploiement », sinon au centre de la vue. Maximum de 8, modifiable en haut du tableau.
+
+### Création d'une unité
+
+- **FE – Générer un ennemi** et **FE – Nouvelle unité** ouvrent la même fenêtre (Ennemi ou Personnage). L'aperçu montre les vraies stats : l'unité créée est celle qu'on voit, même avec la croissance aux dés.
+
+### Boutique
+
+- Macro **FE – Boutique** : onglets Armurerie, Bazar et Marché, articles, vendeur, acheteur, inventaire et comparaison avec l'arme équipée. Un clic sur l'acheteur montre la liste des personnages.
+- Le MJ clique sur *Préparer* pour choisir les articles, leur stock (vide = illimité), le nom, le portrait et la phrase de chaque vendeur, ou retirer un rayon. *Ouvrir aux joueurs* affiche la fenêtre chez eux ; la refermer la ferme.
+- L'or vient du convoi. Armes et objets vont à l'unité, matériaux au convoi. Prix du catalogue ; boosters et gemmes ne s'achètent pas. La revente n'est pas encore faite.
+
+### Forge et armes brisées
+
+- Onglet **Forge** de la boutique : réparer ou forger (+1 à +4) les armes d'une unité ou du convoi. Prix en or et en matériaux du document « Intermède et tests hors combat ». Le MJ peut retirer la forge de l'étape (*Préparer*).
+- Nouveau champ **Forge (0 à 4)** sur les armes, tomes et sceptres. La Puissance et les autres valeurs de l'objet ne changent pas : le bonus s'ajoute à la lecture, et le nom s'affiche avec « +2 ».
+- **Règle changée** : une arme à 0 de durabilité n'est plus inutilisable, elle est *brisée* (Pui ÷ 2, Préc −25, Crit −5, ni art, ni effet spécial, ni bonus de forge). Une arme qui se brise en plein combat ne frappe plus jusqu'à la fin de ce combat.
+- Sceptres de soin brisés : soins ÷ 2. Restauration : inutilisable jusqu'à la réparation. Silence, Sommeil, Folie, Secours, Téléporte : détruits à 0.
+- Une arme de rang « Perso » se paie comme un rang S.
+
+### Checklist 0.16.0
+
+- [ ] Nouvelle scène : la question du type apparaît. Choisir Interlude, mettre l'image, lancer FE – Préparer l'interlude : 7 Tiles.
+- [ ] Déplacer et redimensionner une Tile de lieu, lui donner une image : l'étiquette suit et l'image reste visible.
+- [ ] Un joueur ajoute une action, le MJ la voit et la résout : or du convoi, EXP et motivation changent.
+- [ ] Repas : régler les goûts, vérifier que les matériaux sortent du convoi.
+- [ ] Alt+B sur la carte d'interlude : fenêtre « Camp ». Sur une bataille : le cadre habituel.
+- [ ] FE – Gestion de l'armée : changer le joueur d'une unité ; ce joueur peut ouvrir et modifier la fiche.
+- [ ] Région « Déploiement » puis Poser sur la carte : les unités arrivent dans la zone.
+- [ ] Boutique : préparer un stock de 1, ouvrir aux joueurs ; un joueur achète, l'or du convoi baisse, l'article est épuisé chez tout le monde.
+- [ ] Boutique : changer d'acheteur, mettre un portrait de vendeur, acheter un matériau (il va au convoi).
+- [ ] Forge : réparer, puis forger une arme depuis un joueur ; or et matériaux du convoi baissent, le nom prend « +1 », la prévision de combat monte.
+- [ ] Arme à 0 de durabilité : elle attaque avec son malus ; un sceptre Silence à 0 disparaît.
+- [ ] Ennemi aux dés : les stats de la fiche sont celles de l'aperçu. Personnage : points et dés placés, bon joueur.
+
+## 0.15.0 : onglet Bio de la fiche d'unité (21/12/2026)
+
+Demandé par Teco le 21/12/2026 pour le côté RP.
+
+- Nouvel onglet **Bio** après Profil : Âge, Origine, Avant l'armée (une ligne chacun), puis Personnalité, Motivation, Histoire et Liens (texte libre).
+- Bloc **Repas** : deux goûts préférés et un détesté (sucré, salé, épicé, acide, amer), deux aliments préférés et un détesté (poisson, viande, légumes, fruits, céréales), pour les repas de l'intermède.
+- Champ **Secret** : affiché seulement au propriétaire de l'unité et au MJ (les autres joueurs qui voient la fiche ne le voient pas).
+- Le champ Notes reste dans l'onglet Profil. Les fiches existantes ont des champs Bio vides, rien à migrer.
+
+### Checklist 0.15.0
+
+- [ ] Fiche d'unité : l'onglet Bio apparaît après Profil ; remplir chaque champ, fermer et rouvrir la fiche : les textes sont gardés.
+- [ ] Joueur observateur sur la fiche d'un autre : l'onglet Bio s'affiche sans le Secret.
+- [ ] Bloc Repas : les six listes proposent « — » puis les goûts ou les aliments ; le choix est gardé.
+- [ ] Propriétaire et MJ : le Secret s'affiche, avec un trait rouge à gauche.
 
 ## 0.14.2 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
 

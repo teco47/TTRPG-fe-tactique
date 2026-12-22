@@ -38,7 +38,7 @@ export function inventoryRow(item) {
   const w = readWeapon(item);
   const file = WEAPON_TYPES[w?.type]?.icon;
   return {
-    name: item.name, cat,
+    name: w?.label ?? item.name, cat,
     icon: file ? `${MODULE_PATH}/assets/icons/${file}` : null,
     equipped: !!w?.equipped,
     count: `${w?.dur ?? 0}/${w?.durMax ?? 0}`,

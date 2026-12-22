@@ -214,7 +214,7 @@ ${table(["Caractéristique", "Effet"], [
     ["Critique (Crit)", `S'ajoute au Critique. Les armes de <b>bronze</b> ont −${BRONZE_CRIT_MALUS} au Critique (sans descendre sous 0 au total).`],
     ["Poids", "Se retire de la Vitesse pour calculer la Vitesse d'attaque (donc l'Esquive et la double attaque)."],
     ["Portée", "Distance en cases à laquelle l'arme frappe."],
-    ["Durabilité", "Nombre d'attaques avant que l'arme casse. −1 par attaque (réglage du MJ : seulement si elle touche). À 0, l'arme est brisée et inutilisable."],
+    ["Durabilité", "Nombre d'attaques avant que l'arme casse. −1 par attaque (réglage du MJ : seulement si elle touche). À 0, l'arme est <b>brisée</b> : Puissance ÷ 2, Précision −25, Critique −5, plus d'art, d'effet spécial ni de bonus de forge. Elle se répare à la forge."],
     ["Efficace contre", "Contre une cible qui porte ce mot-clé (Cavalier, Blindé, Volant, Dragon…), la Puissance de l'arme est <b>triplée</b>."]
   ])}
 <h2>Armes spéciales</h2>
@@ -273,14 +273,14 @@ function pageCombat() {
 <li>Le défenseur <b>riposte</b>, s'il peut.</li>
 <li>Si l'un des deux double, il frappe une seconde fois (l'attaquant d'abord).</li>
 </ol>
-<p>Le combat s'arrête dès qu'une unité tombe à 0 PV. Une arme brisée en plein combat ne frappe plus.</p>
+<p>Le combat s'arrête dès qu'une unité tombe à 0 PV. Une arme qui se brise en plein combat ne frappe plus jusqu'à la fin de ce combat ; ensuite, elle sert avec son malus.</p>
 <h2>Double attaque</h2>
 <p>Une unité frappe deux fois si sa <b>Vitesse d'attaque</b> (Vit − Poids de l'arme) dépasse celle de l'adversaire d'au moins <b>${DOUBLE_THRESHOLD}</b>. Une arme <b>dual</b> double toujours, sans cumul avec la Vitesse. <b>Luna</b> ne double jamais.</p>
 <h2>Riposte</h2>
 <p>Le défenseur riposte seulement si :</p>
 ${ul([
     "l'attaquant est <b>à portée</b> de son arme équipée (un archer attaqué au contact ne riposte pas) ;",
-    "il peut utiliser son arme (pas brisée, bon rang, pas de tome sous Silence, pas endormi) ;",
+    "il peut utiliser son arme (bon rang, pas de tome sous Silence, pas endormi) ;",
     "il ne tient pas un <b>sceptre</b> ni le tome <b>Dôme</b> ;",
     "l'arme de l'attaquant ne l'en empêche pas (Fulguration, Purge, Éclipse, balistes)."
   ])}
@@ -325,6 +325,7 @@ ${ul([
     "<b>Soins</b> : soignent un allié blessé de la valeur indiquée + Mag / 2 (arrondi à l'inférieur), sans dépasser ses PV max. <b>Halo</b> soigne tous les alliés adjacents au lanceur. <b>Recouvrement</b> rend tous ses PV à la cible.",
     "<b>Portée « 1 à Mag/2 »</b> : Mag / 2 arrondi à l'inférieur, au moins 1.",
     "<b>Silence</b>, <b>Sommeil</b>, <b>Folie</b> : touchent toujours, sauf une cible <b>insensible</b> (mot-clé Insensible). Voir <i>États et durées</i>.",
+    "<b>À 0 utilisation</b> : les sceptres de soin sont brisés et soignent moitié moins, Restauration ne sert plus jusqu'à sa réparation. Silence, Sommeil, Folie, Secours et Téléporte sont <b>détruits</b>.",
     "<b>Restauration</b> retire les états négatifs : poison, sommeil, Silence, folie et malus.",
     "<b>Secours</b> et <b>Téléporte</b> : le joueur déplace le jeton à la main après l'utilisation."
   ])}

@@ -161,7 +161,7 @@ export function menuContext(token) {
   }
   for (const w of unit.weapons) {
     if (w.equipped || weaponRestriction(unit, w)) continue;
-    items.push({ id: w.id, kind: "equip", label: `Équiper ${w.name}`, note: `${w.dur}/${w.durMax}`, img: token.actor.items.get(w.id)?.img });
+    items.push({ id: w.id, kind: "equip", label: `Équiper ${w.label ?? w.name}`, note: w.broken ? "brisée" : `${w.dur}/${w.durMax}`, img: token.actor.items.get(w.id)?.img });
   }
 
   // Échanger : alliés adjacents du même camp

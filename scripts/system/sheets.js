@@ -7,6 +7,7 @@
  *  - objets : fiche de lecture par type, bouton « Modifier » qui ouvre un éditeur par blocs avec aperçu en direct.
  * Les valeurs calculées viennent du moteur (system.calc, voir data-models.js).
  */
+import { BROKEN, forgeText } from "../forge-rules.js";
 import { FIELDS, TYPE_LABELS, BONUS_CHOIX, choicesOf } from "./schema.js";
 import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES, STATUS, SUPPORT_RANKS, SUPPORT_LINE_MAX } from "../config.js";
 import { itemCategory, readUnit, traitBoosts, woundMalus, effectiveStats } from "../engine.js";
@@ -179,14 +180,16 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     stats: { template: `${TPL}/unite-stats.hbs`, scrollable: [""] },
     traits: { template: `${TPL}/unite-traits.hbs`, scrollable: [""] },
     soutiens: { template: `${TPL}/unite-soutiens.hbs`, scrollable: [""] },
-    profil: { template: `${TPL}/unite-profil.hbs`, scrollable: [""] }
+    profil: { template: `${TPL}/unite-profil.hbs`, scrollable: [""] },
+    bio: { template: `${TPL}/unite-bio.hbs`, scrollable: [""] }
   };
 
   static TABS = {
     primary: {
       tabs: [
         { id: "combat", label: "Combat" }, { id: "stats", label: "Stats" }, { id: "traits", label: "Traits" },
-        { id: "soutiens", label: "Soutiens" }, { id: "profil", label: "Profil" }
+        { id: "soutiens", label: "Soutiens" }, { id: "profil", label: "Profil" },
+        { id: "bio", label: "Bio" }
       ],
       initial: "combat"
     }
@@ -204,7 +207,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const cat = itemCategory(it);
       const isWeapon = ["arme", "tome", "sceptre"].includes(cat);
       return {
-        id: it.id, name: it.name, img: itemIcon(it), cat, label: TYPE_LABELS[cat] ?? cat,
+        id: it.id, name: isWeapon ? forgedName(it.name, s) : it.name, img: itemIcon(it), cat, label: TYPE_LABELS[cat] ?? cat,
         equipped: isWeapon ? !!s.equipee : cat === "trait" ? !!s.equipe : false,
         canEquip: isWeapon || cat === "trait",
         canUse: cat === "objet",
@@ -257,6 +260,10 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       supportRelations: supportRows(actor),
       soutienFields: fieldsContext("unite", sys, sys.role === "ennemi" ? ["sout_actifs"] : ["sout_bonus"]),
       profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "genre", "tags"]),
+      bioIdFields: fieldsContext("unite", sys, ["bio_age", "bio_origine", "bio_occupation"]),
+      bioTasteFields: fieldsContext("unite", sys, ["bio_gout_pref", "bio_gout_pref2", "bio_gout_deteste", "bio_aliment_pref", "bio_aliment_pref2", "bio_aliment_deteste"]),
+      bioFields: fieldsContext("unite", sys, ["bio_personnalite", "bio_motivation", "bio_histoire", "bio_liens"]),
+      bioSecret: (actor.isOwner || game.user?.isGM) ? fieldsContext("unite", sys, ["bio_secret"]) : [],
       jetonFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit", "jet_fureur"]),
       bonusFields: fieldsContext("unite", sys, ["bon_atq", "bon_prec", "bon_crit", "bon_esq", "bon_def"])
     });
@@ -422,7 +429,7 @@ export class ConvoiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const s = it.system ?? {};
         const cat = itemCategory(it);
         const usage = ["arme", "tome", "sceptre"].includes(cat) ? `${s.dur} / ${s.dur_max}` : cat === "objet" ? `${s.uses} / ${s.uses_max}` : "";
-        return { id: it.id, name: it.name, img: itemIcon(it), label: TYPE_LABELS[cat] ?? it.type, usage, prix: s.prix ?? "", line: itemLine(it) };
+        return { id: it.id, name: forgedName(it.name, s), img: itemIcon(it), label: TYPE_LABELS[cat] ?? it.type, usage, prix: s.prix ?? "", line: itemLine(it) };
       })
     });
   }
@@ -443,8 +450,8 @@ export class ConvoiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 /** Blocs de l'éditeur, par type. Les clés absentes d'un bloc vont dans « Réglages ». */
 const EDIT_GROUPS = {
-  arme: [["Identité", ["type_arme", "rang_req", "special"]], ["Combat", ["pui", "prec", "crit", "poids", "prix"]], ["Portée et usure", ["por_min", "por_max", "dur", "dur_max"]], ["Avancé", ["bonus_esq", "bonus_def", "bonus_res", "efficace", "malus_stat", "malus_val"]]],
-  sceptre: [["Identité", ["rang_req", "effet_sceptre", "soin_base", "prix"]], ["Portée et utilisations", ["por_min", "por_max", "dur", "dur_max"]]],
+  arme: [["Identité", ["type_arme", "rang_req", "special"]], ["Combat", ["pui", "prec", "crit", "poids", "prix"]], ["Portée et usure", ["por_min", "por_max", "dur", "dur_max", "forge"]], ["Avancé", ["bonus_esq", "bonus_def", "bonus_res", "efficace", "malus_stat", "malus_val"]]],
+  sceptre: [["Identité", ["rang_req", "effet_sceptre", "soin_base", "prix"]], ["Portée et utilisations", ["por_min", "por_max", "dur", "dur_max", "forge"]]],
   objet: [["Effet", ["effet_objet", "valeur", "prix", "booster_stat"]], ["Bonus temporaire", ["tmp_stat", "tmp_tours"]], ["Utilisations", ["uses", "uses_max"]]],
   trait: [["Réglages", ["prix_pm", "type_trait", "classes", "prix_classes"]], ["Boost", ["boost_stat", "boost_val"]]],
   classe: [["Identité", ["cl_palier", "cl_mvt", "cl_rang"]], ["Modificateurs", ["cl_mod_pv", "cl_mod_for", "cl_mod_mag", "cl_mod_def", "cl_mod_res", "cl_mod_tech", "cl_mod_vit"]], ["Dés et équipement", ["cl_de1", "cl_de2", "cl_armes", "cl_depart", "cl_trait", "cl_mots", "cl_promos"]]],
@@ -455,6 +462,15 @@ EDIT_GROUPS.tome = EDIT_GROUPS.arme;
 const FLAG_LABELS = { equipee: "Équipée", equipe: "Équipé", lootable: "Lâché à la mort", sans_riposte: "Pas de riposte", sans_crit: "Sans critique" };
 const CLASS_MODS = [["pv", "PV"], ["for", "For"], ["mag", "Mag"], ["def", "Déf"], ["res", "Rés"], ["tech", "Tech"], ["vit", "Vit"]];
 
+/** Nom avec le niveau de forge, et rappel de ce que la forge ou la casse change. */
+const forgedName = (name, s) => (Number(s.forge) > 0 ? `${name} +${s.forge}` : name);
+function forgeChips(type, s) {
+  const out = [];
+  if (Number(s.forge) > 0) out.push(`Forge +${s.forge} : ${forgeText(type, Number(s.forge))}`);
+  if (Number(s.dur_max) > 0 && Number(s.dur) <= 0) out.push(type === "sceptre" ? "Brisé : soins ÷ 2" : `Brisée : Pui ÷ 2, Préc −${-BROKEN.prec}, Crit −${-BROKEN.crit}`);
+  return out;
+}
+
 /** Ce que montre la fiche de lecture et l'aperçu, d'après le type et les données (pures, sans Foundry). */
 export function itemView(type, s, name = "") {
   const por = `${s.por_min}${Number(s.por_max) !== Number(s.por_min) ? `-${s.por_max}` : ""}`;
@@ -463,10 +479,11 @@ export function itemView(type, s, name = "") {
   if (type === "arme" || type === "tome") {
     const w = WEAPON_TYPES[s.type_arme];
     v.sub = `${w?.label ?? s.type_arme} · ${w?.magic ? "magique" : "physique"}`;
+    v.name = forgedName(name, s);
     v.rank = s.rang_req; v.rankLabel = "rang requis";
     v.stats = [["Pui", s.pui], ["Préc", s.prec], ["Crit", s.sans_crit ? "—" : s.crit], ["Poids", s.poids], ["Portée", por]];
     v.use = { label: "Durabilité", cur: s.dur, max: s.dur_max };
-    const extra = [];
+    const extra = forgeChips(s.type_arme, s);
     if (s.special && s.special !== "aucun") extra.push(choiceLabel(type, "special", s.special));
     if (String(s.efficace ?? "").trim()) extra.push(`Efficace contre : ${s.efficace}`);
     if (Number(s.bonus_esq)) extra.push(`Esquive ${signed(Number(s.bonus_esq))}`);
@@ -478,6 +495,8 @@ export function itemView(type, s, name = "") {
     v.flags = ["equipee", "lootable", "sans_riposte", "sans_crit"].map(flag).filter(Boolean);
   } else if (type === "sceptre") {
     v.sub = `Sceptre · ${choiceLabel("sceptre", "effet_sceptre", s.effet_sceptre)}`;
+    v.name = forgedName(name, s);
+    v.chips = forgeChips("sceptre", s);
     v.rank = s.rang_req; v.rankLabel = "rang requis";
     v.stats = [["Soin", s.soin_base], ["Portée", s.portee_mag ? `${s.por_min}-Mag/2` : por], ["Prix", `${s.prix} G`]];
     v.use = { label: "Utilisations", cur: s.dur, max: s.dur_max };

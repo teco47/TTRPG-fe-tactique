@@ -1,0 +1,19 @@
+{
+  "_key": "!macros!qe6PQmzQx1Sm0EfX",
+  "_id": "qe6PQmzQx1Sm0EfX",
+  "scope": "global",
+  "ownership": {
+    "default": 0
+  },
+  "name": "FE – Gestion de l'armée",
+  "type": "script",
+  "img": "icons/svg/shield.svg",
+  "command": "(game.system.id === \"fe-tactique\" ? game.system : game.modules.get(\"fe-tactique\")).api.army();",
+  "sort": 2000,
+  "flags": {
+    "fe-tactique": {
+      "macro": true
+    }
+  },
+  "folder": "sIVeuNxP74V8X2t6"
+}
