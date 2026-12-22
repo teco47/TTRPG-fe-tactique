@@ -118,8 +118,8 @@ function rankPrice(actor, type, rank) {
 }
 
 /**
- * Acheter un rang d'arme avec des PM (révision du 19/12/2026) : C 4 PM, B 6 PM, A 8 PM, dans les types d'arme des classes de l'unité.
- * Le rang D vient de la classe ; on achète les rangs dans l'ordre.
+ * Acheter un rang d'arme avec des PM (révision du 19/12/2026) : D 1 PM, C 4 PM, B 6 PM, A 8 PM, dans les types d'arme des classes de l'unité.
+ * La classe de base donne le rang D ; il s'achète pour un type d'arme ouvert par une promotion. On achète les rangs dans l'ordre.
  */
 export async function buyWeaponRank(actor) {
   actor ??= targetActors()[0];
@@ -137,7 +137,7 @@ export async function buyWeaponRank(actor) {
   }).join("");
   const type = await DialogV2().wait({
     window: { title: `Acheter un rang d'arme – ${actor.name}` },
-    content: `<p>PM disponibles : ${pm}. Rang C : ${WEAPON_RANK_COST.C} PM, B : ${WEAPON_RANK_COST.B} PM, A : ${WEAPON_RANK_COST.A} PM (le rang D vient de la classe). Les réductions d'entraînement sont comptées.</p><select name="type">${options}</select>`,
+    content: `<p>PM disponibles : ${pm}. Rang D : ${WEAPON_RANK_COST.D} PM, C : ${WEAPON_RANK_COST.C} PM, B : ${WEAPON_RANK_COST.B} PM, A : ${WEAPON_RANK_COST.A} PM. Les réductions d'entraînement sont comptées.</p><select name="type">${options}</select>`,
     buttons: [{ action: "ok", label: "Acheter", default: true, callback: (e, b) => b.form.elements.type.value }, { action: "cancel", label: "Annuler" }],
     rejectClose: false
   }).catch(() => null);

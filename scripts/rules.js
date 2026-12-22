@@ -167,7 +167,7 @@ ${ul([
     "Une classe de base donne le rang <b>D</b>.",
     `Les rangs suivants s'achètent dans l'ordre : ${rankPrices}. L'entraînement réduit ces prix (voir <i>Intermède</i>).`,
     "Le rang <b>S</b> ne s'achète pas.",
-    "Un type d'arme découvert avec une classe avancée commence au rang <b>E</b>. C'est le MJ qui accorde le rang D."
+    `Un type d'arme découvert avec une classe avancée commence au rang <b>E</b>. Le rang D s'y achète pour <b>${WEAPON_RANK_COST.D} PM</b>.`
   ])}
 <h2>Lire une arme</h2>
 ${table(["Valeur", "Effet"], [
@@ -423,7 +423,7 @@ ${table(["Niveau avant la montée", "Référence de PM"], refs)}
 ${table(["Achat", "Prix"], [
     ["Un trait", "Voir <i>Traits</i>"],
     ["Un dé de stat", "3 PM (réglable par le MJ)"],
-    ["Un rang d'arme", rankPrices]
+    ["Un rang d'arme", `<b>D</b> ${WEAPON_RANK_COST.D} PM (après une promotion), ${rankPrices}`]
   ])}
 <p>Le nombre de dés d'une stat est limité par le niveau :</p>
 ${table(["Niveau", "Dés par stat"], dice)}

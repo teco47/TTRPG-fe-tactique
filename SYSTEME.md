@@ -4,8 +4,9 @@ Ce fichier note les changements de chaque version et les points à tester dans F
 
 ## 0.16.2 : règles et guide réécrits (22/12/2026)
 
-Aucune règle ne change. Le texte suit maintenant le système tel qu'il est.
+Le texte suit maintenant le système tel qu'il est. Une seule règle change, validée par Teco : le rang D s'achète.
 
+- **Rang D achetable** : un type d'arme ouvert par une promotion commence au rang E, et le rang D y coûte 1 PM (*Acheter un rang d'arme*).
 - **Journal des règles** réécrit, plus court. Deux pages nouvelles : *Intermède* et *Boutique et forge*. Leurs tableaux sont générés depuis `camp-rules.js` et `forge-rules.js`.
 - **Corrigé** : une classe avancée ne donne pas le rang D ; les rangs s'achètent avec des PM ; les tomes de Lumière ne sont pas efficaces contre les morts-vivants (c'est l'art Séraphin) ; tous les partenaires proches soutiennent une unité, sans choix à faire ; les blessures se soignent avec l'action Repos.
 - **Renommée** : valeur libre, sans effet, laissée au MJ.
@@ -13,6 +14,7 @@ Aucune règle ne change. Le texte suit maintenant le système tel qu'il est.
 
 ### Checklist 0.16.2
 
+- [ ] Promouvoir une Brute en Héros, puis *Acheter un rang d'arme* : l'épée propose E → D pour 1 PM, puis C pour 4 PM.
 - [ ] *FE – Règles du jeu* ouvre le journal : 20 pages, dont *Intermède* et *Boutique et forge*.
 - [ ] Si une copie du journal existe dans l'onglet Journaux du monde, la supprimer : la macro ouvre celle du monde avant celle du compendium.
 

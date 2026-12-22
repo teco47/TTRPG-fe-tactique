@@ -62,7 +62,7 @@ Sélectionne une unité et lance *FE – Soutiens* pour choisir ses partenaires 
 
 ### Rangs d'arme
 
-Les rangs C à A s'achètent avec des PM. Les rangs **D** et **S** ne s'achètent pas : règle-les dans l'onglet Stats. Pense au rang D quand une promotion ouvre un nouveau type d'arme.
+Les rangs D à A s'achètent avec des PM. Le rang **S** ne s'achète pas : règle-le dans l'onglet Stats. Quand une promotion ouvre un nouveau type d'arme, il commence au rang E et le rang D coûte 1 PM.
 
 ## Préparer une bataille
 
