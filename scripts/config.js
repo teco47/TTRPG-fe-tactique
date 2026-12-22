@@ -796,8 +796,11 @@ export const RALLIES = {
   "Rugissement": { cible: "ennemis", bonus: { prec: -10 }, label: "−10 Préc" }
 };
 
-/** Prix en PM d'un rang d'arme acheté (révision du 19/12/2026) : le rang D vient de la classe. */
-export const WEAPON_RANK_COST = { C: 4, B: 6, A: 8 };
+/**
+ * Prix en PM d'un rang d'arme acheté (révision du 19/12/2026). La classe de base donne le rang D ;
+ * il s'achète 1 PM dans un type d'arme ouvert par une promotion (22/12/2026).
+ */
+export const WEAPON_RANK_COST = { D: 1, C: 4, B: 6, A: 8 };
 
 /** Pur : achat du rang suivant dans un type d'arme : { next, cost } (cost null si le rang ne s'achète pas). */
 export function nextWeaponRank(rank) {
