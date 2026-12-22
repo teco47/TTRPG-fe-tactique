@@ -7,7 +7,7 @@
 import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, propsOf, propPath, unitPortrait } from "./config.js";
 import { readUnit, effectiveStats } from "./engine.js";
 import { applyOperations } from "./socket.js";
-import { armyActors } from "./experience.js";
+import { armyActors, CAMP_BONUS_FLAG } from "./experience.js";
 import { supportGainOps } from "./supports.js";
 import { findConvoy } from "./convoi.js";
 import { refresh } from "./unit-panel.js";
@@ -480,10 +480,12 @@ export async function prepareCamp() {
   let options = first ? R.randomOptions() : camp.options;
   const missing = Object.keys(CAMP_ZONES).filter(z => !scene.tiles.some(t => t.getFlag(MODULE_ID, "zone") === z)).length;
   const started = camp.prog.length > 0;
+  const convoy = findConvoy();
+  const bonus = Math.max(0, Number(convoy?.getFlag(MODULE_ID, CAMP_BONUS_FLAG)) || 0);
   for (;;) {
     const res = await DialogV2().wait({
       window: { title: "Préparer l'interlude", icon: "fa-solid fa-campground" }, position: { width: 640 }, classes: ["fe-camp-prep"],
-      content: prepareForm(options, { points: camp.points, missing, started, first, isCamp: sceneType(scene) === "interlude" }),
+      content: prepareForm(options, { points: camp.points, missing, started, first, bonus, isCamp: sceneType(scene) === "interlude" }),
       buttons: [
         { action: "ok", label: "Enregistrer", icon: "fa-solid fa-check", default: true, callback: (e, b) => readForm(b.form) },
         { action: "alea", label: "Tirer au hasard", icon: "fa-solid fa-dice" },
@@ -500,22 +502,25 @@ export async function prepareCamp() {
       continue;
     }
     if (sceneType(scene) !== "interlude") await scene.setFlag(MODULE_ID, "sceneType", "interlude");
-    await scene.setFlag(MODULE_ID, "camp", { points: res.points, prog: reset ? [] : camp.prog, options: R.cleanOptions(res.options) });
+    const points = res.nouveau ? Math.min(12, res.points + bonus) : res.points;
+    await scene.setFlag(MODULE_ID, "camp", { points, prog: reset ? [] : camp.prog, options: R.cleanOptions(res.options) });
     if (res.nouveau) {
+      if (bonus) await convoy.unsetFlag(MODULE_ID, CAMP_BONUS_FLAG);
       const updates = armyActors().map(a => ({ _id: a.id, [propPath("motivation")]: Math.min(R.MOTIVATION_MAX, motivationOf(a) + 1) }));
       if (updates.length) await Actor.updateDocuments(updates);
-      await ChatMessage.create({ content: `<div class="fe-chat"><h3>Nouvel intermède</h3><p>${res.points} points d'action pour l'équipe, +1 motivation par unité.</p></div>` });
+      await ChatMessage.create({ content: `<div class="fe-chat"><h3>Nouvel intermède</h3><p>${points} points d'action pour l'équipe${bonus ? ` (dont +${bonus} pour l'objectif secondaire)` : ""}, +1 motivation par unité.</p></div>` });
     }
     if (res.tiles) await placeCampTiles(scene);
     return refresh();
   }
 }
 
-function prepareForm(o, { points, missing, started, first, isCamp }) {
+function prepareForm(o, { points, missing, started, first, bonus = 0, isCamp }) {
   const types = (n, cur) => `<select name="${n}"><option value="">—</option>${Object.keys(R.CHAR_OF_TYPE).map(t => `<option value="${t}" ${t === cur ? "selected" : ""}>${WEAPON_TYPES[t].label}</option>`).join("")}</select>`;
   const checks = (n, dict, cur) => `<div class="fe-camp-checks">${Object.entries(dict).map(([k, x]) => `<label><input type="checkbox" name="${n}" value="${k}" ${cur.includes(k) ? "checked" : ""}> ${esc(x.label)}</label>`).join("")}</div>`;
   return `${isCamp ? "" : `<p class="notification info">Cette carte deviendra une carte d'interlude.</p>`}
     <div class="form-group"><label>Points d'action de l'équipe</label><input type="number" name="points" min="1" max="12" value="${points}"></div>
+    ${bonus ? `<p class="hint">Objectif secondaire rempli : +${bonus} point d'action, ajouté à ce total en commençant le nouvel intermède.</p>` : ""}
     <label><input type="checkbox" name="nouveau" ${first ? "checked" : ""}> Commencer un nouvel intermède (+1 motivation par unité${started ? ", programme remis à zéro" : ""})</label>
     ${missing ? `<label><input type="checkbox" name="tiles" checked> Poser les ${missing} Tiles qui manquent</label>` : ""}
     <h4>Entraînements proposés</h4>${Array.from({ length: 6 }, (_, i) => `<div class="fe-camp-row">${types(`t${i}a`, o.entr[i]?.types[0])}${types(`t${i}b`, o.entr[i]?.types[1])}<select name="t${i}n">${Object.entries(R.LEVELS).map(([k, l]) => `<option value="${k}" ${k === (o.entr[i]?.niveau ?? "moyen") ? "selected" : ""}>${l.label}</option>`).join("")}</select></div>`).join("")}

@@ -145,7 +145,7 @@ assert.deepEqual(E.readSupportPoints({ flags: { "fe-tactique": { supportPts: { b
 const pairs = S.armyPairs();
 assert.ok(pairs.some(p => [p.a.id, p.b.id].sort().join() === "b,h" && p.points === 10));
 assert.equal(pairs.filter(p => [p.a.id, p.b.id].includes("h") && [p.a.id, p.b.id].includes("b")).length, 1);
-// Fin de chapitre : +5 aux paires déployées, +15 au groupe, montée d'un rang si la jauge est pleine (surplus reporté)
+// Fin de chapitre : +5 aux paires déployées (plus de groupe de soutien depuis 0.16.1), montée d'un rang si la jauge est pleine (surplus reporté)
 const all = { ...actors, h: hero, z: frozen };
 for (const a of Object.values(all)) a.update = async (data) => {
   for (const [k, v] of Object.entries(data)) {
@@ -156,9 +156,9 @@ for (const a of Object.values(all)) a.update = async (data) => {
 };
 globalThis.fromUuid = async (uuid) => all[uuid.split(".")[1]];
 game.user = { isGM: true };
-const html = await S.endOfChapterSupports([hero, actors.b, actors.e], "e|h");
-assert.equal(E.readPartners(hero).e, "C"); // 29 + 5 + 15 = 49 → C, reste 19
-assert.equal(E.readSupportPoints(hero).e, 19); assert.equal(E.readSupportPoints(actors.e).h, 19);
+const html = await S.endOfChapterSupports([hero, actors.b, actors.e]);
+assert.equal(E.readPartners(hero).e, "C"); // 29 + 5 = 34 → C, reste 4
+assert.equal(E.readSupportPoints(hero).e, 4); assert.equal(E.readSupportPoints(actors.e).h, 4);
 assert.equal(E.readSupportPoints(hero).b, 15); assert.equal(E.readPartners(hero).b, "B"); // 10 + 5, pas encore A
 assert.equal(E.readSupportPoints(hero).c ?? 0, 0, "Cora n'était pas déployée");
 assert.equal(E.readPartners(hero).z, "C", "progression bloquée");

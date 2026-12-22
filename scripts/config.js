@@ -915,8 +915,8 @@ export const SUPPORT_LINE_MAX = 3;
 export const SUPPORT_RANGE = 2;
 /** Jauge : points pour passer au rang suivant (la jauge se vide à chaque rang ; réglage « Seuils des jauges »). */
 export const SUPPORT_THRESHOLDS = { C: 30, B: 45, A: 60, S: 75 };
-/** Gains de points : combat ou sceptre à 2 cases, fin de chapitre (partenaires déployés), groupe de soutien du MJ. */
-export const SUPPORT_GAINS = { action: 1, chapter: 5, group: 15 };
+/** Gains de points : combat ou sceptre à 2 cases, fin de chapitre (partenaires déployés). Le groupe de soutien (+15) est retiré en 0.16.1 : l'intermède donne déjà des points. */
+export const SUPPORT_GAINS = { action: 1, chapter: 5 };
 /** Bonus maximum qu'une unité peut recevoir de tous ses partenaires réunis, selon ses traits. */
 export const SUPPORT_CAPS = [
   { trait: "Amitié", taux: 40, stat: 10 },

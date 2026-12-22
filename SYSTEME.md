@@ -1,9 +1,23 @@
-# FE Tactique – système autonome (0.16.0)
+# FE Tactique – système autonome (0.16.1)
 
 Le jeu devient un **système Foundry à part entière** (id `fe-tactique`), au lieu d'un module posé sur Custom System Builder.
 Le module CSB est **figé à la 0.35.0** et retiré du dépôt (0.5.0) : son zip est dans `archive/fe-tactique-module-0.35.0.zip` et son code au commit `cc4438b`.
 
 > Comme le module, le système n'a pas pu être lancé dans Foundry pendant sa fabrication. Les calculs et l'import sont testés hors Foundry (`node tests/system.test.mjs`) ; l'affichage des fiches est à valider avec la checklist plus bas.
+
+## 0.16.1 : fin de carte sans groupe de soutien, objectif secondaire (22/12/2026)
+
+Validé par Teco le 22/12/2026 : l'intermède (repas, entraînement, étude) donne déjà des points de soutien.
+
+- La macro *FE – Fin de carte* ne propose plus le **groupe de soutien** (+15 à une paire choisie par le MJ). Restent : +50 EXP par unité déployée, le pool d'EXP de l'objectif principal et +5 de soutien à chaque paire déployée ensemble, puis les montées de rang.
+- **Objectif secondaire** : la case de *FE – Fin de carte* donne **+1 point d'action** au prochain intermède (gardé sur le convoi). *FE – Préparer l'interlude* le rappelle et l'ajoute au total quand on commence un nouvel intermède. Le MJ fixe toujours lui-même les points d'action de chaque intermède (repère dans les règles : environ la moitié de l'armée), rien n'est calculé d'après le nombre d'unités.
+- Pages *Tour de jeu* et *Soutiens* du journal des règles, et aide de *Gérer les soutiens*, mises à jour.
+
+### Checklist 0.16.1
+
+- [ ] *FE – Fin de carte* : la fenêtre n'a plus de liste « Groupe de soutien » ; les paires déployées ensemble gagnent +5 et les jauges pleines montent d'un rang.
+- [ ] *FE – Fin de carte* avec « Objectif secondaire » coché : ligne « +1 point d'action » dans le chat. Puis *FE – Préparer l'interlude* : rappel sous les points d'action ; avec « Commencer un nouvel intermède », le total affiché dans le camp a +1 et le rappel disparaît ensuite.
+- [ ] Journal des règles, page *Soutiens* : le tableau des gains n'a plus que deux lignes (combat ou sceptre, fin de chapitre).
 
 ## 0.16.0 : carte d'interlude, gestion de l'armée, fenêtre de création (21/12/2026)
 
