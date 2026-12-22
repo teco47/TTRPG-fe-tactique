@@ -63,6 +63,10 @@ const combatFields = (types, porMax) => [
   ["effet", "t", "", "Effet"]
 ];
 
+/** Goûts et aliments des repas de l'intermède (préférences de la Bio). */
+export const GOUTS = [["aucun", "—"], ["sucre", "Sucré"], ["sale", "Salé"], ["epice", "Épicé"], ["acide", "Acide"], ["amer", "Amer"]];
+export const ALIMENTS = [["aucun", "—"], ["poisson", "Poisson"], ["viande", "Viande"], ["legumes", "Légumes"], ["fruits", "Fruits"], ["cereales", "Céréales"]];
+
 export const FIELDS = {
   unite: [
     ["niveau", "n", 1, "Niveau"],
@@ -95,7 +99,23 @@ export const FIELDS = {
     ["classe", "s", "", "Classe (texte, si pas d'objet Classe)"],
     ["genre", "c", "defaut", "Genre (sprite de classe)", [["defaut", "Par défaut"], ["m", "Masculin"], ["f", "Féminin"]]],
     ["tags", "s", "", "Autres mots-clés (séparés par des virgules)"],
-    ["notes", "t", "", "Notes"]
+    ["notes", "t", "", "Notes"],
+    // 0.15.0 : onglet Bio
+    ["bio_age", "s", "", "Âge"],
+    ["bio_origine", "s", "", "Origine"],
+    ["bio_occupation", "s", "", "Avant l'armée"],
+    ["bio_personnalite", "t", "", "Personnalité"],
+    ["bio_motivation", "t", "", "Motivation"],
+    ["bio_histoire", "t", "", "Histoire"],
+    ["bio_liens", "t", "", "Liens"],
+    ["bio_secret", "t", "", "Secret (visible du joueur et du MJ)"],
+    // Préférences pour les repas de l'intermède
+    ["bio_gout_pref", "c", "aucun", "Goût préféré 1", GOUTS],
+    ["bio_gout_pref2", "c", "aucun", "Goût préféré 2", GOUTS],
+    ["bio_gout_deteste", "c", "aucun", "Goût détesté", GOUTS],
+    ["bio_aliment_pref", "c", "aucun", "Aliment préféré 1", ALIMENTS],
+    ["bio_aliment_pref2", "c", "aucun", "Aliment préféré 2", ALIMENTS],
+    ["bio_aliment_deteste", "c", "aucun", "Aliment détesté", ALIMENTS]
   ],
   convoi: [
     ["or", "n", 0, "Or"],

@@ -114,6 +114,14 @@ const player = G.genHTML({ ...G.defaultState("personnage") }, { isGM: false });
 assert.doesNotMatch(player, /data-val="ennemi"|name="joueur"/);
 assert.doesNotMatch(G.genHTML({ ...G.defaultState(), nom: "<b>x" }), /<b>x/);
 
+/* Goûts : les mêmes que dans l'onglet Bio */
+const { GOUTS, ALIMENTS } = await import("../scripts/system/schema.js");
+const likes = { aime: ["sucré", "épicé", "Légumes", "Céréales"], deteste: ["amer", "Poisson"] };
+assert.deepEqual(R.tastesFromBio(R.tastesToBio(likes)), R.cleanTastes(likes));
+assert.deepEqual(R.tastesFromBio({ bio_gout_pref: "aucun" }), R.cleanTastes(null));
+for (const [k] of GOUTS.slice(1)) assert.equal(R.tastesFromBio({ bio_gout_pref: k }).aime.length, 1);
+for (const [k] of ALIMENTS.slice(1)) assert.equal(R.tastesFromBio({ bio_aliment_deteste: k }).deteste.length, 1);
+
 /* Boutique */
 const Sh = await import("../scripts/shop.js");
 const shop = Sh.cleanShop(null);

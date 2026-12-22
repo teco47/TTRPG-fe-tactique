@@ -255,3 +255,20 @@ export function entryProblem(camp, entry, { gold = 0, mot = () => MOTIVATION_MAX
   }
   return null;
 }
+
+/** Champs « Repas » de l'onglet Bio (clés sans accent, « aucun » si vide) ↔ goûts du repas { aime, deteste }. */
+const bioKey = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function tastesFromBio(p = {}) {
+  const taste = (k) => Object.keys(TASTES).find(g => bioKey(g) === p[k]), food = (k) => FOODS.find(f => bioKey(f) === p[k]);
+  return cleanTastes({
+    aime: [taste("bio_gout_pref"), taste("bio_gout_pref2"), food("bio_aliment_pref"), food("bio_aliment_pref2")].filter(Boolean),
+    deteste: [taste("bio_gout_deteste"), food("bio_aliment_deteste")].filter(Boolean)
+  });
+}
+export function tastesToBio(raw) {
+  const t = cleanTastes(raw), tastes = (l) => l.filter(v => v in TASTES), foods = (l) => l.filter(v => FOODS.includes(v)), key = (v) => (v ? bioKey(v) : "aucun");
+  return {
+    bio_gout_pref: key(tastes(t.aime)[0]), bio_gout_pref2: key(tastes(t.aime)[1]), bio_gout_deteste: key(tastes(t.deteste)[0]),
+    bio_aliment_pref: key(foods(t.aime)[0]), bio_aliment_pref2: key(foods(t.aime)[1]), bio_aliment_deteste: key(foods(t.deteste)[0])
+  };
+}

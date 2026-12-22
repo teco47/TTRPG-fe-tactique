@@ -42,7 +42,7 @@ export function campState(scene) {
 }
 
 export const motivationOf = (actor) => Math.max(0, Math.min(R.MOTIVATION_MAX, Number(propsOf(actor)?.motivation ?? R.MOTIVATION_MAX)));
-const tastesOf = (actor) => R.cleanTastes(actor?.getFlag?.(MODULE_ID, "gouts"));
+const tastesOf = (actor) => R.tastesFromBio(propsOf(actor) ?? {});
 
 export function stockItem(convoy, name) {
   const n = name.toLowerCase();
@@ -315,7 +315,8 @@ export async function tastesDialog(actor) {
     rejectClose: false
   }).catch(() => null);
   if (!res || typeof res !== "object") return;
-  await actor.setFlag(MODULE_ID, "gouts", R.cleanTastes({ aime: [res.g1, res.g2, res.a1, res.a2], deteste: [res.g3, res.a3] }));
+  const bio = R.tastesToBio({ aime: [res.g1, res.g2, res.a1, res.a2], deteste: [res.g3, res.a3] });
+  await actor.update(Object.fromEntries(Object.entries(bio).map(([k, v]) => [propPath(k), v])));
 }
 
 /* ------------------------------------------------------------------ */

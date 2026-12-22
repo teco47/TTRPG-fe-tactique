@@ -20,7 +20,7 @@ Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, B
 - Nouvelles **Zones FE** dans la configuration d'une Tile : cinq lieux (Entraînement, Étude, Fouille, Repas, Repos), le panneau de l'action, la barre des unités. Un lieu garde l'image de sa Tile ; un clic ouvre son action dans le panneau.
 - **Alt+B** affiche le panneau et la barre dans la fenêtre flottante, comme le cadre de bataille.
 - Tous les joueurs voient le même programme. Le MJ clique sur *Résoudre* : prix, dés, EXP, PM, motivation, blessures, soutien, or et matériaux du convoi sont appliqués, avec un message dans le chat.
-- Motivation : 0 à 3 par unité, +1 à chaque nouvel intermède. Les goûts d'une unité se règlent pendant un repas (crayon sous son portrait).
+- Motivation : 0 à 3 par unité, +1 à chaque nouvel intermède. Les goûts d'une unité sont ceux de son onglet Bio ; ils se règlent aussi pendant un repas (crayon sous son portrait).
 - Un entraînement réussi baisse le prix du prochain rang d'arme, compté dans *Acheter un rang d'arme*.
 
 ### Gestion de l'armée
@@ -44,7 +44,7 @@ Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, B
 - Nouveau champ **Forge (0 à 4)** sur les armes, tomes et sceptres. La Puissance et les autres valeurs de l'objet ne changent pas : le bonus s'ajoute à la lecture, et le nom s'affiche avec « +2 ».
 - **Règle changée** : une arme à 0 de durabilité n'est plus inutilisable, elle est *brisée* (Pui ÷ 2, Préc −25, Crit −5, ni art, ni effet spécial, ni bonus de forge). Une arme qui se brise en plein combat ne frappe plus jusqu'à la fin de ce combat.
 - Sceptres de soin brisés : soins ÷ 2. Restauration : inutilisable jusqu'à la réparation. Silence, Sommeil, Folie, Secours, Téléporte : détruits à 0.
-- Une arme de rang « Perso » se paie comme un rang S (choix à confirmer).
+- Une arme de rang « Perso » se paie comme un rang S.
 
 ### Checklist 0.16.0
 
@@ -60,6 +60,22 @@ Maquettes choisies par Teco : Interlude B, Armée B (tableau), Génération A, B
 - [ ] Forge : réparer, puis forger une arme depuis un joueur ; or et matériaux du convoi baissent, le nom prend « +1 », la prévision de combat monte.
 - [ ] Arme à 0 de durabilité : elle attaque avec son malus ; un sceptre Silence à 0 disparaît.
 - [ ] Ennemi aux dés : les stats de la fiche sont celles de l'aperçu. Personnage : points et dés placés, bon joueur.
+
+## 0.15.0 : onglet Bio de la fiche d'unité (21/12/2026)
+
+Demandé par Teco le 21/12/2026 pour le côté RP.
+
+- Nouvel onglet **Bio** après Profil : Âge, Origine, Avant l'armée (une ligne chacun), puis Personnalité, Motivation, Histoire et Liens (texte libre).
+- Bloc **Repas** : deux goûts préférés et un détesté (sucré, salé, épicé, acide, amer), deux aliments préférés et un détesté (poisson, viande, légumes, fruits, céréales), pour les repas de l'intermède.
+- Champ **Secret** : affiché seulement au propriétaire de l'unité et au MJ (les autres joueurs qui voient la fiche ne le voient pas).
+- Le champ Notes reste dans l'onglet Profil. Les fiches existantes ont des champs Bio vides, rien à migrer.
+
+### Checklist 0.15.0
+
+- [ ] Fiche d'unité : l'onglet Bio apparaît après Profil ; remplir chaque champ, fermer et rouvrir la fiche : les textes sont gardés.
+- [ ] Joueur observateur sur la fiche d'un autre : l'onglet Bio s'affiche sans le Secret.
+- [ ] Bloc Repas : les six listes proposent « — » puis les goûts ou les aliments ; le choix est gardé.
+- [ ] Propriétaire et MJ : le Secret s'affiche, avec un trait rouge à gauche.
 
 ## 0.14.2 : animations des sceptres et des objets, impact compté depuis la fin (19/12/2026)
 

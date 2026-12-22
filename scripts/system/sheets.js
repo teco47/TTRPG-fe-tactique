@@ -180,14 +180,16 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     stats: { template: `${TPL}/unite-stats.hbs`, scrollable: [""] },
     traits: { template: `${TPL}/unite-traits.hbs`, scrollable: [""] },
     soutiens: { template: `${TPL}/unite-soutiens.hbs`, scrollable: [""] },
-    profil: { template: `${TPL}/unite-profil.hbs`, scrollable: [""] }
+    profil: { template: `${TPL}/unite-profil.hbs`, scrollable: [""] },
+    bio: { template: `${TPL}/unite-bio.hbs`, scrollable: [""] }
   };
 
   static TABS = {
     primary: {
       tabs: [
         { id: "combat", label: "Combat" }, { id: "stats", label: "Stats" }, { id: "traits", label: "Traits" },
-        { id: "soutiens", label: "Soutiens" }, { id: "profil", label: "Profil" }
+        { id: "soutiens", label: "Soutiens" }, { id: "profil", label: "Profil" },
+        { id: "bio", label: "Bio" }
       ],
       initial: "combat"
     }
@@ -258,6 +260,10 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       supportRelations: supportRows(actor),
       soutienFields: fieldsContext("unite", sys, sys.role === "ennemi" ? ["sout_actifs"] : ["sout_bonus"]),
       profilFields: fieldsContext("unite", sys, ["role", "palier", "classe", "genre", "tags"]),
+      bioIdFields: fieldsContext("unite", sys, ["bio_age", "bio_origine", "bio_occupation"]),
+      bioTasteFields: fieldsContext("unite", sys, ["bio_gout_pref", "bio_gout_pref2", "bio_gout_deteste", "bio_aliment_pref", "bio_aliment_pref2", "bio_aliment_deteste"]),
+      bioFields: fieldsContext("unite", sys, ["bio_personnalite", "bio_motivation", "bio_histoire", "bio_liens"]),
+      bioSecret: (actor.isOwner || game.user?.isGM) ? fieldsContext("unite", sys, ["bio_secret"]) : [],
       jetonFields: fieldsContext("unite", sys, ["jet_bouclier", "jet_aile", "jet_esprit", "jet_fureur"]),
       bonusFields: fieldsContext("unite", sys, ["bon_atq", "bon_prec", "bon_crit", "bon_esq", "bon_def"])
     });
