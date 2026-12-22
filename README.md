@@ -5,7 +5,9 @@ fiches d'unité et d'objets, prévision et résolution des combats, sceptres et 
 EXP, soutiens, terrain par Régions avec coûts de déplacement, zones de portée et de danger, cadre de bataille, convoi, loot,
 ennemis types, sons et animations. Le catalogue, les macros et le journal des règles sont livrés en compendiums.
 
-Détails des versions, de l'import et checklist de test : [SYSTEME.md](SYSTEME.md).
+- **Règles du jeu** : journal *FE – Règles du jeu*, dans les compendiums du système.
+- **Guide du MJ** : [GUIDE.md](GUIDE.md).
+- **Journal des versions et checklists de test** : [SYSTEME.md](SYSTEME.md).
 
 ## Installation
 

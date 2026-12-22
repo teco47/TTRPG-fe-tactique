@@ -87,7 +87,7 @@ assert.equal(byName("Coup de bouclier").effet, "Art de combat (lance, à 1 case,
 assert.deepEqual(C.nextWeaponRank("D"), { next: "C", cost: 4 });
 assert.deepEqual(C.nextWeaponRank("C"), { next: "B", cost: 6 });
 assert.deepEqual(C.nextWeaponRank("B"), { next: "A", cost: 8 });
-assert.deepEqual(C.nextWeaponRank("E"), { next: "D", cost: null });
+assert.deepEqual(C.nextWeaponRank("E"), { next: "D", cost: 1 });
 assert.deepEqual(C.nextWeaponRank("A"), { next: "S", cost: null });
 
 /* ---------------- Moteur ---------------- */

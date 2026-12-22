@@ -1,26 +1,34 @@
 /**
- * FE Tactique – journal des règles (0.27.0, soutiens revus le 17/12/2026).
+ * FE Tactique – journal des règles.
  * Règles du jeu écrites pour les joueurs, une page par chapitre. Les tableaux chiffrés (classes, armes, terrain,
- * traits, soutiens, progression) sont générés depuis config.js : le journal suit les valeurs du moteur.
+ * traits, soutiens, progression, intermède, forge) sont générés depuis config.js, camp-rules.js et forge-rules.js :
+ * le journal suit les valeurs du moteur. L'utilisation de Foundry par le MJ est décrite dans GUIDE.md.
  * Pur : aucune dépendance à Foundry, testable hors Foundry.
  */
 import {
-  RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, HACHE_NOIRE_CHANCE, POISON, REQUIEM, DOME_OBSTACLE,
-  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, ADVANCED_RANK, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
+  RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, POISON,
+  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
   masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX
 } from "./config.js";
 import { EXP_RULES } from "./experience.js";
+import {
+  CAMP_ACTIONS, CARE, CHAR_OF_TYPE, DEGREES, FOODS, LEVELS, MATERIALS, MEAL_MOTIVATION, MEAL_PRICE, MEAL_SUPPORT, MOTIVATION_MAX, PAIR_SUPPORT, PLACES, STUDY, TASTES
+} from "./camp-rules.js";
+import { BROKEN, FORGE_MATERIALS, FORGE_MAX, forgeText, workCost } from "./forge-rules.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const signed = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
 const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const ul = (items) => `<ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+const ol = (items) => `<ol>${items.map(i => `<li>${i}</li>`).join("")}</ol>`;
 const note = (html) => `<blockquote>${html}</blockquote>`;
 const STAT_SHORT = { pv: "PV", for: "For", mag: "Mag", def: "Déf", res: "Rés", tech: "Tech", vit: "Vit" };
+const STAT_KEYS = Object.keys(STAT_SHORT);
 const PROFILE_OF = { pied: "À pied", lourd: "Lourd", monte: "Monté", montelourd: "Monté lourd", volant: "Volant" };
 const range = (a, b) => (a === b ? `${a}` : `${a}-${b}`);
+const rankPrices = ["C", "B", "A"].map(r => `<b>${r}</b> ${WEAPON_RANK_COST[r]} PM`).join(", ");
 
 /** Nom du journal et du compendium. */
 export const RULES_JOURNAL_NAME = "FE – Règles du jeu";
@@ -32,638 +40,592 @@ export const RULES_PACK_LABEL = "FE – Règles";
 
 function pageIntro() {
   return `
-<p><b>FE Tactique</b> est un jeu de rôle tactique dans l'esprit des tactical RPG à la Fire Emblem : chaque joueur incarne une ou plusieurs unités d'une armée qui se bat sur une carte quadrillée, monte en niveau, change de classe et noue des liens avec ses compagnons.</p>
-<p>Ce journal rassemble toutes les règles. Foundry et le module FE Tactique font presque tous les calculs ; les règles sont là pour que tu saches ce qui se passe et pour prendre les bonnes décisions.</p>
-<h2>Les chapitres</h2>
-${ul([
-    "<b>Créer son unité</b> : stats de départ, points et dés libres, personnage principal.",
-    "<b>Les stats</b> : ce que fait chaque stat et comment on calcule Attaque, Précision, Esquive et Critique.",
-    "<b>Classes et promotions</b> : les 12 classes de base, les 18 classes avancées, la promotion et le Magister.",
-    "<b>Armes et rangs</b> : types d'arme, rangs, durabilité, poids, portée.",
-    "<b>Triangle des armes</b> : qui bat qui, et de combien.",
-    "<b>Le combat</b> : déroulé d'une attaque, double attaque, riposte, critique, efficacité.",
-    "<b>Sceptres et objets</b> : soins, altérations, potions, boosters, Magister ; <b>États et durées</b> : poison, sommeil, folie, malus.",
-    "<b>Terrain et déplacement</b> : bonus de terrain et coûts de déplacement par profil.",
-    "<b>Tour de jeu</b> : phases, actions possibles, menu d'action.",
-    "<b>Traits</b> : emplacements, prix en PM, jetons Bouclier, Ailé, Esprit et Fureur, liste des traits des classes de base et avancées.",
-    "<b>Blessures et mort</b> : ce qui arrive quand une unité tombe.",
-    "<b>Expérience et niveaux</b> : gains d'EXP, montée de niveau aux d6, points de maîtrise.",
-    "<b>Soutiens</b> : relations, jauges, rangs, profil de soutien et bonus en combat.",
-    "<b>Convoi, or et butin</b> : inventaire commun, loot, primes.",
-    "<b>Catalogue des armes</b> : toutes les armes, tomes, sceptres et objets.",
-    "<b>Aide-mémoire Foundry</b> : raccourcis et macros utiles aux joueurs."
+<p><b>FE Tactique</b> est un jeu de rôle tactique dans l'esprit de Fire Emblem. Chaque joueur dirige une ou plusieurs unités d'une même armée, qui se bat sur une carte quadrillée, monte en niveau, change de classe et noue des liens.</p>
+<p>Foundry fait presque tous les calculs. Ces règles t'expliquent ce qui se passe et t'aident à choisir.</p>
+<h2>Une partie en bref</h2>
+${ol([
+    "<b>La bataille</b> : l'armée et les ennemis jouent chacun leur phase, jusqu'à l'objectif du chapitre.",
+    "<b>La fin de carte</b> : les unités gagnent de l'EXP et leurs soutiens progressent.",
+    "<b>L'intermède</b> : l'armée s'entraîne, explore, mange, se soigne, achète et répare son équipement."
   ])}
 <h2>Les dés</h2>
 ${ul([
-    "<b>Toucher</b> : on lance <b>deux d100</b> et on fait la moyenne (arrondie à l'inférieur). L'attaque touche si le résultat est inférieur ou égal au taux de toucher. Cela rend les gros taux plus sûrs et les petits taux plus rares que ce qu'ils affichent. Un taux de 100 % ou plus touche toujours, un taux de 0 % rate toujours.",
-    "<b>Critique</b> : un seul d100, inférieur ou égal au taux de critique (lancé seulement si le coup touche).",
-    "<b>Montée de niveau</b> : des réserves de <b>d6</b>, un par dé de stat ; chaque 6 fait gagner la stat."
+    "<b>Toucher</b> : <b>2d100</b>, dont on prend la moyenne arrondie à l'inférieur. Le coup touche si elle est inférieure ou égale au taux de toucher. Un taux élevé est donc plus sûr qu'il n'en a l'air, et un taux faible moins fiable. À 100 % le coup touche toujours, à 0 % jamais.",
+    "<b>Critique</b> : <b>1d100</b> inférieur ou égal au taux de critique, si le coup touche.",
+    "<b>Montée de niveau</b> : une réserve de <b>d6</b> par stat. Chaque 6 fait gagner la stat."
   ])}
 <h2>Vocabulaire</h2>
 ${table(["Terme", "Sens"], [
     ["Unité", "Un personnage sur la carte : le tien, un allié ou un ennemi."],
-    ["Phase", "Moment où un camp joue toutes ses unités (phase joueur, puis phase ennemie)."],
-    ["Tour", "Une phase de chaque camp."],
-    ["Case", "Une case de la grille. Les distances se comptent sans diagonale (comme dans les tactical RPG)."],
-    ["PM", "Points de maîtrise : la monnaie de progression (traits et dés de stat)."],
-    ["EXP", "Expérience : 100 EXP font un niveau."],
-    ["Prévision", "La fenêtre qui affiche les chiffres d'un combat avant de le lancer."]
-  ])}`;
+    ["Phase, tour", "Pendant une phase, un camp joue toutes ses unités. Un tour comprend une phase de chaque camp."],
+    ["Case", "Les distances se comptent en cases, sans diagonale."],
+    ["EXP", "Expérience. 100 EXP font un niveau."],
+    ["PM", "Points de maîtrise. Ils achètent des traits, des dés de stat et des rangs d'arme."],
+    ["Prévision", "La fenêtre qui montre les chiffres d'un combat avant de le lancer."],
+    ["Convoi", "L'inventaire commun de l'armée, avec son or."]
+  ])}
+${note("Sauf mention contraire, les divisions sont arrondies à l'inférieur.")}`;
 }
 
 function pageCreation() {
-  const des = FREE_DICE;
   return `
-<p>Une nouvelle unité commence au <b>niveau 1</b> avec 0 EXP et <b>5 PM</b>.</p>
-<h2>1. Les stats de base</h2>
-<p>Tout le monde part de <b>15 PV</b> et de <b>5</b> dans chaque autre stat (For, Mag, Déf, Rés, Tech, Vit). La classe de base ajoute ses modificateurs (voir <i>Classes et promotions</i>).</p>
-<h2>2. Les points libres</h2>
-<p>Tu as <b>${FREE_POINTS} points libres</b> à répartir dans les stats de ton choix. <b>1 point = +1</b> dans une stat, ou <b>+2 PV</b>.</p>
-<h2>3. Les dés de stat</h2>
-<p>Chaque stat a une réserve de d6 qui sert à la montée de niveau. Au départ :</p>
-${ul([
-    "<b>1 dé</b> dans chaque stat (PV compris) ;",
-    "<b>2 dés de classe</b>, placés par ta classe de base (par exemple Tech et Déf pour le Soldat) ;",
-    `<b>${des} dés libres</b> à placer où tu veux (réglage du MJ, ${des} par défaut).`
+<p>Une unité commence au <b>niveau 1</b>, avec 0 EXP et <b>5 PM</b>.</p>
+${ol([
+    "<b>Choisis une classe de base.</b> Elle modifie les stats de départ, qui sont de <b>15 PV</b> et de <b>5</b> partout ailleurs (voir <i>Classes et promotions</i>).",
+    `<b>Répartis ${FREE_POINTS} points libres.</b> Un point donne +1 dans une stat, ou +2 PV.`,
+    `<b>Place tes dés de stat.</b> Chaque stat a 1 dé et ta classe en ajoute 2. Tu places ensuite <b>${FREE_DICE} dés libres</b> (nombre réglable par le MJ), sans dépasser ${maxDicePerStat(1)} dés par stat.`,
+    "<b>Reçois ton équipement.</b> Ta classe donne une arme de départ, le rang D dans ses types d'arme et, pour certaines, un trait par défaut gratuit.",
+    "<b>Dépense tes 5 PM</b> si tu le souhaites, en traits ou en dés.",
+    `<b>Remplis ton profil de soutien.</b> Répartis ${SUPPORT_PROFILE_POINTS} points, ${SUPPORT_LINE_MAX} au plus par ligne, puis valide-le : il est définitif (voir <i>Soutiens</i>).`,
+    "<b>Choisis tes goûts</b> dans l'onglet Bio. Ils comptent pour les repas (voir <i>Intermède</i>)."
   ])}
-<p>Une stat ne peut pas avoir plus de <b>${maxDicePerStat(1)} dés</b> avant le niveau 10 (voir <i>Expérience et niveaux</i>).</p>
-<h2>4. Équipement et trait</h2>
-${ul([
-    "L'arme de départ de ta classe (une arme de bronze, ou le premier tome ou sceptre de ton école).",
-    "Le <b>trait par défaut</b> de ta classe s'il en a un (Bouclier, Ailé ou Esprit), gratuit.",
-    "Les 5 PM de départ servent à débloquer d'autres traits ou à acheter des dés."
-  ])}
-<h2>Profil de soutien</h2>
-<p>Répartis <b>${SUPPORT_PROFILE_POINTS} points</b> dans ton profil de soutien (${SUPPORT_LINE_MAX} au plus par ligne), puis valide-le : il ne change plus ensuite (voir <i>Soutiens</i>).</p>
-<h2>5. Personnage principal ou secondaire</h2>
-<p>Le <b>type d'unité</b> se choisit dans l'onglet Profil de la fiche :</p>
+<h2>Type d'unité</h2>
 ${table(["Type", "Effet"], [
-    ["Personnage principal", `Le héros d'un joueur, comme un seigneur : <b>+${LORD_BONUS.pv} PV max</b> et <b>${LORD_BONUS.des} dés libres de plus</b> (${des + LORD_BONUS.des} au lieu de ${des}). Supporte ${WOUND_LIMIT.principal} blessures.`],
-    ["Personnage secondaire", `Les autres unités de l'armée. Supporte ${WOUND_LIMIT.secondaire} blessures.`],
-    ["Neutre ou allié", "Unité qui n'appartient pas à l'armée (villageois, renforts alliés)."],
-    ["Ennemi", "Les adversaires du MJ."]
+    ["Principal", `Le héros d'un joueur. <b>+${LORD_BONUS.pv} PV max</b>, <b>${LORD_BONUS.des} dés libres de plus</b>, supporte ${WOUND_LIMIT.principal} blessures.`],
+    ["Secondaire", `Une autre unité de l'armée. Supporte ${WOUND_LIMIT.secondaire} blessures.`],
+    ["Neutre", "Une unité hors de l'armée : villageois, renfort allié."],
+    ["Ennemi", "Un adversaire, joué par le MJ."]
   ])}
-${note("Sur la fiche, le bloc <b>Reste à attribuer</b> (onglet Stats) compte les points libres, les dés libres et les PM qu'il te reste, et signale une erreur de répartition.")}`;
+${note("Le bloc <b>Reste à attribuer</b> de la fiche compte ce qu'il te reste à placer et signale les erreurs.")}`;
 }
 
 function pageStats() {
   return `
 ${table(["Stat", "Rôle"], [
     ["PV", "Points de vie. À 0, l'unité tombe."],
-    ["Force (For)", "Attaque avec les armes physiques (épées, lances, haches, arcs)."],
-    ["Magie (Mag)", "Attaque avec les tomes ; puissance des soins des sceptres."],
+    ["Force (For)", "Attaque avec une épée, une lance, une hache ou un arc."],
+    ["Magie (Mag)", "Attaque avec un tome et puissance des soins."],
     ["Défense (Déf)", "Réduit les dégâts physiques."],
     ["Résistance (Rés)", "Réduit les dégâts magiques."],
     ["Technique (Tech)", "Précision et critique."],
-    ["Vitesse (Vit)", "Esquive, double attaque, protection contre les critiques."],
-    ["Mouvement (Mvt)", "Nombre de points de déplacement par phase (fixé par la classe)."]
+    ["Vitesse (Vit)", "Esquive, double attaque et protection contre les critiques."],
+    ["Mouvement (Mvt)", "Points de déplacement par phase, fixés par la classe."]
   ])}
-<p>Les stats sont plafonnées à <b>${STAT_CAP}</b> pour les calculs de combat.</p>
 <h2>Stats de combat</h2>
-<p>Elles dépendent de l'arme équipée et se lisent dans l'onglet Combat de la fiche et dans la prévision.</p>
+<p>Elles dépendent de l'arme équipée. Le <b>rang</b> est celui de l'unité dans ce type d'arme : E = 0, D = 1, C = 2, B = 3, A = 4, S = 5.</p>
 ${table(["Stat de combat", "Calcul"], [
-    ["Attaque (Atq)", `For (arme physique) ou Mag (tome) + Puissance de l'arme + <b>${RANK_BONUS.pui} × rang</b>`],
-    ["Précision (Préc)", `Précision de l'arme + <b>2 × Tech</b> + <b>${RANK_BONUS.prec} × rang</b>`],
-    ["Critique (Crit)", `Critique de l'arme + <b>Tech / 2</b> + <b>${RANK_BONUS.crit} × rang</b>`],
+    ["Attaque (Atq)", `For (ou Mag) + Puissance de l'arme + ${RANK_BONUS.pui} × rang`],
+    ["Précision (Préc)", `Précision de l'arme + 2 × Tech + ${RANK_BONUS.prec} × rang`],
+    ["Critique (Crit)", `Critique de l'arme + Tech / 2 + ${RANK_BONUS.crit} × rang`],
     ["Vitesse d'attaque (Vit. att)", "Vit − Poids de l'arme"],
-    ["Esquive (Esq)", "<b>2 × Vitesse d'attaque</b> + bonus du terrain"],
-    ["Esquive critique (Esq. crit)", "Vit / 4"],
-    ["Défense et Résistance", "Déf (ou Rés) + bonus de défense du terrain"]
+    ["Esquive (Esq)", "2 × Vitesse d'attaque + bonus du terrain"],
+    ["Esquive critique (Esq. crit)", "Vit / 4"]
   ])}
-<p>Le <b>rang</b> compte pour 0 en E, 1 en D, 2 en C, 3 en B, 4 en A et 5 en S, dans le type de l'arme utilisée. Les divisions sont arrondies à l'inférieur.</p>
 <h2>Face à un adversaire</h2>
 ${table(["Valeur", "Calcul"], [
-    ["Taux de toucher", "Ta Précision − Esquive de la cible (avec le triangle des armes)"],
-    ["Dégâts", "Ton Attaque − Déf de la cible (Rés contre la magie), <b>minimum 1</b>"],
-    ["Taux de critique", "Ton Critique − Esquive critique de la cible"],
-    ["Double attaque", `Si ta Vitesse d'attaque dépasse celle de l'adversaire d'au moins <b>${DOUBLE_THRESHOLD}</b>`]
+    ["Taux de toucher", "Précision − Esquive de la cible"],
+    ["Dégâts", "Attaque − Déf de la cible (Rés contre la magie), <b>1 au minimum</b>"],
+    ["Taux de critique", "Critique − Esquive critique de la cible"],
+    ["Double attaque", `Vitesse d'attaque supérieure d'au moins <b>${DOUBLE_THRESHOLD}</b> à celle de l'adversaire`]
   ])}
-<h2>Ce qui modifie les stats</h2>
-${ul([
-    "Les <b>modificateurs de classe</b> et les <b>bonus de promotion</b>.",
-    "Les <b>gains de niveau</b> et les <b>Boosters</b> (permanents).",
-    "Les <b>traits</b> Boost (permanents tant qu'ils sont équipés) et les traits de combat.",
-    "Les <b>bonus et malus temporaires</b> posés par le MJ, qui expirent en fin de phase.",
-    "Les <b>blessures</b> : un malus à toutes les stats sauf les PV (voir <i>Blessures et mort</i>).",
-    "Le <b>soutien</b> des partenaires proches pendant un combat."
-  ])}`;
+<p>Le triangle des armes, le terrain, les traits, les soutiens, les blessures et les effets temporaires modifient ces valeurs. La prévision les prend tous en compte. En combat, une stat compte pour <b>${STAT_CAP}</b> au maximum.</p>`;
 }
 
 function pageClasses() {
   const weapons = (c) => c.armes.map(t => WEAPON_TYPES[t]?.label ?? t).join(", ");
-  const rows = Object.entries(CLASSES).map(([nom, c]) => [
-    `<b>${esc(nom)}</b>`,
-    signed(c.pv - 15), signed(c.for - 5), signed(c.mag - 5), signed(c.def - 5), signed(c.res - 5), signed(c.tech - 5), signed(c.vit - 5),
-    c.mvt, PROFILE_OF[profileFromKeywords(c.motsCles ?? [])],
-    c.des.map(s => STAT_SHORT[s]).join(" + "),
-    esc(weapons(c)),
-    esc(c.traitDefaut ?? "—")
+  const profile = (c) => PROFILE_OF[profileFromKeywords(c.motsCles ?? [])];
+  const dice = (c) => c.des.map(s => STAT_SHORT[s]).join(" + ");
+  const base = Object.entries(CLASSES).map(([nom, c]) => [
+    `<b>${esc(nom)}</b>`, ...STAT_KEYS.map(k => signed(c[k] - (k === "pv" ? 15 : 5))), c.mvt, profile(c), dice(c), esc(weapons(c)), esc(c.traitDefaut || "—")
   ]);
-  const keywords = Object.entries(CLASSES).filter(([, c]) => c.motsCles?.length)
-    .map(([nom, c]) => `${esc(nom)} : ${c.motsCles.map(k => KEYWORDS.find(x => x.cle === k)?.nom ?? k).join(", ")}`);
+  const advanced = Object.entries(ADVANCED_CLASSES).map(([nom, c]) => [
+    `<b>${esc(nom)}</b>`, esc(c.de.join(", ")), ...STAT_KEYS.map(k => signed(c.mods[k])), c.mvt, profile(c), dice(c), esc(weapons(c)), esc(c.traitsDefaut.join(", ") || "—")
+  ]);
   return `
-<p>La classe donne des <b>modificateurs de stats</b>, <b>2 dés de stat</b>, les <b>types d'arme</b> maniables (au rang D), le <b>Mouvement</b>, parfois un <b>trait par défaut</b> et des <b>mots-clés</b> (qui fixent son déplacement).</p>
-<h2>Les 12 classes de base</h2>
-${table(["Classe", "PV", "For", "Mag", "Déf", "Rés", "Tech", "Vit", "Mvt", "Profil", "Dés de classe", "Armes", "Trait par défaut"], rows)}
-<p>Les modificateurs s'ajoutent à la base de 15 PV et de 5 dans les autres stats. Toutes les classes ont le même budget : la stat d'attaque qui ne leur sert pas est à −2, et les six autres valent +7 au total à pied, +5 pour les classes montées ou volantes (la monture vaut environ 2 points).</p>
-<p>Mots-clés de classe : ${keywords.join(" ; ")} ; les autres classes sont Infanterie (mot-clé par défaut).</p>
-<h2>Mots-clés</h2>
-<p>Les mots-clés décrivent la nature d'une unité. Ils viennent de sa <b>classe actuelle</b>, des objets Mot-clé glissés sur sa fiche et des mots-clés libres de l'onglet Profil. Ils servent à deux choses :</p>
-${ul([
-    "<b>Le déplacement</b> : Volant → profil Volant ; Cavalier et Blindé → Monté lourd ; Cavalier → Monté ; Blindé → Lourd ; sinon À pied. Une unité sans Cavalier, Blindé ni Volant a d'office le mot-clé <b>Infanterie</b>.",
-    "<b>L'efficacité</b> : une arme « efficace contre » un mot-clé triple sa Puissance contre une unité qui le porte (voir <i>Le combat</i>)."
-  ])}
-${table(["Mot-clé", "Effet"], KEYWORDS.map(k => [`<b>${esc(k.nom)}</b>`, esc(k.effet)]))}
-<h2>Paliers et promotions</h2>
-<p>Une unité a jusqu'à trois emplacements de classe : <b>Base</b>, <b>Avancée</b> et <b>Élite</b>.</p>
+<p>Une classe fixe le Mouvement, les armes maniables et les mots-clés. Elle modifie aussi les stats, donne 2 dés de stat et parfois un trait par défaut.</p>
+<h2>Classes de base</h2>
+<p>Les modificateurs s'ajoutent à 15 PV et à 5 dans les autres stats. Une classe de base donne le rang D dans ses types d'arme.</p>
+${table(["Classe", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Trait par défaut"], base)}
+<h2>Classes avancées</h2>
+<p>La classe avancée s'ajoute à la classe de base : les modificateurs et les dés des deux se cumulent. Le Mouvement, les armes et les mots-clés deviennent ceux de la classe avancée. Ses traits par défaut sont offerts.</p>
+${table(["Classe", "Depuis", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Traits par défaut"], advanced)}
+${note("Les classes d'élite ne sont pas encore écrites.")}
+<h2>Changer de classe</h2>
 ${table(["Changement", "Condition", "Effet"], [
-    ["Classe de départ", "Niveau 1", "La classe de base peut encore être changée librement."],
-    ["Promotion vers une classe avancée", `Niveau ${PROMOTION[2].niveau} ou plus, et un objet <b>${PROMOTION[2].objet}</b>`, "Ajoute le bonus de promotion et les 2 dés de la nouvelle classe. L'ancienne classe reste dans son emplacement et continue de compter."],
-    ["Promotion vers une classe d'élite", `Niveau ${PROMOTION[3].niveau} ou plus, et un objet <b>${PROMOTION[3].objet}</b>`, "Même chose, depuis une classe avancée."],
-    ["Magister d'équivalence", "Un soutien de rang <b>A</b> ou plus avec un allié de la classe visée (vérifié par le MJ), et un objet <b>Magister d'équivalence</b>", "Passe dans la classe de ce partenaire : perd les modificateurs et les dés de la classe actuelle, gagne ceux de la nouvelle."]
+    ["Classe de départ", "Niveau 1", "La classe de base se change librement."],
+    ["Promotion en classe avancée", `Niveau ${PROMOTION[2].niveau} et un <b>${PROMOTION[2].objet}</b>`, "La classe avancée s'ajoute à la classe de base."],
+    ["Équivalence", "Soutien de rang <b>A</b> ou plus avec un allié de la classe visée et un <b>Magister d'équivalence</b>", "La classe actuelle est remplacée par celle du partenaire, avec ses modificateurs et ses dés."]
   ])}
-<p>Lors d'un changement de classe, on <b>garde</b> le niveau, les stats gagnées, les points libres, les dés achetés, les rangs d'arme et les traits. Le Mouvement, les mots-clés de classe (donc le déplacement), le malus de blessure et les armes maniables suivent la nouvelle classe. Une classe peut indiquer les classes vers lesquelles elle mène (« Promotions possibles »).</p>
-<h2>Les 18 classes avancées</h2>
-<p>Une classe avancée s'ajoute à la classe de base (qui reste et continue de compter) : ses <b>bonus de promotion</b> s'ajoutent aux modificateurs de la classe de base, elle donne <b>2 dés</b> de plus (aucun rang d'arme : seules les classes de base donnent le rang D, à la création ; les rangs s'achètent ensuite avec des PM), et son Mouvement, ses mots-clés et ses armes remplacent ceux de la classe de base. Les traits marqués « défaut » sont offerts à la promotion.</p>
-${table(["Classe", "Depuis", "PV", "For", "Mag", "Déf", "Rés", "Tech", "Vit", "Mvt", "Profil", "Dés", "Armes", "Traits par défaut"], Object.entries(ADVANCED_CLASSES).map(([nom, c]) => [
-    `<b>${esc(nom)}</b>`, esc(c.de.join(", ")),
-    ...["pv", "for", "mag", "def", "res", "tech", "vit"].map(k => signed(c.mods[k])),
-    c.mvt, PROFILE_OF[profileFromKeywords(c.motsCles)], c.des.map(s => STAT_SHORT[s]).join(" + "), esc(weapons(c)), esc(c.traitsDefaut.join(", ") || "—")
-  ]))}
-${note("Les classes d'élite sont en cours d'écriture : leurs noms apparaissent dans les promotions possibles des classes avancées.")}`;
+<p>L'unité garde son niveau, ses stats gagnées, ses dés achetés, ses rangs d'arme et ses traits.</p>
+<h2>Mots-clés</h2>
+<p>Les mots-clés décrivent la nature d'une unité. Ils déterminent son déplacement et les armes efficaces contre elle. Ils viennent de sa classe et de sa fiche.</p>
+${table(["Mot-clé", "Effet"], KEYWORDS.map(k => [`<b>${esc(k.nom)}</b>`, esc(k.effet)]))}`;
 }
 
 function pageWeapons() {
   const types = Object.entries(WEAPON_TYPES).map(([k, t]) => [
-    esc(t.label), k === "sceptre" ? "Magie (soins, altérations, déplacements)" : t.magic ? "Magique (Mag contre Rés)" : "Physique (For contre Déf)",
-    t.color ? t.color[0].toUpperCase() + t.color.slice(1) : "—",
-    k === "arc" ? "2 (les arcs ne frappent pas au contact)" : k === "sceptre" ? "selon le sceptre" : t.magic ? "1-2" : "1"
+    esc(t.label), k === "sceptre" ? "Soins et effets" : t.magic ? "Magique : Mag contre Rés" : "Physique : For contre Déf",
+    k === "arc" ? "2, pas au contact" : k === "sceptre" ? "selon le sceptre" : t.magic ? "1-2" : "1"
   ]);
   return `
 <h2>Types d'arme</h2>
-${table(["Type", "Nature", "Couleur du triangle", "Portée habituelle"], types)}
-<p>Une unité ne manie que les types d'arme de ses classes. Une seule arme est <b>équipée</b> à la fois (☆ dans l'inventaire) : c'est elle qui sert en attaque et en riposte.</p>
-<h2>Les rangs d'arme</h2>
-<p>Chaque type d'arme a un rang : <b>${RANKS.join(" → ")}</b>. Ta classe (de base ou avancée) te donne le rang <b>D</b> dans ses types d'arme. Les rangs suivants s'achètent avec des PM, dans l'ordre : <b>C ${WEAPON_RANK_COST.C} PM</b>, <b>B ${WEAPON_RANK_COST.B} PM</b>, <b>A ${WEAPON_RANK_COST.A} PM</b> (bouton <i>Acheter un rang</i> de la fiche). Une arme demande un rang minimum (colonne Rang du catalogue) : en dessous, l'unité ne peut pas l'utiliser.</p>
-<p>Pour l'instant, la montée des rangs au-delà de D se décide avec le MJ, qui la note sur la fiche (onglet Stats).</p>
-<p>Chaque rang au-dessus de E donne <b>+${RANK_BONUS.pui} Attaque</b>, <b>+${RANK_BONUS.prec} Précision</b> et <b>+${RANK_BONUS.crit} Critique</b> avec ce type d'arme, et renforce le triangle des armes.</p>
-<h2>Les caractéristiques d'une arme</h2>
-${table(["Caractéristique", "Effet"], [
-    ["Puissance (Pui)", "S'ajoute à l'Attaque."],
-    ["Précision (Préc)", "S'ajoute à la Précision."],
-    ["Critique (Crit)", `S'ajoute au Critique. Les armes de <b>bronze</b> ont −${BRONZE_CRIT_MALUS} au Critique (sans descendre sous 0 au total).`],
-    ["Poids", "Se retire de la Vitesse pour calculer la Vitesse d'attaque (donc l'Esquive et la double attaque)."],
-    ["Portée", "Distance en cases à laquelle l'arme frappe."],
-    ["Durabilité", "Nombre d'attaques avant que l'arme casse. −1 par attaque (réglage du MJ : seulement si elle touche). À 0, l'arme est <b>brisée</b> : Puissance ÷ 2, Précision −25, Critique −5, plus d'art, d'effet spécial ni de bonus de forge. Elle se répare à la forge."],
-    ["Efficace contre", "Contre une cible qui porte ce mot-clé (Cavalier, Blindé, Volant, Dragon…), la Puissance de l'arme est <b>triplée</b>."]
-  ])}
-<h2>Armes spéciales</h2>
+${table(["Type", "Nature", "Portée habituelle"], types)}
+<p>Une unité ne manie que les types d'arme de sa classe. Son arme <b>équipée</b> (☆) sert à attaquer et à riposter.</p>
+<h2>Rangs d'arme</h2>
+<p>Les rangs vont de E à S. Chaque rang au-dessus de E donne <b>+${RANK_BONUS.pui} Attaque, +${RANK_BONUS.prec} Précision et +${RANK_BONUS.crit} Critique</b> avec ce type d'arme, et renforce le triangle. Une arme ne s'utilise qu'à partir de son rang.</p>
 ${ul([
-    "<b>Armes dual</b> (Épée, Lance, Hache, Arc dual) : double attaque <b>garantie</b>, en attaque comme en riposte, même sans l'écart de Vitesse. Elle ne se cumule pas avec la double attaque de Vitesse (deux coups, jamais quatre).",
-    "<b>Brise-lance, Brise-hache, Brise-lame</b> : inversent le triangle des armes et en <b>doublent</b> le bonus ou le malus. Si les deux armes inversent, rien ne change.",
-    "<b>Armes magiques</b> (Épée-lumière, Épée runique) : frappent avec la <b>Mag</b> contre la <b>Rés</b> (Attaque = Mag + Puissance + 2 × rang). Rien d'autre ne change : le critique reste possible.",
-    `<b>Hache noire</b> : quand elle touche, 1 chance sur 4 (${HACHE_NOIRE_CHANCE} %) que le coup frappe son porteur (son Attaque contre sa propre Déf).`,
-    "<b>Armes de jet</b> (Dague de jet, Javelot, Petit épieu, Épieu, Bipenne, Tomahawk) : portée 1-2. <b>Arc court</b> : portée 1-2. <b>Arc long</b> : portée 2-3. <b>Orage, Thoron, Fange, Nuée</b> : portée 1-3.",
-    "<b>Armes létales</b> (Dague, Fer létal, Lance, Hache et Arc létal) : gros bonus de Critique.",
-    `<b>Arc venin</b> : la cible touchée est <b>empoisonnée</b> (voir <i>États et durées</i>).`,
-    "<b>Tomes de siège</b> (Fulguration, Purge, Éclipse) et <b>balistes</b> : très longue portée, la cible ne peut pas riposter.",
-    "<b>Éclat, Rayon, Aura, Divin</b> : efficaces contre les <b>morts-vivants</b>.",
-    "<b>Flash</b> (−20 Préc), <b>Fange</b> (−5 Déf), <b>Nuée</b> (−5 Vit), <b>Banshee</b> (−2 Mouvement) : la cible touchée subit le malus jusqu'au début de la prochaine phase du lanceur.",
-    "<b>Aegis</b> : quand son porteur engage un combat, ses alliés adjacents gagnent +5 Déf et +5 Rés jusqu'au début de sa prochaine phase.",
-    `<b>Dôme</b> : ne peut pas attaquer (ni riposter). Équipé : +5 Déf et +5 Rés. Capacité <b>Dôme protecteur</b> : invoque un obstacle de ${DOME_OBSTACLE.pv} + ${DOME_OBSTACLE.parMag} × Mag PV sur une case libre à portée 1-3, qui reste jusqu'à sa destruction. L'obstacle n'a ni Déf ni Rés, n'esquive pas, ne subit ni double attaque ni critique et ne riposte pas. Chaque invocation coûte ${DOME_OBSTACLE.cout} durabilité (le MJ pose l'obstacle).`,
-    `<b>Requiem</b> : doit être équipé. Une fois par combat, quand un coup devrait tuer son porteur, il reste à ${REQUIEM.pv} PV et riposte aussitôt avec la Puissance × ${REQUIEM.pui}, à n'importe quelle distance ; puis le combat reprend.`,
-    "<b>Luna</b> ignore la Résistance mais ne double jamais. <b>Nosferatu</b> rend en PV les dégâts infligés. <b>Éclipse</b> réduit les PV de la cible de moitié."
+    "Une classe de base donne le rang <b>D</b>.",
+    `Les rangs suivants s'achètent dans l'ordre : ${rankPrices}. L'entraînement réduit ces prix (voir <i>Intermède</i>).`,
+    "Le rang <b>S</b> ne s'achète pas.",
+    `Un type d'arme découvert avec une classe avancée commence au rang <b>E</b>. Le rang D s'y achète pour <b>${WEAPON_RANK_COST.D} PM</b>.`
   ])}
-<p>Le détail de chaque arme est dans le chapitre <i>Catalogue des armes</i>.</p>`;
+<h2>Lire une arme</h2>
+${table(["Valeur", "Effet"], [
+    ["Puissance (Pui)", "S'ajoute à l'Attaque."],
+    ["Précision (Préc), Critique (Crit)", `S'ajoutent à la Précision et au Critique de l'unité. Une arme de <b>bronze</b> a −${BRONZE_CRIT_MALUS} en Critique.`],
+    ["Poids", "Se retire de la Vitesse : une arme lourde réduit l'Esquive et les chances de doubler."],
+    ["Portée", "Distance à laquelle l'arme frappe, en cases."],
+    ["Durabilité (Dur)", "Baisse de 1 à chaque attaque, même ratée (réglable par le MJ)."],
+    ["Efficace contre", "La Puissance de l'arme est <b>triplée</b> contre ce mot-clé."]
+  ])}
+<h2>Armes brisées</h2>
+<p>À 0 de durabilité, une arme est <b>brisée</b>. Elle cesse de frapper pour le reste du combat, puis redevient utilisable avec un malus : Puissance ÷ 2, Précision ${signed(BROKEN.prec)}, Critique ${signed(BROKEN.crit)}, sans art de combat, effet spécial ni bonus de forge. Elle se répare à la <b>forge</b>.</p>
+<h2>Armes particulières</h2>
+${ul([
+    "<b>Dual</b> : l'arme double toujours, en attaque comme en riposte. L'unité ne frappe jamais plus de deux fois.",
+    "<b>Brise-lame, Brise-lance, Brise-hache</b> : elles inversent le triangle et doublent son effet. Deux armes de ce genre s'annulent.",
+    "<b>Épée-lumière, Épée runique</b> : elles frappent avec la Mag contre la Rés.",
+    "<b>Tomes de siège et balistes</b> : leur cible ne peut pas riposter.",
+    "<b>Dôme</b> : ce tome n'attaque pas et ne riposte pas. Le MJ pose sur la carte l'obstacle qu'il invoque."
+  ])}
+<p>Les effets de chaque arme sont dans le <i>Catalogue des armes</i>.</p>`;
 }
 
 function pageTriangle() {
-  const rows = RANKS.map(r => [r, TRIANGLE_BY_RANK[r].atq ? `±${TRIANGLE_BY_RANK[r].atq}` : "0", TRIANGLE_BY_RANK[r].prec ? `±${TRIANGLE_BY_RANK[r].prec}` : "0"]);
+  const rows = RANKS.map(r => [r, ...["atq", "prec"].map(k => (TRIANGLE_BY_RANK[r][k] ? `±${TRIANGLE_BY_RANK[r][k]}` : "0"))]);
   return `
-<p>Chaque type d'arme a une couleur. <b>Rouge bat vert, vert bat bleu, bleu bat rouge.</b></p>
-${table(["Couleur", "Armes physiques", "Magie", "Bat", "Craint"], [
+<p><b>Rouge bat vert, vert bat bleu, bleu bat rouge.</b></p>
+${table(["Couleur", "Arme", "Magie", "Bat", "Craint"], [
     ["<b>Rouge</b>", "Épée", "Lumière", "Vert", "Bleu"],
     ["<b>Vert</b>", "Hache", "Anima", "Bleu", "Rouge"],
     ["<b>Bleu</b>", "Lance", "Ténèbres", "Rouge", "Vert"]
   ])}
-<p>Une épée a donc l'avantage contre une hache <i>et</i> contre un tome d'Anima ; un tome de Lumière a l'avantage contre une hache ou un tome d'Anima. Deux armes de même couleur sont neutres. Les <b>arcs</b> et les <b>sceptres</b> sont hors du triangle.</p>
-<h2>Le bonus dépend du rang</h2>
-<p>Le triangle ne donne pas un bonus fixe : il dépend de la maîtrise des combattants.</p>
-${ul([
-    "L'unité <b>avantagée</b> gagne le bonus de <b>son propre rang</b> dans le type de l'arme qu'elle utilise.",
-    "L'unité <b>désavantagée</b> subit le malus du <b>rang de son adversaire</b> dans le type de l'arme de cet adversaire."
-  ])}
-${table(["Rang", "Attaque", "Précision"], rows)}
-<p>Exemple : un Mercenaire (Épée, rang D) attaque une Brute (Hache, rang D). Le Mercenaire gagne +2 Attaque et +4 Précision ; la Brute subit −2 Attaque et −4 Précision en riposte.</p>
-<p>Les <b>armes « brise »</b> inversent le triangle et doublent son effet (voir <i>Armes et rangs</i>). La prévision affiche le bonus ou le malus à côté de l'arme (▲ / ▼).</p>`;
+<p>Armes et magie partagent le même triangle : une épée a l'avantage sur une hache et sur un tome d'Anima. Les arcs et les sceptres n'en font pas partie.</p>
+<h2>Bonus et malus</h2>
+<p>L'effet dépend du rang de l'unité <b>avantagée</b>, dans le type d'arme qu'elle utilise. Elle gagne ce bonus et son adversaire subit le même malus.</p>
+${table(["Rang de l'unité avantagée", "Attaque", "Précision"], rows)}
+<p>Exemple : un Mercenaire (épée, rang D) affronte une Brute (hache). Le Mercenaire a +${TRIANGLE_BY_RANK.D.atq} Attaque et +${TRIANGLE_BY_RANK.D.prec} Précision, la Brute −${TRIANGLE_BY_RANK.D.atq} et −${TRIANGLE_BY_RANK.D.prec}.</p>
+<p>La prévision signale l'avantage par ▲ et le désavantage par ▼.</p>`;
 }
 
 function pageCombat() {
   return `
-<h2>Déroulé d'une attaque</h2>
-<ol>
-<li>Ton unité se déplace, puis choisit une cible à portée de son arme équipée.</li>
-<li>La <b>prévision</b> s'ouvre : dégâts, taux de toucher, taux de critique et nombre de coups de chaque côté, terrain, triangle, soutien choisi. Tu peux y changer d'arme, choisir ton partenaire de soutien et activer tes traits de combat.</li>
-<li>Tu valides : les coups s'enchaînent et sont résolus automatiquement, les dés s'affichent dans le chat.</li>
-<li>L'unité a agi : elle est grisée jusqu'à la prochaine phase de son camp.</li>
-</ol>
-<h2>Ordre des coups</h2>
-<ol>
-<li>L'attaquant frappe.</li>
-<li>Le défenseur <b>riposte</b>, s'il peut.</li>
-<li>Si l'un des deux double, il frappe une seconde fois (l'attaquant d'abord).</li>
-</ol>
-<p>Le combat s'arrête dès qu'une unité tombe à 0 PV. Une arme qui se brise en plein combat ne frappe plus jusqu'à la fin de ce combat ; ensuite, elle sert avec son malus.</p>
+<h2>Déroulé</h2>
+${ol([
+    "Choisis une cible à portée. La <b>prévision</b> affiche les dégâts, les chances de toucher et de critique, et le nombre de coups de chaque camp.",
+    "Change d'arme, choisis un art de combat ou active un trait si tu le souhaites, puis valide.",
+    "L'attaquant frappe.",
+    "Le défenseur <b>riposte</b>, s'il le peut.",
+    "Celui qui double frappe une seconde fois."
+  ])}
+<p>Le combat s'arrête dès qu'une unité tombe à 0 PV. L'attaquant a ensuite terminé son action. Certains traits changent l'ordre des coups.</p>
 <h2>Double attaque</h2>
-<p>Une unité frappe deux fois si sa <b>Vitesse d'attaque</b> (Vit − Poids de l'arme) dépasse celle de l'adversaire d'au moins <b>${DOUBLE_THRESHOLD}</b>. Une arme <b>dual</b> double toujours, sans cumul avec la Vitesse. <b>Luna</b> ne double jamais.</p>
+<p>Une unité frappe deux fois si sa <b>Vitesse d'attaque</b> dépasse celle de l'adversaire d'au moins <b>${DOUBLE_THRESHOLD}</b>.</p>
 <h2>Riposte</h2>
-<p>Le défenseur riposte seulement si :</p>
+<p>Le défenseur riposte si l'attaquant est à portée de son arme équipée et s'il peut s'en servir. Une unité ne riposte pas :</p>
 ${ul([
-    "l'attaquant est <b>à portée</b> de son arme équipée (un archer attaqué au contact ne riposte pas) ;",
-    "il peut utiliser son arme (bon rang, pas de tome sous Silence, pas endormi) ;",
-    "il ne tient pas un <b>sceptre</b> ni le tome <b>Dôme</b> ;",
-    "l'arme de l'attaquant ne l'en empêche pas (Fulguration, Purge, Éclipse, balistes)."
+    "avec un sceptre ou le tome Dôme ;",
+    "si elle est endormie, ou sous Silence avec un tome ;",
+    "contre un tome de siège ou une baliste."
   ])}
-<h2>Toucher, dégâts et critique</h2>
+<h2>Dégâts</h2>
 ${ul([
-    "<b>Toucher</b> : 2 d100, moyenne ≤ taux de toucher (Précision − Esquive de la cible). 100 % ou plus : touche toujours.",
-    "<b>Dégâts</b> : Attaque − Déf de la cible (Rés pour la magie), <b>minimum 1</b>.",
-    "<b>Critique</b> : si le coup touche, 1 d100 ≤ taux de critique (Critique − Esquive critique de la cible). Un critique fait <b>(Attaque − Déf) × 3</b>.",
-    "<b>Efficacité</b> : une arme efficace contre la cible voit sa Puissance <b>triplée</b> (une Épée longue contre un cavalier, l'art Tir au pigeon contre un volant…)."
+    "<b>Coup normal</b> : Attaque − Déf (Rés contre la magie), 1 au minimum.",
+    "<b>Critique</b> : dégâts <b>× 3</b>.",
+    "<b>Arme efficace</b> : Puissance de l'arme <b>× 3</b> avant le calcul."
   ])}
-<h2>Ce qui entre dans la prévision</h2>
+<h2>Arts de combat</h2>
+<p>Un art de combat est une attaque spéciale, apprise comme un trait et liée à un type d'arme.</p>
 ${ul([
-    "Le <b>terrain</b> sous chaque unité (Esquive et Défense/Résistance).",
-    "Le <b>triangle des armes</b> selon les rangs.",
-    `Le <b>soutien</b> : chaque unité reçoit le bonus de tous ses partenaires à ${SUPPORT_RANGE} cases ou moins (voir <i>Soutiens</i>).`,
-    "Les <b>traits automatiques</b> (Rage, Duelliste, Être des bois, Serment, Plumage, Recueillement, Garde ferme, Mur de boucliers, Miracle, Désespoir…).",
-    `L'<b>art de combat</b> choisi par l'attaquant : il ne porte que sur son premier coup et consomme ${ART_DUR_COST} de durabilité (voir <i>Traits</i>).`,
-    "<b>Interposition</b> : un Soldat adjacent au défenseur qui a le trait peut tenter de prendre les coups à sa place (1d100 ≤ Déf + 2 × jetons Bouclier, lancé quand l'attaque part). Après le combat, il perd tous ses jetons Bouclier.",
-    "Le trait à cocher <b>Charge</b>, quand sa condition est remplie.",
-    "Les <b>bonus et malus temporaires</b> et les <b>blessures</b>."
+    "Il s'utilise seulement quand l'unité <b>engage</b> le combat.",
+    "Il porte sur le <b>premier coup</b>. Le second est une attaque normale.",
+    `Il coûte <b>${ART_DUR_COST} de durabilité</b> au lieu de 1, sauf mention contraire.`,
+    "Il ne s'utilise pas avec une arme brisée."
   ])}
 <h2>Après le combat</h2>
-${ul([
-    "Les armes perdent leur durabilité, les jetons de traits se remplissent.",
-    "Les effets des armes s'appliquent : poison (Arc venin), malus (Flash, Fange, Nuée, Banshee), bonus d'Aegis.",
-    "Les traits d'après combat : Larcin (or au convoi), boutons <b>Hantise</b> et <b>Barrel Roll</b> dans le message quand leur condition est remplie.",
-    "Les unités des joueurs encore debout gagnent de l'EXP (voir <i>Expérience et niveaux</i>).",
-    "Une unité de joueur à 0 PV reçoit une blessure et quitte la carte (voir <i>Blessures et mort</i>).",
-    "Un ennemi vaincu peut lâcher son butin (voir <i>Convoi, or et butin</i>)."
-  ])}`;
+<p>Foundry met à jour les PV, la durabilité, les jetons de traits, l'EXP et les points de soutien. Une unité vaincue peut être blessée (voir <i>Blessures et mort</i>) et un ennemi peut lâcher un butin.</p>`;
 }
 
 function pageStaves() {
-  const porStaff = (st) => (st.porteeMag ? `${st.porMin} à Mag/2` : range(st.porMin, st.porMax));
-  const staves = STAVES.map(st => [`<b>${esc(st.nom)}</b>`, st.rang, porStaff(st), st.dur, st.prix, esc(st.effet)]);
-  const objects = OBJECTS.map(o => [`<b>${esc(o.nom)}</b>`, o.uses, o.prix || "—", esc(o.effet)]);
+  const reach = (st) => (st.porteeMag ? `${st.porMin} à Mag/2` : range(st.porMin, st.porMax));
   return `
 <h2>Sceptres</h2>
-<p>Les sceptres se manient avec la Magie. Une unité qui tient un sceptre ne riposte pas. Utiliser un sceptre est l'action de l'unité (elle est grisée ensuite) et rapporte de l'EXP.</p>
-${table(["Sceptre", "Rang", "Portée", "Utilisations", "Prix", "Effet"], staves)}
+<p>Utiliser un sceptre est une action et rapporte de l'EXP. Une unité qui tient un sceptre ne riposte pas.</p>
+${table(["Sceptre", "Rang", "Portée", "Dur", "Prix", "Effet"], STAVES.map(st => [`<b>${esc(st.nom)}</b>`, st.rang, reach(st), st.dur, st.prix, esc(st.effet)]))}
 ${ul([
-    "<b>Soins</b> : soignent un allié blessé de la valeur indiquée + Mag / 2 (arrondi à l'inférieur), sans dépasser ses PV max. <b>Halo</b> soigne tous les alliés adjacents au lanceur. <b>Recouvrement</b> rend tous ses PV à la cible.",
-    "<b>Portée « 1 à Mag/2 »</b> : Mag / 2 arrondi à l'inférieur, au moins 1.",
-    "<b>Silence</b>, <b>Sommeil</b>, <b>Folie</b> : touchent toujours, sauf une cible <b>insensible</b> (mot-clé Insensible). Voir <i>États et durées</i>.",
-    "<b>À 0 utilisation</b> : les sceptres de soin sont brisés et soignent moitié moins, Restauration ne sert plus jusqu'à sa réparation. Silence, Sommeil, Folie, Secours et Téléporte sont <b>détruits</b>.",
-    "<b>Restauration</b> retire les états négatifs : poison, sommeil, Silence, folie et malus.",
-    "<b>Secours</b> et <b>Téléporte</b> : le joueur déplace le jeton à la main après l'utilisation."
+    "Une portée « 1 à Mag/2 » vaut toujours au moins 1.",
+    "Après <b>Secours</b> ou <b>Téléporte</b>, le joueur déplace le jeton lui-même.",
+    "À 0 de durabilité, <b>Silence, Sommeil, Folie, Secours et Téléporte</b> sont détruits. <b>Restauration</b> ne sert plus avant d'être réparé. Les sceptres de soin soignent moitié moins."
   ])}
 <h2>Objets</h2>
-<p>Utiliser un objet est l'action de l'unité (▶ dans l'inventaire ou entrée <b>Objet</b> du menu d'action). Équiper une autre arme, en revanche, ne termine pas l'action. Les gemmes ne s'achètent pas : elles se revendent au prix indiqué.</p>
-${table(["Objet", "Utilisations", "Prix", "Effet"], objects)}`;
+<p>Utiliser un objet est une action. Équiper une arme n'en est pas une.</p>
+${table(["Objet", "Utilisations", "Prix", "Effet"], OBJECTS.map(o => [`<b>${esc(o.nom)}</b>`, o.uses, o.prix || "—", esc(o.effet)]))}`;
 }
 
 function pageStates() {
   return `
-<h2>Durées</h2>
-<p>Toutes les durées se comptent sur les phases de celui qui lance l'effet (le lanceur) :</p>
-${ul([
-    "<b>Jusqu'à la fin de la bataille</b>.",
-    "<b>Jusqu'au début de ma prochaine phase</b> : l'effet couvre la phase adverse qui suit.",
-    "<b>Dure 3 tours</b> : de ma phase du tour T jusqu'au début de ma phase du tour T + 3."
-  ])}
 <h2>États</h2>
-${table(["État", "Source", "Effet", "Durée"], [
-    ["<b>Empoisonné</b>", "Arc venin", `−${POISON.degats} PV au début de chacune de ses phases, jamais sous 1 PV. Un nouveau poison relance la durée sans se cumuler. Empoisonné pendant sa propre phase (en ripostant contre lui) : le premier effet tombe à la fin du combat. Guéri par un Antidote ou Restauration.`, `${POISON.tours} tours`],
-    ["<b>Silence</b>", "Sceptre Silence", "Ni tome ni sceptre.", "jusqu'au début de la prochaine phase du lanceur"],
-    ["<b>Endormi</b>", "Sceptre Sommeil", "Ne peut ni se déplacer, ni agir, ni riposter.", "jusqu'au début de la prochaine phase du lanceur"],
-    ["<b>Folie</b>", "Sceptre Folie", "Attaque l'unité la plus proche (le MJ la joue).", "3 tours"],
-    ["<b>Malus</b>", "Flash, Fange, Nuée, Banshee", "Malus de la stat indiquée.", "jusqu'au début de la prochaine phase du lanceur"]
+${table(["État", "Effet", "Durée"], [
+    ["<b>Empoisonné</b>", `Perd ${POISON.degats} PV au début de chacune de ses phases, sans descendre sous 1 PV. Un nouveau poison relance la durée sans se cumuler.`, `${POISON.tours} tours`],
+    ["<b>Silence</b>", "Ne peut utiliser ni tome ni sceptre.", "Jusqu'à la prochaine phase du lanceur"],
+    ["<b>Endormi</b>", "Ne peut ni se déplacer, ni agir, ni riposter.", "Jusqu'à la prochaine phase du lanceur"],
+    ["<b>Folie</b>", "Attaque l'unité la plus proche. Le MJ la joue.", "3 tours"],
+    ["<b>Malus</b>", "Une stat ou le Mouvement est réduit.", "Jusqu'à la prochaine phase du lanceur"]
   ])}
-<p>Le moteur pose les états sur le jeton et les retire à la fin de la bonne phase (bouton <b>Fin de phase</b>). Un ennemi <b>Insensible</b> ignore Silence, Sommeil, Folie et poison ; <code>insensible-sommeil</code> (ou <code>-silence</code>, <code>-folie</code>, <code>-poison</code>) dans ses mots-clés le protège d'une seule altération.</p>`;
+${ul([
+    "Le sceptre <b>Restauration</b> retire tous ces états. L'<b>Antidote</b> guérit le poison.",
+    "Une unité <b>Insensible</b> ignore Silence, Sommeil, Folie et le poison."
+  ])}
+<h2>Durées</h2>
+<p>Une durée se compte sur les phases de l'unité qui a lancé l'effet.</p>
+${ul([
+    "<b>Jusqu'à la prochaine phase</b> : l'effet couvre la phase adverse qui suit.",
+    "<b>3 tours</b> : un effet lancé au tour 2 se termine au début de ta phase du tour 5.",
+    "<b>Bataille</b> : l'effet reste jusqu'à la fin de la carte."
+  ])}
+<p>Foundry retire les effets quand le MJ change de phase.</p>`;
 }
 
 function pageTerrain() {
-  const keys = Object.keys(TERRAINS);
+  const keys = Object.keys(TERRAINS), profs = Object.keys(PROFILES);
   const bonus = keys.map(k => {
     const t = TERRAINS[k];
     return [`<b>${esc(t.label)}</b>`, t.esq ? `+${t.esq}` : "—", t.def ? `+${t.def}` : "—", t.soin ? `${Math.round(t.soin * 100)} % des PV max` : "—"];
   });
-  const profs = Object.keys(PROFILES);
   const costs = keys.map(k => [`<b>${esc(TERRAINS[k].label)}</b>`, ...profs.map(p => MOVE_COSTS[k]?.[p] ?? "✕")]);
   return `
-<h2>Bonus de terrain</h2>
-<p>Le terrain sous une unité améliore son Esquive et sa Défense. Le bonus de défense compte aussi pour la <b>Résistance</b>.</p>
-${table(["Terrain", "Esquive", "Déf et Rés", "Soin en début de phase"], bonus)}
-<p>Une unité qui commence la phase de son camp sur un fort, un trône ou une porte récupère 10 % de ses PV max.</p>
-<h2>Déplacement</h2>
-<p>À chaque phase, une unité dépense jusqu'à son <b>Mouvement</b> en points de déplacement. Chaque case coûte selon son terrain et le <b>profil</b> de l'unité, déduit de ses mots-clés (voir <i>Classes et promotions</i>). ✕ = infranchissable.</p>
+<h2>Se déplacer</h2>
+<p>Chaque case coûte des points de Mouvement, selon le terrain et le mode de déplacement de l'unité. ✕ = infranchissable.</p>
 ${table(["Terrain", ...profs.map(p => PROFILES[p])], costs)}
 ${ul([
-    "Les déplacements se font case par case, <b>sans diagonale</b>.",
-    "On traverse les cases de ses alliés, pas celles des ennemis (sauf le trait Insaisissable). On ne s'arrête pas sur une case occupée.",
-    "Le trait <b>Forestier</b> réduit de 1 le coût de la forêt.",
-    "En sélectionnant ton unité, Foundry affiche en <b>bleu</b> les cases atteignables et en <b>rouge</b> la portée de l'arme équipée (vert pour un sceptre). La zone part de la case où l'unité a commencé la phase : tu peux revenir en arrière.",
-    "<b>Zone de danger</b> (bouton crâne des outils des jetons ou <b>Alt+D</b>) : colore en violet toutes les cases que les ennemis visibles peuvent attaquer ce tour, avec leur Mouvement, leur terrain et toutes leurs armes. Pour toi seulement.",
-    "Foundry affiche le coût mais ne t'empêche pas de dépasser ton Mouvement : arrête-toi à temps !"
-  ])}`;
+    "On avance case par case, <b>sans diagonale</b>.",
+    "On traverse la case d'un allié, pas celle d'un ennemi. On ne s'arrête jamais sur une case occupée.",
+    "Tant que l'unité n'a pas agi, elle peut revenir en arrière.",
+    "Foundry montre les cases accessibles, mais <b>n'empêche pas de les dépasser</b>. À toi de respecter la limite."
+  ])}
+<h2>Bonus de terrain</h2>
+<p>Le terrain protège l'unité qui s'y trouve. Le soin s'applique au début de la phase de son camp.</p>
+${table(["Terrain", "Esquive", "Déf et Rés", "Soin"], bonus)}`;
 }
 
 function pageTurn() {
   return `
-<h2>Phases et tours</h2>
-${ul([
-    "Un tour se compose de la <b>phase joueur</b> (toute l'armée joue, dans l'ordre que vous voulez), puis de la <b>phase ennemie</b> (le MJ joue les ennemis).",
-    "Pendant sa phase, chaque unité peut <b>se déplacer</b> une fois puis faire <b>une action</b>.",
-    "Une unité qui a agi est <b>grisée</b> jusqu'à la prochaine phase de son camp.",
-    "Au changement de phase, le MJ fait expirer les effets temporaires (Silence, bonus et malus) et soigne les unités sur un fort, un trône ou une porte."
+<p>Un tour comprend la <b>phase des joueurs</b>, puis la <b>phase ennemie</b>. Les unités d'un camp jouent dans l'ordre de leur choix. Les unités neutres jouent pendant la phase des joueurs.</p>
+<p>À sa phase, chaque unité peut <b>se déplacer</b>, puis faire <b>une action</b>. Elle est ensuite grisée jusqu'à la prochaine phase de son camp.</p>
+<h2>Les actions (Alt+A)</h2>
+<p>Sélectionne ton unité et appuie sur <b>Alt+A</b>. Le menu montre ce qu'elle peut faire depuis sa case.</p>
+${table(["Entrée", "Usage", "Termine l'action"], [
+    ["Attaque", "Attaquer un ennemi à portée.", "Oui"],
+    ["Soin, Sceptre", "Utiliser un sceptre sur une cible à portée.", "Oui"],
+    ["Capacités de traits", "Siphon, Ralliement, Imposition…", "Oui, sauf Permutation"],
+    ["Visiter", `Entrer dans un village : +${EXP_RULES.action} EXP et une récompense du MJ.`, "Oui"],
+    ["Objet", "Utiliser un objet ou équiper une arme.", "Utiliser : oui. Équiper : non"],
+    ["Échanger", "Échanger des objets avec un allié voisin.", "Non"],
+    ["Convoi", "Prendre ou déposer un objet.", "Non"],
+    ["Statut", "Ouvrir la fiche.", "Non"],
+    ["Attendre", "Finir sans rien faire.", "Oui"]
   ])}
-<h2>Le menu d'action (Alt+A)</h2>
-<p>Sélectionne ton unité et appuie sur <b>Alt+A</b> : le menu propose ce qu'elle peut faire depuis sa case.</p>
-${table(["Action", "Quand", "Termine l'action ?"], [
-    ["Attaque", "Un ennemi est à portée d'une arme utilisable.", "Oui"],
-    ["Soin / Sceptre", "Un sceptre utilisable et une cible valable à portée.", "Oui"],
-    ["Visiter", "L'unité est sur un village pas encore visité : +10 EXP et une récompense du MJ.", "Oui"],
-    ["Objet", "Utiliser un objet, ou équiper une autre arme.", "Utiliser : oui. Équiper : non."],
-    ["Échanger", "Un allié sur une case voisine : chacun donne ce qu'il veut.", "Non"],
-    ["Convoi", "Prendre ou déposer un objet dans le convoi.", "Non"],
-    ["Statut", "Ouvre la fiche de l'unité.", "Non"],
-    ["Attendre", "Toujours.", "Oui"]
-  ])}
-<p>Souris : survole et clique, clic droit pour revenir. Clavier : flèches, Entrée ou Alt+A pour valider, Échap pour revenir ou fermer.</p>
-<h2>Autres actions</h2>
-<p>Parler à un personnage, ouvrir un coffre ou une porte (avec une Clé ou le trait Crochetage), saisir un objectif : annonce-le au MJ, qui l'arbitre et donne l'EXP (+${EXP_RULES.action} pour une action de ce type).</p>
-<h2>Fin d'un chapitre</h2>
+<p>Pour parler à quelqu'un, ouvrir un coffre ou une porte, ou saisir un objectif, annonce-le au MJ.</p>
+<h2>Fin de chapitre</h2>
 ${ul([
-    "Chaque chapitre a un <b>objectif principal</b> et souvent un <b>objectif secondaire</b>.",
-    "À la fin de la carte, chaque unité déployée gagne +50 EXP, et l'objectif principal remplit le pool d'EXP du convoi.",
-    "L'objectif secondaire rempli donne <b>+1 point d'action</b> au prochain intermède. Le MJ fixe les points d'action de chaque intermède (repère : environ la moitié des unités de l'armée).",
-    `Les paires déployées ensemble gagnent +${SUPPORT_GAINS.chapter} points de soutien et les jauges pleines font monter leur paire d'un rang (voir <i>Soutiens</i>).`,
-    "Au chapitre suivant, les jetons Bouclier, Ailé, Esprit et Fureur repartent de zéro (Carapace : 3 jetons Bouclier, Vent arrière : 3 jetons Ailé), Second souffle redevient utilisable et chaque Assassin avec Contrat lance son 1d6."
+    `Chaque unité déployée gagne <b>+${EXP_RULES.endOfMap} EXP</b>.`,
+    "L'<b>objectif principal</b> remplit le pool d'EXP de l'armée (voir <i>Expérience et niveaux</i>).",
+    "L'<b>objectif secondaire</b> donne <b>+1 point d'action</b> au prochain intermède.",
+    `Deux unités liées et déployées ensemble gagnent <b>+${SUPPORT_GAINS.chapter} points de soutien</b>. Les paires dont la jauge est pleine montent d'un rang.`
   ])}`;
 }
 
 function pageTraits() {
   const byClass = {};
   for (const t of TRAITS) for (const c of t.classes.split(/,\s*/)) (byClass[c] ??= []).push(t);
-  const label = { jetons: "auto (jetons)", boost: "auto", auto: "auto", manuel: "à annoncer", art: "art de combat (prévision)", special: "menu d'action" };
-  const priceOf = (t, c) => t.prixClasses?.[c] ?? t.prix;
-  const apply = (t) => t.artSceptre ? "art de sceptre (fenêtre du sceptre)" : COMBAT_ACTIVATIONS[t.nom] ? (t.type === "art" ? "art de combat (élan coché dans la prévision)" : "à activer dans la prévision") : label[t.type] ?? t.type;
-  const section = (names) => names.filter(c => byClass[c]).map(c => `<h3>${esc(c)}</h3>${table(["Trait", "Prix", "Effet", "Application"],
-    byClass[c].map(t => [`<b>${esc(t.nom)}</b>`, priceOf(t, c) ? `${priceOf(t, c)} PM` : "par défaut", esc(t.effet), apply(t)]))}`).join("");
-  const sections = section(Object.keys(CLASSES));
-  const advSections = section(Object.keys(ADVANCED_CLASSES));
-  const slots = [1, 10, 20, 30, 40].map(l => `${traitSlots(l)} au niveau ${l}`).join(", ");
+  const label = { jetons: "auto", boost: "auto", auto: "auto", manuel: "à annoncer", art: "art", special: "menu" };
+  const apply = (t) => t.artSceptre ? "art de sceptre" : t.type === "art" ? "art" : COMBAT_ACTIVATIONS[t.nom] ? "prévision" : label[t.type] ?? t.type;
+  const price = (t, c) => { const p = t.prixClasses?.[c] ?? t.prix; return p ? `${p} PM` : "offert"; };
+  const section = (names) => names.filter(c => byClass[c]).map(c => `<h3>${esc(c)}</h3>${table(["Trait", "Prix", "Effet", "Usage"],
+    byClass[c].map(t => [`<b>${esc(t.nom)}</b>`, price(t, c), esc(t.effet), apply(t)]))}`).join("");
+  const condition = (t) => [t.soutien ? `soutien de rang ${t.soutien}` : "", t.requis ? `requis : ${esc(t.requis)}` : "", t.remplace ? `remplace ${esc(t.remplace)}` : ""].filter(Boolean).join(", ") || "—";
+  const F = TRAIT_RULES.frenesie;
   return `
-<p>Les traits sont les talents de ton unité. Chaque classe a ses traits ; on les <b>débloque</b> en dépensant des PM, puis on les <b>équipe</b> dans un emplacement.</p>
+<p>Les traits sont les talents d'une unité. On les <b>débloque</b> avec des PM, puis on les <b>équipe</b> dans un emplacement. Un trait débloqué reste acquis après un changement de classe.</p>
+${table(["Niveau", ...[1, 10, 20, 30, 40].map(String)], [["Emplacements", ...[1, 10, 20, 30, 40].map(traitSlots)]])}
 ${ul([
-    `<b>Emplacements</b> : ${slots}. On ne peut pas équiper deux fois le même trait.`,
-    "<b>Débloquer</b> : le prix en PM est retiré quand le trait arrive sur la fiche (glisse-le depuis l'objet Classe ou le catalogue). Le retirer rembourse ses PM.",
-    "Un trait débloqué reste acquis même après un changement de classe.",
-    `<b>Requis</b> : le trait demande un autre trait. Si l'unité ne l'a pas, elle peut quand même l'acheter en payant <b>+${TRAIT_REQUIRED_SURCHARGE} PM</b>.`,
-    "<b>Remplace</b> : le trait remplace un autre trait sur la fiche (sans remboursement). Si l'unité ne l'a pas, elle paie aussi <b>le prix du trait remplacé</b>.",
-    "Les surcoûts se cumulent : on remonte la chaîne des traits manquants (Requis et Remplace, dans l'ordre) pour connaître le prix réel. Les autres conditions (rang de soutien, niveau, classe) restent obligatoires.",
-    "<b>Application</b> : « auto » = le système l'applique tout seul ; « art de combat » = à choisir dans la prévision ; « menu d'action » = capacité spéciale qui compte comme l'action ; « à activer » = case à cocher dans la prévision ; « à annoncer » = tu le signales au MJ au bon moment."
+    `<b>Requis</b> : si l'unité n'a pas le trait demandé, elle paie <b>${TRAIT_REQUIRED_SURCHARGE} PM de plus</b>.`,
+    "<b>Remplace</b> : le nouveau trait prend la place de l'ancien, sans remboursement. Si l'unité n'a pas l'ancien, elle paie aussi son prix."
   ])}
-<h2>Arts de combat</h2>
-<p>Un art de combat est une attaque spéciale liée à un type d'arme. Il se choisit dans la prévision, au moment d'attaquer.</p>
-${ul([
-    "Il ne s'utilise que quand l'unité <b>initie</b> le combat, jamais en riposte.",
-    "Il ne porte que sur la <b>première attaque</b> : si l'unité double, le deuxième coup est une attaque normale. Son bonus d'Esquive vaut contre la riposte qui suit ce premier coup.",
-    `Le coup consomme <b>${ART_DUR_COST} de durabilité</b> au total (pas ${ART_DUR_COST} + 1).`,
-    "« À 2-3 cases » : distance à laquelle l'art s'utilise. Un gain de portée est écrit dans l'effet (« +1 portée »).",
-    "Un art « efficace contre » triple la Puissance de l'arme contre ces cibles, comme une arme efficace."
+<h2>Usage</h2>
+${table(["Usage", "Sens"], [
+    ["auto", "Foundry l'applique tout seul."],
+    ["prévision", "À cocher dans la prévision du combat."],
+    ["art", "Art de combat, à choisir dans la prévision (voir <i>Le combat</i>)."],
+    ["art de sceptre", "À cocher dans la fenêtre du sceptre."],
+    ["menu", "Dans le menu d'action (Alt+A)."],
+    ["à annoncer", "Le joueur l'annonce et l'applique avec le MJ."]
   ])}
-<h2>Début et fin de phase</h2>
-${ul([
-    `<b>Garde ferme</b> : à la fin de sa phase, si le Soldat est resté sur sa case de départ, +${TRAIT_RULES.gardeFerme.def} Déf jusqu'au début de sa prochaine phase (et pendant sa phase tant qu'il ne bouge pas).`,
-    `<b>Lecture</b> : à la fin de sa phase, si l'unité n'a pas agi, +${TRAIT_RULES.lecture.mag} Mag pendant sa prochaine phase.`,
-    `<b>Bénédiction</b>, <b>Sermon</b>, <b>Méditation</b> : soins au début de la phase de l'unité (${TRAIT_RULES.benediction.pv}, ${TRAIT_RULES.sermon.pv} et ${TRAIT_RULES.meditation.pv} PV).`,
-    "Ces effets passent au bouton <b>Fin de phase</b> du MJ."
+<h2>Jetons</h2>
+<p>Certains traits accumulent des jetons, que d'autres traits utilisent. Le maximum est de <b>${TOKEN_MAX}</b> par type. Ils reviennent à zéro à chaque chapitre, sauf avec Carapace et Vent arrière qui en donnent ${TRAIT_RULES.carapace.jetons} au départ.</p>
+${table(["Jeton", "Trait", "Se gagne"], [
+    ["Bouclier", "Bouclier (Soldat), Carapace (Chevalier)", "+1 par coup reçu"],
+    ["Ailé", "Ailé (Coursier), Vent arrière (Chevalier Pégase)", "+1 par coup esquivé"],
+    ["Esprit", "Esprit (Shaman)", "+1 par attaque magique qui inflige des dégâts"],
+    ["Fureur", "Frénésie (Berserker)", `+1 par coup porté ou reçu, −${F.perte} à la fin de sa phase. Folie à ${F.folie}, jusqu'à redescendre à ${F.sain}`]
   ])}
-<h2>Les jetons</h2>
-<p>Des traits par défaut remplissent des jetons (maximum <b>${TOKEN_MAX}</b> chacun, 15 jetons Esprit avec Âme liée), dépensés par d'autres traits de la même famille. Ils sont affichés sur la fiche et sur le jeton, et reviennent à zéro à chaque nouveau chapitre (Carapace et Vent arrière : 3 jetons au départ).</p>
-${table(["Jeton", "Classe", "Se gagne"], [
-    ["Bouclier", "Soldat (et ses promotions)", "+1 par coup reçu"],
-    ["Ailé", "Coursier, Chevalier Pégase (Vent arrière)", "+1 par coup esquivé"],
-    ["Esprit", "Shaman (et ses promotions)", "+1 par attaque magique qui inflige des dégâts"],
-    ["Fureur", "Berserker (Frénésie)", `+1 par coup porté ou reçu ; −${TRAIT_RULES.frenesie.perte} à la fin de chacune de ses phases ; Folie à ${TRAIT_RULES.frenesie.folie}, sain à ${TRAIT_RULES.frenesie.sain} ou moins (Restauration retire la Folie et ramène à ${TRAIT_RULES.frenesie.sain})`]
-  ])}
-<h2>Traits des classes de base</h2>
-${sections}
-<h2>Traits des classes avancées</h2>
-<p>Un trait de classe avancée s'achète une fois la promotion faite. Un trait partagé peut avoir un prix différent selon la classe (Vision nocturne : 2 PM pour le Voleur, 4 PM pour le Monteur de hibou ; Canto inférieur est offert à l'Écuyer et au Coursier, Canto aux classes montées et volantes, qui remplace Canto inférieur ; les élites auront Canto supérieur, 3 cases). Les durées « jusqu'au début de la prochaine phase de l'unité » comptent la phase de l'unité qui a le trait.</p>
-${ul([
-    "<b>Ralliements</b> et <b>Rugissement</b> (menu d'action) : touchent les unités à 2 cases ou moins et comptent comme l'action. Famille des Ralliements : Précision ou Esquive +10 (4 PM), Critique +10 (6 PM), Force ou Magie +2 (4 PM), Défense ou Résistance +3 (4 PM).",
-    "<b>Canto</b> : après une action, l'unité peut encore se déplacer de 1 case (Canto inférieur), 2 cases (Canto) ou 3 cases (Canto supérieur), dans la limite de son Mouvement restant. Le joueur déplace le jeton à la main.",
-    "<b>Bouclier en avant</b> : si la case derrière la cible est libre, la cible recule et l'unité avance à sa place ; sinon personne ne bouge et la cible subit 5 dégâts, sans tomber sous 1 PV.",
-    "<b>Prémonition</b> : après un KO, 1d100 ≤ Tech double l'EXP gagnée pour ce combat.",
-    "<b>Piétinement</b> et <b>Piqué brutal</b> : la case « a utilisé au moins 4 de Mouvement » de la prévision est cochée d'office si le jeton est à 4 cases ou plus de sa case de départ ; décoche-la ou coche-la selon le vrai trajet.",
-    "<b>Pavois</b>, <b>Muscles d'acier</b>, <b>Cœur pur</b>, <b>Létalité</b>, <b>Sol</b> : jets de d100 faits par le système à chaque coup, affichés dans le journal du combat.",
-    "<b>Miraculé</b> : case à cocher dans la fenêtre du sceptre, à 1 case, avec un sceptre de soin.",
-    "<b>Combat en intérieur</b> : forts, trônes, portes et Régions dont le nom contient « intérieur », « salle » ou « couloir » (terrain Intérieur)."
-  ])}
-${advSections}
 <h2>Traits communs</h2>
-<p>Toutes les classes peuvent les débloquer.</p>
-${table(["Trait", "Prix", "Condition", "Effet"], TRAITS.filter(t => !t.classes).map(t => [`<b>${esc(t.nom)}</b>`, `${t.prix} PM`,
-    [t.soutien ? `un soutien de rang ${t.soutien}` : "", t.requis ? `Requis : ${esc(t.requis)}` : "", t.remplace ? `Remplace : ${esc(t.remplace)}` : ""].filter(Boolean).join(" · ") || "—", esc(t.effet)]))}`;
+${table(["Trait", "Prix", "Condition", "Effet"], TRAITS.filter(t => !t.classes).map(t => [`<b>${esc(t.nom)}</b>`, `${t.prix} PM`, condition(t), esc(t.effet)]))}
+<h2>Classes de base</h2>
+${section(Object.keys(CLASSES))}
+<h2>Classes avancées</h2>
+${section(Object.keys(ADVANCED_CLASSES))}
+<h2>Précisions</h2>
+${ul([
+    "<b>Canto, Repli, Barrel Roll</b> : le joueur déplace le jeton lui-même.",
+    "<b>Piétinement, Piqué brutal</b> : la case « a utilisé au moins 4 de Mouvement » se coche seule selon la distance parcourue. Corrige-la si le trajet réel était différent.",
+    "<b>Combat en intérieur</b> : vaut aussi sur un fort, un trône ou une porte."
+  ])}`;
 }
 
 function pageWounds() {
-  const malus = Object.entries(WOUND_MALUS).map(([p, m]) => [p === "1" ? "Base" : p === "2" ? "Avancée" : "Élite", `−${m}`]);
+  const tiers = { 1: "De base", 2: "Avancée", 3: "D'élite" };
   return `
-<p>Il n'y a pas de mort immédiate : une unité de l'armée qui tombe à 0 PV est <b>blessée</b>.</p>
-${ul([
-    "Elle reçoit <b>1 blessure</b> et <b>quitte la carte</b> pour le reste du chapitre.",
-    `Chaque blessure donne un <b>malus à toutes les stats</b> (sauf les PV), selon le palier de la classe actuelle.`,
-    `Un <b>personnage principal</b> supporte <b>${WOUND_LIMIT.principal} blessures</b>, un <b>personnage secondaire</b> <b>${WOUND_LIMIT.secondaire}</b>. La blessure suivante est une <b>mort définitive</b>.`,
-    "Les ennemis vaincus sont simplement retirés de la carte."
-  ])}
-${table(["Palier de la classe", "Malus par blessure"], malus)}
-<p>Exemple : un personnage secondaire de classe de base avec 2 blessures a −6 en For, Mag, Déf, Rés, Tech et Vit. Une troisième chute serait fatale.</p>
-${note("Les blessures se lisent dans l'en-tête de la fiche avec leur malus. Le MJ décide comment elles se soignent entre les chapitres.")}`;
+<p>Une unité de l'armée qui tombe à 0 PV <b>quitte la carte</b> pour le reste du chapitre et reçoit <b>1 blessure</b>.</p>
+<p>Chaque blessure réduit toutes les stats sauf les PV, selon la classe actuelle :</p>
+${table(["Classe", "Malus par blessure"], Object.entries(WOUND_MALUS).map(([p, m]) => [tiers[p], `−${m}`]))}
+<h2>Mort définitive</h2>
+<p>Un personnage <b>principal</b> supporte <b>${WOUND_LIMIT.principal} blessures</b>, un <b>secondaire</b> <b>${WOUND_LIMIT.secondaire}</b>. La blessure suivante est mortelle.</p>
+<h2>Guérir</h2>
+<p>L'action <b>Repos</b> de l'intermède peut guérir une blessure (voir <i>Intermède</i>).</p>`;
 }
 
 function pageExp() {
-  const ranges = [["1 à 9", 1], ["10 à 19", 10], ["20 à 29", 20], ["30 et plus", 30]].map(([l, a]) => [l, masteryReference(a)]);
-  const dice = [["1 à 9", 1], ["10 à 19", 10], ["20 à 30", 20], ["31 et plus", 31]].map(([l, a]) => [l, `${maxDicePerStat(a)}d6`]);
+  const refs = [["1 à 9", 1], ["10 à 19", 10], ["20 à 29", 20], ["30 et plus", 30]].map(([l, a]) => [l, masteryReference(a)]);
+  const dice = [["1 à 9", 1], ["10 à 19", 10], ["20 à 30", 20], ["31 et plus", 31]].map(([l, a]) => [l, maxDicePerStat(a)]);
   return `
 <h2>Gagner de l'EXP</h2>
-<p>L'<b>écart</b> est le niveau de l'adversaire moins le niveau de ton unité.</p>
+<p>L'<b>écart</b> est le niveau de l'ennemi moins celui de ton unité. Se défendre rapporte autant qu'attaquer.</p>
 ${table(["Source", "EXP"], [
-    ["Combat (ton unité reste debout)", "10 + écart (entre 1 et 20)"],
-    ["Combat avec un kill", "20 + 2 × écart (entre 5 et 40)"],
-    ["Sceptre", "15 + écart avec le niveau moyen des ennemis (entre 5 et 25)"],
-    ["Action : parler, coffre, porte, village", `+${EXP_RULES.action}`],
-    ["Objectif secondaire (unités qui y ont contribué)", `+${EXP_RULES.secondary}`],
-    ["Belle action (au choix du MJ)", "+10 à +30"],
-    ["Fin de carte (chaque unité déployée)", `+${EXP_RULES.endOfMap}`]
+    ["Combat", "10 + écart (de 1 à 20)"],
+    ["Combat où l'unité tue l'ennemi", "20 + 2 × écart (de 5 à 40)"],
+    ["Sceptre", "15 + écart avec le niveau moyen des ennemis (de 5 à 25)"],
+    ["Parler, visiter, ouvrir un coffre ou une porte", EXP_RULES.action],
+    ["Contribuer à l'objectif secondaire", EXP_RULES.secondary],
+    ["Belle action, au choix du MJ", "10 à 30"],
+    ["Fin de carte, par unité déployée", EXP_RULES.endOfMap]
   ])}
-<p>L'EXP de combat compte en phase joueur comme en phase ennemie : se défendre rapporte aussi.</p>
-<h2>Le pool d'EXP</h2>
-<p>Réussir l'objectif principal verse <b>${EXP_RULES.poolPerUnit} × la taille de l'armée</b> dans le pool d'EXP du convoi. Entre deux chapitres, l'équipe le dépense pour les unités de son choix. Le prix d'1 EXP dépend de l'écart entre le niveau de l'unité et le niveau moyen de l'armée :</p>
-${table(["Niveau de l'unité", "Prix d'1 EXP"], [["Sous la moyenne", "1"], ["Moyenne à +1", "2"], ["+2 à +3", "4"], ["+4 à +5", "8"], ["+6 et plus", "16"]])}
-<p>C'est un bon moyen de remettre à niveau une unité en retard.</p>
 <h2>Monter de niveau</h2>
-<p><b>100 EXP font un niveau</b> (niveau maximum ${MAX_LEVEL}). Un bouton <b>Monter de niveau</b> apparaît alors dans le chat.</p>
-<ol>
-<li>Chaque stat lance sa réserve de d6.</li>
-<li>Chaque <b>6</b> fait gagner <b>+1</b> dans la stat (<b>+2</b> pour les PV).</li>
-<li>Tu gagnes des <b>PM de malchance</b> : la référence de ta tranche de niveau moins le nombre de 6 obtenus (minimum 0). Moins tu as de chance aux dés, plus tu gagnes de PM.</li>
-<li>Tous les <b>5 niveaux</b> (5, 10, 15…), tu gagnes <b>+5 PM</b> de palier.</li>
-</ol>
-${table(["Niveau avant la montée", "Référence de PM"], ranges)}
-<p>Exemple : au niveau 4, tu obtiens un seul 6 : tu gagnes 2 − 1 = 1 PM. En passant au niveau 5, tu gagnes en plus les 5 PM de palier.</p>
-<h2>Limite de dés par stat</h2>
-<p>Une stat ne peut pas avoir plus de dés que la limite de ton niveau actuel :</p>
-${table(["Niveau", "Dés max par stat"], dice)}
+<p><b>100 EXP</b> font un niveau, jusqu'au niveau ${MAX_LEVEL}. Clique alors sur <b>Monter de niveau</b>.</p>
+${ol([
+    "Chaque stat lance ses d6. Chaque <b>6</b> donne <b>+1</b>, ou <b>+2 PV</b>.",
+    "Tu gagnes des <b>PM</b> si les dés sont mauvais : la référence de ton niveau moins le nombre de 6 obtenus.",
+    "Tous les <b>5 niveaux</b>, tu gagnes <b>5 PM</b> de plus."
+  ])}
+${table(["Niveau avant la montée", "Référence de PM"], refs)}
+<p>Exemple : au niveau 4, un seul 6 donne ${masteryReference(4)} − 1 = ${masteryReference(4) - 1} PM. L'unité passe au niveau 5 et gagne aussi les 5 PM du palier.</p>
 <h2>Dépenser ses PM</h2>
 ${table(["Achat", "Prix"], [
-    ["Débloquer un trait", "Son prix (2 à 8 PM)"],
-    ["Un dé de stat", "3 PM (dans la limite de dés par stat)"],
-    ["Un rang d'arme", `C ${WEAPON_RANK_COST.C} PM, B ${WEAPON_RANK_COST.B} PM, A ${WEAPON_RANK_COST.A} PM, dans l'ordre et dans les types d'arme de tes classes`]
-  ])}`;
+    ["Un trait", "Voir <i>Traits</i>"],
+    ["Un dé de stat", "3 PM (réglable par le MJ)"],
+    ["Un rang d'arme", `<b>D</b> ${WEAPON_RANK_COST.D} PM (après une promotion), ${rankPrices}`]
+  ])}
+<p>Le nombre de dés d'une stat est limité par le niveau :</p>
+${table(["Niveau", "Dés par stat"], dice)}
+<h2>Le pool d'EXP</h2>
+<p>Réussir l'objectif principal verse <b>${EXP_RULES.poolPerUnit} EXP par unité de l'armée</b> dans un pool commun. L'équipe le répartit entre deux chapitres. Il aide surtout les unités en retard, car le prix dépend du niveau moyen de l'armée :</p>
+${table(["Niveau de l'unité", "Prix d'1 EXP"], [["Sous la moyenne", 1], ["Jusqu'à +1", 2], ["+2 ou +3", 4], ["+4 ou +5", 8], ["+6 et plus", 16]])}`;
 }
 
 function pageSupports() {
   const fmt = (v) => String(v).replace(".", ",");
   const ceil = (v) => Math.ceil(v - 1e-9);
-  const lines = Object.values(SUPPORT_LINES).map(l => [`<b>${esc(l.label)}</b>`,
-    l.stats.length > 1 ? `+${l.par} Déf et +${l.par} Rés` : `+${l.par} ${l.court}`]);
-  const grid = Object.values(SUPPORT_LINES).filter((l, i, all) => all.findIndex(x => x.par === l.par) === i).flatMap(l =>
-    [1, 2, 3].map(n => [`${l.par === 3 ? "Esq / Préc / Crit" : "Puissance ou Protection"}, ${n} point${n > 1 ? "s" : ""}`,
-      ...SUPPORT_RANKS.map(r => `+${ceil(n * l.par * SUPPORT_MULTIPLIERS[r])}`)]));
-  const caps = [...SUPPORT_CAPS].reverse().map(c => [c.trait ? `<b>${esc(c.trait)}</b>` : "De base", `+${c.taux}`, `+${c.stat}`]);
+  const lines = Object.values(SUPPORT_LINES).map(l => [`<b>${esc(l.label)}</b>`, l.stats.length > 1 ? "Déf et Rés" : l.court,
+    ...SUPPORT_RANKS.map(r => `+${fmt(l.par * SUPPORT_MULTIPLIERS[r])}`)]);
+  const caps = [...SUPPORT_CAPS].reverse().map(c => [c.trait ? `Trait <b>${esc(c.trait)}</b>` : "De base", `+${c.taux}`, `+${c.stat}`]);
   const t = SUPPORT_THRESHOLDS;
+  let total = 0;
+  const cumul = SUPPORT_RANKS.map(r => (total += t[r]));
+  const esq = Object.values(SUPPORT_LINES).find(l => l.par === 3)?.par ?? 3;
   return `
-<p>Deux unités liées par un soutien se renforcent quand elles combattent côte à côte. Chaque unité offre <b>le même bonus à tous ses partenaires</b> : c'est son <b>profil de soutien</b>, multiplié par le rang de la relation. Une unité reçoit le bonus de <b>tous</b> ses partenaires proches, dans la limite de son plafond.</p>
-<h2>Relations et rangs</h2>
-${ul([
-    "Le MJ définit qui peut se lier avec qui. Une relation commence « possible » (pas encore de bonus).",
-    `Rangs : ${SUPPORT_RANKS.map(r => `<b>${r}</b> (×${fmt(SUPPORT_MULTIPLIERS[r])})`).join(", ")}.`,
-    "Le MJ décide en début de campagne si le rang <b>S</b> est unique (un seul partenaire S par unité).",
-    "Le rang <b>A</b> permet le Magister d'équivalence (passer dans la classe du partenaire)."
-  ])}
-<h2>La jauge de soutien</h2>
-<p>Chaque relation a sa jauge, visible dans l'onglet Soutiens des deux fiches. Elle se remplit ainsi :</p>
-${table(["Source", "Points"], [
-    [`Combat (en attaque ou en défense) ou sceptre, avec un allié lié à ${SUPPORT_RANGE} cases ou moins`, `+${SUPPORT_GAINS.action} avec chacun`],
-    ["Fin de chapitre, si les deux unités étaient déployées", `+${SUPPORT_GAINS.chapter}`]
-  ])}
-<p>Échanger, parler, utiliser le convoi ou attendre ne rapporte pas de points. Tout est compté par Foundry.</p>
-${table(["Rang visé", "C", "B", "A", "S"], [["Points de la jauge", t.C, t.B, t.A, t.S], ["Total cumulé", t.C, t.C + t.B, t.C + t.B + t.A, t.C + t.B + t.A + t.S]])}
-${ul([
-    "La jauge se <b>vide à chaque rang</b> ; le surplus est reporté.",
-    "On monte d'<b>au plus un rang par chapitre</b>, au camp, en fin de chapitre. Chaque rang gagné donne lieu à une <b>conversation</b>.",
-    "Le MJ peut <b>bloquer la progression</b> d'une relation (🔒) pour des raisons d'histoire.",
-    "Les seuils se règlent dans les paramètres du système (« Seuils des jauges de soutien »)."
-  ])}
-<h2>Profil de soutien</h2>
-<p>À la création, tu répartis <b>${SUPPORT_PROFILE_POINTS} points</b> dans les lignes de l'onglet Soutiens, <b>${SUPPORT_LINE_MAX} au plus par ligne</b>, puis tu valides le profil. Il ne change plus ensuite (seul le MJ peut le remettre à zéro) : la progression vient des rangs et des traits.</p>
-${table(["Ligne", "Bonus d'un point au rang C"], lines)}
-<p>Bonus offert par <b>un partenaire</b>, selon les points de la ligne et le rang :</p>
-${table(["Ligne", ...SUPPORT_RANKS], grid)}
-<p>Exemple : un Soldat avec 2 points d'Esquive et 1 de Protection offre +6 Esq et +1 Déf/Rés au rang C, et +12 Esq et +2 Déf/Rés au rang A.</p>
+<p>Deux unités liées se renforcent quand elles combattent proches l'une de l'autre. Le MJ décide qui peut se lier avec qui.</p>
 <h2>En combat</h2>
-${ul([
-    `Chaque unité reçoit le bonus de <b>tous ses partenaires</b> à <b>${SUPPORT_RANGE} cases ou moins</b> (debout, relation de rang C ou plus), en attaque comme en défense.`,
-    "On additionne les bonus exacts de tous les partenaires, puis on <b>arrondit le total au supérieur</b>.",
-    "Le total est ensuite <b>plafonné</b> selon les traits de l'unité qui reçoit :"
-  ])}
+<p>Une unité reçoit le bonus de <b>tous ses partenaires</b> de rang C ou plus situés à <b>${SUPPORT_RANGE} cases ou moins</b>, en attaque comme en défense. Les bonus s'additionnent, le total est arrondi au supérieur, puis limité par un plafond :</p>
 ${table(["Plafond", "Esq, Préc, Crit", "Atq, Déf, Rés"], caps)}
+<h2>Le profil de soutien</h2>
+<p>Ton profil est le bonus que ton unité offre à ses partenaires. À la création, répartis <b>${SUPPORT_PROFILE_POINTS} points</b>, <b>${SUPPORT_LINE_MAX} au plus par ligne</b>. Chaque point offre, selon le rang de la relation :</p>
+${table(["Ligne", "Bonus", ...SUPPORT_RANKS], lines)}
+<p>Exemple : 2 points d'Esquive offrent +${ceil(2 * esq * SUPPORT_MULTIPLIERS.C)} Esq au rang C et +${ceil(2 * esq * SUPPORT_MULTIPLIERS.A)} au rang A.</p>
+<p>Une fois validé, le profil ne change plus. Seul le MJ peut le rouvrir.</p>
+<h2>Progresser</h2>
+${table(["Source", "Points"], [
+    [`Combattre ou utiliser un sceptre avec un partenaire à ${SUPPORT_RANGE} cases ou moins`, `+${SUPPORT_GAINS.action}`],
+    ["Finir un chapitre en étant déployées toutes les deux", `+${SUPPORT_GAINS.chapter}`],
+    ["Partager un repas", `jusqu'à +${Math.max(...MEAL_SUPPORT)}`],
+    ["S'entraîner, étudier ou fouiller ensemble", `jusqu'à +${Math.max(...PAIR_SUPPORT)}`]
+  ])}
+${table(["Rang visé", ...SUPPORT_RANKS], [["Points nécessaires", ...SUPPORT_RANKS.map(r => t[r])], ["Total depuis le début", ...cumul]])}
 ${ul([
-    "Le bonus s'affiche sous le terrain (🤝) dans la prévision et s'ajoute aux chiffres du combat.",
-    "Les ennemis n'ont pas de soutiens, sauf ceux pour qui le MJ coche « Soutiens actifs »."
+    "Une paire dont la jauge est pleine monte de rang à la <b>fin du chapitre</b>, d'un seul rang à la fois. Les points en trop sont gardés.",
+    "Chaque nouveau rang est l'occasion d'une conversation entre les deux personnages.",
+    "Le MJ peut bloquer une relation (🔒) pour les besoins de l'histoire, ou limiter chaque unité à un seul soutien de rang S.",
+    "Le rang <b>A</b> permet de prendre la classe de son partenaire (voir <i>Classes et promotions</i>)."
   ])}`;
 }
 
 function pageConvoy() {
   return `
 <h2>Le convoi</h2>
+<p>Le convoi contient l'or, les objets en réserve, les matériaux et le pool d'EXP de l'armée.</p>
 ${ul([
-    "Le convoi est l'inventaire commun de l'armée : or, objets en réserve, renommée et compteurs de l'équipe.",
-    "Depuis l'inventaire d'une unité, 📦 envoie un objet au convoi ; depuis le convoi, 🎁 donne un objet à l'unité sélectionnée.",
-    "Sur la carte, une unité accède au convoi par l'entrée <b>Convoi</b> de son menu d'action.",
-    "Le pool d'EXP de l'objectif principal est gardé au convoi."
+    "Pendant une bataille, une unité y accède par l'entrée <b>Convoi</b> de son menu d'action.",
+    "Depuis la fiche d'une unité, 📦 envoie un objet au convoi. Depuis le convoi, <b>Donner</b> remet un objet à l'unité sélectionnée.",
+    "La <b>renommée</b> est une valeur libre : elle n'a pas d'effet, le MJ en fait ce qu'il veut."
   ])}
-<h2>Or</h2>
-${ul([
-    "L'or du butin et des primes arrive directement au convoi.",
-    "Il sert à acheter armes et objets chez les marchands (prix dans le catalogue).",
-    "Trait <b>Prime</b> (Mercenaire) : +25 or par ennemi tué. Trait <b>Larcin</b> (Voleur) : vole 10 or × l'écart de Vitesse."
+<h2>L'or</h2>
+<p>L'or appartient à toute l'armée. Il vient du butin, des fouilles et de certains traits. Il paie la boutique, la forge et les activités de l'intermède.</p>
+<h2>Le butin</h2>
+<p>Un ennemi vaincu, un coffre ou un village peut donner un butin, annoncé dans le chat. Sélectionne l'unité qui doit le recevoir et clique sur <b>Récupérer</b>. L'or va directement au convoi.</p>`;
+}
+
+function pageCamp() {
+  const degreeRow = (values, f = (x) => x) => values.map(f);
+  const plus = (n) => (n ? `+${n}` : "—");
+  const loot = (b) => Object.entries(b).map(([n, f]) => (f > 1 ? `${esc(n)} (${f})` : esc(n))).join(", ");
+  const chars = ["Vigueur", "Mental", "Adresse"].map(c => [`<b>${c}</b>`,
+    { Vigueur: "For / 5, Déf / 5 ou PV max / 10", Mental: "Mag / 5 ou Rés / 5", Adresse: "Tech / 5 ou Vit / 5" }[c],
+    Object.entries(CHAR_OF_TYPE).filter(([, v]) => v === c).map(([k]) => WEAPON_TYPES[k].label).join(", ")]);
+  const reduc = (r) => Object.entries(r).map(([k, v]) => `${k} −${v}`).join(", ");
+  const trainExp = { facile: "25 jusqu'au niveau 10", moyen: "25 jusqu'au niveau 20, +15 avant le niveau 10", difficile: "25 jusqu'au niveau 30, +15 avant le niveau 20, +15 avant le niveau 10" };
+  return `
+<p>Entre deux batailles, l'équipe dépense des <b>points d'action</b> sur la carte d'interlude. Le MJ en fixe le nombre et choisit ce qui est proposé.</p>
+<h2>Les cinq activités</h2>
+<p>Chaque activité coûte 1 point d'action. Le même entraînement ou le même plat ne se choisit qu'une fois par intermède.</p>
+${table(["Activité", "Unités", "Motivation", "Prix"], [
+    ["Entraînement", CAMP_ACTIONS.entr.seats, signed(CAMP_ACTIONS.entr.mot), `${Object.values(LEVELS).map(l => l.prix).join(", ")} or`],
+    ["Étude", CAMP_ACTIONS.etude.seats, signed(CAMP_ACTIONS.etude.mot), `${STUDY.prix} or`],
+    ["Fouille", CAMP_ACTIONS.fouille.seats, signed(CAMP_ACTIONS.fouille.mot), "gratuit"],
+    ["Repas", CAMP_ACTIONS.repas.seats, "selon le plat", `${MEAL_PRICE} or, 1 aliment, 1 condiment`],
+    ["Repos", CAMP_ACTIONS.repos.seats, signed(CAMP_ACTIONS.repos.mot), "selon les soins"]
   ])}
-<h2>Butin</h2>
+<p>La <b>motivation</b> va de 0 à ${MOTIVATION_MAX}. Une unité à 0 ne peut plus s'entraîner, étudier ni fouiller. Chaque intermède en rend 1.</p>
+<h2>Le test à deux</h2>
+<p>Pour l'entraînement, l'étude et la fouille, chaque unité lance <b>1d20</b>. On additionne les deux dés et les bonus, puis on compare le total à la difficulté (DD). La paire gagne aussi des points de soutien si elle est liée.</p>
+${table(["Écart avec le DD", "+10 ou plus", "+5 à +9", "0 à +4", "−5 à −1", "−6 ou moins"], [
+    ["<b>Résultat</b>", ...DEGREES],
+    ["<b>Soutien</b>", ...degreeRow(PAIR_SUPPORT, plus)]
+  ])}
+<p>Le bonus d'une unité est le meilleur calcul de sa caractéristique :</p>
+${table(["Caractéristique", "Bonus", "Entraînement"], chars)}
+<h2>Entraînement</h2>
+<p>Chaque unité travaille l'un des deux types d'arme proposés. Elle gagne de l'EXP et paie moins cher son prochain rang dans ce type.</p>
+${table(["Niveau", "DD", "Prix", "Réduction du prochain rang (PM)", "EXP"], Object.entries(LEVELS).map(([k, l]) => [`<b>${l.label}</b>`, l.dd, `${l.prix} or`, reduc(l.reduc), trainExp[k]]))}
 ${ul([
-    "Certains ennemis portent un objet qu'ils lâchent à leur mort. Quand ils tombent, un message <b>Loot</b> apparaît dans le chat.",
-    "Coffres, villages et récompenses arrivent de la même façon.",
-    "Le premier joueur qui clique sur <b>Récupérer</b> donne le butin à l'unité qu'il a sélectionnée. Les armes arrivent non équipées."
-  ])}`;
+    "La réduction demande un résultat Bien ou mieux. Excellent la renforce de 1 PM. Un rang coûte toujours au moins 1 PM.",
+    "Si l'entraînement rapporte de l'EXP à l'unité : +15 avec Très bien ou Excellent, −10 avec Passable, rien avec Échec."
+  ])}
+<h2>Étude</h2>
+<p>DD ${STUDY.dd}, sans bonus. Chaque unité gagne :</p>
+${table(["", ...DEGREES], [["EXP", ...degreeRow(STUDY.exp, plus)], ["PM", ...degreeRow(STUDY.pm, plus)]])}
+<h2>Fouille</h2>
+<p>Choisis un lieu et une difficulté. Chaque unité utilise sa meilleure caractéristique.</p>
+${table(["Difficulté", "DD", "Or en plus", "Tirages"], Object.values(LEVELS).map(l => [`<b>${l.label}</b>`, l.dd, plus(l.or), l.tirages]))}
+${table(["Résultat", "Or", "Tirages"], [
+    ["Excellent", "× 2", "+2, et une trouvaille choisie par le MJ"], ["Très bien", "× 1,5", "+1"], ["Bien", "normal", "normal"], ["Passable", "÷ 2", "aucun"], ["Échec", "aucun", "aucun"]
+  ])}
+<p>Chaque tirage est un d10 sur la table du lieu. Le chiffre entre parenthèses est le nombre de faces, 1 s'il n'est pas indiqué.</p>
+${table(["Lieu", "Or", "Tirages"], Object.values(PLACES).map(p => [`<b>${esc(p.label)}</b>`, p.or, loot(p.butin)]))}
+<h2>Repas</h2>
+<p>Un plat réunit un aliment et un goût. Chaque convive donne <b>+1</b> pour chacun des deux qu'il aime et <b>−1</b> pour chacun qu'il déteste.</p>
+${table(["Score", "5 ou 6", "3 ou 4", "1 ou 2", "−1 ou 0", "−2 ou moins"], [
+    ["<b>Motivation par convive</b>", ...degreeRow(MEAL_MOTIVATION, plus)],
+    ["<b>Soutien par paire liée</b>", ...degreeRow(MEAL_SUPPORT, plus)]
+  ])}
+<p>Aliments : ${FOODS.map(f => f.toLowerCase()).join(", ")}. Goûts : ${Object.entries(TASTES).map(([g, c]) => `${g} (${esc(c.toLowerCase())})`).join(", ")}.</p>
+<h2>Repos</h2>
+<p>Une unité regagne ${CAMP_ACTIONS.repos.mot} de motivation. Si elle est blessée, elle lance <b>1d20 + Vigueur + soins</b> contre un DD de <b>15 + niveau / 5</b>. Une réussite guérit une blessure.</p>
+${table(["Soins", "Prix", "Bonus"], Object.values(CARE).map(c => [`<b>${esc(c.label)}</b>`, c.prix ? `${c.prix} or` : "gratuit", plus(c.bonus)]))}`;
+}
+
+function pageShop() {
+  const families = [["Épée, tome de Lumière", "epee"], ["Lance, tome d'Anima", "lance"], ["Hache, tome de Ténèbres", "hache"], ["Arc", "arc"], ["Sceptre", "sceptre"]];
+  const levels = Array.from({ length: FORGE_MAX }, (_, i) => i + 1);
+  const cost = (rang, forge) => workCost({ type: "epee", rang, forge }, "forger").or;
+  const supplies = ["Pierre d'affûtage", "Parchemin"];
+  const used = (n) => (FORGE_MATERIALS[n] ? `${supplies.includes(n) ? "Améliorer et réparer" : "Améliorer"} : ${FORGE_MATERIALS[n]}` : MATERIALS[n].effet);
+  return `
+<h2>La boutique</h2>
+<p>Le MJ ouvre la boutique et choisit ses articles. L'or vient du convoi.</p>
+${table(["Rayon", "Articles", "Va à"], [
+    ["Armurerie", "Armes, tomes et sceptres", "l'unité choisie"],
+    ["Bazar", "Objets", "l'unité choisie"],
+    ["Marché", "Matériaux", "le convoi"],
+    ["Forge", "Réparation et amélioration", "l'arme choisie"]
+  ])}
+<h2>Améliorer une arme</h2>
+<p>Une arme s'améliore jusqu'à <b>+${FORGE_MAX}</b>. Le tableau donne le bonus total de chaque niveau.</p>
+${table(["Arme", ...levels.map(n => `+${n}`)], families.map(([l, k]) => [`<b>${l}</b>`, ...levels.map(n => forgeText(k, n))]))}
+<p>« PV » est le soin en plus. « Prot. » est un bonus de Déf et de Rés pour le porteur du sceptre.</p>
+<p>Prix en or, selon le rang de l'arme :</p>
+${table(["Rang", ...levels.map(n => `+${n}`)], RANKS.map(r => [r, ...levels.map(n => cost(r, n - 1))]))}
+<p>Pour chaque tranche de 100 or, il faut aussi <b>une pierre</b> (Rougalith, Azuline, Jadeïth ou Ivoryline) et <b>une fourniture</b> : une Pierre d'affûtage pour une arme, un Parchemin pour un tome ou un sceptre.</p>
+<h2>Réparer une arme</h2>
+<p>La réparation rend toute la durabilité. Elle coûte autant d'or que le <b>niveau actuel</b> de l'arme dans le tableau (la colonne +1 si elle n'est pas améliorée), et une fourniture par tranche de 100 or. Aucune pierre n'est nécessaire.</p>
+<p>Une arme personnelle se paie comme une arme de rang S. Un sceptre détruit ne se répare pas.</p>
+<h2>Matériaux</h2>
+${table(["Matériau", "Prix", "Usage"], Object.entries(MATERIALS).map(([n, m]) => [`<b>${esc(n)}</b>`, m.prix, esc(used(n))]))}`;
 }
 
 function pageCatalog() {
   const crit = (c) => (c === null ? `−${BRONZE_CRIT_MALUS}` : c);
-  const byType = (type) => WEAPONS.filter(w => w.type === type).map(w => [`<b>${esc(w.nom)}</b>`, w.rang, w.pui, w.prec, crit(w.crit), w.poids, range(w.porMin, w.porMax), w.dur, w.prix || "—", esc(w.effet || "")]);
   const head = ["Arme", "Rang", "Pui", "Préc", "Crit", "Poids", "Portée", "Dur", "Prix", "Effet"];
-  const atk = (t, v) => (t.special === "dome" ? "—" : v);
-  const tomes = (school) => TOMES.filter(t => t.type === school).map(t => [`<b>${esc(t.nom)}</b>`, t.rang, atk(t, t.pui), atk(t, t.prec), atk(t, t.crit), t.poids, range(t.porMin, t.porMax), t.dur, t.prix || "—", esc(t.effet || "")]);
+  const row = (w) => {
+    const stats = w.special === "dome" ? ["—", "—", "—"] : [w.pui, w.prec, crit(w.crit)];
+    return [`<b>${esc(w.nom)}</b>`, w.rang, ...stats, w.poids, range(w.porMin, w.porMax), w.dur, w.prix || "—", esc(w.effet || "")];
+  };
+  const list = (all, type) => table(head, all.filter(w => w.type === type).map(row));
   return `
-<p>Le catalogue complet est aussi dans le compendium <b>FE – Armes</b>. « — » au prix : arme qui ne s'achète pas.</p>
-<h2>Épées</h2>${table(head, byType("epee"))}
-<h2>Lances</h2>${table(head, byType("lance"))}
-<h2>Haches</h2>${table(head, byType("hache"))}
-<h2>Arcs</h2>${table(head, byType("arc"))}
-<p>Les balistes sont des engins posés sur la carte par le MJ.</p>
-<h2>Tomes d'Anima</h2>${table(head, tomes("anima"))}
-<h2>Tomes de Lumière</h2>${table(head, tomes("lumiere"))}
-<h2>Tomes de Ténèbres</h2>${table(head, tomes("tenebres"))}
-<p>Les sceptres et les objets sont détaillés dans <i>Sceptres et objets</i>.</p>`;
+<p>Les armes sont aussi dans le compendium <b>FE – Catalogue</b>. Une arme sans prix ne s'achète pas. Les sceptres sont dans <i>Sceptres et objets</i>.</p>
+<h2>Épées</h2>${list(WEAPONS, "epee")}
+<h2>Lances</h2>${list(WEAPONS, "lance")}
+<h2>Haches</h2>${list(WEAPONS, "hache")}
+<h2>Arcs</h2>${list(WEAPONS, "arc")}
+<p>Les balistes sont des engins que le MJ pose sur la carte.</p>
+<h2>Tomes d'Anima</h2>${list(TOMES, "anima")}
+<h2>Tomes de Lumière</h2>${list(TOMES, "lumiere")}
+<h2>Tomes de Ténèbres</h2>${list(TOMES, "tenebres")}`;
 }
 
 function pageFoundry() {
   return `
 <h2>Raccourcis</h2>
 ${table(["Touche", "Effet"], [
-    ["<b>Alt+A</b>", "Menu d'action de l'unité sélectionnée."],
-    ["<b>T</b>", "Cibler l'unité survolée (pour attaquer, ou consulter la fiche d'un ennemi)."],
-    ["<b>Alt+R</b>", "Afficher ou effacer la zone de déplacement et de portée de l'unité survolée (ennemis compris)."],
-    ["<b>Alt+F</b>", "Filtre de terrain : colore les cases selon leur terrain, pour toi seulement."],
-    ["<b>Alt+D</b>", "Zone de danger : colore en violet les cases que les ennemis peuvent attaquer ce tour, pour toi seulement."],
-    ["<b>Alt+T</b>", "Terrain et coût de la case survolée."],
-    ["<b>Alt+U</b>", "Afficher ou masquer le panneau de l'unité sélectionnée."],
-    ["<b>Alt+B</b>", "Cadre de bataille dans une fenêtre flottante (liste des unités, objectif, tour)."]
+    ["<b>Alt+A</b>", "Menu d'action de l'unité sélectionnée"],
+    ["<b>T</b>", "Cibler l'unité survolée"],
+    ["<b>Alt+R</b>", "Déplacement et portée de l'unité survolée"],
+    ["<b>Alt+D</b>", "Zone de danger : les cases que les ennemis peuvent attaquer"],
+    ["<b>Alt+F</b>", "Colorer les cases selon leur terrain"],
+    ["<b>Alt+T</b>", "Terrain et coût de la case survolée"],
+    ["<b>Alt+U</b>", "Afficher ou masquer la fiche rapide de l'unité"],
+    ["<b>Alt+B</b>", "Cadre de bataille en fenêtre, ou programme du camp sur une carte d'interlude"]
   ])}
-<h2>Macros utiles aux joueurs</h2>
-${table(["Macro", "Usage"], [
-    ["FE – Attaquer", "Sélectionne ton unité, cible l'adversaire (T), lance : prévision puis combat."],
-    ["FE – Utiliser un sceptre", "Soin, Recouvrement ou Silence sur l'unité ciblée."],
-    ["FE – Montée de niveau", "Lance les réserves de d6 de l'unité sélectionnée (aussi via le bouton du chat)."],
-    ["FE – Acheter un dé de stat", "3 PM le dé."],
-    ["FE – Acheter un rang d'arme", `C ${WEAPON_RANK_COST.C} PM, B ${WEAPON_RANK_COST.B} PM, A ${WEAPON_RANK_COST.A} PM.`],
-    ["FE – Soutiens", "Voir les soutiens de l'unité sélectionnée."],
-    ["FE – Classe et promotion", "Choisir sa classe de départ ou se promouvoir."],
-    ["FE – Pool d'EXP", "Dépenser le pool d'EXP du convoi."],
-    ["FE – Convoi", "Ouvrir le convoi."],
-    ["FE – Règles du jeu", "Ouvrir ce journal."]
-  ])}
-<h2>La fiche d'unité</h2>
+<p>Quand tu sélectionnes une unité, les cases bleues sont accessibles. Les rouges sont à portée de son arme, les vertes à portée de son sceptre.</p>
+<h2>La fiche</h2>
 ${table(["Onglet", "Contenu"], [
-    ["Combat", "Stats de combat avec l'arme équipée, jetons, inventaire (☆ équiper, ▶ utiliser, 📦 envoyer au convoi)."],
-    ["Stats", "Reste à attribuer, stats (Base, Classe, Niveau, Total, En combat), dés, rangs d'arme."],
-    ["Traits", "Emplacements et traits (☆ pour équiper)."],
-    ["Soutiens", "Profil de soutien (ce que tu offres, par rang), plafond de ce que tu reçois, relations et jauges."],
-    ["Profil", "Type d'unité, classes, déplacement, mots-clés, notes."]
+    ["Combat", "Stats de combat, jetons et inventaire : ☆ équiper, ▶ utiliser, 📦 envoyer au convoi"],
+    ["Stats", "Points et dés à placer, détail des stats, rangs d'arme"],
+    ["Traits", "Traits débloqués et emplacements"],
+    ["Soutiens", "Profil de soutien, relations et jauges"],
+    ["Profil", "Type d'unité, classes, déplacement et mots-clés"],
+    ["Bio", "Histoire du personnage et goûts pour les repas"]
+  ])}
+<h2>Macros utiles</h2>
+${table(["Macro", "Usage"], [
+    ["FE – Gestion de l'armée", "Voir toutes les unités dans un tableau"],
+    ["FE – Nouvelle unité", "Créer un personnage"],
+    ["FE – Montée de niveau", "Monter de niveau avec 100 EXP"],
+    ["FE – Classe et promotion", "Choisir sa classe ou se promouvoir"],
+    ["FE – Acheter un dé de stat", "Dépenser des PM pour un dé"],
+    ["FE – Acheter un rang d'arme", "Dépenser des PM pour un rang"],
+    ["FE – Pool d'EXP", "Répartir l'EXP commune"],
+    ["FE – Soutiens", "Voir les soutiens de l'unité"],
+    ["FE – Convoi", "Ouvrir le convoi"],
+    ["FE – Règles du jeu", "Ouvrir ce journal"]
   ])}`;
 }
 
@@ -686,6 +648,8 @@ export function rulesPages() {
     ["Expérience et niveaux", pageExp()],
     ["Soutiens", pageSupports()],
     ["Convoi, or et butin", pageConvoy()],
+    ["Intermède", pageCamp()],
+    ["Boutique et forge", pageShop()],
     ["Catalogue des armes", pageCatalog()],
     ["Aide-mémoire Foundry", pageFoundry()]
   ].map(([name, html]) => ({ name, html: html.trim() }));
