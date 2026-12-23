@@ -305,3 +305,8 @@
 
 /* Sprites de classe (pixel art 128 px) : agrandis sans flou. */
 img[src*="/assets/sprites/"] { image-rendering: pixelated; }
+/* Convoi : quantités de matériaux */
+.fe-cv-mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px; }
+.fe-cv-mats label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 8px; border-radius: 5px; background: var(--fe-cell); } .fe-cv-mats img { width: 28px; height: 28px; border: 0; image-rendering: pixelated; }
+.fe-cv-mats span { flex: 1; min-width: 0; line-height: 1.15; } .fe-cv-mats small { display: block; color: var(--fe-mute); font-size: 12px; }
+.fe-sheet.fe-a .fe-cv-mats input { flex: none; width: 58px; text-align: center; font-weight: 700; }

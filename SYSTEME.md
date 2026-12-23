@@ -2,6 +2,19 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.17.1 : onglet Matériaux du convoi et de la boutique (23/12/2026)
+
+Demandé par Teco le 23/12/2026.
+
+- Nouvel onglet **Matériaux** dans la fiche du **convoi** (deuxième icône à gauche, la pierre rouge) et dans *FE – Boutique* : les 16 matériaux et leur quantité au convoi. Le MJ change une quantité directement, sans payer ; 0 retire l'objet du convoi. Les joueurs voient les quantités sans pouvoir les changer.
+
+### Checklist 0.17.1
+
+- [ ] MJ : mettre Poisson à 3 et Miel à 2, la fiche du convoi montre les deux objets ; remettre Miel à 0, il disparaît.
+- [ ] Enchaîner plusieurs champs avec Tab : aucune saisie n'est perdue.
+- [ ] Fiche du convoi, onglet Matériaux : changer plusieurs quantités à la suite avec Tab.
+- [ ] Joueur : l'onglet montre les quantités, sans champ.
+
 ## 0.17.0 : Spectre du Shaman (22/12/2026)
 
 Profil validé par Teco (19/12/2026), codé le 22/12/2026.

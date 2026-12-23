@@ -2,7 +2,7 @@
   "id": "fe-tactique",
   "title": "FE Tactique",
   "description": "JDR tactique inspiré de Fire Emblem : unités, classes et promotions, triangle des armes, 2RN, soutiens et blessures. Système autonome (sans Custom System Builder). Projet personnel de Teco.",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "compatibility": {
     "minimum": "14",
     "verified": "14.365"
@@ -89,5 +89,5 @@
   "primaryTokenAttribute": "barre_pv",
   "url": "https://github.com/teco47/TTRPG-fe-tactique",
   "manifest": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/system.json",
-  "download": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/dist/fe-tactique-systeme-0.17.0.zip"
+  "download": "https://raw.githubusercontent.com/teco47/TTRPG-fe-tactique/main/dist/fe-tactique-systeme-0.17.1.zip"
 }

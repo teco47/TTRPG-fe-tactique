@@ -190,4 +190,13 @@ assert.equal(res.log.filter(l => l.who === "A").length, 2); assert.ok(!res.log.s
 const convoy = { items: [it("arme", { ...base, dur: 3 })] };
 assert.match(Sh.shopHTML({ tab: "forge", buyer: "convoi" }, { shop, units: [], or: 5000, convoy, convoyCount: () => 20 }), /Forger en \+1 pour 300 or/);
 assert.match(Sh.shopHTML({ tab: "forge" }, { shop, units: [], or: 0 }), /Aucune arme/);
+
+/* Onglet Matériaux */
+const stockView = (isGM, extra = {}) => Sh.shopHTML({ tab: Sh.STOCK_TAB }, { shop, units: [], or: 0, isGM, convoy, convoyCount: (n) => (n === "Miel" ? 7 : 0), ...extra });
+assert.equal(stockView(true).match(/data-materiau=/g).length, Object.keys(R.MATERIALS).length);
+assert.match(stockView(true), /data-materiau="Miel" value="7"/);
+assert.doesNotMatch(stockView(false), /<input/); // les joueurs lisent sans modifier
+assert.match(stockView(true, { convoy: null }), /Aucun convoi/);
+const closed = Sh.cleanShop({ vendeurs: Object.fromEntries(Object.keys(Sh.TABS).map(k => [k, { ferme: true }])) });
+assert.match(stockView(false, { shop: closed }), /Miel/); // visible même sans marchand
 console.log("interfaces OK");
