@@ -2,6 +2,7 @@
  * FE Tactique – boutique (macro « FE – Boutique ») : onglets, liste des articles, vendeur, acheteur, comparaison, achat.
  * Le MJ choisit ce qui est en vente et en quelle quantité (bouton Préparer), puis ouvre la boutique aux joueurs.
  * L'onglet Forge répare et améliore les armes des unités et du convoi (règles : forge-rules.js).
+ * L'onglet Matériaux montre les quantités du convoi ; le MJ les change.
  * L'or vient du convoi. Les armes et objets vont à l'unité choisie, les matériaux au convoi.
  * Le stock est un réglage du monde : un achat est toujours traité par le poste du MJ, un à la fois.
  */
@@ -31,6 +32,8 @@ export const SHELVES = {
 
 /** La forge est un rayon sans articles : on y apporte ses armes. */
 export const TABS = { ...SHELVES, forge: { label: "Forge", vendeur: "Le forgeron", sprite: "Brute", icon: "fa-solid fa-hammer" } };
+/** Onglet des quantités du convoi : ni vendeur ni prix, toujours visible. */
+export const STOCK_TAB = "materiaux";
 export const CONVOY = "convoi";
 
 /* ------------------------------------------------------------------ */
@@ -142,6 +145,18 @@ export function runForge({ holder, item: itemId, kind, n }) {
   return queue;
 }
 
+/** Quantité d'un matériau fixée par le MJ, dans la même file que les achats. */
+export function setMaterial(name, value) {
+  const target = Math.max(0, Math.floor(Number(value)) || 0);
+  queue = queue.then(async () => {
+    const convoy = findConvoy();
+    if (!game.user.isGM || !convoy || !(name in MATERIALS)) return;
+    const current = Number(propsOf(stockItem(convoy, name))?.uses ?? 0);
+    await applyOperations(stockOps(convoy.uuid, { [name]: target - current }, (n) => stockItem(convoy, n)));
+  }).catch(err => console.error(`${MODULE_ID} | matériaux`, err));
+  return queue;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Affichage                                                          */
 /* ------------------------------------------------------------------ */
@@ -166,7 +181,11 @@ const seller = (shop, shelf) => {
 /** Contenu de la fenêtre. S : { tab, sel, buyer, choix, edit, merci, arme, travail }. */
 export function shopHTML(S, { shop, units, or, isGM = false, convoyCount = () => 0, convoy = null }) {
   const shelves = Object.keys(TABS).filter(k => S.edit || !shop.vendeurs[k].ferme);
-  if (!shelves.includes(S.tab)) S.tab = shelves[0] ?? "armes";
+  const materials = S.tab === STOCK_TAB;
+  if (!materials && !shelves.includes(S.tab)) S.tab = shelves[0] ?? "armes";
+  const gm = isGM ? `<button type="button" class="fe-win-btn${S.edit ? " on" : ""}" data-do="edit" aria-pressed="${!!S.edit}">Préparer</button><button type="button" class="fe-win-btn${shop.ouverte ? " on" : ""}" data-do="ouvrir" aria-pressed="${shop.ouverte}">${shop.ouverte ? "Ouverte aux joueurs" : "Ouvrir aux joueurs"}</button>` : "";
+  const nav = `<nav class="fe-shop-tabs">${shelves.map(k => `<button type="button" class="${k === S.tab ? "on" : ""}" data-rayon="${k}" aria-pressed="${k === S.tab}"><i class="${TABS[k].icon}"></i> ${TABS[k].label}</button>`).join("")}<button type="button" class="${materials ? "on" : ""}" data-rayon="${STOCK_TAB}" aria-pressed="${materials}"><i class="fa-solid fa-boxes-stacked"></i> Matériaux</button><span class="fe-shop-gm">${gm}<b>${gold(or)}</b></span></nav>`;
+  if (materials) return `<div class="fe-shop">${nav}${materialsHTML({ count: convoyCount, isGM, convoy })}</div>`;
   const shelf = S.tab, arms = shelf === "armes", all = shelves.length ? catalogOf(shelf) : [], list = S.edit ? all : all.filter(a => shop.stock[a.nom] !== undefined);
   const art = list.find(a => a.nom === S.sel) ?? list[0] ?? null;
   S.sel = art?.nom ?? "";
@@ -185,12 +204,11 @@ export function shopHTML(S, { shop, units, or, isGM = false, convoyCount = () =>
       <label>Stock <input type="number" min="0" data-stock="${esc(a.nom)}" value="${q === undefined || q === UNLIMITED ? "" : q}" placeholder="illimité"></label><b class="p">${gold(a.prix)}</b></div>`;
     return `<button type="button" class="fe-shop-row${a === art ? " on" : ""}${off ? " off" : ""}" data-article="${esc(a.nom)}" aria-pressed="${a === art}"><img src="${esc(icon)}" alt=""><b>${esc(a.nom)}</b>${vals}<span class="n">${q === UNLIMITED ? "∞" : q === 0 ? "épuisé" : `× ${q}`}</span><b class="p">${gold(a.prix)}</b></button>`;
   };
-  const gm = isGM ? `<button type="button" class="fe-win-btn${S.edit ? " on" : ""}" data-do="edit" aria-pressed="${!!S.edit}">Préparer</button><button type="button" class="fe-win-btn${shop.ouverte ? " on" : ""}" data-do="ouvrir" aria-pressed="${shop.ouverte}">${shop.ouverte ? "Ouverte aux joueurs" : "Ouvrir aux joueurs"}</button>` : "";
   const talk = S.edit
     ? `<div class="fe-shop-edit"><label>Vendeur <input type="text" data-vendeur="nom" value="${esc(cur.nom)}" placeholder="${esc(TABS[shelf].vendeur)}"></label><label>Portrait <span><input type="text" data-vendeur="img" value="${esc(cur.img)}" placeholder="Sprite de classe"><button type="button" class="fe-win-btn" data-do="image" aria-label="Choisir une image"><i class="fa-solid fa-folder-open"></i></button></span></label>
         <label class="w">Phrase <input type="text" data-vendeur="phrase" value="${esc(cur.phrase)}" placeholder="Phrases automatiques"></label><label class="w"><input type="checkbox" data-vendeur="ferme"${cur.ferme ? " checked" : ""}> Ce rayon est absent de cette étape</label></div>`
     : `<h2>${esc(v.nom)}</h2><p role="status">« ${esc(F ? F.dit : sellerLine({ merci: S.merci, art, stock: shop.stock[art?.nom], or, raison, unite: actor?.name, shelf, phrase: v.phrase }))} »</p>`;
-  return `<div class="fe-shop"><nav class="fe-shop-tabs">${shelves.map(k => `<button type="button" class="${k === shelf ? "on" : ""}" data-rayon="${k}" aria-pressed="${k === shelf}"><i class="${TABS[k].icon}"></i> ${TABS[k].label}</button>`).join("")}<span class="fe-shop-gm">${gm}<b>${gold(or)}</b></span></nav>
+  return `<div class="fe-shop">${nav}
     ${F ? F.centre : forge ? `<section class="fe-forge"><p class="fe-win-empty">La forge n'a pas de stock à régler. Tu peux changer le forgeron ci-dessous, ou retirer la forge de cette étape.</p></section>` : `<section class="fe-shop-list ${S.edit ? "edit" : shelf}"><div class="fe-shop-row head"><span></span><span>Article</span>${heads}<span class="n">Stock</span><span class="p">Prix</span></div><div class="fe-shop-scroll">${list.map(row).join("") || `<p class="fe-win-empty">Rien à vendre ici.</p>`}</div></section>`}
     <div class="fe-shop-face"><img src="${esc(v.img)}" alt="${esc(v.nom)}"></div><section class="fe-shop-talk">${talk}</section>
     <aside>${actor ? `<button type="button" class="fe-shop-buyer" data-do="choix" aria-expanded="${!!S.choix}" title="Changer de personnage"><img src="${esc(unitPortrait(actor))}" alt=""><span><b>${esc(actor.name)}</b><small>${esc(unit.className)} niveau ${unit.level}</small></span><i class="fa-solid fa-chevron-${S.choix ? "up" : "down"}"></i></button>` : fromConvoy ? `<button type="button" class="fe-shop-buyer" data-do="choix" aria-expanded="${!!S.choix}" title="Changer de personnage"><img src="${esc(CONVOY_IMG)}" alt=""><span><b>Convoi</b><small>Armes en réserve</small></span><i class="fa-solid fa-chevron-${S.choix ? "up" : "down"}"></i></button>` : `<div class="fe-shop-buyer">Aucune unité</div>`}
@@ -258,6 +276,13 @@ function forgeParts(S, { holder, or, stock, phrase, ferme }) {
 }
 
 
+/** Quantité de chaque matériau au convoi : champs pour le MJ, lecture pour les joueurs. */
+function materialsHTML({ count, isGM, convoy }) {
+  if (!convoy) return `<section class="fe-shop-stock"><p class="fe-win-empty">Aucun convoi dans ce monde : le MJ le crée avec la macro « FE – Convoi ».</p></section>`;
+  return `<section class="fe-shop-stock">${Object.entries(MATERIALS).map(([n, m]) => `<label><img src="${esc(materialImg(n))}" alt=""><span><b>${esc(n)}</b><small>${esc(m.effet)}</small></span>${isGM
+    ? `<input type="number" min="0" step="1" data-materiau="${esc(n)}" value="${count(n)}" aria-label="Quantité : ${esc(n)}">` : `<b class="q">${count(n)}</b>`}</label>`).join("")}</section>`;
+}
+
 function inventoryHTML(actor) {
   const items = [...(actor?.items ?? [])].filter(i => ["arme", "tome", "sceptre", "objet"].includes(itemCategory(i)));
   const eq = (i) => propsOf(i).equipee === true || propsOf(i).equipee === "true";
@@ -312,7 +337,7 @@ function makeShopApp() {
     async #click(ev) {
       const b = ev.target.closest?.("button"), d = b?.dataset, S = this.state;
       if (!d || b.disabled) return;
-      if (d.rayon) Object.assign(S, { tab: d.rayon, sel: "", merci: "" });
+      if (d.rayon) Object.assign(S, { tab: d.rayon, sel: "", merci: "", choix: false });
       else if (d.arme) Object.assign(S, { arme: d.arme, travail: "", merci: "" });
       else if (d.travail) Object.assign(S, { travail: d.travail, merci: "" });
       else if (d.article) Object.assign(S, { sel: d.article, merci: "" });
@@ -338,6 +363,10 @@ function makeShopApp() {
     }
     async #change(ev) {
       const t = ev.target, d = t.dataset ?? {}, shop = getShop();
+      if (d.materiau) {
+        t.value = Math.max(0, Math.floor(Number(t.value)) || 0);
+        return setMaterial(d.materiau, t.value);
+      }
       if (d.vente) { if (t.checked) shop.stock[d.vente] = UNLIMITED; else delete shop.stock[d.vente]; }
       else if (d.stock) {
         shop.stock[d.stock] = t.value === "" ? UNLIMITED : Math.max(0, Math.floor(Number(t.value)) || 0);
@@ -379,5 +408,6 @@ let wasOpen = false;
 export function registerShop() {
   game.settings.register(MODULE_ID, "shop", { scope: "world", config: false, type: Object, default: {}, onChange: onShopChange });
   Hooks.once("ready", () => { wasOpen = getShop().ouverte; });
-  onPanelRefresh(() => { if (app?.rendered && !app.state.edit) app.render(); });
+  // Une quantité en cours de saisie ne doit pas être remplacée sous les doigts.
+  onPanelRefresh(() => { if (app?.rendered && !app.state.edit && !app.element.querySelector("[data-materiau]:focus")) app.render(); });
 }
