@@ -7,7 +7,8 @@ const C = await import("../scripts/config.js");
 const { FIELDS, defaultsOf } = await import("../scripts/system/schema.js");
 
 // Chaque classe de base a un sprite, et chaque fichier référencé existe (webm animé + png du portrait).
-for (const nom of Object.keys(C.CLASSES)) assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
+for (const nom of [...Object.keys(C.CLASSES), ...Object.keys(C.ADVANCED_CLASSES)]) assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
+for (const nom of Object.keys(S.CLASS_SPRITES)) assert.ok(C.CLASSES[nom] || C.ADVANCED_CLASSES[nom], `classe inconnue : ${nom}`);
 for (const [nom, e] of Object.entries(S.CLASS_SPRITES)) {
   for (const file of Object.values(e)) for (const ext of ["webm", "png"]) {
     const f = `${S.SPRITE_DIR}/${file}.${ext}`;
@@ -24,7 +25,7 @@ assert.equal(S.classSprite("Voleur").token, `${P}voleur-m.webm`);
 assert.equal(S.classSprite("Voleur", "f").token, `${P}voleur-f.webm`);
 assert.equal(S.classSprite("Brute", "f").token, `${P}brute.webm`);
 assert.equal(S.classSprite("Soldat", "m").token, `${P}soldat.webm`);
-assert.equal(S.classSprite("Cavalier"), null);
+assert.equal(S.classSprite("Général"), null);
 
 // Tirage au hasard parmi les sprites de la classe.
 assert.deepEqual(S.spriteGenres("Shaman"), ["defaut", "m", "f"]);
@@ -36,8 +37,10 @@ assert.equal(S.randomGenre("Shaman", () => 0.99), "f");
 assert.equal(S.randomGenre("Brute", () => 0.99), "defaut");
 
 // Classe donnant le sprite : plus haut palier qui en a un (une promotion sans sprite garde la classe de base).
-assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Cavalier", palier: 2 }]), "Soldat");
-assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Lancier", palier: 2 }]), "Soldat");
+assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Cavalier", palier: 2 }]), "Cavalier");
+assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Classe sans sprite", palier: 3 }]), "Soldat");
+assert.equal(S.classSprite("Berserker", "f").token, `${P}berserker.webm`);
+assert.equal(S.classSprite("Berserker", "m").token, `${P}berserker-m.webm`);
 assert.equal(S.spriteClass([]), null);
 
 // Images remplaçables : vide, silhouette, autre sprite. Une image choisie à la main reste.
@@ -76,18 +79,30 @@ delete globalThis.game;
 console.log("anneau : ok");
 
 // Grands sprites : rapport lu dans l'en-tête WebM (PixelWidth 0xB0, PixelHeight 0xBA), portrait carré.
+// Lecture EBML minimale : Segment > Tracks > TrackEntry > Video > PixelWidth / PixelHeight.
 const webmSize = (file) => {
   const b = fs.readFileSync(file);
-  // Élément Video (0xE0) : enfants PixelWidth (0xB0) et PixelHeight (0xBA), taille codée sur 1 octet (0x8n : n octets).
-  let i = b.indexOf(Buffer.from([0xe0])) + 2;
+  const vint = (i, keepMarker) => {
+    const len = Math.clz32(b[i]) - 23; // 1 à 8 octets selon le premier bit à 1
+    let v = keepMarker ? b[i] : b[i] & (0xff >> len);
+    for (let k = 1; k < len; k++) v = v * 256 + b[i + k];
+    return { v, len };
+  };
+  const MASTERS = new Set([0x18538067, 0x1654ae6b, 0xae, 0xe0]);
   const out = {};
-  while (out.w === undefined || out.h === undefined) {
-    const id = b[i], len = b[i + 1] & 0x7f;
-    const v = b.readUIntBE(i + 2, len);
-    if (id === 0xb0) out.w = v;
-    if (id === 0xba) out.h = v;
-    i += 2 + len;
-  }
+  const walk = (start, end) => {
+    for (let i = start; i < end && i < b.length;) {
+      const id = vint(i, true); const size = vint(i + id.len, false);
+      const body = i + id.len + size.len;
+      const unknown = size.v === Math.pow(2, 7 * size.len) - 1;
+      if (MASTERS.has(id.v)) walk(body, unknown ? b.length : body + size.v);
+      else if (id.v === 0xb0) out.w = b.readUIntBE(body, size.v);
+      else if (id.v === 0xba) out.h = b.readUIntBE(body, size.v);
+      if (unknown) return;
+      i = body + size.v;
+    }
+  };
+  walk(0, b.length);
   return out;
 };
 const pngSize = (file) => { const b = fs.readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };

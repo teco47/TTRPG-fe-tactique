@@ -2,6 +2,21 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.18.0 : sprites des classes avancées (23/12/2026)
+
+Demandé par Teco le 23/12/2026.
+
+- Les **18 classes avancées** ont leur sprite (30 fichiers), avec la même règle que les classes de base : version sans suffixe par défaut, sinon (M), sinon (F), et le champ *Genre* choisit. Berserker : version sans suffixe et (M). Chevalier, Lancier, Chevalier Pégase, Chevalier vouivre, Monteur de hibou et Occultiste n'ont qu'une version.
+- **Grands sprites** (débordent sur la case du dessus) : Berserker, Cavalier, Chevalier Pégase, Chevalier vouivre, Guerrier, Lancier, Monteur de hibou, Prêtre de bataille, Troubadour. Leur portrait est cadré depuis le bas comme celui de l'Écuyer.
+- **Promotion** : l'unité prend le sprite de sa classe avancée (portrait et jeton), sauf image choisie à la main. Les unités déjà promues reçoivent le leur au premier lancement en 0.18.0.
+- Les sprites des classes de base renvoyés sont identiques à ceux du système : rien ne change pour elles.
+
+### Checklist 0.18.0
+
+- [ ] Promouvoir un Soldat en Cavalier : portrait et jeton du Cavalier, qui déborde sur la case du dessus.
+- [ ] Unité promue avant la mise à jour : son sprite de classe avancée après le premier lancement.
+- [ ] Berserker sans genre : version sans suffixe ; genre Masculin : version (M) ; Féminin : version sans suffixe.
+
 ## 0.17.1 : onglet Matériaux du convoi et de la boutique (23/12/2026)
 
 Demandé par Teco le 23/12/2026.

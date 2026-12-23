@@ -106,7 +106,8 @@ Hooks.once("ready", async () => {
   }
   // 0.14.0 : jetons à sprite à la largeur d'une case ; les grands sprites (Écuyer, Coursier) débordent vers le haut
   // 0.14.1 : grands sprites aussi à l'échelle 0,75
-  if (foundry.utils.isNewerVersion("0.14.1", done || "0.0.0")) {
+  // 0.18.0 : sprites des classes avancées ; les unités promues à image par défaut prennent celui de leur classe avancée
+  if (foundry.utils.isNewerVersion("0.18.0", done || "0.0.0")) {
     for (const actor of game.actors) await applyClassSprite(actor);
     for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
   }

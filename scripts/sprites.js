@@ -5,7 +5,7 @@
  * image (.png) pour le portrait, qui s'affiche partout où Foundry attend une image (fiche, barre latérale, HUD, chat).
  * Le sprite suit le genre de l'unité (champ « Genre » de l'onglet Profil) : sans genre, la version sans suffixe, sinon
  * (M), sinon (F) ; avec un genre, sa version si elle existe, sinon celle par défaut. Le générateur d'ennemis peut tirer
- * le genre au hasard parmi les sprites de la classe. Les classes avancées sans sprite gardent celui de la classe de base.
+ * le genre au hasard parmi les sprites de la classe. Une classe avancée sans sprite garde celui de la classe de base ; avec un sprite, la promotion le donne.
  *
  * Le système ne remplace que les images par défaut (silhouette de Foundry, vide, ou un autre sprite de classe) :
  * un portrait ou un jeton choisi à la main n'est jamais touché.
@@ -30,7 +30,26 @@ export const CLASS_SPRITES = {
   "Sauvage":    { n: "sauvage" },
   "Moine":      { m: "moine-m", f: "moine-f" },
   "Apprentie":  { m: "apprentie-m", f: "apprentie-f" },
-  "Shaman":     { n: "shaman", m: "shaman-m", f: "shaman-f" }
+  "Shaman":     { n: "shaman", m: "shaman-m", f: "shaman-f" },
+  // Classes avancées
+  "Chevalier":          { n: "chevalier" },
+  "Cavalier":           { m: "cavalier-m", f: "cavalier-f" },
+  "Lancier":            { n: "lancier" },
+  "Chevalier Pégase":   { n: "chevalier-pegase" },
+  "Archer":             { m: "archer-m", f: "archer-f" },
+  "Assassin":           { m: "assassin-m", f: "assassin-f" },
+  "Épéiste":            { m: "epeiste-m", f: "epeiste-f" },
+  "Héros":              { m: "heros-m", f: "heros-f" },
+  "Monteur de hibou":   { n: "monteur-de-hibou" },
+  "Guerrier":           { m: "guerrier-m", f: "guerrier-f" },
+  "Berserker":          { n: "berserker", m: "berserker-m" },
+  "Prêtre de bataille": { m: "pretre-de-bataille-m", f: "pretre-de-bataille-f" },
+  "Chevalier vouivre":  { n: "chevalier-vouivre" },
+  "Occultiste":         { n: "occultiste" },
+  "Druide":             { m: "druide-m", f: "druide-f" },
+  "Mage":               { m: "mage-m", f: "mage-f" },
+  "Prêtre":             { m: "pretre-m", f: "pretre-f" },
+  "Troubadour":         { m: "troubadour-m", f: "troubadour-f" }
 };
 
 /** Ordre de recherche selon le genre. */
@@ -61,10 +80,14 @@ export function classSprite(className, genre = "defaut") {
 }
 
 /**
- * Grands sprites (16 × 32 px de jeu, image 128 × 256) : rapport hauteur / largeur. Les autres sont carrés.
+ * Grands sprites (16 × 32 px de jeu, image 128 × 256) : rapport hauteur / largeur. Les autres sont carrés (vérifié par les tests).
  * Le portrait de ces sprites est un carré cadré depuis le bas (tools/sprite-portraits.sh).
  */
-export const TALL_SPRITES = { "coursier": 2, "ecuyer-m": 2, "ecuyer-f": 2 };
+export const TALL_SPRITES = Object.fromEntries([
+  "coursier", "ecuyer-m", "ecuyer-f", "berserker", "berserker-m", "cavalier-m", "cavalier-f", "chevalier-pegase",
+  "chevalier-vouivre", "guerrier-m", "guerrier-f", "lancier", "monteur-de-hibou", "pretre-de-bataille-m",
+  "pretre-de-bataille-f", "troubadour-m", "troubadour-f"
+].map(f => [f, 2]));
 
 /** Rapport hauteur / largeur du sprite d'un chemin (1 si carré ou inconnu). */
 export function spriteRatio(src) {
