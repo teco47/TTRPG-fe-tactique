@@ -18,6 +18,8 @@ import { supportsDialog, supportRows, supportProfileRows, lockSupportProfile, re
 import { portraitDialog } from "../levelup-anim.js";
 import { timedEffectData } from "../status.js";
 import { toConvoy, fromConvoy } from "../convoi.js";
+import { MATERIALS } from "../camp-rules.js";
+import { materialImg, stockItem } from "../camp.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -373,8 +375,13 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 /* ================================================================== */
 /*  Fiche de convoi                                                    */
 /* ================================================================== */
+/** Onglet des quantités de matériaux : une ligne par matériau, même absent du convoi. */
+const MATERIAL_TAB = "materiaux";
+const isMaterial = (item) => item.name.trim().toLowerCase() in MATERIAL_KEYS;
+const MATERIAL_KEYS = Object.fromEntries(Object.keys(MATERIALS).map(n => [n.toLowerCase(), true]));
 const CONVOY_FILTERS = [
   { id: "tout", label: "Tout", glyph: "★" },
+  { id: MATERIAL_TAB, label: "Matériaux", icon: materialImg("Rougalith") },
   ...Object.entries(WEAPON_TYPES).filter(([, w]) => !w.invocation).map(([id, w]) => ({ id, label: w.label, icon: `${MODULE_PATH}/assets/icons/${w.icon}` })),
   { id: "objet", label: "Objets", glyph: "✚" },
   { id: "autre", label: "Traits, classes et mots-clés", glyph: "…" }
@@ -423,7 +430,9 @@ export class ConvoiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       actor: this.document, system: sys, editable: this.isEditable,
       resources: [["or", "Or"], ["pool_exp", "EXP en réserve"], ["chapitre", "Chapitre"], ["renommee", "Renommée"]]
         .map(([k, label]) => ({ name: `system.${k}`, value: sys[k], label, suffix: k === "or" ? "G" : "" })),
-      filters: CONVOY_FILTERS.map(f => ({ ...f, active: f.id === this._filter, count: f.id === "tout" ? all.length : all.filter(it => convoyFilterOf(it) === f.id).length })),
+      filters: CONVOY_FILTERS.map(f => ({ ...f, active: f.id === this._filter, count: f.id === "tout" ? all.length : f.id === MATERIAL_TAB ? all.filter(isMaterial).length : all.filter(it => convoyFilterOf(it) === f.id).length })),
+      materials: this._filter === MATERIAL_TAB ? Object.entries(MATERIALS).map(([name, m], i) => ({ name, i, effet: m.effet, img: materialImg(name), count: Number(stockItem(this.document, name)?.system?.uses ?? 0) })) : null,
+      canStock: game.user.isGM,
       filterLabel: CONVOY_FILTERS.find(f => f.id === this._filter)?.label ?? "Tout",
       trackers, namedTrackers: trackers.filter(t => t.named),
       items: items.map(it => {
@@ -433,6 +442,43 @@ export class ConvoiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         return { id: it.id, name: forgedName(it.name, s), img: itemIcon(it), label: TYPE_LABELS[cat] ?? it.type, usage, prix: s.prix ?? "", line: itemLine(it) };
       })
     });
+  }
+
+  /** Champs de quantité (MJ) : hors du formulaire de la fiche, chaque changement passe par la file de la boutique. */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    for (const input of this.element.querySelectorAll("[data-materiau]")) {
+      const commit = async (ev) => {
+        ev.stopPropagation();
+        const n = Math.max(0, Math.floor(Number(input.value)) || 0);
+        input.value = n;
+        if (!input.isConnected || n === Number(input.defaultValue)) return;
+        input.defaultValue = n;
+        const { setMaterial } = await import("../shop.js");
+        await setMaterial(input.dataset.materiau, n);
+      };
+      input.addEventListener("change", commit);
+      input.addEventListener("blur", commit); // saisie reprise après un nouvel affichage : pas d'événement « change »
+      input.addEventListener("focus", () => input.select());
+    }
+  }
+
+  /** La fiche se redessine après chaque quantité : la saisie en cours dans le champ suivant est gardée. */
+  _preSyncPartState(partId, newElement, priorElement, state) {
+    super._preSyncPartState(partId, newElement, priorElement, state);
+    const old = priorElement.querySelector("[data-materiau]:focus");
+    const next = old && newElement.querySelector(`#${old.id}`);
+    if (next && old.value !== old.defaultValue) next.value = old.value;
+    state.feMaterial = next ? { id: old.id, typed: old.value !== old.defaultValue } : null;
+  }
+
+  _syncPartState(partId, newElement, priorElement, state) {
+    super._syncPartState(partId, newElement, priorElement, state);
+    const input = state.feMaterial && newElement.querySelector(`#${state.feMaterial.id}`);
+    if (!input) return;
+    input.focus();
+    // Un champ numérique n'a pas de curseur réglable : réécrire la valeur le place à la fin.
+    if (state.feMaterial.typed) { const v = input.value; input.value = ""; input.value = v; }
   }
 
   static async #onItemDelete(event, target) {

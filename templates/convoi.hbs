@@ -11,6 +11,12 @@
       {{#each filters}}<button type="button" class="{{#if active}}on{{/if}}" data-action="filter" data-filter="{{id}}" data-tooltip="{{label}} ({{count}})">{{#if icon}}<img src="{{icon}}" alt="">{{else}}{{glyph}}{{/if}}</button>{{/each}}
     </nav>
     <div class="fe-a-pn fe-cv-list">
+      {{#if materials}}
+      <h4>{{filterLabel}} <span class="fe-a-h4-sub">{{#if canStock}}quantités au convoi, modifiables{{else}}quantités au convoi{{/if}}</span></h4>
+      <div class="fe-cv-mats">
+        {{#each materials}}<label><img src="{{img}}" alt=""><span><b>{{name}}</b><small>{{effet}}</small></span>{{#if @root.canStock}}<input type="number" min="0" step="1" id="fe-cv-mat-{{i}}" data-materiau="{{name}}" value="{{count}}" aria-label="Quantité : {{name}}">{{else}}<b>{{count}}</b>{{/if}}</label>{{/each}}
+      </div>
+      {{else}}
       <h4>{{filterLabel}} <span class="fe-a-h4-sub">{{items.length}} objet(s)</span></h4>
       <div class="fe-a-cv-hd"><i></i><span>Nom</span><span>Usure</span><span>Prix</span><span></span></div>
       {{#each items}}
@@ -27,6 +33,7 @@
       {{else}}
       <div class="fe-a-empty">Rien ici. Glisse un objet sur la fiche pour le ranger au convoi.</div>
       {{/each}}
+      {{/if}}
     </div>
   </div>
   {{#if namedTrackers.length}}

@@ -133,7 +133,7 @@ La macro peut poser les Tiles des cinq lieux, du panneau et de la barre des unit
 2. Choisis les articles et leur stock. Un stock vide est illimité. Tu peux aussi personnaliser chaque vendeur ou retirer un rayon.
 3. Clique sur *Ouvrir aux joueurs*. Ferme la boutique pour la fermer chez eux.
 
-L'onglet *Matériaux* montre les quantités du convoi. Tu peux les changer directement, sans payer.
+L'onglet *Matériaux* de la boutique et de la fiche du convoi montre les quantités du convoi. Tu peux les changer directement, sans payer.
 
 La revente n'existe pas encore : ajoute l'or au convoi à la main.
 
