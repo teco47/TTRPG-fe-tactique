@@ -13,6 +13,7 @@ import { registerTerrainViewSettings, registerTerrainViewHooks, toggleTerrainVie
 import { registerDangerSettings, registerDangerHooks, toggleDangerZone, drawDangerZone, clearDangerZone } from "./danger.js";
 import { registerSocket } from "./socket.js";
 import { registerStatusEffects, registerStatusHooks, syncCounters } from "./status.js";
+import { registerTransportHooks } from "./transport.js";
 import { registerBadgeHooks } from "./badge.js";
 import { attackMacro, staffMacro, useObject, toggleEquip } from "./combat.js";
 import { levelUp, buyDie, buyWeaponRank, endPhase, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
@@ -119,6 +120,7 @@ Hooks.once("init", () => {
   registerArmy();
   registerShop();
   registerTraitHooks();
+  registerTransportHooks();
   registerRangeHooks();
   registerTerrainViewHooks();
   registerDangerHooks();

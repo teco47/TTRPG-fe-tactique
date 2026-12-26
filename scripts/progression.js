@@ -9,6 +9,7 @@ import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 import { advanceBattle } from "./battle-hud.js";
 import { phaseTraits } from "./traits.js";
+import { isCarried } from "./transport.js";
 import { levelAnimData, broadcastLevelAnim, frameOf, portraitImg } from "./levelup-anim.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
@@ -199,7 +200,7 @@ export async function endPhase(endingCamp) {
       }
     }
     // Soin des forts au début de la phase du camp
-    if (tokenCamp(t) === starting && game.settings.get(MODULE_ID, "fortHeal")) {
+    if (tokenCamp(t) === starting && !isCarried(t) && game.settings.get(MODULE_ID, "fortHeal")) {
       const terrain = TERRAINS[terrainUnderToken(t)];
       if (terrain?.soin) {
         const unit = readUnit(actor);

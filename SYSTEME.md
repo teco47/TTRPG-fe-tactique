@@ -2,6 +2,29 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.19.0 : transport d'unités (26/12/2026)
+
+Règle fixée par Teco le 26/12/2026.
+
+- **Transporter** (menu d'action) : toute unité peut prendre un allié adjacent du même camp, sauf une unité de grande taille (2 × 2). Coûte l'action.
+- **Déposer** : sur une case adjacente libre et franchissable pour l'unité portée. Coûte l'action.
+- **Échanger** : l'unité portée figure dans la fenêtre d'échange d'objets. La confier à un allié adjacent est gratuit ; si les deux portent quelqu'un, on coche les deux.
+- **Alourdi** (nouvel état, icône `alourdi.svg`) : Vitesse et Technique divisées par deux (à l'inférieur, après bonus, malus et blessures) tant que l'unité en porte une autre. Restauration ne le retire pas.
+- Précisions ajoutées, à valider en jeu : une seule unité portée à la fois ; une unité qui porte ne peut pas être prise ; l'unité déposée a fini son tour ; si le porteur tombe, l'unité portée réapparaît sur la case libre la plus proche.
+- L'unité portée est cachée de la carte (ni cible, ni soutien, ni soin de terrain, ni traits de phase) et reste dans la liste du cadre de bataille, en pointillés, avec le nom de son porteur. Le poison et la durée de ses effets continuent.
+- *FE – Fin de carte* et *FE – Nouveau chapitre* reposent toutes les unités portées.
+- Les écritures passent par le MJ connecté (`scripts/transport.js`, op `transport`). L'ancien code du trait Transport est retiré.
+- Règles : *Transporter un allié* dans la page *Tour de jeu*, Alourdi dans la page *États et durées*.
+
+### Checklist 0.19.0
+
+- [ ] Deux alliés côte à côte, *Alt+A* : « Transporter » ; l'allié disparaît, le porteur est grisé, porte l'icône Alourdi, et sa Vit et sa Tec sont divisées par deux sur la fiche et dans la prévision.
+- [ ] Tour suivant : se déplacer, puis « Déposer » ; seules les cases libres et franchissables sont proposées ; l'unité déposée est grisée et l'état Alourdi disparaît.
+- [ ] Avec une unité portée, « Échanger » avec un allié adjacent : cocher l'unité portée ; l'état Alourdi change de porteur et l'action n'est pas utilisée.
+- [ ] Un joueur prend l'unité d'un autre joueur (MJ connecté).
+- [ ] Le porteur tombe au combat : l'unité portée réapparaît à côté.
+- [ ] MJ : réafficher à la main le jeton d'une unité portée retire Alourdi à son porteur.
+
 ## 0.18.1 : nouveaux paliers du Canto (26/12/2026)
 
 Demandé par Teco le 26/12/2026.

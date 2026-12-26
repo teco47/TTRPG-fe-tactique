@@ -94,6 +94,7 @@ Sans Tiles, **Alt+B** affiche le même cadre dans une fenêtre.
 | Changer de phase | Lance *FE – Fin de phase*. Elle fait avancer le tour, retire les effets terminés et applique le poison, les soins de terrain et les traits. |
 | Phase ennemie | Sélectionne un ennemi, puis **Alt+A**. |
 | Unité vaincue | Cache son jeton au lieu de le supprimer : une unité de l'armée compte ainsi toujours comme déployée à la fin de la carte. |
+| Unité transportée | Son jeton est caché, sans être supprimé. Pour la libérer à la main, réaffiche son jeton : son porteur n'est plus Alourdi. |
 | Village, coffre | Utilise *FE – Loot* pour donner le butin. |
 | Dialogue, coffre, porte, belle action | Utilise *FE – Gain d'EXP*. L'EXP d'un village est automatique. |
 | Effet particulier | Utilise *FE – Bonus temporaire* pour un bonus ou un malus avec une durée. |

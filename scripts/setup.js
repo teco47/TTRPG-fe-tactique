@@ -500,6 +500,8 @@ export async function newChapter() {
   if (!game.user.isGM) return;
   const ok = await DialogV2().confirm({ window: { title: "Nouveau chapitre" }, content: "<p>Remettre à zéro les jetons Bouclier, Ailé, Esprit et Fureur de toutes les unités du monde (sauf Carapace et Vent arrière : 3 jetons), et repartir du tour 1 sur la scène affichée ?</p>", rejectClose: false }).catch(() => false);
   if (!ok) return;
+  const { releaseAll } = await import("./transport.js");
+  await releaseAll();
   await resetBattle();
   const { dismissAllSpectres } = await import("./spectre.js");
   await dismissAllSpectres();

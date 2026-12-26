@@ -85,7 +85,7 @@ export function effectRows(actor) {
     const fl = e.flags?.[MODULE_ID] ?? {};
     const bonus = Object.entries(fl.bonus ?? {}).filter(([, v]) => Number(v));
     // Altérations (0.7.0 : Empoisonné, Endormi, Folie en plus du Silence)
-    const state = ["silence", "poison", "sommeil", "folie"].find(k => STATUS[k] && e.statuses?.has?.(STATUS[k].id));
+    const state = ["silence", "poison", "sommeil", "folie", "alourdi"].find(k => STATUS[k] && e.statuses?.has?.(STATUS[k].id));
     if (!bonus.length && !state) continue;
     const total = bonus.reduce((a, [, v]) => a + Number(v), 0);
     const left = Number(fl.phasesLeft ?? 1);
@@ -134,7 +134,7 @@ export function statRowsOf(unit) {
         pos: pct(Math.max(0, delta), max), neg: pct(Math.max(0, -delta), max),
         negLeft: Math.max(0, pct(Math.max(0, base + lord) + Math.max(0, cls) + Math.max(0, niv + boost), max) - pct(Math.max(0, -delta), max))
       },
-      tooltip: `${STAT_LABELS[k]} : ${perm} permanent${temp ? `, ${signed(temp)} temporaire` : ""}${wound ? `, −${wound} blessures` : ""}`
+      tooltip: `${STAT_LABELS[k]} : ${perm} permanent${temp ? `, ${signed(temp)} temporaire` : ""}${wound ? `, −${wound} blessures` : ""}${unit.alourdi && ["tech", "vit"].includes(k) ? ", divisé par deux (Alourdi)" : ""}`
     };
   });
 }

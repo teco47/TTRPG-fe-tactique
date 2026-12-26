@@ -4,10 +4,11 @@
  * disponibles s'affiche à côté du jeton. Flèches haut/bas ou souris pour choisir, Alt+A, Entrée ou clic pour valider,
  * Échap ou clic droit pour revenir en arrière ou fermer.
  */
-import { MODULE_ID, TERRAINS, isUnitActor, propsOf } from "./config.js";
+import { MODULE_ID, TERRAINS, isUnitActor, propsOf, unitPortrait } from "./config.js";
 import { readUnit, weaponRestriction, weaponRange, weaponReach, effectiveStats, gridDistance, itemCategory, cannotAttack } from "./engine.js";
 import { spectreCells, summonSpectre } from "./spectre.js";
-import { siphonTargets, useSiphon, rescueTargets, rescueAlly, dropCells, dropAlly, rallyOptions, useRally, healTargets, useHealTrait, canWhirl, useWhirl, swapTargets, useSwap } from "./traits.js";
+import { siphonTargets, useSiphon, rallyOptions, useRally, healTargets, useHealTrait, canWhirl, useWhirl, swapTargets, useSwap } from "./traits.js";
+import { takeTargets, takeAlly, dropCells, dropAlly, carriedDoc, carriedNote, isCarried, exchangeCarried, exchangeOperation } from "./transport.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { attackMacro, staffMacro, useObject, toggleEquip, camp } from "./combat.js";
 import { applyOperations } from "./socket.js";
@@ -27,13 +28,14 @@ const TRADEABLE = ["arme", "tome", "sceptre", "objet"];
 /**
  * Entrées du menu racine à partir d'un contexte déjà calculé.
  * ctx : { acted, isGM, attackTargets[], staff: { label, targets[] } | null, items[], tradePartners[], convoy, visit,
- *         siphon[], spectre[], rescue[], drop[], rally[], imposition[], engeance[], whirl, swap[] }
- *         (capacités spéciales : Siphon, Spectre (cases libres), Transport ; classes avancées : Ralliements, Rugissement, Imposition, Engeance impie,
+ *         carried, transport[], drop[], siphon[], spectre[], rally[], imposition[], engeance[], whirl, swap[] }
+ *         (capacités spéciales : Siphon, Spectre (cases libres) ; transport : unité elle-même portée, alliés à prendre, cases où déposer ; classes avancées : Ralliements, Rugissement, Imposition, Engeance impie,
  *          Hache tournoyante, Permutation)
  * Chaque entrée : { id, label, icon, sub? (nombre d'éléments du sous-menu) }.
  */
 export function rootEntries(ctx) {
   const out = [];
+  if (ctx.carried) return [{ id: "statut", label: "Statut", icon: "fa-id-card" }]; // portée par un allié : elle ne peut rien faire
   if (ctx.acted) {
     out.push({ id: "statut", label: "Statut", icon: "fa-id-card" });
     if (ctx.isGM) out.push({ id: "reactiver", label: "Réactiver (MJ)", icon: "fa-rotate-left" });
@@ -43,13 +45,13 @@ export function rootEntries(ctx) {
   if (ctx.staff?.targets?.length) out.push({ id: "sceptre", label: ctx.staff.label, icon: "fa-wand-sparkles", sub: ctx.staff.targets.length });
   if (ctx.siphon?.length) out.push({ id: "siphon", label: "Siphon", icon: "fa-ghost", sub: ctx.siphon.length });
   if (ctx.spectre?.length) out.push({ id: "spectre", label: "Spectre", icon: "fa-person-rays", sub: ctx.spectre.length });
-  if (ctx.rescue?.length) out.push({ id: "recuperer", label: "Récupérer un allié", icon: "fa-hands-holding-child", sub: ctx.rescue.length });
-  if (ctx.drop?.length) out.push({ id: "placer", label: "Placer l'allié", icon: "fa-person-arrow-down-to-line", sub: ctx.drop.length });
   for (const r of ctx.rally ?? []) out.push({ id: `ralliement:${r.id}`, label: r.label, icon: r.id === "Rugissement" ? "fa-dragon" : "fa-flag" });
   if (ctx.imposition?.length) out.push({ id: "imposition", label: "Imposition", icon: "fa-hand-holding-heart", sub: ctx.imposition.length });
   if (ctx.engeance?.length) out.push({ id: "engeance", label: "Engeance impie", icon: "fa-skull", sub: ctx.engeance.length });
   if (ctx.whirl) out.push({ id: "hache-tournoyante", label: "Hache tournoyante", icon: "fa-tornado" });
   if (ctx.swap?.length) out.push({ id: "permutation", label: "Permutation", icon: "fa-arrows-rotate", sub: ctx.swap.length });
+  if (ctx.transport?.length) out.push({ id: "transporter", label: "Transporter", icon: "fa-hands-holding-child", sub: ctx.transport.length });
+  if (ctx.drop?.length) out.push({ id: "deposer", label: "Déposer", icon: "fa-person-arrow-down-to-line", sub: ctx.drop.length });
   if (ctx.visit) out.push({ id: "visiter", label: ctx.visit, icon: "fa-house-chimney" });
   if (ctx.items?.length) out.push({ id: "objet", label: "Objet", icon: "fa-sack", sub: ctx.items.length });
   if (ctx.tradePartners?.length) out.push({ id: "echanger", label: "Échanger", icon: "fa-right-left", sub: ctx.tradePartners.length });
@@ -114,7 +116,7 @@ function defeated(token) {
 
 /** Unités de la scène que l'on peut viser (visibles, debout, unités FE). */
 function boardUnits(except) {
-  return canvas.tokens.placeables.filter(t => t !== except && isUnitActor(t.actor) && !defeated(t) && (!t.document.hidden || game.user.isGM));
+  return canvas.tokens.placeables.filter(t => t !== except && isUnitActor(t.actor) && !defeated(t) && !isCarried(t) && (!t.document.hidden || game.user.isGM));
 }
 
 function hpText(t) {
@@ -168,7 +170,7 @@ export function menuContext(token) {
 
   // Échanger : alliés adjacents du même camp
   const tradePartners = others.filter(o => o.d === 1 && o.t.document.disposition === token.document.disposition)
-    .map(o => ({ id: o.t.id, label: o.t.name, note: "" }));
+    .map(o => ({ id: o.t.id, label: o.t.name, note: carriedDoc(o.t) ? `porte ${carriedDoc(o.t).name}` : "" }));
 
   // Village sous l'unité (unités du camp des joueurs)
   const terrain = terrainUnderToken(token);
@@ -182,7 +184,8 @@ export function menuContext(token) {
     convoy: !!findConvoy() && camp(token) === "joueurs",
     siphon: siphonTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
     spectre: spectreCells(token, unit),
-    rescue: rescueTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
+    carried: isCarried(token),
+    transport: takeTargets(token).map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
     drop: dropCells(token),
     rally: rallyOptions(token, unit),
     imposition: healTargets(token, unit, "imposition").map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
@@ -252,7 +255,7 @@ function place() {
 function showRoot(keepIndex = false) {
   state.ctx = menuContext(state.token);
   state.level = "root";
-  state.title = state.ctx.acted ? `${state.token.name} a déjà agi` : "";
+  state.title = state.ctx.carried ? `${state.token.name} est porté par un allié` : state.ctx.acted ? `${state.token.name} a déjà agi` : "";
   const prev = state.entries[state.index]?.id;
   state.entries = rootEntries(state.ctx);
   const again = keepIndex ? state.entries.findIndex(e => e.id === prev) : -1;
@@ -270,8 +273,8 @@ function showSub(id) {
     echanger: { title: "Échanger avec…", list: c.tradePartners.map(t => ({ ...t, icon: "fa-user" })) },
     siphon: { title: "Siphon : quel ennemi ?", list: (c.siphon ?? []).map(t => ({ ...t, icon: "fa-ghost" })) },
     spectre: { title: "Spectre : sur quelle case ?", list: (c.spectre ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) },
-    recuperer: { title: "Récupérer quel allié ?", list: (c.rescue ?? []).map(t => ({ ...t, icon: "fa-user" })) },
-    placer: { title: "Placer l'allié où ?", list: (c.drop ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) },
+    transporter: { title: "Transporter quel allié ?", list: (c.transport ?? []).map(t => ({ ...t, icon: "fa-user" })) },
+    deposer: { title: `Déposer ${carriedDoc(state.token)?.name ?? "l'unité"} où ?`, list: (c.drop ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) },
     imposition: { title: "Imposition : quel allié ?", list: (c.imposition ?? []).map(t => ({ ...t, icon: "fa-heart" })) },
     engeance: { title: "Engeance impie : quel mort-vivant ?", list: (c.engeance ?? []).map(t => ({ ...t, icon: "fa-skull" })) },
     permutation: { title: "Permutation : avec quel allié ?", list: (c.swap ?? []).map(t => ({ ...t, icon: "fa-user" })) }
@@ -356,10 +359,10 @@ async function activate() {
       if (used === true) await markActed(token);
       return;
     }
-    if (level === "siphon" || level === "recuperer") {
+    if (level === "siphon" || level === "transporter") {
       const target = canvas.tokens.get(e.id);
       if (!target) return;
-      return level === "siphon" ? await useSiphon(token, target) : await rescueAlly(token, target);
+      return level === "siphon" ? await useSiphon(token, target) : await takeAlly(token, target);
     }
     if (level === "imposition" || level === "engeance") {
       const target = canvas.tokens.get(e.id);
@@ -376,7 +379,7 @@ async function activate() {
       if (cell) await summonSpectre(token, cell);
       return;
     }
-    if (level === "placer") {
+    if (level === "deposer") {
       const cell = (ctx.drop ?? []).find(c => c.id === e.id);
       if (cell) await dropAlly(token, cell);
       return;
@@ -433,7 +436,9 @@ function tradeItems(actor) {
   return actor.items.filter(i => TRADEABLE.includes(itemCategory(i)));
 }
 
-function tradeColumn(actor, key) {
+function tradeColumn(token, key) {
+  const actor = token.actor;
+  const load = carriedDoc(token);
   const items = tradeItems(actor);
   const rows = items.map(i => {
     const p = propsOf(i) ?? {};
@@ -442,7 +447,8 @@ function tradeColumn(actor, key) {
     const eq = p.equipee === true || p.equipee === "true" ? " ★" : "";
     return `<label class="fe-trade-row"><input type="checkbox" name="${key}" value="${i.id}"><img src="${esc(i.img)}" alt=""><span>${esc(i.name)}${eq}</span><small>${esc(note)}</small></label>`;
   }).join("");
-  return `<div class="fe-trade-col"><h4>${esc(actor.name)} donne</h4>${rows || "<p class=\"fe-sub\">Rien à échanger.</p>"}</div>`;
+  const unit = load ? `<label class="fe-trade-row"><input type="checkbox" name="${key}Unit"><img src="${esc(unitPortrait(load.actor, load))}" alt=""><span>${esc(load.name)} (unité portée)</span><small>${esc(carriedNote(load))}</small></label>` : "";
+  return `<div class="fe-trade-col"><h4>${esc(actor.name)} donne</h4>${unit + rows || "<p class=\"fe-sub\">Rien à échanger.</p>"}</div>`;
 }
 
 /** Données d'un objet prêtes à créer chez l'autre unité (jamais équipé à l'arrivée). */
@@ -458,24 +464,32 @@ async function tradeDialog(token, partner) {
   const res = await DialogV2().wait({
     window: { title: `Échanger : ${token.name} ⇄ ${partner.name}`, icon: "fa-solid fa-right-left" },
     classes: ["fe-trade-dialog"],
-    content: `<div class="fe-trade">${tradeColumn(a, "give")}${tradeColumn(b, "take")}</div><p class="fe-sub">Coche ce que chaque unité donne. L'échange ne termine pas l'action.</p>`,
+    content: `<div class="fe-trade">${tradeColumn(token, "give")}${tradeColumn(partner, "take")}</div><p class="fe-sub">Coche ce que chaque unité donne. L'échange ne termine pas l'action.</p>`,
     buttons: [
       { action: "ok", label: "Échanger", icon: "fa-solid fa-right-left", default: true, callback: (ev, btn) => ({
         give: [...btn.form.querySelectorAll("input[name=give]:checked")].map(x => x.value),
+        giveUnit: !!btn.form.querySelector("input[name=giveUnit]:checked"),
+        takeUnit: !!btn.form.querySelector("input[name=takeUnit]:checked"),
         take: [...btn.form.querySelectorAll("input[name=take]:checked")].map(x => x.value)
       }) },
       { action: "cancel", label: "Annuler" }
     ],
     rejectClose: false
   }).catch(() => null);
-  if (!res || typeof res !== "object" || (!res.give.length && !res.take.length)) return;
+  if (!res || typeof res !== "object" || (!res.give.length && !res.take.length && !res.giveUnit && !res.takeUnit)) return;
+  const units = res.giveUnit || res.takeUnit;
+  if (units && !exchangeCarried(carriedDoc(token)?.id ?? null, carriedDoc(partner)?.id ?? null, res.giveUnit, res.takeUnit)) {
+    return ui.notifications.warn("Une unité ne peut en porter qu'une seule : coche les deux unités portées pour les échanger.");
+  }
   const give = res.give.map(id => a.items.get(id)).filter(Boolean);
   const take = res.take.map(id => b.items.get(id)).filter(Boolean);
   const ops = [];
   if (give.length) ops.push({ op: "createItems", uuid: b.uuid, data: give.map(transferData) });
   if (take.length) ops.push({ op: "createItems", uuid: a.uuid, data: take.map(transferData) });
   for (const i of [...give, ...take]) ops.push({ op: "delete", uuid: i.uuid });
+  if (units) ops.push(exchangeOperation(token, partner, res.giveUnit, res.takeUnit)); // le MJ poste le message du transport
   await applyOperations(ops);
+  if (!give.length && !take.length) return;
   const list = (arr) => arr.map(i => `<b>${esc(i.name)}</b>`).join(", ");
   const lines = [];
   if (give.length) lines.push(`${esc(token.name)} donne ${list(give)} à ${esc(partner.name)}.`);

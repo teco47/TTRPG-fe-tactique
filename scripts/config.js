@@ -1000,7 +1000,8 @@ export const STATUS = {
   folie:    { id: "fe-folie",    name: "Folie",           img: `${MODULE_PATH}/assets/status/folie.svg` },
   bonus:    { id: "fe-bonus",    name: "Bonus temporaire", img: `${MODULE_PATH}/assets/status/bonus.svg` },
   malus:    { id: "fe-malus",    name: "Malus temporaire", img: `${MODULE_PATH}/assets/status/malus.svg` },
-  entrave:  { id: "fe-entrave",  name: "Entravé",         img: `${MODULE_PATH}/assets/status/entrave.svg` }
+  entrave:  { id: "fe-entrave",  name: "Entravé",         img: `${MODULE_PATH}/assets/status/entrave.svg` },
+  alourdi:  { id: "fe-alourdi",  name: "Alourdi",         img: `${MODULE_PATH}/assets/status/alourdi.svg` }
 };
 export const TOKEN_MAX = 10;
 

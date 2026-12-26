@@ -135,7 +135,7 @@ export function classFromConfig(nom) {
 /** Effets temporaires (Bonus/Malus, Silence, Empoisonné, Endormi, Folie) portés par l'acteur. */
 function readTemporaryEffects(actor) {
   const bonus = { prec: 0, esq: 0, crit: 0, atq: 0, def: 0, res: 0, for: 0, mag: 0, tech: 0, vit: 0, mvt: 0 };
-  const states = { silenced: false, poisoned: false, asleep: false, confused: false, entrave: false, miracle: false };
+  const states = { silenced: false, poisoned: false, asleep: false, confused: false, entrave: false, alourdi: false, miracle: false };
   for (const effect of actor?.effects ?? []) {
     if (effect.disabled) continue;
     const statuses = effect.statuses ?? new Set();
@@ -144,6 +144,7 @@ function readTemporaryEffects(actor) {
     if (statuses.has?.(STATUS.sommeil.id)) states.asleep = true;
     if (statuses.has?.(STATUS.folie.id)) states.confused = true;
     if (statuses.has?.(STATUS.entrave.id)) states.entrave = true;
+    if (statuses.has?.(STATUS.alourdi.id)) states.alourdi = true;
     if (effect.getFlag?.(MODULE_ID, "miracle") ?? effect.flags?.[MODULE_ID]?.miracle) states.miracle = true;
     const b = effect.getFlag?.(MODULE_ID, "bonus") ?? effect.flags?.[MODULE_ID]?.bonus;
     if (b) for (const k of Object.keys(bonus)) bonus[k] += num(b[k]);
@@ -218,7 +219,7 @@ export function readUnit(actor, { token = null } = {}) {
       prec: num(p.bon_prec), esq: num(p.bon_esq), crit: num(p.bon_crit), atq: num(p.bon_atq), def: num(p.bon_def)
     },
     temp: temp.bonus,
-    silenced: temp.silenced, poisoned: temp.poisoned, asleep: temp.asleep, confused: temp.confused, entrave: temp.entrave, miracle: temp.miracle,
+    silenced: temp.silenced, poisoned: temp.poisoned, asleep: temp.asleep, confused: temp.confused, entrave: temp.entrave, alourdi: temp.alourdi, miracle: temp.miracle,
     ranks, traits, weapons, objects,
     support: {
       lines: Object.fromEntries(Object.keys(SUPPORT_LINES).map(k => [k, Math.max(0, num(p[`sout_${k}`]))])),
@@ -304,6 +305,8 @@ export function effectiveStats(unit) {
     const raw = unit.base[s] + (boosts[s] ?? 0) + (unit.temp[s] ?? 0) - malus;
     out[s] = Math.max(0, Math.min(STAT_CAP, raw));
   }
+  // Alourdi (0.19.0, l'unité en porte une autre) : Technique et Vitesse divisées par deux, bonus et malus compris
+  if (unit.alourdi) for (const s of ["tech", "vit"]) out[s] = Math.floor(out[s] / 2);
   out.pvMax = Math.max(1, unit.base.pv + (boosts.pv ?? 0));
   out.mvt = unit.entrave ? 0 : Math.max(0, unit.base.mvt + (unit.temp.mvt ?? 0));
   return out;

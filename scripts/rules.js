@@ -270,10 +270,11 @@ ${table(["État", "Effet", "Durée"], [
     ["<b>Silence</b>", "Ne peut utiliser ni tome ni sceptre.", "Jusqu'à la prochaine phase du lanceur"],
     ["<b>Endormi</b>", "Ne peut ni se déplacer, ni agir, ni riposter.", "Jusqu'à la prochaine phase du lanceur"],
     ["<b>Folie</b>", "Attaque l'unité la plus proche. Le MJ la joue.", "3 tours"],
+    ["<b>Alourdi</b>", "Vitesse et Technique divisées par deux, arrondies à l'inférieur.", "Tant que l'unité en porte une autre"],
     ["<b>Malus</b>", "Une stat ou le Mouvement est réduit.", "Jusqu'à la prochaine phase du lanceur"]
   ])}
 ${ul([
-    "Le sceptre <b>Restauration</b> retire tous ces états. L'<b>Antidote</b> guérit le poison.",
+    "Le sceptre <b>Restauration</b> retire tous ces états, sauf Alourdi. L'<b>Antidote</b> guérit le poison.",
     "Une unité <b>Insensible</b> ignore Silence, Sommeil, Folie et le poison."
   ])}
 <h2>Durées</h2>
@@ -320,12 +321,25 @@ ${table(["Entrée", "Usage", "Termine l'action"], [
     ["Capacités de traits", "Siphon, Ralliement, Imposition…", "Oui, sauf Permutation"],
     ["Visiter", `Entrer dans un village : +${EXP_RULES.action} EXP et une récompense du MJ.`, "Oui"],
     ["Objet", "Utiliser un objet ou équiper une arme.", "Utiliser : oui. Équiper : non"],
-    ["Échanger", "Échanger des objets avec un allié voisin.", "Non"],
+    ["Transporter", "Prendre un allié voisin (voir <i>Transporter un allié</i>).", "Oui"],
+    ["Déposer", "Poser l'unité portée sur une case libre voisine.", "Oui"],
+    ["Échanger", "Échanger des objets, ou l'unité portée, avec un allié voisin.", "Non"],
     ["Convoi", "Prendre ou déposer un objet.", "Non"],
     ["Statut", "Ouvrir la fiche.", "Non"],
     ["Attendre", "Finir sans rien faire.", "Oui"]
   ])}
 <p>Pour parler à quelqu'un, ouvrir un coffre ou une porte, ou saisir un objectif, annonce-le au MJ.</p>
+<h2>Transporter un allié</h2>
+<p>Toute unité peut porter une unité voisine de son camp, sauf une unité de grande taille (2 × 2 cases).</p>
+${ul([
+    "<b>Prendre</b> ou <b>déposer</b> une unité coûte l'action du porteur. Il peut se déplacer avant.",
+    "Tant qu'il porte quelqu'un, le porteur est <b>Alourdi</b> : Vitesse et Technique divisées par deux.",
+    "On porte <b>une seule unité</b> à la fois. Une unité qui en porte une autre ne peut pas être prise.",
+    "L'unité portée quitte la carte : elle n'agit pas, ne peut pas être visée et ne donne pas de soutien.",
+    "Elle se dépose sur une case voisine libre où elle peut se tenir. Elle a alors <b>fini son tour</b>.",
+    "Le porteur peut <b>la confier à un allié voisin</b> avec <i>Échanger</i>, sans utiliser son action. L'état Alourdi change alors de porteur.",
+    "Si le porteur tombe, l'unité portée se retrouve sur la case libre la plus proche."
+  ])}
 <h2>Fin de chapitre</h2>
 ${ul([
     `Chaque unité déployée gagne <b>+${EXP_RULES.endOfMap} EXP</b>.`,

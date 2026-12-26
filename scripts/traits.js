@@ -1,7 +1,7 @@
 /**
  * FE Tactique – traits automatisés de la révision du 18/12/2026 :
  * effets de début et de fin de phase (Garde ferme, Lecture, Méditation, Bénédiction, Sermon),
- * suites de combat (Larcin, Hantise, Barrel Roll) et capacités spéciales du menu d'action (Siphon, Transport).
+ * suites de combat (Larcin, Hantise, Barrel Roll) et capacités spéciales du menu d'action (Siphon).
  * Classes avancées (19/12/2026) : Escorte, Soulagement, Communion, Frénésie (phases), Représailles, Épines, Soif de sang,
  * Litanie, Moisson, Prémonition, Repli (après le combat), effets des arts, Ralliements, Rugissement, Imposition,
  * Engeance impie, Hache tournoyante, Permutation (menu d'action), Carapace, Vent arrière, Contrat (début de bataille).
@@ -11,6 +11,7 @@ import { readUnit, effectiveStats, hasTrait, gridDistance, tokenMax, hasKeyword,
 import { tokenOffset, terrainUnderToken } from "./terrain.js";
 import { applyOperations, activeGM } from "./socket.js";
 import { timedEffectData } from "./status.js";
+import { isCarried } from "./transport.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 
@@ -146,7 +147,7 @@ export async function phaseTraits(endingCamp, lines = []) {
   const R = TRAIT_RULES;
   for (const t of canvas.tokens.placeables) {
     const actor = t.actor;
-    if (!isUnitActor(actor) || seen.has(actor.uuid)) continue;
+    if (!isUnitActor(actor) || seen.has(actor.uuid) || isCarried(t)) continue; // une unité portée n'est plus sur la carte
     seen.add(actor.uuid);
     const u = readUnit(actor, { token: t.document });
     if (u.hp <= 0) continue;
@@ -621,46 +622,6 @@ export async function useSiphon(token, target) {
     { op: "update", uuid: token.document.uuid, data: { [`flags.${MODULE_ID}.acted`]: true } }
   ]);
   ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><h3>Siphon</h3><p>${esc(target.name)} subit ${dmg} dégâts, ${esc(token.name)} récupère ${gain} PV (−${R.jetons} Esprit).</p></div>` });
-}
-
-/** Unité portée par ce jeton (Transport), ou null. */
-export const carriedOf = (token) => token.document.getFlag(MODULE_ID, "carrying") ?? null;
-
-/** Alliés adjacents que l'unité peut porter : aucun depuis le retrait de Transport. */
-export function rescueTargets(token, unit) {
-  // Transport est retiré (0.11.0) : plus de nouveau portage. Un allié déjà porté peut encore être posé (placeTargets).
-  return [];
-}
-
-/** Cases libres adjacentes où poser l'allié porté : [{ id, label, x, y }]. */
-export function dropCells(token) {
-  if (!carriedOf(token)) return [];
-  const size = canvas.grid.size;
-  const { x, y } = token.document;
-  const busy = new Set(canvas.tokens.placeables.filter(t => !t.document.hidden).map(t => `${t.document.x},${t.document.y}`));
-  const dirs = [["nord", "Au nord", 0, -1], ["sud", "Au sud", 0, 1], ["ouest", "À l'ouest", -1, 0], ["est", "À l'est", 1, 0]];
-  const W = canvas.dimensions?.sceneRect ?? canvas.dimensions?.rect;
-  return dirs.map(([id, label, dx, dy]) => ({ id, label, note: "", x: x + dx * size, y: y + dy * size }))
-    .filter(c => !busy.has(`${c.x},${c.y}`) && (!W || (c.x >= W.x && c.y >= W.y && c.x < W.x + W.width && c.y < W.y + W.height)));
-}
-
-/** Récupérer un allié : il disparaît de la carte, porté par l'unité. Compte comme l'action. */
-export async function rescueAlly(token, ally) {
-  await applyOperations([
-    { op: "update", uuid: ally.document.uuid, data: { hidden: true, [`flags.${MODULE_ID}.carriedBy`]: token.document.id } },
-    { op: "update", uuid: token.document.uuid, data: { [`flags.${MODULE_ID}.carrying`]: ally.document.id, [`flags.${MODULE_ID}.acted`]: true } }
-  ]);
-  ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><p>${esc(token.name)} récupère ${esc(ally.name)}.</p></div>` });
-}
-
-/** Placer l'allié porté sur une case libre adjacente. Compte comme l'action. */
-export async function dropAlly(token, cell) {
-  const id = carriedOf(token);
-  const ally = id ? canvas.scene.tokens.get(id) : null;
-  const ops = [{ op: "update", uuid: token.document.uuid, data: { [`flags.${MODULE_ID}.carrying`]: null, [`flags.${MODULE_ID}.acted`]: true } }];
-  if (ally) ops.push({ op: "update", uuid: ally.uuid, data: { hidden: false, x: cell.x, y: cell.y, [`flags.${MODULE_ID}.carriedBy`]: null } });
-  await applyOperations(ops);
-  if (ally) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><p>${esc(token.name)} pose ${esc(ally.name)}.</p></div>` });
 }
 
 export function registerTraitHooks() {

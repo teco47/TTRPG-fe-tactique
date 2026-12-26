@@ -236,7 +236,9 @@ export async function endOfMapMacro() {
       secondLine = `<p>Objectif secondaire : <b>+1 point d'action</b> au prochain intermède.</p>`;
     }
   }
-  // Fin de la bataille : les Spectres disparaissent
+  // Fin de la bataille : les unités portées sont reposées, les Spectres disparaissent
+  const { releaseAll } = await import("./transport.js");
+  await releaseAll();
   const { dismissAllSpectres } = await import("./spectre.js");
   const gone = await dismissAllSpectres();
   const spectreLine = gone ? `<p>${gone} Spectre${gone > 1 ? "s se dissipent" : " se dissipe"}.</p>` : "";
