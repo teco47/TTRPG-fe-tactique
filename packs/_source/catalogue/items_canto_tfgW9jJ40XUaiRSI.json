@@ -15,7 +15,7 @@
     "remplace": "Canto inférieur",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Après une action, il peut encore se déplacer de 2 cases au plus (dans la limite de son Mouvement restant). Remplace Canto inférieur"
+    "effet": "Après une action, il peut encore se déplacer de 5 cases au plus (dans la limite de son Mouvement restant). Remplace Canto inférieur"
   },
   "folder": "7DkdM6kApKkwAS0o",
   "sort": 300,

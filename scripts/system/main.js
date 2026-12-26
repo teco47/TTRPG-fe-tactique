@@ -113,6 +113,8 @@ Hooks.once("ready", async () => {
   }
   // 0.17.0 : Spectre du Shaman codé (capacité du menu d'action) ; le trait des fiches prend son nouveau type et son effet
   if (foundry.utils.isNewerVersion("0.17.0", done || "0.0.0")) await migrateTraits();
+  // 0.18.1 : Canto inférieur à 3 cases, Canto à 5 cases ; le texte des traits des fiches suit
+  if (foundry.utils.isNewerVersion("0.18.1", done || "0.0.0")) await migrateTraits();
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 

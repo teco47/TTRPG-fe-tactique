@@ -2,6 +2,22 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.18.1 : nouveaux paliers du Canto (26/12/2026)
+
+Demandé par Teco le 26/12/2026.
+
+- **Canto inférieur** (Écuyer, Coursier) : 3 cases au plus après une action, au lieu de 1.
+- **Canto** (Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour) : 5 cases au plus, au lieu de 2.
+- **Canto supérieur** (élites, à venir) : 7 cases au plus, au lieu de 3. À reprendre quand les classes d'élite seront écrites.
+- La limite du Mouvement restant ne change pas. Le trait reste à annoncer : le joueur déplace le jeton lui-même.
+- Migration : le texte du trait est mis à jour sur les fiches au premier lancement en 0.18.1.
+
+### Checklist 0.18.1
+
+- [ ] Fiche existante d'un Écuyer ou d'un Coursier : Canto inférieur indique 3 cases après la mise à jour.
+- [ ] Fiche existante d'un Cavalier : Canto indique 5 cases.
+- [ ] Compendium *FE – Catalogue* et journal des règles : mêmes valeurs.
+
 ## 0.18.0 : sprites des classes avancées (23/12/2026)
 
 Demandé par Teco le 23/12/2026.

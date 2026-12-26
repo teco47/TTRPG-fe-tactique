@@ -518,8 +518,8 @@ export const TRAITS = [
   // Écuyer
   T("Charge", "Écuyer", 4, "manuel", "S'il a utilisé au moins 6 de Mouvement : +2 For et +5 Précision pour son prochain combat, jusqu'à la fin de la phase"),
   A("Fauchage", "Écuyer", art("lance", [1, 1], "+15 Critique si la cible est à pied (Infanterie)", { contre: ["infanterie"], bonusContre: { crit: 15 } })),
-  T("Canto inférieur", "Écuyer, Coursier", 0, "manuel", "Après une action (attaque, objet, dialogue…), il peut encore se déplacer d'1 case au plus (dans la limite de son Mouvement restant)"),
-  T("Canto", "Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour", 0, "manuel", "Après une action, il peut encore se déplacer de 2 cases au plus (dans la limite de son Mouvement restant). Remplace Canto inférieur", { remplace: "Canto inférieur" }),
+  T("Canto inférieur", "Écuyer, Coursier", 0, "manuel", "Après une action (attaque, objet, dialogue…), il peut encore se déplacer de 3 cases au plus (dans la limite de son Mouvement restant)"),
+  T("Canto", "Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour", 0, "manuel", "Après une action, il peut encore se déplacer de 5 cases au plus (dans la limite de son Mouvement restant). Remplace Canto inférieur", { remplace: "Canto inférieur" }),
   T("Serment", "Écuyer", 2, "auto", "+10 Précision s'il est adjacent à un personnage principal (un autre que lui s'il en est un)"),
   // Coursier
   T("Ailé", "Coursier", 0, "jetons", "+1 jeton Ailé par coup esquivé, maximum 10"),

@@ -66,6 +66,9 @@ assert.equal(C.traitPriceFor(byName("Vision nocturne").prix, byName("Vision noct
 assert.equal(C.traitPriceFor(byName("Vision nocturne").prix, byName("Vision nocturne").prixClasses, ["Monteur de hibou"]), 4);
 // 0.11.0 : Canto en trois niveaux, tous gratuits et par défaut
 assert.equal(byName("Canto inférieur").prix, 0); assert.equal(byName("Canto").prix, 0); assert.equal(byName("Canto").remplace, "Canto inférieur");
+// 0.18.1 : 3 cases au plus pour Canto inférieur, 5 pour Canto ; une fiche à l'ancien texte est mise à jour
+assert.match(byName("Canto inférieur").effet, /de 3 cases au plus/); assert.match(byName("Canto").effet, /de 5 cases au plus/);
+assert.equal(C.traitMigration("Canto", { classes: byName("Canto").classes, type_trait: "manuel", effet: "Après une action, il peut encore se déplacer de 2 cases au plus" }).system.effet, byName("Canto").effet);
 assert.ok(!byName("Canto").classes.includes("Écuyer")); assert.equal(C.CLASSES["Écuyer"].traitDefaut, "Canto inférieur"); assert.equal(C.CLASSES.Coursier.traitDefaut, "Ailé, Canto inférieur");
 assert.deepEqual(C.cantoPlan(["Écuyer"], ["Canto", "Charge"]), { rename: true, add: false });
 assert.deepEqual(C.cantoPlan(["Écuyer", "Cavalier"], ["Canto"]), { rename: false, add: false });
