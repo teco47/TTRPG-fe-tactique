@@ -160,6 +160,9 @@ export function spriteClass(classes) {
   return withSprite.reduce((best, c) => (Number(c.palier) || 1) > (Number(best.palier) || 1) ? c : best).nom;
 }
 
+/** Classe qui donne le sprite d'un parcours [base, avancée, élite] : la dernière, sinon la précédente (Maître d'arme). */
+export const spriteClassOf = (path) => spriteClass(path.map((nom, i) => ({ nom, palier: i + 1 }))) ?? path.at(-1);
+
 /**
  * Changements d'image à appliquer à une unité : { img?, token? } (chemins), vide si rien à faire.
  * img : portrait actuel ; tokenSrc : image du jeton (prototype ou jeton posé).
