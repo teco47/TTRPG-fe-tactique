@@ -502,7 +502,7 @@ table.fe-sout-list td, table.fe-sout-list th, table.fe-sout-edit td, table.fe-so
 .fe-gen-niv { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 5px; } .fe-gen-niv input { text-align: center; }
 .fe-gen-c { display: inline-flex; align-items: center; gap: 6px; margin-right: 22px; cursor: pointer; }
 .fe-gen-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 8px 0; text-align: center; } .fe-gen-7 > div { display: flex; flex-direction: column; gap: 5px; } .fe-gen-7 .fe-win-btn { padding: 4px; }
-.fe-gen main > .big { margin-top: auto; flex: none; }
+.fe-gen main > .big { margin-top: auto; flex: none; position: sticky; bottom: 0; z-index: 2; }
 .fe-gen-box { padding: 10px 12px; border-radius: 6px; background: rgba(6,10,26,0.62); }
 .fe-gen-id { display: flex; align-items: center; gap: 12px; } .fe-gen-id img { width: 120px; height: 120px; object-fit: contain; border: 0; flex: none; } .fe-gen-id h2 { font-size: 26px; color: #fff; overflow-wrap: anywhere; } .fe-gen-id p { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 0; }
 .fe-gen-tag { padding: 1px 8px; border: 1px solid #ffcf3d; border-radius: 10px; font-size: 13px; background: rgba(6,10,26,0.62); }

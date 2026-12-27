@@ -2,6 +2,31 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.22.0 : générateur d'ennemis pour toutes les classes (27/12/2026)
+
+Demandé par Teco le 27/12/2026.
+
+- **54 classes** dans *FE – Générer un ennemi*, en trois onglets : base, avancées (niveau 10 au moins) et élites (niveau 20 au moins). Choisir une classe promue relève le niveau si besoin.
+- **Parcours** : une classe promue se choisit avec ses classes précédentes (Soldat › Chevalier › Général). Un parcours conseillé est déjà sélectionné. L'ennemi cumule les bonus, les dés et les traits par défaut de ses classes ; les dés d'une promotion comptent dès son niveau requis (10 ou 20). Sa fiche porte tous ses objets Classe.
+- **Arme** : une classe qui manie plusieurs types prend celui de sa meilleure stat d'attaque (For ou Mag), puis celui que son parcours a le plus manié. Un sceptre ne sert d'arme principale que si la classe n'a rien d'autre.
+- **Rang S** : un seul type d'arme par ennemi, celui de l'arme portée ; les autres restent au rang A.
+- Le mode *Personnage* reste limité aux classes de base.
+- En script : `createEnemy({ classe: "Général", parcours: "Soldat › Chevalier › Général", niveau: 24 })`.
+
+### Limites connues
+
+- Les ennemis n'ont que leurs traits par défaut : les arts et les traits payants s'ajoutent à la main.
+- Maître d'arme n'a pas de sprite : il garde celui de sa classe avancée.
+
+### Checklist 0.22.0
+
+- [ ] Créer un Général de niveau 24 : la fiche a les stats de l'aperçu, trois classes, Bouclier et Forteresse, une lance équipée.
+- [ ] Changer le parcours du Général pour Brute › Guerrier › Général : stats, dés et arme (hache) changent dans l'aperçu.
+- [ ] Taper 5 comme niveau d'une élite : le champ revient à 20.
+- [ ] Créer un Belliciste venu de l'Occultiste (tome) puis du Chevalier vouivre (hache).
+- [ ] Attaquer avec un ennemi d'élite : pas de message « ne manie pas ce type d'arme ».
+- [ ] Passer en mode Personnage avec une élite choisie : retour à sa classe de base.
+
 ## 0.21.0 : nouveaux sprites de toutes les classes (27/12/2026)
 
 Demandé par Teco le 27/12/2026.
@@ -57,7 +82,7 @@ Règles fixées avec Teco du 26 au 27/12/2026. **Sauvegarde le monde avant la mi
 ### Limites connues
 
 - Les classes d'élite n'ont pas encore de sprite : le jeton garde celui par défaut (ajoutés en 0.21.0).
-- Le générateur d'ennemis ne propose que les classes de base.
+- Le générateur d'ennemis ne propose que les classes de base (toutes les classes depuis la 0.22.0).
 - Serres et Enlèvement : le message du chat rappelle la règle, le joueur place lui-même les jetons.
 
 ### Checklist 0.20.0

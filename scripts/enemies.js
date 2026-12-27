@@ -6,9 +6,12 @@
  * croissance « aux dés » : chaque montée est lancée comme celle d'un joueur.
  * Les réserves suivent la limite de dés du niveau (4, 6, 8, 10) : l'ennemi « achète » un dé de plus dans
  * ses stats de classe à chaque palier de 10 niveaux, comme un joueur qui dépense ses PM.
+ * Classes avancées et d'élite (0.22.0) : l'ennemi suit un parcours (Soldat › Chevalier › Général) et compte comme promu
+ * dès le niveau requis (10, puis 20) : il cumule les bonus et les dés de toutes ses classes.
  */
-import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, sixGain, propsOf, propPath } from "./config.js";
-import { randomGenre } from "./sprites.js";
+import { MODULE_ID, STATS, STAT_LABELS, WEAPONS, TOMES, STAVES, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, sixGain, propsOf, propPath } from "./config.js";
+import { randomGenre, spriteClassOf } from "./sprites.js";
+import { resolvePath, lineClass, pathAtLevel, pathLabel, classMinLevel, mainWeaponType } from "./class-line.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -47,10 +50,14 @@ export function weaponTier(level) {
 
 const rankIndex = (r) => RANKS.indexOf(r);
 
-/** Pure : arme de base d'une classe au niveau donné (nom du catalogue). */
-export function defaultWeapon(className, level, rank) {
-  const c = CLASSES[className];
-  const type = c?.armes?.[0];
+/**
+ * Pure : arme de base d'une classe au niveau donné (nom du catalogue).
+ * parcours : classes précédentes ; stats : stats de l'unité (une classe mixte prend l'arme de sa meilleure stat d'attaque).
+ */
+export function defaultWeapon(className, level, rank, { parcours = "", stats } = {}) {
+  const path = resolvePath(className, parcours);
+  const c = lineClass(path);
+  const type = mainWeaponType(path, stats);
   if (!type) return null;
   // Tomes et sceptres suivent les mêmes paliers que les armes : tomes de départ jusqu'au niveau 4, D 5-9, C 10-29, A 30+
   const tierRank = { bronze: "D", fer: "D", acier: "C", argent: "A" }[weaponTier(level)];
@@ -73,12 +80,24 @@ export function defaultWeapon(className, level, rank) {
     ?? list.sort((a, b) => b.pui - a.pui)[0]?.nom ?? c.depart;
 }
 
-/** Les deux premières stats de classe : elles reçoivent les points libres et les dés achetés (0.20.0 : 3 dés par classe). */
-const mainStats = (c) => [...new Set(c.des)].slice(0, 2);
+/**
+ * Pure : rang de l'ennemi dans chaque type d'arme de sa classe. Une unité n'a qu'un type au rang S : celui de l'arme
+ * portée ; les autres restent au rang A.
+ */
+export function enemyRanks(armes, rank, mainType) {
+  const main = armes.includes(mainType) ? mainType : armes[0];
+  return Object.fromEntries(armes.map(t => [t, rank === "S" && t !== main ? "A" : rank]));
+}
 
-/** Pure : réserves de dés de l'ennemi au niveau donné. */
-export function enemyDice(className, level, extraDice = 0) {
-  const c = CLASSES[className];
+/** Type d'une arme du catalogue. */
+export const weaponTypeOf = (name) => [...WEAPONS, ...TOMES].find(w => w.nom === name)?.type ?? (STAVES.some(s => s.nom === name) ? "sceptre" : null);
+
+/** Les deux premières stats de classe : elles reçoivent les points libres et les dés achetés (0.20.0 : 3 dés par classe). */
+const mainStats = (c) => [...new Set(c.desClasse)].slice(0, 2);
+
+/** Pure : réserves de dés de l'ennemi au niveau donné ; les dés d'une promotion comptent dès son niveau requis. */
+export function enemyDice(className, level, extraDice = 0, parcours = "") {
+  const c = lineClass(pathAtLevel(resolvePath(className, parcours), level));
   const cap = maxDicePerStat(level);
   const dice = {};
   for (const s of STATS) dice[s] = 1 + extraDice;
@@ -91,21 +110,22 @@ export function enemyDice(className, level, extraDice = 0) {
 
 /**
  * Pure : stats d'un ennemi.
- * opts : { classe, niveau, difficulte, boss, croissance: "moyenne" | "des", rng }
- * Renvoie { totals, dice, rank, gains, level, rolls }.
+ * opts : { classe, parcours, niveau, difficulte, boss, croissance: "moyenne" | "des", rng }
+ * Une classe avancée ou d'élite a un niveau minimum (10 ou 20) : un niveau plus bas est relevé.
+ * Renvoie { path, totals, dice, rank, gains, level, rolls }.
  */
-export function generateEnemyStats({ classe, niveau = 1, difficulte = "normal", boss = false, croissance = "moyenne", rng = Math.random }) {
-  const c = CLASSES[classe];
-  if (!c) throw new Error(`Classe inconnue : ${classe}`);
-  const level = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(niveau) || 1)));
+export function generateEnemyStats({ classe, parcours = "", niveau = 1, difficulte = "normal", boss = false, croissance = "moyenne", rng = Math.random }) {
+  const path = resolvePath(classe, parcours);
+  const c = lineClass(path);
+  const level = Math.max(classMinLevel(classe), Math.min(MAX_LEVEL, Math.floor(Number(niveau) || 1)));
   const diff = DIFFICULTIES[difficulte] ?? DIFFICULTIES.normal;
   const growth = diff.growth + (boss ? BOSS.growth : 0);
   const extra = diff.extraDice + (boss ? BOSS.extraDice : 0);
 
-  // Niveau 1 : stats de classe + 3 points libres (+1 à chacune des deux stats de classe, +2 PV)
+  // Stats de toutes ses classes + 3 points libres du niveau 1 (+1 à chacune des deux stats de la classe de base, +2 PV)
   const totals = {};
   for (const s of STATS) totals[s] = c[s];
-  const classStats = mainStats(c);
+  const classStats = mainStats(lineClass(path.slice(0, 1)));
   if (classStats.length === 1) totals[classStats[0]] += classStats[0] === "pv" ? 4 : 2;
   else for (const s of classStats) totals[s] += s === "pv" ? 2 : 1;
   totals.pv += 2;
@@ -114,7 +134,7 @@ export function generateEnemyStats({ classe, niveau = 1, difficulte = "normal", 
   const gains = Object.fromEntries(STATS.map(s => [s, 0]));
   const rolls = [];
   for (let l = 1; l < level; l++) {
-    const dice = enemyDice(classe, l, extra);
+    const dice = enemyDice(classe, l, extra, path);
     for (const s of STATS) {
       const per = sixGain(s);
       if (croissance === "des") {
@@ -131,19 +151,18 @@ export function generateEnemyStats({ classe, niveau = 1, difficulte = "normal", 
   for (const s of STATS) {
     let v = totals[s] + Math.round(gains[s]);
     if (s === "pv") v += 2 * flat + (boss ? BOSS.pvFlat : 0);
-    else if (!(s === "mag" && !isMagic(c)) && !(s === "for" && isMagic(c))) v += flat; // la stat d'attaque inutile ne bouge pas
+    else if (!(s === "mag" && !usesMagic(c)) && !(s === "for" && !usesStrength(c))) v += flat; // la stat d'attaque inutile ne bouge pas
     totals[s] = Math.max(s === "pv" ? 1 : 0, Math.min(s === "pv" ? 99 : 50, v)); // PV sans plafond de stat
   }
   return {
-    level, totals, gains, rolls,
-    dice: enemyDice(classe, level, extra),
+    path, level, totals, gains, rolls,
+    dice: enemyDice(classe, level, extra, path),
     rank: enemyRank(level, diff.rankBonus + (boss ? BOSS.rankBonus : 0))
   };
 }
 
-function isMagic(c) {
-  return (c.armes ?? []).some(t => WEAPON_TYPES[t]?.magic);
-}
+const usesMagic = (c) => c.armes.some(t => WEAPON_TYPES[t]?.magic);
+const usesStrength = (c) => c.armes.some(t => !WEAPON_TYPES[t]?.magic);
 
 /** Pure : tirage de l'objet porté. chance : 0 à 1. */
 export function randomDrop(rng = Math.random, chance = 0.35, level = 1) {
@@ -247,22 +266,23 @@ function optionList(entries, selected) {
   return entries.map(([v, l]) => `<option value="${esc(v)}" ${v === selected ? "selected" : ""}>${esc(l)}</option>`).join("");
 }
 
-/** Crée l'acteur (et le jeton). Utilisable en script : api.createEnemy({ classe: "Brute", niveau: 5, boss: true }). */
-export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "normal", croissance = "moyenne", genre = "aleatoire", boss = false, behavior = "fonce", arme = "", arme2 = "", objet = "aleatoire", drop = true, place = false, gen = null }) {
+/** Crée l'acteur (et le jeton). Utilisable en script : api.createEnemy({ classe: "Général", parcours: "Soldat › Chevalier › Général", niveau: 24, boss: true }). */
+export async function createEnemy({ classe, parcours = "", niveau = 1, nom = "", difficulte = "normal", croissance = "moyenne", genre = "aleatoire", boss = false, behavior = "fonce", arme = "", arme2 = "", objet = "aleatoire", drop = true, place = false, gen = null }) {
   const { createUnit } = await import("./setup.js");
-  gen ??= generateEnemyStats({ classe, niveau, difficulte, boss, croissance }); // gen : stats déjà tirées par la fenêtre
-  const c = CLASSES[classe];
-  const weapon = arme || defaultWeapon(classe, gen.level, gen.rank);
+  gen ??= generateEnemyStats({ classe, parcours, niveau, difficulte, boss, croissance }); // gen : stats déjà tirées par la fenêtre
+  const path = gen.path, c = lineClass(path);
+  const weapon = arme || defaultWeapon(classe, gen.level, gen.rank, { parcours: path, stats: gen.totals });
   const carried = objet === "aleatoire" ? randomDrop(Math.random, 1 / 3, gen.level) : (objet || null);
   const items = [weapon, arme2, carried].filter(Boolean);
   const name = nom || `${classe}${boss ? " (boss)" : ""}`;
 
-  const props = { niveau: gen.level, role: "ennemi", totals: gen.totals, pm: 0, genre: genre === "aleatoire" ? randomGenre(classe) : genre };
+  const props = { niveau: gen.level, role: "ennemi", totals: gen.totals, pm: 0, genre: genre === "aleatoire" ? randomGenre(spriteClassOf(path)) : genre };
   for (const s of STATS) props[`des_${s}`] = gen.dice[s];
-  for (const t of c.armes ?? []) props[`rang_${t}`] = gen.rank;
+  for (const [t, r] of Object.entries(enemyRanks(c.armes, gen.rank, weaponTypeOf(weapon)))) props[`rang_${t}`] = r;
   const diffLabel = DIFFICULTIES[difficulte]?.label ?? difficulte;
   props.notes = [
     `Généré : ${classe} niveau ${gen.level}, ${diffLabel}${boss ? ", boss" : ""}, croissance ${croissance === "des" ? "aux dés" : "moyenne"}.`,
+    path.length > 1 ? `Parcours : ${pathLabel(path)}.` : "",
     `Comportement : ${BEHAVIORS[behavior]?.label ?? behavior} (${BEHAVIORS[behavior]?.tip ?? ""}).`,
     carried ? `Porte : ${carried}${drop ? " (lâché à sa mort)" : ""}.` : ""
   ].filter(Boolean).join(" ");
@@ -270,9 +290,9 @@ export async function createEnemy({ classe, niveau = 1, nom = "", difficulte = "
   let folder = game.folders.find(f => f.type === "Actor" && f.name === "Ennemis générés");
   if (!folder) folder = await Folder.create({ name: "Ennemis générés", type: "Actor", color: "#7a1f1f" });
 
-  const actor = await createUnit({ name, classe, props, items, equip: weapon, folder, link: false, defaultTrait: true });
+  const actor = await createUnit({ name, classe, parcours: path, props, items, equip: weapon, folder, link: false, defaultTrait: true });
   if (!actor) return null;
-  const flags = { behavior, boss, generated: { classe, niveau: gen.level, difficulte, croissance } };
+  const flags = { behavior, boss, generated: { classe, parcours: pathLabel(path), niveau: gen.level, difficulte, croissance } };
   await actor.update({ [`flags.${MODULE_ID}`]: flags, "prototypeToken.name": name });
   if (carried && drop) {
     const it = actor.items.find(i => i.name === carried);

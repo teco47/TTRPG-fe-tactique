@@ -9,6 +9,7 @@ import { SPRITE_DIR, tokenTexture } from "./sprites.js";
 import { ensureConvoy } from "./convoi.js";
 import { STAT_BASELINE } from "./engine.js";
 import { unitPropsFromClass } from "./progression.js";
+import { resolvePath, lineClass } from "./class-line.js";
 import { timedEffectData } from "./status.js";
 import { resetBattle } from "./battle-hud.js";
 import { RULES_JOURNAL_NAME } from "./rules.js";
@@ -297,11 +298,11 @@ export async function regenerateCatalog() {
 
 /**
  * Crée une unité.
- * { name, classe, props (surcharges), items: [noms du catalogue], equip: nom de l'arme équipée, disposition, folder, img }
+ * { name, classe, parcours (classes précédentes d'une classe promue, sinon le parcours conseillé), props (surcharges), items: [noms du catalogue], equip: nom de l'arme équipée, disposition, folder, img }
  */
-export async function createUnit({ name, classe, props = {}, items = null, equip = null, disposition = null, folder = null, img = null, link = true, defaultTrait = true }) {
-  const c = CLASSES[classe];
-  const allProps = unitPropsFromClass(classe, props);
+export async function createUnit({ name, classe, parcours = "", props = {}, items = null, equip = null, disposition = null, folder = null, img = null, link = true, defaultTrait = true }) {
+  const path = resolvePath(classe, parcours), c = lineClass(path);
+  const allProps = unitPropsFromClass(classe, props, path);
   const actor = await Actor.create({
     name, type: "unite", folder: folder?.id ?? folder ?? null,
     img: img ?? undefined,
@@ -323,13 +324,13 @@ export async function createUnit({ name, classe, props = {}, items = null, equip
   }
   const toEquip = equip ?? itemNames.find(n => propsOf(catalogItemData(n))?.type_arme !== undefined || STAVES.some(s => s.nom === n));
   for (const d of itemData) if (d.name === toEquip && "equipee" in propsOf(d)) propsOf(d).equipee = true;
-  // Traits par défaut (plusieurs possibles, séparés par des virgules : « Ailé, Canto inférieur »)
-  for (const n of defaultTrait ? String(c.traitDefaut ?? "").split(/[,;]+/).map(x => x.trim()).filter(Boolean) : []) {
+  // Traits par défaut de toutes ses classes
+  for (const n of defaultTrait ? c.traits : []) {
     if (itemData.some(d => d.name === n)) continue;
     const t = TRAITS.find(x => x.nom === n);
     if (t) itemData.push(traitItemData(t, { equipped: true }));
   }
-  if (c) itemData.unshift(classItemData(classe));
+  itemData.unshift(...path.map(classItemData));
   for (const d of itemData) delete d.flags?.[MODULE_ID]?.catalog;
   // La classe est déjà appliquée par unitPropsFromClass : on ne la réapplique pas.
   if (itemData.length) await actor.createEmbeddedDocuments("Item", itemData, { feSkipClass: true });

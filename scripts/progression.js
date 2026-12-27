@@ -3,8 +3,9 @@
  */
 import { reducedCost } from "./camp-rules.js";
 import { playSound } from "./sounds.js";
-import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, TRAIT_RULES, START_RANK, nextWeaponRank, rankBlock, traitSaleFee, sixGain, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
+import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, TEMPLATE_IDS, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, TRAIT_RULES, START_RANK, nextWeaponRank, rankBlock, traitSaleFee, sixGain, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
 import { readUnit, effectiveStats, readTrait, traitPrice, traitPriceForUnit, hasTrait, bestSupportRank, supportRankIndex } from "./engine.js";
+import { resolvePath, lineClass } from "./class-line.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 import { advanceBattle } from "./battle-hud.js";
@@ -281,11 +282,11 @@ export async function endPhase(endingCamp) {
 /*  Stats d'une nouvelle unité (fenêtre : gen-window.js)               */
 /* ------------------------------------------------------------------ */
 
-export function unitPropsFromClass(className, overrides = {}) {
-  const c = CLASSES[className];
-  if (!c) throw new Error(`Classe inconnue : ${className}`);
+/** parcours : classes précédentes d'une classe avancée ou d'élite (« Soldat › Chevalier ») ; sans lui, le parcours conseillé. */
+export function unitPropsFromClass(className, overrides = {}, parcours = "") {
+  const c = lineClass(resolvePath(className, parcours));
   const props = {
-    classe: className, niveau: 1, exp: 0, pm: 5, role: "secondaire", palier: "1", tags: "",
+    classe: className, niveau: 1, exp: 0, pm: 5, role: "secondaire", palier: String(c.palier), tags: "",
     base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: c.mvt,
     pv: c.pv, blessures: 0, jet_bouclier: 0, jet_aile: 0, jet_esprit: 0, jet_fureur: 0,
     bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0

@@ -2,18 +2,20 @@
  * FE Tactique – fenêtre de création (macros « FE – Générer un ennemi » et « FE – Nouvelle unité »).
  * À gauche les choix, à droite l'unité telle qu'elle sera créée : les stats de l'aperçu sont celles de la fiche.
  */
-import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, RANKS, RANK_BONUS, MAX_LEVEL, WEAPON_TYPES, FREE_DICE, LORD_BONUS, WOUND_LIMIT, FREE_POINTS, maxDicePerStat } from "./config.js";
-import { DIFFICULTIES, BEHAVIORS, generateEnemyStats, defaultWeapon, createEnemy } from "./enemies.js";
-import { classSprite, randomGenre } from "./sprites.js";
+import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, RANKS, RANK_BONUS, MAX_LEVEL, WEAPON_TYPES, FREE_DICE, LORD_BONUS, WOUND_LIMIT, FREE_POINTS, CLASS_TIER, maxDicePerStat } from "./config.js";
+import { DIFFICULTIES, BEHAVIORS, generateEnemyStats, enemyRanks, defaultWeapon, createEnemy } from "./enemies.js";
+import { classSprite, randomGenre, spriteClassOf } from "./sprites.js";
+import { CLASSES_BY_TIER, classPaths, resolvePath, lineClass, pathLabel, classMinLevel } from "./class-line.js";
 import { ownershipFor } from "./army.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "");
+const TIER_TABS = { 1: "Classes de base", 2: "Avancées (niv. 10+)", 3: "Élites (niv. 20+)" };
 const ROLES = { principal: "Principal", secondaire: "Secondaire", neutre: "Neutre" };
 const SHORT = { pv: "PV", for: "For", mag: "Mag", def: "Déf", res: "Rés", tech: "Tech", vit: "Vit" };
 
 export const defaultState = (mode = "ennemi") => ({
-  mode, classe: "Brute", nom: "", genre: "aleatoire", tirage: randomGenre("Brute"), niveau: 1, difficulte: "normal", boss: false, behavior: "fonce",
+  mode, palier: 1, classe: "Brute", parcours: "", nom: "", genre: "aleatoire", tirage: randomGenre("Brute"), niveau: 1, difficulte: "normal", boss: false, behavior: "fonce",
   arme: "", arme2: "", objet: "aleatoire", croissance: "moyenne", drop: true, place: true, role: "secondaire", joueur: "", pts: {}, des: {}, gen: null
 });
 
@@ -40,22 +42,39 @@ export function weaponInfo(name) {
   return s ? { type: "sceptre", pui: null, rang: s.rang } : null;
 }
 
+/** Parcours de classes retenu (un personnage neuf n'a que sa classe de base). */
+const pathOf = (S) => resolvePath(S.classe, S.parcours);
+
+/** Pur : change de classe ; le niveau est relevé au minimum de la classe (10 ou 20) si besoin. */
+export function chooseClass(S, classe) {
+  Object.assign(S, { classe, palier: CLASS_TIER[classe], parcours: "", pts: {}, des: {}, arme: "", arme2: "", gen: null });
+  S.niveau = Math.max(S.niveau, classMinLevel(classe));
+  S.tirage = randomGenre(spriteClassOf(pathOf(S)));
+}
+
+/** Pur : change de mode ; un personnage neuf commence dans une classe de base, celle du parcours en cours. */
+export function chooseMode(S, mode) {
+  S.mode = mode;
+  if (mode === "personnage" && CLASS_TIER[S.classe] > 1) chooseClass(S, pathOf(S)[0]);
+  if (mode === "personnage") S.palier = 1;
+}
+
 /** Sprite retenu : le tirage au sort est fait avant, pour que l'aperçu soit l'unité créée. */
 const genreOf = (S) => (S.genre === "aleatoire" ? S.tirage : S.genre);
 
 function rollEnemy(S) {
-  S.gen = generateEnemyStats({ classe: S.classe, niveau: S.niveau, difficulte: S.difficulte, boss: S.boss, croissance: S.croissance });
+  S.gen = generateEnemyStats({ classe: S.classe, parcours: S.parcours, niveau: S.niveau, difficulte: S.difficulte, boss: S.boss, croissance: S.croissance });
 }
 
 /** Unité décrite par les choix en cours. */
 export function preview(S, freeDice = FREE_DICE) {
-  const foe = S.mode === "ennemi", c = CLASSES[S.classe];
+  const foe = S.mode === "ennemi", path = pathOf(S), c = lineClass(path);
   if (foe && !S.gen) rollEnemy(S);
   const u = foe ? S.gen : characterStats({ ...S, freeDice });
   const lord = !foe && S.role === "principal" ? LORD_BONUS.pv : 0;
   const totals = { ...u.totals, pv: u.totals.pv + lord };
-  const arme = foe ? S.arme || defaultWeapon(S.classe, u.level, u.rank) : c.depart, info = weaponInfo(arme);
-  const rang = c.armes.includes(info?.type) ? u.rank : "D"; // la classe ne donne un rang que dans ses propres armes
+  const arme = foe ? S.arme || defaultWeapon(S.classe, u.level, u.rank, { parcours: path, stats: totals }) : c.depart, info = weaponInfo(arme);
+  const rang = c.armes.includes(info?.type) ? enemyRanks(c.armes, u.rank, info.type)[info.type] : "D"; // la classe ne donne un rang que dans ses propres armes
   return { ...u, totals, foe, arme, info, rang, attaque: info?.pui == null ? null : info.pui + RANK_BONUS[rang].atq + totals[WEAPON_TYPES[info.type]?.magic ? "mag" : "for"] };
 }
 
@@ -69,17 +88,17 @@ const check = (name, label, on) => `<label class="fe-gen-c"><input type="checkbo
 
 function weaponOptions(classe, cur) {
   const all = [...WEAPONS, ...TOMES.filter(t => RANKS.includes(t.rang)), ...STAVES.map(s => ({ ...s, type: "sceptre" }))];
-  const line = (w) => [w.nom, `${w.nom} (${w.rang})`], mine = (w) => CLASSES[classe].armes.includes(w.type);
+  const line = (w) => [w.nom, `${w.nom} (${w.rang})`], mine = (w) => lineClass(resolvePath(classe)).armes.includes(w.type);
   return `<optgroup label="Maniées par la classe">${opts(all.filter(mine).map(line), cur)}</optgroup><optgroup label="Autres">${opts(all.filter(w => !mine(w)).map(line), cur)}</optgroup>`;
 }
 
 /** Aperçu de droite. */
 export function previewHTML(S, freeDice) {
-  const u = preview(S, freeDice), c = CLASSES[S.classe], name = S.nom || `${S.classe}${u.foe && S.boss ? " (boss)" : ""}`;
+  const u = preview(S, freeDice), path = pathOf(S), c = lineClass(path), name = S.nom || `${S.classe}${u.foe && S.boss ? " (boss)" : ""}`;
   const tags = u.foe ? [DIFFICULTIES[S.difficulte].label, S.boss && "Boss", BEHAVIORS[S.behavior].label] : [ROLES[S.role]];
-  const notes = [["Mouvement", c.mvt], ["Trait de départ", c.traitDefaut || "Aucun"], u.foe ? ["Objet", S.objet === "aleatoire" ? "1 chance sur 3" : S.objet || "Aucun"] : ["Points de maîtrise", 5]];
-  return `<div class="fe-gen-id"><img src="${esc(classSprite(S.classe, genreOf(S))?.portrait ?? "icons/svg/mystery-man.svg")}" alt=""><div><h2>${esc(name)}</h2>${esc(S.classe)} niveau ${u.level}<p>${tags.filter(Boolean).map(t => `<span class="fe-gen-tag">${esc(t)}</span>`).join("")}</p></div></div>
-    <div class="fe-gen-box">${STATS.map(s => `<div class="fe-gen-stat${c.des.includes(s) ? " cls" : ""}"><span>${STAT_LABELS[s]}</span><b>${u.totals[s]}</b><em class="${u.totals[s] < c[s] ? "neg" : ""}">${signed(u.totals[s] - c[s])}</em><i><u style="width:${Math.min(100, Math.round(100 * u.totals[s] / (s === "pv" ? 80 : 40)))}%"></u></i><small>${u.dice[s]}d6</small></div>`).join("")}<small>En vert : l'écart avec la classe. En jaune : les stats de classe.</small></div>
+  const notes = [...(path.length > 1 ? [["Parcours", pathLabel(path)]] : []), ["Mouvement", c.mvt], [c.traits.length > 1 ? "Traits de départ" : "Trait de départ", c.traits.join(", ") || "Aucun"], u.foe ? ["Objet", S.objet === "aleatoire" ? "1 chance sur 3" : S.objet || "Aucun"] : ["Points de maîtrise", 5]];
+  return `<div class="fe-gen-id"><img src="${esc(classSprite(spriteClassOf(path), genreOf(S))?.portrait ?? "icons/svg/mystery-man.svg")}" alt=""><div><h2>${esc(name)}</h2>${esc(S.classe)} niveau ${u.level}<p>${tags.filter(Boolean).map(t => `<span class="fe-gen-tag">${esc(t)}</span>`).join("")}</p></div></div>
+    <div class="fe-gen-box">${STATS.map(s => `<div class="fe-gen-stat${c.desClasse.includes(s) ? " cls" : ""}"><span>${STAT_LABELS[s]}</span><b>${u.totals[s]}</b><em class="${u.totals[s] < c[s] ? "neg" : ""}">${signed(u.totals[s] - c[s])}</em><i><u style="width:${Math.min(100, Math.round(100 * u.totals[s] / (s === "pv" ? 80 : 40)))}%"></u></i><small>${u.dice[s]}d6</small></div>`).join("")}<small>En vert : l'écart avec ${path.length > 1 ? "ses classes" : "la classe"}. En jaune : les stats de classe.</small></div>
     <div class="fe-gen-box fe-gen-arme"><span><b>${esc(u.arme ?? "Aucune arme")}</b><small>${u.info ? `${WEAPON_TYPES[u.info.type]?.label ?? ""} · rang ${u.rang}` : ""}</small></span>${u.attaque === null ? "" : `<span><b>${u.attaque}</b><small>Attaque</small></span>`}</div>
     <div class="fe-gen-box">${notes.map(([k, v]) => `<div class="fe-gen-note"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
     ${u.foe && S.croissance === "des" ? `<button type="button" class="fe-win-btn" data-do="relancer">Relancer les dés de croissance</button>` : ""}`;
@@ -87,11 +106,14 @@ export function previewHTML(S, freeDice) {
 
 /** Contenu de la fenêtre. joueurs : [{ id, name }]. */
 export function genHTML(S, { joueurs = [], isGM = true, freeDice = FREE_DICE } = {}) {
-  const foe = S.mode === "ennemi", u = preview(S, freeDice);
-  const portrait = (k) => classSprite(k, k === S.classe ? genreOf(S) : "defaut")?.portrait ?? "icons/svg/mystery-man.svg";
+  const foe = S.mode === "ennemi", u = preview(S, freeDice), tier = foe ? Number(S.palier) || 1 : 1;
+  const portrait = (k) => classSprite(spriteClassOf(k === S.classe ? pathOf(S) : resolvePath(k)), k === S.classe ? genreOf(S) : "defaut")?.portrait ?? "icons/svg/mystery-man.svg";
   const common = field("Nom", `<input type="text" name="nom" value="${esc(S.nom)}" placeholder="${esc(S.classe)}">`)
     + field("Apparence", `<select name="genre">${opts([["aleatoire", "Au hasard"], ["defaut", "Par défaut"], ["m", "Masculin"], ["f", "Féminin"]], S.genre)}</select>`);
-  const enemy = () => `<div class="fe-gen-3">${common}${field("Niveau", `<span class="fe-gen-niv"><button type="button" class="fe-win-btn" data-niv="-1" aria-label="Niveau moins 1">−</button><input type="number" name="niveau" min="1" max="${MAX_LEVEL}" value="${S.niveau}"><button type="button" class="fe-win-btn" data-niv="1" aria-label="Niveau plus 1">+</button></span>`)}</div>
+  // Les classes d'avant comptent dans les stats, les dés et les traits : le MJ choisit par où l'ennemi est passé
+  const paths = classPaths(S.classe).map(pathLabel);
+  const route = paths.length > 1 ? field("Parcours", `<select name="parcours">${opts(paths.map(p => [p, p]), pathLabel(pathOf(S)))}</select>`) : "";
+  const enemy = () => `${route}<div class="fe-gen-3">${common}${field("Niveau", `<span class="fe-gen-niv"><button type="button" class="fe-win-btn" data-niv="-1" aria-label="Niveau moins 1">−</button><input type="number" name="niveau" min="${classMinLevel(S.classe)}" max="${MAX_LEVEL}" value="${S.niveau}"><button type="button" class="fe-win-btn" data-niv="1" aria-label="Niveau plus 1">+</button></span>`)}</div>
     <h3>Difficulté</h3><div class="fe-gen-btns">${btns("difficulte", Object.fromEntries(Object.entries(DIFFICULTIES).map(([k, d]) => [k, d.label])), S.difficulte)}<button type="button" class="fe-win-btn boss${S.boss ? " on" : ""}" data-do="boss" aria-pressed="${S.boss}">Boss</button></div>
     <h3>Comportement</h3><div class="fe-gen-btns">${btns("behavior", Object.fromEntries(Object.entries(BEHAVIORS).map(([k, b]) => [k, b.label])), S.behavior)}</div><small>${esc(BEHAVIORS[S.behavior].tip)}.</small>
     <div class="fe-gen-2">${field("Arme", `<select name="arme"><option value="">Selon la classe et le niveau</option>${weaponOptions(S.classe, S.arme)}</select>`)}${field("Arme en plus", `<select name="arme2"><option value="">Aucune</option>${weaponOptions(S.classe, S.arme2)}</select>`)}
@@ -104,7 +126,8 @@ export function genHTML(S, { joueurs = [], isGM = true, freeDice = FREE_DICE } =
       <button type="button" class="fe-win-btn" data-do="vider">Tout remettre à zéro</button> <small>Ce qui reste peut aussi se placer plus tard, sur la fiche.</small></div>`;
   return `<div class="fe-gen ${foe ? "foe" : "pj"}"><main>
       ${isGM ? `<div class="fe-gen-btns fe-gen-mode">${btns("mode", { ennemi: "Ennemi", personnage: "Personnage" }, S.mode)}</div>` : ""}
-      <div class="fe-gen-classes">${Object.keys(CLASSES).map(k => `<button type="button" class="${k === S.classe ? "on" : ""}" data-set="classe" data-val="${esc(k)}" aria-pressed="${k === S.classe}"><img src="${esc(portrait(k))}" alt=""><b>${esc(k)}</b></button>`).join("")}</div>
+      ${foe ? `<div class="fe-gen-btns">${btns("palier", TIER_TABS, String(tier))}</div>` : ""}
+      <div class="fe-gen-classes">${CLASSES_BY_TIER[tier].map(k => `<button type="button" class="${k === S.classe ? "on" : ""}" data-set="classe" data-val="${esc(k)}" aria-pressed="${k === S.classe}"><img src="${esc(portrait(k))}" alt=""><b>${esc(k)}</b></button>`).join("")}</div>
       ${foe ? enemy() : char()}
       <button type="button" class="fe-win-btn gold big" data-do="creer">${foe ? (S.place ? "Créer et poser sur la carte" : "Créer l'ennemi") : "Créer le personnage"}</button></main>
     <aside>${previewHTML(S, freeDice)}</aside></div>`;
@@ -118,7 +141,7 @@ const freeDiceSetting = () => { try { const v = Number(game.settings.get(MODULE_
 /** Crée l'unité décrite par les choix. */
 export async function createFromState(S) {
   const u = preview(S, freeDiceSetting()), genre = genreOf(S);
-  if (u.foe) return createEnemy({ classe: S.classe, niveau: S.niveau, nom: S.nom.trim(), difficulte: S.difficulte, croissance: S.croissance, genre, boss: S.boss, behavior: S.behavior, arme: S.arme, arme2: S.arme2, objet: S.objet, drop: S.drop, place: S.place, gen: S.gen });
+  if (u.foe) return createEnemy({ classe: S.classe, parcours: S.parcours, niveau: S.niveau, nom: S.nom.trim(), difficulte: S.difficulte, croissance: S.croissance, genre, boss: S.boss, behavior: S.behavior, arme: S.arme, arme2: S.arme2, objet: S.objet, drop: S.drop, place: S.place, gen: S.gen });
   const { createUnit } = await import("./setup.js");
   // Le moteur ajoute lui-même les PV du personnage principal : on passe les stats sans ce bonus.
   const base = characterStats({ ...S, freeDice: freeDiceSetting() });
@@ -147,14 +170,15 @@ function makeGenApp() {
       await super._onFirstRender?.(context, options);
       this.element.addEventListener("click", (ev) => this.#click(ev));
       this.element.addEventListener("input", (ev) => this.#input(ev));
-      this.element.addEventListener("change", (ev) => { if (ev.target.matches("select, [type=checkbox]")) this.render(); });
+      this.element.addEventListener("change", (ev) => { if (ev.target.matches("select, [type=checkbox], [name=niveau]")) this.render(); });
     }
     #input(ev) {
       const { name, type, checked, value } = ev.target, S = this.state;
       if (!name || !(name in S)) return;
-      S[name] = type === "checkbox" ? checked : name === "niveau" ? Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(value)) || 1)) : value;
-      if (name === "genre") S.tirage = randomGenre(S.classe);
-      if (["niveau", "croissance"].includes(name)) S.gen = null;
+      S[name] = type === "checkbox" ? checked : name === "niveau" ? Math.max(classMinLevel(S.classe), Math.min(MAX_LEVEL, Math.floor(Number(value)) || 1)) : value;
+      if (name === "parcours") { S.tirage = randomGenre(spriteClassOf(pathOf(S))); S.arme = ""; }
+      if (name === "genre") S.tirage = randomGenre(spriteClassOf(pathOf(S)));
+      if (["niveau", "croissance", "parcours"].includes(name)) S.gen = null;
       // Pendant la frappe, seul l'aperçu est redessiné : le champ garde le curseur.
       if (["nom", "niveau"].includes(name)) this.element.querySelector(".fe-gen aside").innerHTML = previewHTML(S, freeDiceSetting());
     }
@@ -162,11 +186,12 @@ function makeGenApp() {
       const b = ev.target.closest?.("button"), d = b?.dataset, S = this.state;
       if (!d || b.disabled) return;
       if (d.set) {
-        S[d.set] = d.val;
-        if (d.set === "classe") Object.assign(S, { pts: {}, des: {}, arme: "", arme2: "", tirage: randomGenre(d.val) });
+        if (d.set === "classe") chooseClass(S, d.val);
+        else if (d.set === "mode") chooseMode(S, d.val);
+        else S[d.set] = d.val;
         if (d.set === "role") S.des = {};
-        if (["classe", "difficulte"].includes(d.set)) S.gen = null;
-      } else if (d.niv) { S.niveau = Math.max(1, Math.min(MAX_LEVEL, S.niveau + Number(d.niv))); S.gen = null; }
+        if (d.set === "difficulte") S.gen = null;
+      } else if (d.niv) { S.niveau = Math.max(classMinLevel(S.classe), Math.min(MAX_LEVEL, S.niveau + Number(d.niv))); S.gen = null; }
       else if (d.pt) S.pts = { ...S.pts, [d.pt]: (S.pts[d.pt] ?? 0) + 1 };
       else if (d.de) S.des = { ...S.des, [d.de]: (S.des[d.de] ?? 0) + 1 };
       else if (d.do === "boss") { S.boss = !S.boss; S.gen = null; }
@@ -184,7 +209,7 @@ function makeGenApp() {
         if (!actor) return;
         if (S.mode === "personnage") { await this.close(); return void actor.sheet?.render(true); }
         // Les ennemis se créent souvent par groupes : la fenêtre reste ouverte, avec un nouveau tirage.
-        Object.assign(S, { gen: null, tirage: randomGenre(S.classe) });
+        Object.assign(S, { gen: null, tirage: randomGenre(spriteClassOf(pathOf(S))) });
         this.render();
       } finally { this.busy = false; }
     }
@@ -196,7 +221,8 @@ export function openGenerator(mode = "ennemi") {
   App ??= makeGenApp();
   if (!App) return;
   if (!app?.rendered) app = new App();
-  app.state = { ...app.state, mode: game.user.isGM ? mode : "personnage" };
+  app.state = { ...app.state };
+  chooseMode(app.state, game.user.isGM ? mode : "personnage");
   return app.render({ force: true });
 }
 

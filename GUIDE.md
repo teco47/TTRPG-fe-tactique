@@ -34,7 +34,7 @@ Le catalogue, les macros et les règles sont dans l'onglet *Compendiums*, dossie
 
 ### Ennemis
 
-*FE – Générer un ennemi* crée un ennemi de la classe et du niveau voulus.
+*FE – Générer un ennemi* crée un ennemi de n'importe quelle classe : de base, avancée (niveau 10 au moins) ou d'élite (niveau 20 au moins).
 
 | Difficulté | Effet |
 |---|---|
@@ -45,7 +45,7 @@ Le catalogue, les macros et les règles sont dans l'onglet *Compendiums*, dossie
 
 L'option **Boss** ajoute +3 aux stats, 8 PV, 1 dé et 1 rang d'arme. Un boss est immunisé contre Silence, Sommeil, Folie et Entravé, et on ne peut pas le déplacer.
 
-Le générateur ne propose que les classes de base. Pour un ennemi avancé ou d'élite, promeus-le ensuite avec *FE – Classe et promotion*.
+Pour une classe avancée ou d'élite, le **parcours** dit par quelles classes l'ennemi est passé (Soldat › Chevalier › Général). Il cumule leurs stats, leurs dés et leurs traits par défaut, comme un personnage promu dès le niveau requis. Le parcours conseillé est déjà choisi. L'arme suit la meilleure stat d'attaque de l'ennemi, sauf si tu en choisis une.
 
 Le **comportement** s'affiche sur le jeton et te rappelle comment jouer l'ennemi. Il n'est pas automatique. *FE – Comportement* le modifie.
 
