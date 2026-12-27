@@ -1,0 +1,31 @@
+{
+  "_key": "!items!Q58gf4pC8QyKMwa4",
+  "_id": "Q58gf4pC8QyKMwa4",
+  "name": "Bouclier d'âmes",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Invocateur",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand une attaque le vise et qu'une de ses invocations lui est adjacente : l'invocation peut prendre les coups à sa place, jusqu'à ce qu'elle tombe"
+  },
+  "folder": "E5ep4HJgE6PZeEOA",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

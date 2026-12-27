@@ -1,0 +1,31 @@
+{
+  "_key": "!items!BiGCkSXRQ0fwlQqA",
+  "_id": "BiGCkSXRQ0fwlQqA",
+  "name": "Carnage",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Ravageur",
+    "prix_pm": 10,
+    "prix_classes": "",
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Une fois par tour, quand il met un ennemi KO pendant sa phase, dépense 5 jetons Fureur : peut attaquer encore une fois une cible à portée"
+  },
+  "folder": "EpwOLxDCeZXTD3Ex",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

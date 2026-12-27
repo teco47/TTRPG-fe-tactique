@@ -1,0 +1,31 @@
+{
+  "_key": "!items!IOq572c4SUfnlmC7",
+  "_id": "IOq572c4SUfnlmC7",
+  "name": "Délestage",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Hallebardier",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au début de sa phase, dépense 3 jetons Bouclier : +2 Mouvement pour la phase"
+  },
+  "folder": "mReXIlbAiwzIyRFO",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

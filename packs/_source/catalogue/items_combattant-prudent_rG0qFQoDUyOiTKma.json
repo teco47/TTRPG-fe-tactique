@@ -1,0 +1,31 @@
+{
+  "_key": "!items!rG0qFQoDUyOiTKma",
+  "_id": "rG0qFQoDUyOiTKma",
+  "name": "Combattant prudent",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Général",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au début d'un combat, dépense 4 jetons Bouclier : ni lui ni son adversaire ne peuvent attaquer deux fois pendant ce combat"
+  },
+  "folder": "EctXrpmTCFps3BNI",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

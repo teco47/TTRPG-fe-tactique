@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Prêtre de bataille, Prêtre, Troubadour",
+    "classes": "Évêque, Troubadour",
     "prix_pm": 4,
     "prix_classes": "",
     "type_trait": "special",
@@ -15,10 +15,10 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Action : les alliés à 2 cases ou moins ont +3 Rés jusqu'au début de la prochaine phase de l'unité"
+    "effet": "Action : les alliés à 2 cases ou moins ont +5 Rés (dégressif)"
   },
   "folder": "7DkdM6kApKkwAS0o",
-  "sort": 700,
+  "sort": 800,
   "effects": [],
   "ownership": {
     "default": 0

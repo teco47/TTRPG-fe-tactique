@@ -1,0 +1,31 @@
+{
+  "_key": "!items!iGIYVHqowVnmHHED",
+  "_id": "iGIYVHqowVnmHHED",
+  "name": "Flèche orageuse",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Augure céleste",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (arc, à 2-3 cases, −5 Dur) : le coup utilise la Mag au lieu de la For, contre la Rés, +10 Critique"
+  },
+  "folder": "J1lL9CO50J9dgxWj",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

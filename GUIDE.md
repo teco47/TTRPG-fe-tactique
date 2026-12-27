@@ -43,7 +43,9 @@ Le catalogue, les macros et les règles sont dans l'onglet *Compendiums*, dossie
 | Difficile | Croissance × 1,25, +1 aux stats et 1 dé |
 | Extrême | Croissance × 1,5, +2 aux stats, 1 dé et 1 rang d'arme |
 
-L'option **Boss** ajoute +3 aux stats, 8 PV, 1 dé et 1 rang d'arme.
+L'option **Boss** ajoute +3 aux stats, 8 PV, 1 dé et 1 rang d'arme. Un boss est immunisé contre Silence, Sommeil, Folie et Entravé, et on ne peut pas le déplacer.
+
+Le générateur ne propose que les classes de base. Pour un ennemi avancé ou d'élite, promeus-le ensuite avec *FE – Classe et promotion*.
 
 Le **comportement** s'affiche sur le jeton et te rappelle comment jouer l'ennemi. Il n'est pas automatique. *FE – Comportement* le modifie.
 
@@ -62,7 +64,13 @@ Sélectionne une unité et lance *FE – Soutiens* pour choisir ses partenaires 
 
 ### Rangs d'arme
 
-Les rangs D à A s'achètent avec des PM. Le rang **S** ne s'achète pas : règle-le dans l'onglet Stats. Quand une promotion ouvre un nouveau type d'arme, il commence au rang E et le rang D coûte 1 PM.
+Tout le monde commence au rang D. Les rangs C, B, A et S s'achètent avec des PM (4, 6, 8 et 10), un par chapitre et par type d'arme. B et A demandent une classe avancée, S une classe d'élite, et une unité n'a qu'un seul type d'arme au rang S.
+
+Tu peux passer outre : la fenêtre d'achat te laisse choisir un rang bloqué, et l'onglet Stats permet de le régler sans payer.
+
+### Vente de traits
+
+Pendant un interlude, un joueur peut vendre un trait depuis sa fiche. Il récupère son prix moins 1, 2 ou 3 PM. Toi, tu peux le faire à tout moment. Supprimer un trait payé rembourse tout : cette action t'est réservée.
 
 ## Préparer une bataille
 
@@ -98,12 +106,14 @@ Sans Tiles, **Alt+B** affiche le même cadre dans une fenêtre.
 | Village, coffre | Utilise *FE – Loot* pour donner le butin. |
 | Dialogue, coffre, porte, belle action | Utilise *FE – Gain d'EXP*. L'EXP d'un village est automatique. |
 | Effet particulier | Utilise *FE – Bonus temporaire* pour un bonus ou un malus avec une durée. |
+| Bonus dégressif | Il baisse seul à chaque phase de l'unité touchée. Rien à faire. |
 
 Foundry calcule les combats, l'EXP, la durabilité et les soutiens. Il reste à gérer à la main :
 
 - le respect du Mouvement, qui s'affiche sans bloquer le jeton ;
 - les traits « à annoncer » et les déplacements après une action, comme Canto ;
-- la conduite d'une unité prise de **Folie** ;
+- la conduite d'une unité prise de **Folie** : déplace-la vers l'unité la plus proche, alliée ou ennemie. Son menu ne lui propose que la bonne cible ;
+- l'arrivée d'une unité prise par **Serres** ou **Enlèvement** ;
 - l'obstacle invoqué par **Dôme**.
 
 Pour corriger un déplacement, *FE – Réinitialiser le mouvement* fait repartir la zone de l'unité de sa case actuelle. Pour rendre son action à une unité grisée, choisis **Réactiver** dans son menu d'action.

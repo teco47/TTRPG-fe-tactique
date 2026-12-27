@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Héros",
+    "classes": "Héros, Archer monté",
     "prix_pm": 4,
     "prix_classes": "",
     "type_trait": "special",
@@ -15,10 +15,10 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Action : les alliés à 2 cases ou moins ont +10 Précision jusqu'au début de la prochaine phase du Héros"
+    "effet": "Action : les alliés à 2 cases ou moins ont +20 Précision (dégressif)"
   },
-  "folder": "B3STEflBSliEW3qa",
-  "sort": 100,
+  "folder": "7DkdM6kApKkwAS0o",
+  "sort": 700,
   "effects": [],
   "ownership": {
     "default": 0

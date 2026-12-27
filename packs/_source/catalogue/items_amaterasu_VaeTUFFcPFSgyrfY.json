@@ -1,0 +1,31 @@
+{
+  "_key": "!items!VaeTUFFcPFSgyrfY",
+  "_id": "VaeTUFFcPFSgyrfY",
+  "name": "Amaterasu",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Augure céleste",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au début de sa phase, les alliés à 2 cases ou moins récupèrent 3 PV"
+  },
+  "folder": "J1lL9CO50J9dgxWj",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

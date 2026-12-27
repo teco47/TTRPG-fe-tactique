@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "cl_palier": "1",
-    "cl_mvt": 5,
+    "cl_mvt": 4,
     "cl_mod_pv": 4,
     "cl_mod_for": 2,
     "cl_mod_mag": -2,
@@ -17,6 +17,7 @@
     "cl_promos": "Assassin, Épéiste, Héros",
     "cl_de1": "for",
     "cl_de2": "def",
+    "cl_de3": "tech",
     "cl_armes": "epee",
     "cl_depart": "Épée bronze",
     "cl_trait": "",

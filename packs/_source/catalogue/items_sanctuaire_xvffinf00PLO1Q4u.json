@@ -1,0 +1,31 @@
+{
+  "_key": "!items!xvffinf00PLO1Q4u",
+  "_id": "xvffinf00PLO1Q4u",
+  "name": "Sanctuaire",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Patriarche",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action, −8 Dur sur un sceptre de soin : consacre pendant 3 tours sa case et toutes les cases à 2 cases ou moins. Sur une case consacrée, toute unité, alliée ou ennemie, a +3 Rés et récupère 3 PV au début de sa phase. Un Mort-vivant y perd 3 PV à la place (jamais sous 1)"
+  },
+  "folder": "c6rFgNwM4PUxaPtX",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

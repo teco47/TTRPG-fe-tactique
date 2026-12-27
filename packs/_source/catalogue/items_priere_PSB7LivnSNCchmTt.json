@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Prêtre",
+    "classes": "Évêque",
     "prix_pm": 6,
     "prix_classes": "",
     "type_trait": "art",
@@ -15,9 +15,9 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Art de combat (tome de Lumière, à 1-2 cases, −5 Dur) : chaque allié adjacent au Prêtre récupère 1/4 des dégâts infligés (arrondi à l'inférieur)"
+    "effet": "Art de combat (tome de Lumière, à 1-2 cases, −5 Dur) : chaque allié adjacent à l'Évêque récupère 1/4 des dégâts infligés (arrondi à l'inférieur)"
   },
-  "folder": "rh5CauHUrtDE6lru",
+  "folder": "AD65cVX36DcrSJcY",
   "sort": 200,
   "effects": [],
   "ownership": {

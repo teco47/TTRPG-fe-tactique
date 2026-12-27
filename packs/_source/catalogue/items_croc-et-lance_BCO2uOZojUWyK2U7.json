@@ -1,0 +1,31 @@
+{
+  "_key": "!items!BCO2uOZojUWyK2U7",
+  "_id": "BCO2uOZojUWyK2U7",
+  "name": "Croc et lance",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Seigneur vouivre",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Après avoir attaqué à la hache, sa prochaine attaque à la lance a +15 Critique. Après avoir attaqué à la lance, sa prochaine attaque à la hache a +15 Précision"
+  },
+  "folder": "WEp6H2ylrOz9VAZC",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

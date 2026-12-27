@@ -1,0 +1,31 @@
+{
+  "_key": "!items!RvyXRUGPoOVMOaNG",
+  "_id": "RvyXRUGPoOVMOaNG",
+  "name": "Fumées noires",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Belliciste",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Tant qu'il a un tome équipé : les attaques à distance contre lui et contre les alliés adjacents ont −15 Précision"
+  },
+  "folder": "nUbrlfCOrWfAXQg2",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

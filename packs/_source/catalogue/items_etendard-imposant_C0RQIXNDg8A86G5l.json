@@ -1,0 +1,31 @@
+{
+  "_key": "!items!C0RQIXNDg8A86G5l",
+  "_id": "C0RQIXNDg8A86G5l",
+  "name": "Étendard imposant",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Héraut",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Son étendard, porté ou planté, compte et touche les alliés à 3 cases ou moins au lieu de 2"
+  },
+  "folder": "RVQglmBDGK7K7DOX",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

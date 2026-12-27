@@ -1,0 +1,31 @@
+{
+  "_key": "!items!ZhXLLsrFXMU88Xnb",
+  "_id": "ZhXLLsrFXMU88Xnb",
+  "name": "Postures",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Bretteur",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au début de chacune de ses phases, choisit une posture jusqu'à la suivante : Lame venteuse (+10 Esquive) ou Lame foudroyante (+10 Critique)"
+  },
+  "folder": "kmtv4EiW1IDa30li",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

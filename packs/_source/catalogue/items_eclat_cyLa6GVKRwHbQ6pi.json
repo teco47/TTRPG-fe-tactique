@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-lu.png",
   "system": {
     "type_arme": "lumiere",
-    "rang_req": "E",
+    "rang_req": "D",
     "pui": 3,
     "prec": 100,
     "crit": 0,

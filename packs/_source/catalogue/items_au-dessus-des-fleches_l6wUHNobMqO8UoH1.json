@@ -1,0 +1,31 @@
+{
+  "_key": "!items!l6wUHNobMqO8UoH1",
+  "_id": "l6wUHNobMqO8UoH1",
+  "name": "Au-dessus des flèches",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier faucon",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Tant qu'elle a au moins 5 jetons Ailé : les armes efficaces contre les Volants ne le sont plus contre elle"
+  },
+  "folder": "6KPAGlJ5VeNzz9YO",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

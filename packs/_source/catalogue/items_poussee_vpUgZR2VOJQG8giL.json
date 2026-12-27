@@ -1,0 +1,31 @@
+{
+  "_key": "!items!vpUgZR2VOJQG8giL",
+  "_id": "vpUgZR2VOJQG8giL",
+  "name": "Poussée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Grand Chevalier",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : repousse une unité adjacente, alliée ou ennemie, de 2 cases"
+  },
+  "folder": "1GHMczO2uuqwD1HD",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

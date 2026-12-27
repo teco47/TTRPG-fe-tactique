@@ -1,0 +1,31 @@
+{
+  "_key": "!items!q9HXxYkIhWNdpBwU",
+  "_id": "q9HXxYkIhWNdpBwU",
+  "name": "Infusion",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Sorcelâme",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Après une attaque avec un tome d'Anima, ses épées gardent l'élément jusqu'à la fin de sa prochaine phase : Feu +3 Puissance, Vent +10 Esquive, Foudre +10 Critique"
+  },
+  "folder": "8ANnhmEYsbJyRCpa",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

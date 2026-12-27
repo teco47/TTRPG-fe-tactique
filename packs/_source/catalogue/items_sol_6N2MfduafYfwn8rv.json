@@ -18,7 +18,7 @@
     "effet": "Quand il touche, si 1d100 ≤ Tech : récupère autant de PV que les dégâts infligés"
   },
   "folder": "B3STEflBSliEW3qa",
-  "sort": 400,
+  "sort": 300,
   "effects": [],
   "ownership": {
     "default": 0

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!Yt6IhL2KJ7mrjfbX",
+  "_id": "Yt6IhL2KJ7mrjfbX",
+  "name": "Échange d'âmes",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Invocateur",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Une fois par tour, échange sa place avec une de ses invocations, à n'importe quelle distance"
+  },
+  "folder": "E5ep4HJgE6PZeEOA",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

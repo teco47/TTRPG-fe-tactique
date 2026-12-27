@@ -1,0 +1,31 @@
+{
+  "_key": "!items!GyjoIha9JUfEnBEk",
+  "_id": "GyjoIha9JUfEnBEk",
+  "name": "Œil de rapace",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Seigneur des serres",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Ses attaques ignorent le bonus d'Esquive du terrain"
+  },
+  "folder": "QkFLuQvCH1BR93A4",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

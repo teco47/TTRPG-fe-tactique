@@ -1,0 +1,31 @@
+{
+  "_key": "!items!pkpaoDC1zWTopyQo",
+  "_id": "pkpaoDC1zWTopyQo",
+  "name": "Sans crainte",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Ravageur",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+10 Critique, −3 Déf"
+  },
+  "folder": "EpwOLxDCeZXTD3Ex",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

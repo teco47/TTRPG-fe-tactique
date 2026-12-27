@@ -1,0 +1,31 @@
+{
+  "_key": "!items!TSyx81dRyNsb2qOt",
+  "_id": "TSyx81dRyNsb2qOt",
+  "name": "Guet",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Tireur d'élite",
+    "prix_pm": 10,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : jusqu'au début de sa prochaine phase, il attaque le premier ennemi qui termine son déplacement à portée de son arc. Cette attaque est un seul coup, sans riposte"
+  },
+  "folder": "HfGWji1F6B46d955",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

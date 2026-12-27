@@ -7,10 +7,10 @@
  */
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, POISON,
-  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
+  WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, ELITE_CLASSES, ELEMENTAIRES, BOSS_IMMUNITIES, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
   MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
-  masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats
+  masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats, sixGain, traitSaleFee
 } from "./config.js";
 import { EXP_RULES } from "./experience.js";
 import {
@@ -28,7 +28,7 @@ const STAT_SHORT = { pv: "PV", for: "For", mag: "Mag", def: "Déf", res: "Rés",
 const STAT_KEYS = Object.keys(STAT_SHORT);
 const PROFILE_OF = { pied: "À pied", lourd: "Lourd", monte: "Monté", montelourd: "Monté lourd", volant: "Volant" };
 const range = (a, b) => (a === b ? `${a}` : `${a}-${b}`);
-const rankPrices = ["C", "B", "A"].map(r => `<b>${r}</b> ${WEAPON_RANK_COST[r]} PM`).join(", ");
+const rankPrices = ["C", "B", "A", "S"].map(r => `<b>${r}</b> ${WEAPON_RANK_COST[r]} PM`).join(", ");
 
 /** Nom du journal et du compendium. */
 export const RULES_JOURNAL_NAME = "FE – Règles du jeu";
@@ -52,7 +52,7 @@ ${ol([
 ${ul([
     "<b>Toucher</b> : <b>2d100</b>, dont on prend la moyenne arrondie à l'inférieur. Le coup touche si elle est inférieure ou égale au taux de toucher. Un taux élevé est donc plus sûr qu'il n'en a l'air, et un taux faible moins fiable. À 100 % le coup touche toujours, à 0 % jamais.",
     "<b>Critique</b> : <b>1d100</b> inférieur ou égal au taux de critique, si le coup touche.",
-    "<b>Montée de niveau</b> : une réserve de <b>d6</b> par stat. Chaque 6 fait gagner la stat."
+    "<b>Montée de niveau</b> : une réserve de <b>d6</b> par stat. Chaque 6 fait gagner la stat (+1, ou +3 PV)."
   ])}
 <h2>Vocabulaire</h2>
 ${table(["Terme", "Sens"], [
@@ -73,7 +73,7 @@ function pageCreation() {
 ${ol([
     "<b>Choisis une classe de base.</b> Elle modifie les stats de départ, qui sont de <b>15 PV</b> et de <b>5</b> partout ailleurs (voir <i>Classes et promotions</i>).",
     `<b>Répartis ${FREE_POINTS} points libres.</b> Un point donne +1 dans une stat, ou +2 PV.`,
-    `<b>Place tes dés de stat.</b> Chaque stat a 1 dé et ta classe en ajoute 2. Tu places ensuite <b>${FREE_DICE} dés libres</b> (nombre réglable par le MJ), sans dépasser ${maxDicePerStat(1)} dés par stat.`,
+    `<b>Place tes dés de stat.</b> Chaque stat a 1 dé et ta classe en ajoute 3. Tu places ensuite <b>${FREE_DICE} dés libres</b> (nombre réglable par le MJ), sans dépasser ${maxDicePerStat(1)} dés par stat.`,
     "<b>Reçois ton équipement.</b> Ta classe donne une arme de départ, le rang D dans ses types d'arme et, pour certaines, un trait par défaut gratuit.",
     "<b>Dépense tes 5 PM</b> si tu le souhaites, en traits ou en dés.",
     `<b>Remplis ton profil de soutien.</b> Répartis ${SUPPORT_PROFILE_POINTS} points, ${SUPPORT_LINE_MAX} au plus par ligne, puis valide-le : il est définitif (voir <i>Soutiens</i>).`,
@@ -102,11 +102,11 @@ ${table(["Stat", "Rôle"], [
     ["Mouvement (Mvt)", "Points de déplacement par phase, fixés par la classe."]
   ])}
 <h2>Stats de combat</h2>
-<p>Elles dépendent de l'arme équipée. Le <b>rang</b> est celui de l'unité dans ce type d'arme : E = 0, D = 1, C = 2, B = 3, A = 4, S = 5.</p>
+<p>Elles dépendent de l'arme équipée et du <b>rang</b> de l'unité dans ce type d'arme (voir <i>Armes et rangs</i>).</p>
 ${table(["Stat de combat", "Calcul"], [
-    ["Attaque (Atq)", `For (ou Mag) + Puissance de l'arme + ${RANK_BONUS.pui} × rang`],
-    ["Précision (Préc)", `Précision de l'arme + 2 × Tech + ${RANK_BONUS.prec} × rang`],
-    ["Critique (Crit)", `Critique de l'arme + Tech / 2 + ${RANK_BONUS.crit} × rang`],
+    ["Attaque (Atq)", `For (ou Mag) + Puissance de l'arme + bonus de rang`],
+    ["Précision (Préc)", `Précision de l'arme + 2 × Tech + bonus de rang`],
+    ["Critique (Crit)", `Critique de l'arme + Tech / 2 + bonus de rang`],
     ["Vitesse d'attaque (Vit. att)", "Vit − Poids de l'arme"],
     ["Esquive (Esq)", "2 × Vitesse d'attaque + bonus du terrain"],
     ["Esquive critique (Esq. crit)", "Vit / 4"]
@@ -128,25 +128,29 @@ function pageClasses() {
   const base = Object.entries(CLASSES).map(([nom, c]) => [
     `<b>${esc(nom)}</b>`, ...STAT_KEYS.map(k => signed(c[k] - (k === "pv" ? 15 : 5))), c.mvt, profile(c), dice(c), esc(weapons(c)), esc(c.traitDefaut || "—")
   ]);
-  const advanced = Object.entries(ADVANCED_CLASSES).map(([nom, c]) => [
+  const promoted = (all) => Object.entries(all).map(([nom, c]) => [
     `<b>${esc(nom)}</b>`, esc(c.de.join(", ")), ...STAT_KEYS.map(k => signed(c.mods[k])), c.mvt, profile(c), dice(c), esc(weapons(c)), esc(c.traitsDefaut.join(", ") || "—")
   ]);
   return `
-<p>Une classe fixe le Mouvement, les armes maniables et les mots-clés. Elle modifie aussi les stats, donne 2 dés de stat et parfois un trait par défaut.</p>
+<p>Une classe fixe le Mouvement, les armes maniables et les mots-clés. Elle modifie aussi les stats, donne 3 dés de stat et parfois un trait par défaut.</p>
 <h2>Classes de base</h2>
-<p>Les modificateurs s'ajoutent à 15 PV et à 5 dans les autres stats. Une classe de base donne le rang D dans ses types d'arme.</p>
+<p>Les modificateurs s'ajoutent à 15 PV et à 5 dans les autres stats. Toutes les unités commencent au rang D dans tous les types d'arme, mais ne manient que ceux de leur classe.</p>
 ${table(["Classe", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Trait par défaut"], base)}
 <h2>Classes avancées</h2>
 <p>La classe avancée s'ajoute à la classe de base : les modificateurs et les dés des deux se cumulent. Le Mouvement, les armes et les mots-clés deviennent ceux de la classe avancée. Ses traits par défaut sont offerts.</p>
-${table(["Classe", "Depuis", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Traits par défaut"], advanced)}
-${note("Les classes d'élite ne sont pas encore écrites.")}
+${table(["Classe", "Depuis", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Traits par défaut"], promoted(ADVANCED_CLASSES))}
+<h2>Classes d'élite</h2>
+<p>La classe d'élite s'ajoute aux deux autres, avec les mêmes règles. Une unité garde le choix entre toutes les élites de sa classe avancée.</p>
+${table(["Classe", "Depuis", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Traits par défaut"], promoted(ELITE_CLASSES))}
 <h2>Changer de classe</h2>
 ${table(["Changement", "Condition", "Effet"], [
     ["Classe de départ", "Niveau 1", "La classe de base se change librement."],
     ["Promotion en classe avancée", `Niveau ${PROMOTION[2].niveau} et un <b>${PROMOTION[2].objet}</b>`, "La classe avancée s'ajoute à la classe de base."],
+    ["Promotion en classe d'élite", `Niveau ${PROMOTION[3].niveau} et un <b>${PROMOTION[3].objet}</b>`, "La classe d'élite s'ajoute aux deux autres."],
     ["Équivalence", "Soutien de rang <b>A</b> ou plus avec un allié de la classe visée et un <b>Magister d'équivalence</b>", "La classe actuelle est remplacée par celle du partenaire, avec ses modificateurs et ses dés."]
   ])}
 <p>L'unité garde son niveau, ses stats gagnées, ses dés achetés, ses rangs d'arme et ses traits.</p>
+<p><b>Rattrapage des dés</b> : si l'unité est promue plus tard que le niveau requis, les 3 dés de sa nouvelle classe sont lancés une fois pour chaque niveau déjà passé depuis (niveau 14 : 4 lancers pour une classe avancée). Attendre ne fait donc rien perdre. Ce rattrapage ne donne pas de PM.</p>
 <h2>Mots-clés</h2>
 <p>Les mots-clés décrivent la nature d'une unité. Ils déterminent son déplacement et les armes efficaces contre elle. Ils viennent de sa classe et de sa fiche.</p>
 ${table(["Mot-clé", "Effet"], KEYWORDS.map(k => [`<b>${esc(k.nom)}</b>`, esc(k.effet)]))}`;
@@ -162,12 +166,14 @@ function pageWeapons() {
 ${table(["Type", "Nature", "Portée habituelle"], types)}
 <p>Une unité ne manie que les types d'arme de sa classe. Son arme <b>équipée</b> (☆) sert à attaquer et à riposter.</p>
 <h2>Rangs d'arme</h2>
-<p>Les rangs vont de E à S. Chaque rang au-dessus de E donne <b>+${RANK_BONUS.pui} Attaque, +${RANK_BONUS.prec} Précision et +${RANK_BONUS.crit} Critique</b> avec ce type d'arme, et renforce le triangle. Une arme ne s'utilise qu'à partir de son rang.</p>
+<p>Les rangs vont de D à S. Un rang donne un bonus avec ce type d'arme et renforce le triangle. Une arme ne s'utilise qu'à partir de son rang.</p>
+${table(["Rang", "Attaque", "Précision", "Critique", "Prix", "Demande"], RANKS.map(r => [`<b>${r}</b>`, ...["atq", "prec", "crit"].map(k => signed(RANK_BONUS[r][k])), WEAPON_RANK_COST[r] ? `${WEAPON_RANK_COST[r]} PM` : "départ",
+    { D: "—", C: "une classe de base", B: "une classe avancée", A: "une classe avancée", S: "une classe d'élite" }[r]]))}
 ${ul([
-    "Une classe de base donne le rang <b>D</b>.",
-    `Les rangs suivants s'achètent dans l'ordre : ${rankPrices}. L'entraînement réduit ces prix (voir <i>Intermède</i>).`,
-    "Le rang <b>S</b> ne s'achète pas.",
-    `Un type d'arme découvert avec une classe avancée commence au rang <b>E</b>. Le rang D s'y achète pour <b>${WEAPON_RANK_COST.D} PM</b>.`
+    "Tout le monde commence au rang <b>D</b>. Les rangs s'achètent dans l'ordre.",
+    "<b>Un rang par chapitre et par type d'arme.</b>",
+    "<b>Un seul type d'arme au rang S</b> par unité.",
+    "L'entraînement et les traits Discipline réduisent les prix, sauf celui du rang S. Le MJ peut décider autrement."
   ])}
 <h2>Lire une arme</h2>
 ${table(["Valeur", "Effet"], [
@@ -240,7 +246,7 @@ ${ul([
     "Il s'utilise seulement quand l'unité <b>engage</b> le combat.",
     "Il porte sur le <b>premier coup</b>. Le second est une attaque normale.",
     `Il coûte <b>${ART_DUR_COST} de durabilité</b> au lieu de 1, sauf mention contraire.`,
-    "Il ne s'utilise pas avec une arme brisée."
+    "Il ne s'utilise pas avec une arme brisée, ni en Folie."
   ])}
 <h2>Après le combat</h2>
 <p>Foundry met à jour les PV, la durabilité, les jetons de traits, l'EXP et les points de soutien. Une unité vaincue peut être blessée (voir <i>Blessures et mort</i>) et un ennemi peut lâcher un butin.</p>`;
@@ -269,13 +275,24 @@ ${table(["État", "Effet", "Durée"], [
     ["<b>Empoisonné</b>", `Perd ${POISON.degats} PV au début de chacune de ses phases, sans descendre sous 1 PV. Un nouveau poison relance la durée sans se cumuler.`, `${POISON.tours} tours`],
     ["<b>Silence</b>", "Ne peut utiliser ni tome ni sceptre.", "Jusqu'à la prochaine phase du lanceur"],
     ["<b>Endormi</b>", "Ne peut ni se déplacer, ni agir, ni riposter.", "Jusqu'à la prochaine phase du lanceur"],
-    ["<b>Folie</b>", "Attaque l'unité la plus proche. Le MJ la joue.", "3 tours"],
+    ["<b>Folie</b>", "Attaque l'unité la plus proche, alliée ou ennemie. Ni art, ni capacité, ni trait à choisir ; les traits automatiques marchent. Le MJ la joue.", "3 tours, ou selon les jetons Fureur"],
+    ["<b>Entravé</b>", "Ne peut pas se déplacer.", "Jusqu'à la prochaine phase du lanceur"],
     ["<b>Alourdi</b>", "Vitesse et Technique divisées par deux, arrondies à l'inférieur.", "Tant que l'unité en porte une autre"],
-    ["<b>Malus</b>", "Une stat ou le Mouvement est réduit.", "Jusqu'à la prochaine phase du lanceur"]
+    ["<b>Bonus, malus</b>", "Une stat est modifiée.", "Dégressif (voir plus bas)"],
+    ["<b>Malus de Mouvement</b>", "Le Mouvement est réduit.", "Jusqu'à la prochaine phase du lanceur"]
   ])}
 ${ul([
     "Le sceptre <b>Restauration</b> retire tous ces états, sauf Alourdi. L'<b>Antidote</b> guérit le poison.",
-    "Une unité <b>Insensible</b> ignore Silence, Sommeil, Folie et le poison."
+    "Une unité <b>Insensible</b> ignore Silence, Sommeil, Folie et le poison.",
+    `Un <b>boss</b> est immunisé contre ${BOSS_IMMUNITIES.map(k => ({ silence: "Silence", sommeil: "Sommeil", folie: "Folie", entrave: "Entravé" }[k])).join(", ")}, et on ne peut pas le déplacer. Le poison et les autres effets marchent sur lui.`
+  ])}
+<h2>Bonus et malus dégressifs</h2>
+<p>Les bonus et malus de stats posés sur une unité (Ralliements, tomes, arts, objets, traits) reviennent peu à peu vers 0.</p>
+${ul([
+    "Au début de chaque phase de l'unité touchée, le modificateur perd <b>1</b>, ou <b>5</b> pour la Précision, l'Esquive et le Critique.",
+    "Une stat ne porte qu'<b>un seul</b> modificateur dégressif. Dans le même sens, le plus fort reste. En sens contraire, le nouveau remplace l'ancien.",
+    "Exemple : +5 For pendant la phase où il est posé, puis +4 à la phase suivante, puis +3…",
+    "Les bonus de combat, les auras (Inspiration, Intimidation…) et les postures n'en font pas partie : ils valent tant que leur condition est remplie."
   ])}
 <h2>Durées</h2>
 <p>Une durée se compte sur les phases de l'unité qui a lancé l'effet.</p>
@@ -318,7 +335,7 @@ function pageTurn() {
 ${table(["Entrée", "Usage", "Termine l'action"], [
     ["Attaque", "Attaquer un ennemi à portée.", "Oui"],
     ["Soin, Sceptre", "Utiliser un sceptre sur une cible à portée.", "Oui"],
-    ["Capacités de traits", "Siphon, Ralliement, Imposition…", "Oui, sauf Permutation"],
+    ["Capacités de traits", "Siphon, Ralliement, Imposition, Guet, Poussée…", "Oui, sauf Permutation, Postures, Délestage, Pas d'ombre et Échange d'âmes"],
     ["Visiter", `Entrer dans un village : +${EXP_RULES.action} EXP et une récompense du MJ.`, "Oui"],
     ["Objet", "Utiliser un objet ou équiper une arme.", "Utiliser : oui. Équiper : non"],
     ["Transporter", "Prendre un allié voisin (voir <i>Transporter un allié</i>).", "Oui"],
@@ -366,22 +383,25 @@ ${ul([
     `<b>Requis</b> : si l'unité n'a pas le trait demandé, elle paie <b>${TRAIT_REQUIRED_SURCHARGE} PM de plus</b>.`,
     "<b>Remplace</b> : le nouveau trait prend la place de l'ancien, sans remboursement. Si l'unité n'a pas l'ancien, elle paie aussi son prix."
   ])}
+<h2>Vendre un trait</h2>
+<p>Pendant l'intermède, une unité peut revendre un trait. Elle récupère son prix <b>moins des frais</b> : ${[["jusqu'à 4 PM", 4], ["jusqu'à 8 PM", 8], ["au-delà", 10]].map(([l, p]) => `<b>${traitSaleFee(p)} PM</b> ${l}`).join(", ")}. Un trait offert ne se vend pas. Un trait vendu se rachète au prix normal.</p>
 <h2>Usage</h2>
 ${table(["Usage", "Sens"], [
     ["auto", "Foundry l'applique tout seul."],
     ["prévision", "À cocher dans la prévision du combat."],
     ["art", "Art de combat, à choisir dans la prévision (voir <i>Le combat</i>)."],
-    ["art de sceptre", "À cocher dans la fenêtre du sceptre."],
+    ["art de sceptre", "À choisir dans la fenêtre du sceptre."],
     ["menu", "Dans le menu d'action (Alt+A)."],
     ["à annoncer", "Le joueur l'annonce et l'applique avec le MJ."]
   ])}
 <h2>Jetons</h2>
-<p>Certains traits accumulent des jetons, que d'autres traits utilisent. Le maximum est de <b>${TOKEN_MAX}</b> par type. Ils reviennent à zéro à chaque chapitre, sauf avec Carapace et Vent arrière qui en donnent ${TRAIT_RULES.carapace.jetons} au départ.</p>
+<p>Certains traits accumulent des jetons, que d'autres traits utilisent. Le maximum est de <b>${TOKEN_MAX}</b> par type, ou plus avec certains traits d'élite. Ils reviennent à zéro à chaque chapitre, sauf avec les traits qui en donnent au départ : ${TRAIT_RULES.carapace.jetons} pour Carapace et Vent arrière, ${TRAIT_RULES.forteresse.jetons} pour Forteresse, Grâce ailée et Canal des esprits.</p>
 ${table(["Jeton", "Trait", "Se gagne"], [
-    ["Bouclier", "Bouclier (Soldat), Carapace (Chevalier)", "+1 par coup reçu"],
-    ["Ailé", "Ailé (Coursier), Vent arrière (Chevalier Pégase)", "+1 par coup esquivé"],
-    ["Esprit", "Esprit (Shaman)", "+1 par attaque magique qui inflige des dégâts"],
-    ["Fureur", "Frénésie (Berserker)", `+1 par coup porté ou reçu, −${F.perte} à la fin de sa phase. Folie à ${F.folie}, jusqu'à redescendre à ${F.sain}`]
+    ["Bouclier", "Bouclier (Soldat), Forteresse (Général, max 15), Bocle (Hallebardier, max 5)", "+1 par coup reçu"],
+    ["Ailé", "Ailé (Coursier), Vent arrière (Chevalier Pégase), Grâce ailée (Chevalier faucon)", "+1 par coup esquivé"],
+    ["Esprit", "Esprit (Shaman), Canal des esprits (Invocateur, max 15)", "+1 par attaque magique qui inflige des dégâts"],
+    ["Fureur", "Frénésie (Berserker)", `+1 par coup porté ou reçu, −${F.perte} à la fin de sa phase. Folie à ${F.folie}, jusqu'à redescendre à ${F.sain}`],
+    ["Fureur", "Fureur domptée (Ravageur)", `Comme la Frénésie, maximum ${TRAIT_RULES.fureurDomptee.max}. Folie à ${TRAIT_RULES.fureurDomptee.folie}, jusqu'à redescendre à ${TRAIT_RULES.fureurDomptee.sain}`]
   ])}
 <h2>Traits communs</h2>
 ${table(["Trait", "Prix", "Condition", "Effet"], TRAITS.filter(t => !t.classes).map(t => [`<b>${esc(t.nom)}</b>`, `${t.prix} PM`, condition(t), esc(t.effet)]))}
@@ -389,11 +409,14 @@ ${table(["Trait", "Prix", "Condition", "Effet"], TRAITS.filter(t => !t.classes).
 ${section(Object.keys(CLASSES))}
 <h2>Classes avancées</h2>
 ${section(Object.keys(ADVANCED_CLASSES))}
+<h2>Classes d'élite</h2>
+${section(Object.keys(ELITE_CLASSES))}
 ${pageSpectre()}
+${pageInvocations()}
 <h2>Précisions</h2>
 ${ul([
-    "<b>Canto, Repli, Barrel Roll</b> : le joueur déplace le jeton lui-même.",
-    "<b>Piétinement, Piqué brutal</b> : la case « a utilisé au moins 4 de Mouvement » se coche seule selon la distance parcourue. Corrige-la si le trajet réel était différent.",
+    "<b>Canto, Repli, Barrel Roll, Serres, Enlèvement</b> : le joueur déplace le jeton lui-même.",
+    "<b>Piétinement, Piqué brutal, Charge blindée, Chute écrasante</b> : la case « a utilisé au moins 4 de Mouvement » se coche seule selon la distance parcourue. Corrige-la si le trajet réel était différent.",
     "<b>Combat en intérieur</b> : vaut aussi sur un fort, un trône ou une porte."
   ])}`;
 }
@@ -415,6 +438,21 @@ ${ul([
   ])}`;
 }
 
+/** 0.20.0 : Élémentaires de l'Invocateur, drapeau du Héraut, mot-clé Décor. */
+function pageInvocations() {
+  const R = TRAIT_RULES;
+  return `
+<h2>Invocation : les Élémentaires de l'Invocateur</h2>
+<p>La <b>Conjuration des esprits</b> dépense ${R.conjuration.jetons} jetons Esprit et fait apparaître un Élémentaire sur chaque case adjacente libre. Le terrain de la case décide lequel. Un Élémentaire a 1 PV et 0 dans les autres stats. Il n'attaque pas et ne riposte pas. Sa capacité sert une fois, dans le menu d'action, puis il se dissipe.</p>
+${table(["Élémentaire", "Terrain", "Mvt", "Capacité"], Object.values(ELEMENTAIRES).map(e => [`<b>${esc(e.nom)}</b>`, e.terrains.map(t => esc(TERRAINS[t].label)).join(", "), e.mvt, esc(e.effet)]))}
+${ul([
+    "Un nouvel appel remplace les anciens Élémentaires. Ils disparaissent aussi quand l'Invocateur tombe et à la fin de la bataille.",
+    "Avec <b>Bouclier d'âmes</b>, le joueur de l'Invocateur choisit dans la prévision l'invocation adjacente qui prend les coups. Elle encaisse avec sa propre défense, et les coups qui restent après sa chute touchent l'Invocateur."
+  ])}
+<h2>Décor : le drapeau du Héraut et l'obstacle du Gnome</h2>
+<p>Un Décor occupe une case et a des PV, mais ni Déf ni Rés. Il est toujours touché, sans critique ni double attaque. Il n'agit pas, on ne peut pas le déplacer et il ne compte pas comme un allié ou un ennemi pour les traits. Le drapeau planté a ${R.etendard.pv} PV.</p>`;
+}
+
 function pageWounds() {
   const tiers = { 1: "De base", 2: "Avancée", 3: "D'élite" };
   return `
@@ -429,7 +467,7 @@ ${table(["Classe", "Malus par blessure"], Object.entries(WOUND_MALUS).map(([p, m
 
 function pageExp() {
   const refs = [["1 à 9", 1], ["10 à 19", 10], ["20 à 29", 20], ["30 et plus", 30]].map(([l, a]) => [l, masteryReference(a)]);
-  const dice = [["1 à 9", 1], ["10 à 19", 10], ["20 à 30", 20], ["31 et plus", 31]].map(([l, a]) => [l, maxDicePerStat(a)]);
+  const dice = [["1 à 9", 1], ["10 à 19", 10], ["20 à 29", 20], ["30 et plus", 30]].map(([l, a]) => [l, maxDicePerStat(a)]);
   return `
 <h2>Gagner de l'EXP</h2>
 <p>L'<b>écart</b> est le niveau de l'ennemi moins celui de ton unité. Se défendre rapporte autant qu'attaquer.</p>
@@ -445,7 +483,7 @@ ${table(["Source", "EXP"], [
 <h2>Monter de niveau</h2>
 <p><b>100 EXP</b> font un niveau, jusqu'au niveau ${MAX_LEVEL}. Clique alors sur <b>Monter de niveau</b>.</p>
 ${ol([
-    "Chaque stat lance ses d6. Chaque <b>6</b> donne <b>+1</b>, ou <b>+2 PV</b>.",
+    `Chaque stat lance ses d6. Chaque <b>6</b> donne <b>+1</b>, ou <b>+${sixGain("pv")} PV</b>.`,
     "Tu gagnes des <b>PM</b> si les dés sont mauvais : la référence de ton niveau moins le nombre de 6 obtenus.",
     "Tous les <b>5 niveaux</b>, tu gagnes <b>5 PM</b> de plus."
   ])}
@@ -455,7 +493,7 @@ ${table(["Niveau avant la montée", "Référence de PM"], refs)}
 ${table(["Achat", "Prix"], [
     ["Un trait", "Voir <i>Traits</i>"],
     ["Un dé de stat", "3 PM (réglable par le MJ)"],
-    ["Un rang d'arme", `<b>D</b> ${WEAPON_RANK_COST.D} PM (après une promotion), ${rankPrices}`]
+    ["Un rang d'arme", rankPrices + " (voir <i>Armes et rangs</i>)"]
   ])}
 <p>Le nombre de dés d'une stat est limité par le niveau :</p>
 ${table(["Niveau", "Dés par stat"], dice)}
@@ -548,7 +586,7 @@ ${table(["Caractéristique", "Bonus", "Entraînement"], chars)}
 <p>Chaque unité travaille l'un des deux types d'arme proposés. Elle gagne de l'EXP et paie moins cher son prochain rang dans ce type.</p>
 ${table(["Niveau", "DD", "Prix", "Réduction du prochain rang (PM)", "EXP"], Object.entries(LEVELS).map(([k, l]) => [`<b>${l.label}</b>`, l.dd, `${l.prix} or`, reduc(l.reduc), trainExp[k]]))}
 ${ul([
-    "La réduction demande un résultat Bien ou mieux. Excellent la renforce de 1 PM. Un rang coûte toujours au moins 1 PM.",
+    "La réduction demande un résultat Bien ou mieux. Excellent la renforce de 1 PM. Un rang coûte toujours au moins 1 PM, et le prix du rang S ne baisse jamais.",
     "Si l'entraînement rapporte de l'EXP à l'unité : +15 avec Très bien ou Excellent, −10 avec Passable, rien avec Échec."
   ])}
 <h2>Étude</h2>

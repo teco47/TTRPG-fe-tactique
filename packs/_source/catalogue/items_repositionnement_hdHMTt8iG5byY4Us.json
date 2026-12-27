@@ -1,0 +1,31 @@
+{
+  "_key": "!items!hdHMTt8iG5byY4Us",
+  "_id": "hdHMTt8iG5byY4Us",
+  "name": "Repositionnement",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Paladin",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : déplace un allié adjacent sur la case opposée, de l'autre côté du Paladin"
+  },
+  "folder": "TH0vJGNthjGdyKnb",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -24,9 +24,9 @@
     "bonus_def": 0,
     "bonus_res": 0,
     "malus_stat": "prec",
-    "malus_val": -20,
+    "malus_val": -15,
     "equipee": false,
-    "effet": "La cible touchée a −20 Préc jusqu'au début de la prochaine phase du lanceur"
+    "effet": "La cible touchée a −15 Préc (dégressif)"
   },
   "folder": "pvm5ziqi3Qq6XBZN",
   "sort": 500,

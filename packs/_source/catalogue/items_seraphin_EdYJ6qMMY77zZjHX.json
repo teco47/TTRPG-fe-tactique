@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Scribe",
+    "classes": "Prêtre",
     "prix_pm": 4,
     "prix_classes": "",
     "type_trait": "art",
@@ -17,7 +17,7 @@
     "equipe": false,
     "effet": "Art de combat (tome de Lumière, à 1-2 cases, −5 Dur) : efficace contre les Morts-vivants"
   },
-  "folder": "xSKK0UoNHp0synEK",
+  "folder": "01C89p3VFn5J7YGZ",
   "sort": 200,
   "effects": [],
   "ownership": {

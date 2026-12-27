@@ -18,7 +18,7 @@
     "effet": "Art de combat (sceptre de soin, à 1 case, −5 Dur) : soigne 5 PV de plus, et la cible a l'effet de Miracle jusqu'au début de la prochaine phase de l'unité"
   },
   "folder": "WspQEQR3KS6OApes",
-  "sort": 300,
+  "sort": 200,
   "effects": [],
   "ownership": {
     "default": 0

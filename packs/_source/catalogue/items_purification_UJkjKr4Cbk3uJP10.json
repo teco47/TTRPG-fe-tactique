@@ -1,0 +1,31 @@
+{
+  "_key": "!items!UJkjKr4Cbk3uJP10",
+  "_id": "UJkjKr4Cbk3uJP10",
+  "name": "Purification",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Monteur de licorne",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de sceptre (sceptre de soin, à 1 case, −8 Dur) : le soin retire aussi tous les états négatifs et malus de la cible"
+  },
+  "folder": "P42Jq7DzkvcZPwcD",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

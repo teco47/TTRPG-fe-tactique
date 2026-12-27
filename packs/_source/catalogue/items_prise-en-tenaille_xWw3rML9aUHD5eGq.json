@@ -1,0 +1,31 @@
+{
+  "_key": "!items!xWw3rML9aUHD5eGq",
+  "_id": "xWw3rML9aUHD5eGq",
+  "name": "Prise en tenaille",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Ombre",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+4 Puissance si un allié se trouve de l'autre côté de la cible"
+  },
+  "folder": "siYVEuwSr8PMXFkC",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

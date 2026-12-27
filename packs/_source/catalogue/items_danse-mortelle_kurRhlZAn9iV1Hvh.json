@@ -1,0 +1,31 @@
+{
+  "_key": "!items!kurRhlZAn9iV1Hvh",
+  "_id": "kurRhlZAn9iV1Hvh",
+  "name": "Danse mortelle",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Ravageur",
+    "prix_pm": 10,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand un coup devrait le tuer et qu'il n'est pas pris de Folie, si 1d100 ≤ 5 × ses jetons Fureur (comptés avant ce coup) : il survit avec la moitié de ses PV max et passe à 15 jetons Fureur, ce qui déclenche la Folie"
+  },
+  "folder": "EpwOLxDCeZXTD3Ex",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

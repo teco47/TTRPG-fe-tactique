@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-la.png",
   "system": {
     "type_arme": "lance",
-    "rang_req": "E",
+    "rang_req": "D",
     "pui": 3,
     "prec": 90,
     "crit": 0,

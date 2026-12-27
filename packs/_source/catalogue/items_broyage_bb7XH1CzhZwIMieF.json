@@ -1,0 +1,31 @@
+{
+  "_key": "!items!bb7XH1CzhZwIMieF",
+  "_id": "bb7XH1CzhZwIMieF",
+  "name": "Broyage",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Belliciste",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Avec une hache : +3 Puissance contre une cible qui n'est ni Cavalier ni Volante"
+  },
+  "folder": "nUbrlfCOrWfAXQg2",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

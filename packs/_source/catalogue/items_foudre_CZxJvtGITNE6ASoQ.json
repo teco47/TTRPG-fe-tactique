@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-an.png",
   "system": {
     "type_arme": "anima",
-    "rang_req": "E",
+    "rang_req": "D",
     "pui": 3,
     "prec": 85,
     "crit": 5,

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!EZpMkfTa4uvMUfjU",
+  "_id": "EZpMkfTa4uvMUfjU",
+  "name": "Pique plantée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Hallebardier",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Un ennemi Cavalier dépense 2 points de Mouvement de plus pour arriver sur une case adjacente à lui"
+  },
+  "folder": "mReXIlbAiwzIyRFO",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

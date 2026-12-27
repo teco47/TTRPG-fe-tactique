@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-ar.png",
   "system": {
     "cl_palier": "1",
-    "cl_mvt": 5,
+    "cl_mvt": 4,
     "cl_mod_pv": 4,
     "cl_mod_for": 2,
     "cl_mod_mag": -2,
@@ -17,6 +17,7 @@
     "cl_promos": "Archer, Monteur de hibou, Guerrier",
     "cl_de1": "tech",
     "cl_de2": "for",
+    "cl_de3": "vit",
     "cl_armes": "arc",
     "cl_depart": "Arc bronze",
     "cl_trait": "",

@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Scribe",
+    "classes": "Prêtre",
     "prix_pm": 2,
     "prix_classes": "",
     "type_trait": "auto",
@@ -17,7 +17,7 @@
     "equipe": false,
     "effet": "Au début de sa phase, s'il est adjacent à au moins un allié : se soigne de 3 PV"
   },
-  "folder": "xSKK0UoNHp0synEK",
+  "folder": "01C89p3VFn5J7YGZ",
   "sort": 300,
   "effects": [],
   "ownership": {

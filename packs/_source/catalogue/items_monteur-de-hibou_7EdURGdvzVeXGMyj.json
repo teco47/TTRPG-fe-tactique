@@ -17,11 +17,12 @@
     "cl_promos": "Seigneur des serres, Chevalier faucon, Augure céleste",
     "cl_de1": "tech",
     "cl_de2": "vit",
+    "cl_de3": "for",
     "cl_armes": "epee, arc",
     "cl_depart": "",
     "cl_trait": "Canto",
     "cl_mots": "volant",
-    "cl_rang": "E",
+    "cl_rang": "D",
     "effet": "Classe avancée, depuis : Coursier, Chasseur."
   },
   "folder": "hWNOxqEBwohH3RX8",

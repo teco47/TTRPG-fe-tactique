@@ -1,0 +1,31 @@
+{
+  "_key": "!items!DVOGX1EQwuZ1AyPn",
+  "_id": "DVOGX1EQwuZ1AyPn",
+  "name": "Enlèvement",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Seigneur des serres",
+    "prix_pm": 2,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "Serres",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (épée, à 1 case, −8 Dur) : si le coup touche et que la cible n'est ni Blindée, ni un boss, ni Géante, il se déplace ensuite de 3 cases au plus et la repose sur une case adjacente à lui où elle peut se tenir. Il ne peut pas utiliser Canto après un Enlèvement. Remplace Serres"
+  },
+  "folder": "QkFLuQvCH1BR93A4",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!fsq5RZlt3H8OF5Mh",
+  "_id": "fsq5RZlt3H8OF5Mh",
+  "name": "Coupe nette",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Bretteur",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (épée, à 1 case, −5 Dur) : +4 Puissance en Lame foudroyante, +20 Précision en Lame venteuse"
+  },
+  "folder": "kmtv4EiW1IDa30li",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!LHfsQ5bkLr4wJaOl",
+  "_id": "LHfsQ5bkLr4wJaOl",
+  "name": "Ralliement Défense",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Général",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : les alliés à 2 cases ou moins ont +5 Déf (dégressif)"
+  },
+  "folder": "EctXrpmTCFps3BNI",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

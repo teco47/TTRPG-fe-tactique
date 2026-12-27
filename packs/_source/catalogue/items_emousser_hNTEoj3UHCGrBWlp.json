@@ -1,0 +1,31 @@
+{
+  "_key": "!items!hNTEoj3UHCGrBWlp",
+  "_id": "hNTEoj3UHCGrBWlp",
+  "name": "Émousser",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Général",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand un coup ne lui inflige que 1 dégât (le minimum) : l'attaquant a −3 For (dégressif)"
+  },
+  "folder": "EctXrpmTCFps3BNI",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

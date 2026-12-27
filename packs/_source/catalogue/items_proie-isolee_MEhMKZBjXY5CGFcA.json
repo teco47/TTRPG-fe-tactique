@@ -1,0 +1,31 @@
+{
+  "_key": "!items!MEhMKZBjXY5CGFcA",
+  "_id": "MEhMKZBjXY5CGFcA",
+  "name": "Proie isolée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Seigneur des serres",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Contre un ennemi sans allié adjacent : +2 Puissance et +10 Critique"
+  },
+  "folder": "QkFLuQvCH1BR93A4",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Après un combat où il a subi des dégâts : dépense 4 jetons Esprit, l'adversaire a −10 Esquive et −3 Rés jusqu'au début de la prochaine phase du Shaman"
+    "effet": "Après un combat où il a subi des dégâts : dépense 4 jetons Esprit, l'ennemi a −10 Esquive et −3 Rés (dégressifs)"
   },
   "folder": "MFy3rulnWLXJC2U8",
   "sort": 200,

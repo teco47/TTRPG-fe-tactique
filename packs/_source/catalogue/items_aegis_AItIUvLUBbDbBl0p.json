@@ -26,7 +26,7 @@
     "malus_stat": "aucun",
     "malus_val": 0,
     "equipee": false,
-    "effet": "Quand le porteur engage un combat : +5 Déf et +5 Rés aux alliés qui lui sont adjacents, jusqu'au début de la prochaine phase du lanceur"
+    "effet": "Quand le porteur engage un combat : +5 Déf et +5 Rés (dégressifs) aux alliés qui lui sont adjacents"
   },
   "folder": "pvm5ziqi3Qq6XBZN",
   "sort": 700,

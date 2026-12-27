@@ -1,0 +1,31 @@
+{
+  "_key": "!items!SbYMCZPhMtvL81sv",
+  "_id": "SbYMCZPhMtvL81sv",
+  "name": "Fureur domptée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Ravageur",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "Frénésie",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Gagne des jetons Fureur comme le Berserker (Frénésie). Le maximum de jetons Fureur passe à 15. La Folie ne se déclenche qu'à 15 jetons, et il redevient sain à 10 ou moins. Remplace Frénésie"
+  },
+  "folder": "EpwOLxDCeZXTD3Ex",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

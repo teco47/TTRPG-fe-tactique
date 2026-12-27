@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Prêtre",
+    "classes": "Évêque",
     "prix_pm": 4,
     "prix_classes": "",
     "type_trait": "auto",
@@ -17,7 +17,7 @@
     "equipe": false,
     "effet": "Quand il subit une attaque magique, si 1d100 ≤ Mag/2 (≤ Mag contre un tome de Ténèbres) : les dégâts sont divisés par 2"
   },
-  "folder": "rh5CauHUrtDE6lru",
+  "folder": "AD65cVX36DcrSJcY",
   "sort": 300,
   "effects": [],
   "ownership": {

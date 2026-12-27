@@ -1,0 +1,31 @@
+{
+  "_key": "!items!faVui5e8GB8oy65a",
+  "_id": "faVui5e8GB8oy65a",
+  "name": "Rempart monté",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Paladin",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Les alliés à pied qui lui sont adjacents ont +2 Déf"
+  },
+  "folder": "TH0vJGNthjGdyKnb",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!C5ij64hEavBSeDG6",
+  "_id": "C5ij64hEavBSeDG6",
+  "name": "Tir au galop",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Archer monté",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+1 Puissance avec un arc par tranche de 2 cases parcourues avant l'attaque (jusqu'à +4)"
+  },
+  "folder": "guToUrudAnDhIW9g",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

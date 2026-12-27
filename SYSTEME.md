@@ -2,6 +2,61 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.20.0 : classes d'élite et révision des règles (27/12/2026)
+
+Règles fixées avec Teco du 26 au 27/12/2026. **Sauvegarde le monde avant la mise à jour** : les fiches sont converties au premier lancement.
+
+### Rangs, dés et PM
+
+- **Le rang E disparaît.** Toutes les unités commencent au rang D, qui ne donne aucun bonus. Attaque, Précision, Critique : C +2/+5/+2, B +4/+10/+4, A +6/+15/+6, S +10/+25/+10.
+- **Prix des rangs** : C 4, B 6, A 8, S 10 PM. B et A demandent une classe avancée, S une classe d'élite. Un rang par chapitre et par type d'arme, un seul type d'arme au rang S. Le prix du S ne baisse jamais. Le MJ peut passer outre.
+- **3 dés par classe** au lieu de 2, dont deux possibles dans la même stat. Maximum de dés par stat : 4, 6, 8, 10 aux niveaux 1, 10, 20, 30.
+- **Un 6 sur un dé de PV donne +3 PV** au lieu de +2.
+- **Promotion tardive** : les dés de la nouvelle classe sont lancés une fois par niveau passé depuis le niveau requis (10 ou 20), sans PM.
+- **Vente d'un trait** pendant un interlude : son prix moins 1, 2 ou 3 PM. Un trait offert ne se vend pas.
+
+### Combat et états
+
+- **Effets dégressifs** (`scripts/degressif.js`) : les bonus et malus de stats posés sur une unité perdent 1 (5 pour Préc, Esq, Crit) à chaque début de phase de l'unité. Un seul par stat : le plus fort dans le même sens, le nouveau en sens contraire.
+- **Folie** : l'unité vise la cible la plus proche, tous camps confondus, sans art, capacité ni trait à choisir.
+- **Boss** : immunisés contre Silence, Sommeil, Folie et Entravé, et non déplaçables. Le poison marche.
+- **Entravé** (nouvel état) : l'unité ne peut pas se déplacer.
+- **Ralliements** : 2 cases, sans le lanceur, +5 (ou +20 en Précision et Esquive), dégressifs.
+- **Vision nocturne** coûte 2 PM partout. **Fauchage** devient **Croc-en-jambe**.
+
+### Classes d'élite
+
+- 24 classes d'élite, avec leurs stats, dés, armes et traits, depuis le niveau 20 et un Magister supérieur.
+- Leurs capacités sont dans le menu d'action, la prévision et les phases (`scripts/elite.js`) : Guet, Poussée, Postures, Astra, Élémentaires, étendard, Sanctuaire…
+- **Mot-clé Décor** : le drapeau du Héraut et l'obstacle du Gnome sont des jetons à détruire, qui ne comptent ni comme alliés ni comme ennemis.
+
+### Migration
+
+- Au premier lancement par le MJ (`scripts/migration.js`) : rang E changé en D, dés et données des classes du système, noms et textes des traits. Les classes créées par le MJ, les niveaux gagnés, les PM et les dés achetés ne changent pas.
+- Les fiches existantes ne relancent aucun dé pour les niveaux passés.
+
+### Limites connues
+
+- Les classes d'élite n'ont pas encore de sprite : le jeton garde celui par défaut.
+- Le générateur d'ennemis ne propose que les classes de base.
+- Serres et Enlèvement : le message du chat rappelle la règle, le joueur place lui-même les jetons.
+
+### Checklist 0.20.0
+
+- [ ] Ouvrir un monde 0.18 ou 0.19 sauvegardé : aucune erreur en console, plus de rang E, 3 dés par classe sur les fiches, traits renommés.
+- [ ] Le compendium des classes contient les 24 élites, avec leurs traits.
+- [ ] Promouvoir une unité avancée de niveau 23 en élite : 3 lancers de rattrapage, traits par défaut offerts, Magister supérieur consommé.
+- [ ] Acheter un rang : le même type d'arme est ensuite bloqué jusqu'au chapitre suivant ; B est refusé à une classe de base ; le MJ peut passer outre.
+- [ ] Vendre un trait en interlude, puis essayer sur une carte de bataille : refusé au joueur.
+- [ ] Ralliement : les alliés à 2 cases gagnent +5, pas le lanceur ; le bonus descend à +4 à leur phase suivante.
+- [ ] Unité en Folie : le menu propose la cible la plus proche, même alliée, et la prévision ne propose ni art ni trait.
+- [ ] Sommeil ou Silence sur un boss : sans effet, et le chat le dit. Poison : fonctionne.
+- [ ] Tireur d'élite, Guet : tire sur le premier ennemi qui termine son déplacement à portée pendant la phase adverse.
+- [ ] Invocateur : Conjuration avec 15 jetons Esprit, capacité d'un Élémentaire, Échange d'âmes, Bouclier d'âmes dans la prévision.
+- [ ] Héraut : planter le drapeau, l'attaquer jusqu'à 0 PV, le reprendre.
+- [ ] Grand Chevalier, Poussée : repousse de 2 cases un allié ou un ennemi, mais pas un boss.
+- [ ] Un joueur combat avec le MJ connecté : les effets posés sur les unités des autres s'appliquent.
+
 ## 0.19.0 : transport d'unités (26/12/2026)
 
 Règle fixée par Teco le 26/12/2026.

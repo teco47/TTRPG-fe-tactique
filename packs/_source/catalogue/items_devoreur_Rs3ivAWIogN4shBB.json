@@ -1,0 +1,31 @@
+{
+  "_key": "!items!Rs3ivAWIogN4shBB",
+  "_id": "Rs3ivAWIogN4shBB",
+  "name": "Dévoreur",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Seigneur vouivre",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand il met un ennemi KO : récupère 5 PV"
+  },
+  "folder": "WEp6H2ylrOz9VAZC",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

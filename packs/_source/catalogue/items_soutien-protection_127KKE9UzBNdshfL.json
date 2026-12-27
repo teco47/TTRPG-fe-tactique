@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Troubadour",
+    "classes": "Troubadour, Grand Chevalier",
     "prix_pm": 4,
     "prix_classes": "",
     "type_trait": "auto",
@@ -17,8 +17,8 @@
     "equipe": false,
     "effet": "Son profil de soutien gagne +1 point en Protection (Déf et Rés) : le bonus qu'elle offre à ses partenaires augmente d'autant"
   },
-  "folder": "WspQEQR3KS6OApes",
-  "sort": 200,
+  "folder": "7DkdM6kApKkwAS0o",
+  "sort": 900,
   "effects": [],
   "ownership": {
     "default": 0

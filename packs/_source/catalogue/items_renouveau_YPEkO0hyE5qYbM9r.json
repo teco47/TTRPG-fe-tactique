@@ -1,0 +1,31 @@
+{
+  "_key": "!items!YPEkO0hyE5qYbM9r",
+  "_id": "YPEkO0hyE5qYbM9r",
+  "name": "Renouveau",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Parangon",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au début de sa phase : récupère 5 PV"
+  },
+  "folder": "gpjS6k9fcbRKLEkm",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}
