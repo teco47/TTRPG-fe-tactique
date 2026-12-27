@@ -16,7 +16,7 @@ function unit(name, cls, stats, weaponName, extra = {}) {
   const weapon = { id: "w1", uuid: "w1", name: w.nom, cat: C.WEAPON_TYPES[w.type].magic ? "tome" : "arme", type: w.type, rang: w.rang,
     pui: w.pui, prec: w.prec, crit: w.crit, poids: w.poids, porMin: w.porMin, porMax: w.porMax, dur: w.dur, durMax: w.dur,
     efficace: w.efficace ?? "", special: w.special, sansRiposte: w.sansRiposte, bonusEsq: w.bonusEsq ?? 0, bonusRes: w.bonusRes ?? 0, equipped: true };
-  const ranks = {}; for (const k of Object.keys(C.WEAPON_TYPES)) ranks[k] = "E";
+  const ranks = {}; for (const k of Object.keys(C.WEAPON_TYPES)) ranks[k] = "D";
   return { name, className: cls, classData: c, level: 1, palier: 1, role: "secondaire", profil: C.profileFromKeywords(c.motsCles ?? []), keywords: C.withDefaultKeyword(c.motsCles ?? []), tags: "",
     base: { pv, for: f, mag: m, def: d, res: r, tech: t, vit: v, mvt: 5 }, hp: pv, wounds: 0,
     jetons: { bouclier: 0, aile: 0, esprit: 0 }, manual: { prec: 0, esq: 0, crit: 0, atq: 0, def: 0 },
@@ -27,7 +27,7 @@ const seq = (arr) => { let i = 0; return () => arr[i++ % arr.length]; };
 
 // Catalogue
 const baseArts = C.TRAITS.filter(t => t.type === "art" && t.classes.split(/,\s*/).every(c => C.CLASSES[c]));
-assert.equal(baseArts.length, 12); // + Fauchage (0.11.0)
+assert.equal(baseArts.length, 12); // + Croc-en-jambe (0.11.0)
 assert.ok(baseArts.every(t => t.prix === 4));
 for (const n of C.RETIRED_TRAITS) assert.ok(!C.TRAITS.some(t => t.nom === n), n);
 assert.equal(C.TRAITS.find(t => t.nom === "Coup de poignard").effet, "Art de combat (épée, à 1 case, −5 Dur) : +10 Critique");
@@ -100,16 +100,16 @@ assert.ok(!C.TRAITS.some(t => t.nom === "Transport")); // retiré (0.11.0)
   const g = E.buildForecast(s, foot, s.weapons[0], foot.weapons[0], { distance: 1, artA: "Dépeçage" });
   assert.equal(g.A.art.atq, E.buildForecast(s, foot, s.weapons[0], foot.weapons[0], { distance: 1 }).A.atq);
 }
-// Fauchage (0.11.0) : +15 Critique contre une cible à pied
+// Croc-en-jambe (0.11.0) : +15 Critique contre une cible à pied
 {
-  const e = unit("Écuyer", "Écuyer", [21, 7, 3, 6, 3, 30, 6], "Lance bronze", { traits: tr("Fauchage") });
+  const e = unit("Écuyer", "Écuyer", [21, 7, 3, 6, 3, 30, 6], "Lance bronze", { traits: tr("Croc-en-jambe") });
   const foot = unit("Mercenaire", "Mercenaire", null, "Épée bronze");
   const fly = unit("Coursier", "Coursier", null, "Lance bronze");
   const p1 = E.buildForecast(e, foot, e.weapons[0], foot.weapons[0], { distance: 1 });
-  const f1 = E.buildForecast(e, foot, e.weapons[0], foot.weapons[0], { distance: 1, artA: "Fauchage" });
+  const f1 = E.buildForecast(e, foot, e.weapons[0], foot.weapons[0], { distance: 1, artA: "Croc-en-jambe" });
   assert.equal(f1.A.art.crit, p1.A.crit + 15);
   const p2 = E.buildForecast(e, fly, e.weapons[0], fly.weapons[0], { distance: 1 });
-  const f2 = E.buildForecast(e, fly, e.weapons[0], fly.weapons[0], { distance: 1, artA: "Fauchage" });
+  const f2 = E.buildForecast(e, fly, e.weapons[0], fly.weapons[0], { distance: 1, artA: "Croc-en-jambe" });
   assert.equal(f2.A.art.crit, p2.A.crit);
 }
 // Bouclier en avant (0.11.0) : lance ou hache, à 1 case
@@ -162,7 +162,7 @@ console.log("traits ok");
   assert.deepEqual(C.traitMigration("Redéploiement", { effet: "x", type_trait: "manuel", classes: "Écuyer" }).name, "Canto");
   assert.equal(C.traitMigration("Grande corde", {}).system.type_trait, "art");
   const p = C.TRAITS.find(t => t.nom === "Plumage");
-  assert.equal(C.traitMigration("Plumage", { classes: p.classes, type_trait: p.type, effet: p.effet }), null);
+  assert.equal(C.traitMigration("Plumage", { classes: p.classes, type_trait: p.type, effet: p.effet, prix_pm: p.prix }), null);
   assert.match(C.traitMigration("Fracas", { effet: "Pendant tout le combat" }).system.effet, /\(retiré\)$/);
   assert.equal(C.traitMigration("Fracas", { effet: "Pendant tout le combat (retiré)" }), null);
   assert.equal(C.traitMigration("Inventé", {}), null);

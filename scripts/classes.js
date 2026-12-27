@@ -6,7 +6,7 @@
  * la nouvelle, ajuste les PV actuels et le Mouvement. Le niveau, les stats gagnées, les points libres, les dés achetés,
  * les rangs d'arme et les traits débloqués ne bougent pas.
  */
-import { MODULE_ID, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc, isSystemMode, traitPriceFor, parsePrixClasses } from "./config.js";
+import { MODULE_ID, RANKS, normRank, sixGain, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc, isSystemMode, traitPriceFor, parsePrixClasses } from "./config.js";
 import { readClass, classFromConfig, itemCategory } from "./engine.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -91,20 +91,41 @@ export function planClassChange(props, slots, cls, mode) {
   for (const d of cls.des) if (d in dice) dice[d] += 1;
 
   const previous = ct > 0 ? slots[ct] : null;
-  const mvtDelta = cls.mvt - (previous?.mvt ?? 5);
-  const updates = { classe: cls.nom, palier: String(t), base_mvt: n(props.base_mvt, 5) + mvtDelta };
+  const mvtDelta = cls.mvt - (previous?.mvt ?? 4);
+  const updates = { classe: cls.nom, palier: String(t), base_mvt: n(props.base_mvt, 4) + mvtDelta };
   for (const s of STATS) {
     if (dice[s]) updates[`des_${s}`] = Math.max(0, n(props[`des_${s}`], 1) + dice[s]);
   }
   if (delta.pv && props.pv !== undefined && props.pv !== null && props.pv !== "") updates.pv = Math.max(1, n(props.pv) + delta.pv);
   // Rang offert par la nouvelle classe dans ses types d'arme
-  const RANKS_ORDER = ["E", "D", "C", "B", "A", "S"];
   for (const t of cls.armes ?? []) {
-    const cur = String(props[`rang_${t}`] ?? "E");
-    if (RANKS_ORDER.indexOf(cls.rang ?? "E") > RANKS_ORDER.indexOf(cur)) updates[`rang_${t}`] = cls.rang;
+    if (RANKS.indexOf(normRank(cls.rang)) > RANKS.indexOf(normRank(props[`rang_${t}`]))) updates[`rang_${t}`] = cls.rang;
   }
   const keep = Object.entries(slots).filter(([x]) => !lostTiers.includes(Number(x))).map(([, c]) => c);
   return { updates, lost, keep, delta, dice, mvtDelta, tier: t };
+}
+
+/** Pur : niveaux à rattraper avec les dés d'une classe obtenue par promotion (un lancer par niveau gagné depuis le niveau minimum du palier). */
+export function catchUpLevels(tier, level) {
+  const min = PROMOTION[tier]?.niveau;
+  return min ? Math.max(0, n(level, 1) - min) : 0;
+}
+
+/**
+ * Pur : dés de classe rattrapés à la promotion (0.20.0). des : dés de la classe ; rolls : un tableau de résultats par dé.
+ * Un 6 donne +1 à la stat du dé (+3 en PV). Aucun PM.
+ */
+export function catchUpGains(des, rolls) {
+  const gains = {};
+  des.forEach((d, i) => { const six = (rolls[i] ?? []).filter(v => v === 6).length; if (six) gains[d] = (gains[d] ?? 0) + six * sixGain(d); });
+  return gains;
+}
+
+/** Traits remplacés de proche en proche (Canto supérieur → Canto → Canto inférieur). */
+export function replacedChain(name) {
+  const out = [];
+  for (let t = TRAITS.find(x => x.nom === name)?.remplace; t && !out.includes(t); t = TRAITS.find(x => x.nom === t)?.remplace) out.push(t);
+  return out;
 }
 
 /** Résumé lisible d'un plan. */
@@ -206,6 +227,19 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
   if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate, { feSkipClass: true });
   await actor.update(Object.fromEntries(Object.entries(plan.updates).map(([k, v]) => [propPath(k), v])));
 
+  // Promotion : les dés de la nouvelle classe sont lancés une fois par niveau gagné depuis le niveau minimum du palier
+  const catchUp = finalMode === "promotion" ? catchUpLevels(cls.palier, props.niveau) : 0;
+  const rolls = [];
+  let gains = {};
+  if (catchUp && cls.des.length) {
+    for (let i = 0; i < cls.des.length; i++) rolls.push(await new Roll(`${catchUp}d6`).evaluate());
+    gains = catchUpGains(cls.des, rolls.map(r => r.dice[0].results.map(x => x.result)));
+    const p = propsOf(actor) ?? {};
+    const upd = Object.fromEntries(Object.entries(gains).map(([k, v]) => [propPath(`niv_${k}`), n(p[`niv_${k}`]) + v]));
+    if (gains.pv) upd[propPath("pv")] = n(p.pv) + gains.pv;
+    if (Object.keys(upd).length) await actor.update(upd);
+  }
+
   // Objet consommé (Magister…)
   let consumed = null;
   if (consume && elig.item) {
@@ -228,19 +262,25 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
     await actor.createEmbeddedDocuments("Item", [t], { feNoCost: true });
     granted.push(name);
     // Trait par défaut qui en remplace un autre (Canto remplace Canto inférieur) : l'ancien quitte la fiche, sans remboursement
-    const rep = TRAITS.find(x => x.nom === name)?.remplace;
-    const old = rep ? actor.items.find(i => i.name.trim().toLowerCase() === rep.toLowerCase()) : null;
-    if (old) await old.delete({ feNoCost: true });
+    for (const rep of replacedChain(name)) {
+      const old = actor.items.find(i => i.name.trim().toLowerCase() === rep.toLowerCase());
+      if (old) await old.delete({ feNoCost: true });
+    }
   }
 
   const title = { initial: "Classe choisie", promotion: "Promotion", equivalence: "Changement de classe" }[finalMode];
   const lines = [esc(describePlan(plan, cls))];
+  if (rolls.length) {
+    const faces = cls.des.map((d, i) => `${STAT_LABELS[d]} ${rolls[i].dice[0].results.map(x => `<span class="fe-die ${x.result === 6 ? "six" : ""}">${x.result}</span>`).join("")}`).join(" · ");
+    const won = STATS.filter(s => gains[s]).map(s => `+${gains[s]} ${STAT_LABELS[s]}`).join(", ");
+    lines.push(`Dés de classe rattrapés (${catchUp} niveau${catchUp > 1 ? "x" : ""}) : ${faces}. Gains : <b>${won || "aucun"}</b>.`);
+  }
   if (consumed) lines.push(`Objet utilisé : ${esc(consumed)}.`);
   if (cls.armes.length) lines.push(`Armes maniables : ${esc(cls.armes.join(", "))}.`);
   if (granted.length) lines.push(`Trait${granted.length > 1 ? "s" : ""} par défaut : ${esc(granted.join(", "))} (gratuit${granted.length > 1 ? "s" : ""}, équipé${granted.length > 1 ? "s" : ""}).`);
   ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="fe-chat"><h3>${title} : ${esc(actor.name)}</h3>${lines.map(l => `<p>${l}</p>`).join("")}</div>`
+    content: `<div class="fe-chat"><h3>${title} : ${esc(actor.name)}</h3>${lines.map(l => `<p>${l}</p>`).join("")}</div>`, rolls
   });
   return plan;
 }

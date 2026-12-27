@@ -1,0 +1,31 @@
+{
+  "_key": "!items!5sLE5VRd3sQYAFjR",
+  "_id": "5sLE5VRd3sQYAFjR",
+  "name": "Canto supérieur",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Grand Chevalier, Paladin, Archer monté, Seigneur des serres, Chevalier faucon, Tyran, Seigneur vouivre, Belliciste, Chevalier noir, Augure céleste, Monteur de licorne",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "manuel",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "Canto",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Après une action, il peut encore se déplacer de 7 cases au plus (dans la limite de son Mouvement restant). Remplace Canto"
+  },
+  "folder": "7DkdM6kApKkwAS0o",
+  "sort": 1000,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

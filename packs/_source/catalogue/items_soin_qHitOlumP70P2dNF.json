@@ -5,7 +5,7 @@
   "type": "sceptre",
   "img": "systems/fe-tactique/assets/icons/icone-sc.png",
   "system": {
-    "rang_req": "E",
+    "rang_req": "D",
     "effet_sceptre": "soin",
     "soin_base": 10,
     "por_min": 1,

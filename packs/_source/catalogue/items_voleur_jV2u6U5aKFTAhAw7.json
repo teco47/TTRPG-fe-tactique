@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "cl_palier": "1",
-    "cl_mvt": 5,
+    "cl_mvt": 4,
     "cl_mod_pv": 4,
     "cl_mod_for": 1,
     "cl_mod_mag": -2,
@@ -16,7 +16,8 @@
     "cl_mod_vit": 3,
     "cl_promos": "Assassin, Archer",
     "cl_de1": "tech",
-    "cl_de2": "vit",
+    "cl_de2": "tech",
+    "cl_de3": "vit",
     "cl_armes": "epee",
     "cl_depart": "Épée bronze",
     "cl_trait": "",

@@ -1,0 +1,39 @@
+{
+  "_key": "!items!DFtBGSmvZHd4xZBJ",
+  "_id": "DFtBGSmvZHd4xZBJ",
+  "name": "Ravageur",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-ha.png",
+  "system": {
+    "cl_palier": "3",
+    "cl_mvt": 6,
+    "cl_mod_pv": 6,
+    "cl_mod_for": 4,
+    "cl_mod_mag": 0,
+    "cl_mod_def": 0,
+    "cl_mod_res": 0,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 1,
+    "cl_promos": "",
+    "cl_de1": "for",
+    "cl_de2": "pv",
+    "cl_de3": "pv",
+    "cl_armes": "hache",
+    "cl_depart": "",
+    "cl_trait": "Fureur domptée",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe d'élite, depuis : Guerrier, Berserker."
+  },
+  "folder": "ndxDyxk5CcIggvEL",
+  "sort": 1600,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!tWSOGi0o66lB6vZ1",
+  "_id": "tWSOGi0o66lB6vZ1",
+  "name": "Intimidation",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Tyran",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Les ennemis à 3 cases ou moins ont −5 Précision et −5 Critique"
+  },
+  "folder": "YV0DGAvv9WmwOgqR",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

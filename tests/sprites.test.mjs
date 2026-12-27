@@ -6,9 +6,12 @@ const S = await import("../scripts/sprites.js");
 const C = await import("../scripts/config.js");
 const { FIELDS, defaultsOf } = await import("../scripts/system/schema.js");
 
-// Chaque classe de base a un sprite, et chaque fichier référencé existe (webm animé + png du portrait).
-for (const nom of [...Object.keys(C.CLASSES), ...Object.keys(C.ADVANCED_CLASSES)]) assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
-for (const nom of Object.keys(S.CLASS_SPRITES)) assert.ok(C.CLASSES[nom] || C.ADVANCED_CLASSES[nom], `classe inconnue : ${nom}`);
+// Chaque classe a un sprite (sauf celles qui l'attendent encore), et chaque fichier référencé existe (webm animé + png du portrait).
+const SANS_SPRITE = ["Maître d'arme"];
+for (const nom of [...Object.keys(C.CLASSES), ...Object.keys(C.ADVANCED_CLASSES), ...Object.keys(C.ELITE_CLASSES)]) {
+  if (!SANS_SPRITE.includes(nom)) assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
+}
+for (const nom of Object.keys(S.CLASS_SPRITES)) assert.ok(C.CLASSES[nom] || C.PROMOTED_CLASSES[nom], `classe inconnue : ${nom}`);
 for (const [nom, e] of Object.entries(S.CLASS_SPRITES)) {
   for (const file of Object.values(e)) for (const ext of ["webm", "png"]) {
     const f = `${S.SPRITE_DIR}/${file}.${ext}`;
@@ -25,7 +28,8 @@ assert.equal(S.classSprite("Voleur").token, `${P}voleur-m.webm`);
 assert.equal(S.classSprite("Voleur", "f").token, `${P}voleur-f.webm`);
 assert.equal(S.classSprite("Brute", "f").token, `${P}brute.webm`);
 assert.equal(S.classSprite("Soldat", "m").token, `${P}soldat.webm`);
-assert.equal(S.classSprite("Général"), null);
+assert.equal(S.classSprite("Général").token, `${P}general.webm`);
+assert.equal(S.classSprite("Maître d'arme"), null);
 
 // Tirage au hasard parmi les sprites de la classe.
 assert.deepEqual(S.spriteGenres("Shaman"), ["defaut", "m", "f"]);
@@ -39,6 +43,8 @@ assert.equal(S.randomGenre("Brute", () => 0.99), "defaut");
 // Classe donnant le sprite : plus haut palier qui en a un (une promotion sans sprite garde la classe de base).
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Cavalier", palier: 2 }]), "Cavalier");
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Classe sans sprite", palier: 3 }]), "Soldat");
+assert.equal(S.spriteClass([{ nom: "Mercenaire", palier: 1 }, { nom: "Héros", palier: 2 }, { nom: "Maître d'arme", palier: 3 }]), "Héros");
+assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Chevalier", palier: 2 }, { nom: "Général", palier: 3 }]), "Général");
 assert.equal(S.classSprite("Berserker", "f").token, `${P}berserker.webm`);
 assert.equal(S.classSprite("Berserker", "m").token, `${P}berserker-m.webm`);
 assert.equal(S.spriteClass([]), null);
@@ -113,13 +119,16 @@ for (const file of new Set(Object.values(S.CLASS_SPRITES).flatMap(e => Object.va
   assert.equal(p.w, p.h, `${file} : portrait carré`);
 }
 
-// Jeton : largeur d'une case, grand sprite ancré pour déborder vers le haut.
-assert.deepEqual(S.tokenTexture(`${P}ecuyer-m.webm`), { src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 0.75, scaleY: 0.75 });
-assert.deepEqual(S.tokenTexture(`${P}brute.webm`), { src: `${P}brute.webm`, fit: "width", anchorX: 0.5, anchorY: 0.5, scaleX: 0.75, scaleY: 0.75 });
-assert.ok(S.textureNeedsFix({ src: `${P}brute.webm`, fit: "width", anchorX: 0.5, anchorY: 0.5, scaleX: 1, scaleY: 1 }));
-assert.ok(S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "contain", anchorX: 0.5, anchorY: 0.5 }));
-assert.ok(!S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 0.75, scaleY: 0.75 }));
-assert.ok(S.textureNeedsFix({ src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 1, scaleY: 1 }));
+// Jeton : largeur d'une case, échelle 1, grand sprite (24 × 32) ancré pour déborder vers le haut.
+const grand = { src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.625, scaleX: 1, scaleY: 1 };
+const carre = { src: `${P}brute.webm`, fit: "width", anchorX: 0.5, anchorY: 0.5, scaleX: 1, scaleY: 1 };
+assert.deepEqual(S.tokenTexture(grand.src), grand);
+assert.deepEqual(S.tokenTexture(carre.src), carre);
+assert.ok(!S.textureNeedsFix(grand));
+assert.ok(!S.textureNeedsFix({ ...carre, scaleX: -1 }));
+assert.ok(S.textureNeedsFix({ ...carre, scaleX: 0.75, scaleY: 0.75 }));
+assert.ok(S.textureNeedsFix({ ...grand, anchorY: 0.75 }));
+assert.ok(S.textureNeedsFix({ ...grand, fit: "contain" }));
 assert.ok(!S.textureNeedsFix({ src: "worlds/x/perso.webm", fit: "contain" }));
 
 // Profondeur : plus bas = devant ; sélectionné ou ciblé devant tout le monde.
@@ -128,3 +137,22 @@ assert.ok(D.depthSort(300, 100) > D.depthSort(200, 100));
 assert.ok(D.depthSort(0, 100, { raised: true }) > D.depthSort(100000, 100));
 assert.equal(D.depthSort(250, 100), 2.5);
 console.log("débordement et profondeur : ok");
+
+// Mise à jour 0.21.0 : un jeton posé avec l'ancienne taille (0,75, ancre 0,75) prend la nouvelle ; un jeton retourné le reste.
+const ancien = { src: `${P}ecuyer-m.webm`, fit: "width", anchorX: 0.5, anchorY: 0.75, scaleX: 0.75, scaleY: 0.75 };
+const ecrit = { actor: null, tokens: null };
+const unite = {
+  id: "a1", type: "unite", isOwner: true, isToken: false, img: `${P}ecuyer-m.png`, system: { genre: "m" },
+  items: [{ type: "classe", name: "Écuyer", system: { cl_palier: 1 } }, { type: "classe", name: "Paladin", system: { cl_palier: 3 } }],
+  prototypeToken: { texture: ancien }, update: async (c) => { ecrit.actor = c; }
+};
+const pose = { id: "t1", actorLink: true, actorId: "a1", texture: { ...ancien, scaleX: -0.75 } };
+const perso = { id: "t2", actorLink: true, actorId: "a1", texture: { src: "worlds/x/perso.webm", fit: "contain", scaleX: 2, scaleY: 2 } };
+globalThis.game = { user: {}, scenes: [{ canUserModify: () => true, tokens: [pose, perso], updateEmbeddedDocuments: async (_, u) => { ecrit.tokens = u; } }] };
+await S.applyClassSprite(unite);
+delete globalThis.game;
+assert.equal(ecrit.actor.img, `${P}paladin-m.png`);
+assert.equal(ecrit.actor["prototypeToken.texture.src"], `${P}paladin-m.webm`);
+assert.equal(ecrit.actor["prototypeToken.texture.scaleX"], 1);
+assert.deepEqual(ecrit.tokens, [{ _id: "t1", "texture.src": `${P}paladin-m.webm`, "texture.fit": "width", "texture.anchorX": 0.5, "texture.anchorY": 0.625, "texture.scaleX": -1, "texture.scaleY": 1 }]);
+console.log("mise à jour des jetons : ok");

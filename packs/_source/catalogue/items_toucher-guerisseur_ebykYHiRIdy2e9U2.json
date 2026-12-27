@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Prêtre",
+    "classes": "Évêque",
     "prix_pm": 4,
     "prix_classes": "",
     "type_trait": "auto",
@@ -17,7 +17,7 @@
     "equipe": false,
     "effet": "Ses sceptres de soin rendent 5 PV de plus"
   },
-  "folder": "rh5CauHUrtDE6lru",
+  "folder": "AD65cVX36DcrSJcY",
   "sort": 100,
   "effects": [],
   "ownership": {

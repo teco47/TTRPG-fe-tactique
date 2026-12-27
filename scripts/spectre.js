@@ -5,9 +5,12 @@
  * Tranche esprit. Il ne gagne pas d'EXP, il joue avec le camp du Shaman à partir de sa prochaine phase.
  * Il disparaît s'il tombe, quand son Shaman tombe (tous ses Spectres) et à la fin de la bataille.
  * La création et la suppression passent par le MJ (op « spectre » de socket.js).
+ * Élites (0.20.0) : le drapeau planté du Héraut et les Élémentaires de l'Invocateur suivent les mêmes règles de vie.
+ * flags.spectre : { shaman, kind } ; kind vide pour un Spectre, « drapeau », ou la clé de l'Élémentaire (config.js).
  */
-import { MODULE_ID, TRAITS, TRAIT_RULES, WEAPON_TYPES, spectreStats, propsOf, propPath } from "./config.js";
+import { MODULE_ID, TRAITS, TRAIT_RULES, WEAPON_TYPES, ELEMENTAIRES, spectreStats, propsOf, propPath } from "./config.js";
 import { readUnit, effectiveStats, hasTrait } from "./engine.js";
+import { terrainAtPoint } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 
 const esc = (s) => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -31,7 +34,14 @@ export function spectreProps(stats, level = 1) {
     bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0, base_mvt: stats.mvt
   };
   for (const k of ["pv", "for", "mag", "def", "res", "tech", "vit"]) Object.assign(props, { [`base_${k}`]: stats[k], [`niv_${k}`]: 0, [`des_${k}`]: 1 });
-  for (const t of Object.keys(WEAPON_TYPES)) props[`rang_${t}`] = t === "griffe" ? TRAIT_RULES.spectre.rang : "E";
+  for (const t of Object.keys(WEAPON_TYPES)) props[`rang_${t}`] = t === "griffe" ? TRAIT_RULES.spectre.rang : "D";
+  return props;
+}
+
+/** Pur : fiche d'une invocation sans arme (Élémentaire, drapeau) : 0 partout, hp PV. */
+export function propPuppet(name, { hp = 1, mvt = 0, mots = "", level = 1 } = {}) {
+  const props = { ...spectreProps({ pv: hp, for: 0, mag: 0, def: 0, res: 0, tech: 0, vit: 0, mvt }, level), classe: name, tags: mots };
+  props.rang_griffe = "D";
   return props;
 }
 
@@ -42,7 +52,7 @@ export function spectreStatsFor(unit) {
 }
 
 /** Pur : le Shaman peut-il invoquer (trait et jetons) ? */
-export const canSummon = (unit) => hasTrait(unit, "Spectre") && Number(unit?.jetons?.esprit ?? 0) >= TRAIT_RULES.spectre.jetons;
+export const canSummon = (unit) => !unit?.confused && hasTrait(unit, "Spectre") && Number(unit?.jetons?.esprit ?? 0) >= TRAIT_RULES.spectre.jetons;
 
 /** Cases adjacentes libres (dans la scène) d'un jeton. */
 export function freeAdjacentCells(token) {
@@ -52,7 +62,7 @@ export function freeAdjacentCells(token) {
   const dirs = [["nord", "Au nord", 0, -1], ["sud", "Au sud", 0, 1], ["ouest", "À l'ouest", -1, 0], ["est", "À l'est", 1, 0]];
   const W = canvas.dimensions?.sceneRect ?? canvas.dimensions?.rect;
   return dirs.map(([id, label, dx, dy]) => ({ id, label, note: "", x: x + dx * size, y: y + dy * size }))
-    .filter(c => !busy.has(`${c.x},${c.y}`) && (!W || (c.x >= W.x && c.y >= W.y && c.x < W.x + W.width && c.y < W.y + W.height)));
+    .filter(c => !busy.has(`${c.x},${c.y}`) && terrainAtPoint({ x: c.x + size / 2, y: c.y + size / 2 }) !== "mur" && (!W || (c.x >= W.x && c.y >= W.y && c.x < W.x + W.width && c.y < W.y + W.height)));
 }
 
 /** Cases où le Shaman peut invoquer un Spectre (vide s'il n'a pas le trait ou pas assez de jetons). */
@@ -74,12 +84,14 @@ export async function summonSpectre(token, cell) {
   });
 }
 
-/** Spectres invoqués par ce Shaman (acteurs du monde). */
-export function spectresOf(shamanActor) {
-  const id = shamanActor?.uuid;
+/** Invocations de cette unité (acteurs du monde). kind : « drapeau », clé d'Élémentaire, « » pour les Spectres ; toutes sans kind. */
+export function invocationsOf(actor, kind = null) {
+  const id = actor?.uuid;
   if (!id) return [];
-  return game.actors.filter(a => spectreFlag(a)?.shaman === id);
+  return game.actors.filter(a => { const s = spectreFlag(a); return s?.shaman === id && (kind === null || (s.kind ?? "") === kind); });
 }
+/** Spectres invoqués par ce Shaman. */
+export const spectresOf = (shamanActor) => invocationsOf(shamanActor, "");
 
 /**
  * Après un combat : un Spectre tombé disparaît, et un Shaman tombé emporte tous ses Spectres.
@@ -91,11 +103,11 @@ export function spectresAfterCombat(tok, fallen) {
     const actor = tok[k]?.actor;
     if (!fallen?.[k] || !actor) continue;
     if (isSpectre(actor)) gone.set(actor.id, actor);
-    for (const s of spectresOf(actor)) gone.set(s.id, s);
+    for (const s of invocationsOf(actor)) gone.set(s.id, s);
   }
   return {
     // le Spectre qui tombe a déjà sa ligne de chute : seuls ceux qui disparaissent avec leur Shaman sont annoncés ici
-    lines: [...gone.values()].filter(a => a.id !== tok.A?.actor?.id && a.id !== tok.D?.actor?.id).map(a => `${esc(a.name)} se dissipe avec son Shaman.`),
+    lines: [...gone.values()].filter(a => a.id !== tok.A?.actor?.id && a.id !== tok.D?.actor?.id).map(a => `${esc(a.name)} disparaît avec ${esc((spectreFlag(a)?.shaman === tok.A?.actor?.uuid ? tok.A : tok.D)?.name ?? "son invocateur")}.`),
     dismiss: async () => { if (gone.size) await applyOperations([{ op: "spectre", kind: "dismiss", actors: [...gone.keys()] }]); }
   };
 }
@@ -116,6 +128,74 @@ async function spectreFolder() {
     ?? await Folder.create({ name: FOLDER, type: "Actor", color: "#4a6a8a" });
 }
 
+/** Crée l'acteur et le jeton d'une invocation, qui a déjà agi. */
+async function createInvocation({ owner, name, props, kind = "", look = {}, flags = {}, items = [], x, y }) {
+  const shaman = owner.actor;
+  const actor = await Actor.create({
+    name, type: "unite", img: look.img ?? shaman.img, folder: (await spectreFolder())?.id ?? null,
+    ownership: foundry.utils.deepClone(shaman.ownership ?? {}),
+    system: props,
+    prototypeToken: {
+      name, actorLink: true, disposition: owner.disposition, alpha: look.alpha ?? 1,
+      texture: { src: look.src ?? owner.texture?.src ?? shaman.img, tint: look.tint ?? null, scaleX: look.scaleX ?? 1, scaleY: look.scaleY ?? 1 },
+      displayBars: CONST.TOKEN_DISPLAY_MODES.HOVER, displayName: CONST.TOKEN_DISPLAY_MODES.HOVER, bar1: { attribute: "barre_pv" }
+    },
+    flags: { [MODULE_ID]: { unit: true, statModel: 2, ...flags, spectre: { shaman: shaman.uuid, ...(kind ? { kind } : {}) } } }
+  });
+  if (!actor) return null;
+  if (items.length) await actor.createEmbeddedDocuments("Item", items, { feNoCost: true, feSkipClass: true });
+  const td = (await actor.getTokenDocument({ x, y })).toObject();
+  td.flags = { ...(td.flags ?? {}), [MODULE_ID]: { ...(td.flags?.[MODULE_ID] ?? {}), acted: true } };
+  await owner.parent.createEmbeddedDocuments("Token", [td]);
+  return actor;
+}
+
+const ELEMENT_LOOKS = {
+  dryade: { img: "icons/svg/oak.svg", tint: "#7ed08a" }, sylphe: { img: "icons/svg/wing.svg", tint: "#d8f5ff" }, ondine: { img: "icons/svg/waterfall.svg", tint: "#6fb6ff" },
+  gnome: { img: "icons/svg/stone-pile.svg", tint: "#c9a878" }, salamandre: { img: "icons/svg/fire.svg", tint: "#ff9a5a" }
+};
+
+/** Planter le drapeau (Héraut) : unité de 15 PV avec le mot-clé Décor ; un seul à la fois, compte comme l'action. */
+async function runFlag(o) {
+  const owner = await fromUuid(o.shaman);
+  if (!owner?.actor || !owner.parent) return;
+  const u = readUnit(owner.actor, { token: owner });
+  if (!hasTrait(u, "Planter le drapeau")) return;
+  await runDismiss({ actors: invocationsOf(owner.actor, "drapeau").map(a => a.id) });
+  const img = "icons/svg/combat.svg";
+  await createInvocation({
+    owner, name: `Drapeau de ${owner.name}`, kind: "drapeau", x: o.x, y: o.y, flags: { decor: true }, look: { img, src: img, tint: "#ffd86a" },
+    props: propPuppet("Drapeau", { hp: TRAIT_RULES.etendard.pv, level: u.level })
+  });
+  await owner.update({ [`flags.${MODULE_ID}.acted`]: true });
+}
+
+/** Conjuration des esprits (Invocateur) : un Élémentaire par case adjacente libre, selon son terrain. Les anciens se dissipent. */
+async function runConjure(o) {
+  const owner = await fromUuid(o.shaman);
+  if (!owner?.actor || !owner.parent) return;
+  const u = readUnit(owner.actor, { token: owner }), cost = TRAIT_RULES.conjuration.jetons;
+  if (!hasTrait(u, "Conjuration des esprits") || u.jetons.esprit < cost) return;
+  await runDismiss({ actors: invocationsOf(owner.actor).filter(a => ELEMENTAIRES[spectreFlag(a).kind]).map(a => a.id) });
+  const { elementaireOf } = await import("./elite.js");
+  const size = owner.parent.dimensions?.size ?? canvas.grid.size;
+  for (const c of freeAdjacentCells(owner.object ?? { document: owner })) {
+    const kind = elementaireOf(terrainAtPoint({ x: c.x + size / 2, y: c.y + size / 2 }, owner.parent)), el = ELEMENTAIRES[kind], look = ELEMENT_LOOKS[kind];
+    await createInvocation({ owner, name: el.nom, kind, x: c.x, y: c.y, look: { ...look, src: look.img }, props: propPuppet(el.nom, { mvt: el.mvt, mots: el.mots, level: u.level }) });
+  }
+  await owner.actor.update({ [propPath("jet_esprit")]: u.jetons.esprit - cost });
+  await owner.update({ [`flags.${MODULE_ID}.acted`]: true });
+}
+
+/** Capacité du Gnome : il devient un obstacle (Décor) sur sa case. */
+async function runObstacle(o) {
+  const doc = await fromUuid(o.token);
+  const el = ELEMENTAIRES[spectreFlag(doc)?.kind];
+  if (!doc?.actor || !el?.obstacle) return;
+  await doc.actor.update({ name: "Obstacle", [propPath("base_pv")]: el.obstacle, [propPath("pv")]: el.obstacle, [propPath("base_mvt")]: 0, [`flags.${MODULE_ID}.decor`]: true });
+  await doc.update({ name: "Obstacle", [`flags.${MODULE_ID}.acted`]: true });
+}
+
 async function runSummon(o) {
   const shamanTok = await fromUuid(o.shaman);
   const shaman = shamanTok?.actor;
@@ -127,29 +207,17 @@ async function runSummon(o) {
   const stats = o.stats ?? spectreStatsFor(u);
   const n = spectresOf(shaman).length + 1;
   const name = `Spectre de ${shamanTok.name}${n > 1 ? ` ${n}` : ""}`;
-  const look = shamanTok.texture?.src ?? shaman.img;
-  const actor = await Actor.create({
-    name, type: "unite", img: shaman.img, folder: (await spectreFolder())?.id ?? null,
-    ownership: foundry.utils.deepClone(shaman.ownership ?? {}),
-    system: spectreProps(stats, u.level),
-    prototypeToken: {
-      name, actorLink: true, disposition: shamanTok.disposition, alpha: 0.7,
-      texture: { src: look, tint: "#a8d8ff", scaleX: shamanTok.texture?.scaleX ?? 1, scaleY: shamanTok.texture?.scaleY ?? 1 },
-      displayBars: CONST.TOKEN_DISPLAY_MODES.HOVER, displayName: CONST.TOKEN_DISPLAY_MODES.HOVER, bar1: { attribute: "barre_pv" }
-    },
-    flags: { [MODULE_ID]: { unit: true, statModel: 2, spectre: { shaman: shaman.uuid } } }
-  });
-  if (!actor) return;
   const items = [];
   const w = catalogItemData(TRAIT_RULES.spectre.arme);
   if (w) { delete w.flags?.[MODULE_ID]?.catalog; propsOf(w).equipee = true; items.push(w); }
   const t = TRAITS.find(x => x.nom === TRAIT_RULES.spectre.art);
   if (t) items.push(traitItemData(t, { equipped: true }));
   for (const d of items) delete d.flags?.[MODULE_ID]?.catalog;
-  if (items.length) await actor.createEmbeddedDocuments("Item", items, { feNoCost: true, feSkipClass: true });
-  const td = (await actor.getTokenDocument({ x: o.x, y: o.y })).toObject();
-  td.flags = { ...(td.flags ?? {}), [MODULE_ID]: { ...(td.flags?.[MODULE_ID] ?? {}), acted: true } };
-  await scene.createEmbeddedDocuments("Token", [td]);
+  const actor = await createInvocation({
+    owner: shamanTok, name, props: spectreProps(stats, u.level), items, x: o.x, y: o.y,
+    look: { alpha: 0.7, tint: "#a8d8ff", scaleX: shamanTok.texture?.scaleX ?? 1, scaleY: shamanTok.texture?.scaleY ?? 1 }
+  });
+  if (!actor) return;
   await shaman.update({ [propPath("jet_esprit")]: Math.max(0, u.jetons.esprit - TRAIT_RULES.spectre.jetons) });
   await shamanTok.update({ [`flags.${MODULE_ID}.acted`]: true });
 }
@@ -166,8 +234,11 @@ async function runDismiss(o) {
   }
 }
 
-/** Opération « spectre » exécutée par le MJ : kind summon | dismiss. */
+/** Opération « spectre » exécutée par le MJ : kind summon | dismiss | flag | conjure | obstacle. */
 export async function runSpectreOperation(o) {
   if (o.kind === "summon") return runSummon(o);
   if (o.kind === "dismiss") return runDismiss(o);
+  if (o.kind === "flag") return runFlag(o);
+  if (o.kind === "conjure") return runConjure(o);
+  if (o.kind === "obstacle") return runObstacle(o);
 }

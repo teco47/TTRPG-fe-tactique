@@ -16,7 +16,7 @@ const STATS = ["pv", "for", "mag", "def", "res", "tech", "vit"];
 assert.equal(Object.keys(C.ADVANCED_CLASSES).length, 18);
 for (const [nom, c] of Object.entries(C.ADVANCED_CLASSES)) {
   assert.ok(c.de.length && c.de.every(b => C.CLASSES[b]), `${nom} : classe de base inconnue`);
-  assert.equal(c.des.length, 2, nom);
+  assert.equal(c.des.length, 3, nom);
   assert.ok(c.des.every(d => STATS.includes(d)), nom);
   assert.ok(c.armes.every(a => C.WEAPON_TYPES[a]), nom);
   for (const t of c.traitsDefaut) {
@@ -44,9 +44,9 @@ for (const b of Object.keys(C.CLASSES)) assert.ok(C.basePromotions(b).length >= 
   const d = S.classItemData("Chevalier Pégase");
   assert.equal(d.type, "classe");
   const c = E.readClass({ ...d, id: "x" });
-  assert.equal(c.palier, 2); assert.equal(c.mvt, 7); assert.equal(c.rang, "E");
+  assert.equal(c.palier, 2); assert.equal(c.mvt, 7); assert.equal(c.rang, "D");
   assert.deepEqual(c.mods, { pv: 0, for: 1, mag: 0, def: 0, res: 2, tech: 1, vit: 2 });
-  assert.deepEqual(c.des, ["vit", "res"]);
+  assert.deepEqual(c.des, ["vit", "res", "pv"]);
   assert.deepEqual(c.motsCles, ["volant", "cavalier"]);
   assert.equal(c.traitDefaut, "Canto, Vent arrière");
   assert.equal(c.profil, "volant");
@@ -63,9 +63,12 @@ for (const cls of Object.keys(C.ADVANCED_CLASSES)) {
 assert.equal(byName("PV +5").prix, 2); assert.equal(byName("PV +5").valeur, 5);
 assert.ok(!byName("Boost [+10 PV]"));
 assert.equal(C.traitPriceFor(byName("Vision nocturne").prix, byName("Vision nocturne").prixClasses, ["Voleur"]), 2);
-assert.equal(C.traitPriceFor(byName("Vision nocturne").prix, byName("Vision nocturne").prixClasses, ["Monteur de hibou"]), 4);
+assert.equal(C.traitPriceFor(byName("Vision nocturne").prix, byName("Vision nocturne").prixClasses, ["Monteur de hibou"]), 2);
 // 0.11.0 : Canto en trois niveaux, tous gratuits et par défaut
 assert.equal(byName("Canto inférieur").prix, 0); assert.equal(byName("Canto").prix, 0); assert.equal(byName("Canto").remplace, "Canto inférieur");
+// 0.18.1 : 3 cases au plus pour Canto inférieur, 5 pour Canto ; une fiche à l'ancien texte est mise à jour
+assert.match(byName("Canto inférieur").effet, /de 3 cases au plus/); assert.match(byName("Canto").effet, /de 5 cases au plus/);
+assert.equal(C.traitMigration("Canto", { classes: byName("Canto").classes, type_trait: "manuel", effet: "Après une action, il peut encore se déplacer de 2 cases au plus" }).system.effet, byName("Canto").effet);
 assert.ok(!byName("Canto").classes.includes("Écuyer")); assert.equal(C.CLASSES["Écuyer"].traitDefaut, "Canto inférieur"); assert.equal(C.CLASSES.Coursier.traitDefaut, "Ailé, Canto inférieur");
 assert.deepEqual(C.cantoPlan(["Écuyer"], ["Canto", "Charge"]), { rename: true, add: false });
 assert.deepEqual(C.cantoPlan(["Écuyer", "Cavalier"], ["Canto"]), { rename: false, add: false });
@@ -87,8 +90,8 @@ assert.equal(byName("Coup de bouclier").effet, "Art de combat (lance, à 1 case,
 assert.deepEqual(C.nextWeaponRank("D"), { next: "C", cost: 4 });
 assert.deepEqual(C.nextWeaponRank("C"), { next: "B", cost: 6 });
 assert.deepEqual(C.nextWeaponRank("B"), { next: "A", cost: 8 });
-assert.deepEqual(C.nextWeaponRank("E"), { next: "D", cost: 1 });
-assert.deepEqual(C.nextWeaponRank("A"), { next: "S", cost: null });
+assert.deepEqual(C.nextWeaponRank("E"), { next: "C", cost: 4 }); // ancien rang E : lu comme D
+assert.deepEqual(C.nextWeaponRank("A"), { next: "S", cost: 10 });
 
 /* ---------------- Moteur ---------------- */
 function unit(name, cls, stats, weaponName, extra = {}) {
@@ -209,16 +212,16 @@ const HIGH = seq([100]);
   const g = E.buildForecast({ ...A, traits: [] }, D, A.weapons[0], D.weapons[0], { distance: 2 });
   assert.equal(f.A.crit - g.A.crit, 10);
 }
-// Furie, Ferveur des tomes, Déchaînement, Pacte (bonus de la prévision)
+// Furie, Ferveur d'Anima, Déchaînement, Pacte de sang (bonus de la prévision)
 {
   const B = unit("Berserker", "Berserker", [40, 14, 0, 6, 2, 4, 6], "Hache fer", { traits: tr("Furie"), jetons: { bouclier: 0, aile: 0, esprit: 0, fureur: 6 } });
   const s0 = E.combatStats({ ...B, traits: [] }, B.weapons[0]);
   assert.equal(E.combatStats(B, B.weapons[0]).crit - s0.crit, 12);
   assert.equal(E.combatStats({ ...B, traits: [] }, B.weapons[0], { activations: { "Déchaînement": true } }).crit - s0.crit, 15);
-  const mg = unit("Mage", "Mage", [30, 2, 10, 4, 6, 8, 6], "Flamme", { traits: tr("Ferveur des tomes") });
+  const mg = unit("Mage", "Mage", [30, 2, 10, 4, 6, 8, 6], "Flamme", { traits: tr("Ferveur d'Anima") });
   assert.equal(E.combatStats(mg, mg.weapons[0]).atq - E.combatStats({ ...mg, traits: [] }, mg.weapons[0]).atq, 2);
-  const oc = unit("Occultiste", "Occultiste", [30, 2, 10, 4, 6, 8, 6], "Miasme");
-  assert.equal(E.combatStats(oc, oc.weapons[0], { activations: { "Pacte": true } }).atq - E.combatStats(oc, oc.weapons[0]).atq, 5);
+  const oc = unit("Occultiste", "Occultiste", [30, 2, 10, 4, 6, 8, 6], "Miasme", { traits: tr("Pacte de sang") });
+  assert.equal(E.combatStats(oc, oc.weapons[0], { activations: { "Pacte de sang": true } }).atq - E.combatStats(oc, oc.weapons[0]).atq, 5);
 }
 // Procs : Létalité, Pavois, Muscles d'acier, Cœur pur, Sol, Second souffle
 {
@@ -246,20 +249,20 @@ const HIGH = seq([100]);
 
   const war = unit("Guerrier", "Guerrier", [80, 6, 0, 5, 0, 50, 0], "Hache bronze", { traits: tr("Muscles d'acier") });
   const ff = E.buildForecast(hit, war, hit.weapons[0], war.weapons[0], { distance: 1 });
-  r = E.resolveCombat(ff, seq([1, 1, 100, 1]));
+  r = E.resolveCombat(ff, seq([1, 1, 1]));
   assert.ok(r.log[0].muscles); assert.equal(r.log[0].dmg, Math.round(ff.A.dmg * 0.7));
   // 0.11.0 : seuil Tech + PV manquants / 2 (Tech 0, 40 PV manquants : jet 20 réussit, 21 échoue)
   {
     const hurt = { ...war, base: { ...war.base, tech: 0 }, hp: 40 };
     const fh = E.buildForecast(hit, hurt, hit.weapons[0], hurt.weapons[0], { distance: 1 });
-    assert.ok(E.resolveCombat(fh, seq([1, 1, 100, 20])).log[0].muscles);
-    assert.ok(!E.resolveCombat(fh, seq([1, 1, 100, 21])).log[0].muscles);
+    assert.ok(E.resolveCombat(fh, seq([1, 1, 20])).log[0].muscles);
+    assert.ok(!E.resolveCombat(fh, seq([1, 1, 21])).log[0].muscles);
   }
 
   const pr = unit("Prêtre", "Prêtre", [60, 2, 20, 4, 2, 0, 0], "Éclat", { traits: tr("Cœur pur") });
   const dark = unit("Shaman", "Shaman", [40, 2, 20, 4, 2, 0, 0], "Miasme");
   const fc = E.buildForecast(dark, pr, dark.weapons[0], pr.weapons[0], { distance: 2 });
-  r = E.resolveCombat(fc, seq([1, 1, 100, 15])); // jet 15 ≤ Mag 20 (contre les Ténèbres)
+  r = E.resolveCombat(fc, seq([1, 1, 15])); // jet 15 ≤ Mag 20 (contre les Ténèbres)
   assert.ok(r.log[0].coeurPur); assert.equal(r.log[0].dmg, Math.floor(fc.A.dmg / 2));
 
   const he = unit("Héros", "Héros", [40, 12, 0, 6, 2, 50, 6], "Hache fer", { traits: tr("Sol"), hp: 20 });

@@ -6,7 +6,7 @@
   "img": "icons/svg/target.svg",
   "system": {
     "mc_cle": "boss",
-    "effet": "Chef ennemi : Létalité (Assassin) ne le met pas à 0 PV"
+    "effet": "Chef ennemi : Létalité ne le met pas à 0 PV. Immunisé contre Silence, Sommeil, Folie et Entravé, et il ne peut pas être déplacé (Bouclier en avant, Piétinement, Serres, Enlèvement, Poussée, Charge blindée). Les dégâts, le poison et les autres effets marchent"
   },
   "folder": "p1VxZ88gGXAjvn4y",
   "sort": 1000,

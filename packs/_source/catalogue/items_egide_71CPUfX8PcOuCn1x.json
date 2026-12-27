@@ -1,0 +1,31 @@
+{
+  "_key": "!items!71CPUfX8PcOuCn1x",
+  "_id": "71CPUfX8PcOuCn1x",
+  "name": "Égide",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Paladin",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand il subit une attaque magique ou à distance, si 1d100 ≤ Tech : les dégâts sont divisés par 2"
+  },
+  "folder": "TH0vJGNthjGdyKnb",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

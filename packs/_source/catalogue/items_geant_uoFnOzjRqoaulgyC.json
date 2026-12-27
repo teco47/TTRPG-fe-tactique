@@ -1,0 +1,22 @@
+{
+  "_key": "!items!uoFnOzjRqoaulgyC",
+  "_id": "uoFnOzjRqoaulgyC",
+  "name": "Géant",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "geant",
+    "effet": "Unité de 4 cases (2 × 2) : Enlèvement n'a pas d'effet sur elle"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 1100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

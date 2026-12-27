@@ -1,0 +1,31 @@
+{
+  "_key": "!items!NfdCtlALIKLG4pLG",
+  "_id": "NfdCtlALIKLG4pLG",
+  "name": "Conjuration des esprits",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Invocateur",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : dépense 15 jetons Esprit et invoque un Élémentaire sur chaque case adjacente libre (4 au plus). Le terrain de la case décide lequel. Un Élémentaire agit dès la phase suivante, n'attaque pas et ne riposte pas. Sa seule action est sa capacité, à usage unique : il se dissipe ensuite. Sinon il reste jusqu'à la fin de la bataille, ou jusqu'à une nouvelle Conjuration"
+  },
+  "folder": "E5ep4HJgE6PZeEOA",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

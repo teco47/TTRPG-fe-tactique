@@ -1,0 +1,31 @@
+{
+  "_key": "!items!12a1EGH6zeDfJ4bg",
+  "_id": "12a1EGH6zeDfJ4bg",
+  "name": "Tranche magie",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Sorcelâme",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Après chaque combat à l'épée, tous les ennemis adjacents à la Sorcelâme ont −2 Rés (dégressif)"
+  },
+  "folder": "8ANnhmEYsbJyRCpa",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

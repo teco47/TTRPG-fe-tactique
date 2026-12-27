@@ -30,10 +30,10 @@ assert.deepEqual([C.ARTS["Tranche esprit"].magique, C.ARTS["Tranche esprit"].cou
 // Fiche du Spectre : stats en base, rang D en Griffe seulement, Volant, aucun PM
 const props = S.spectreProps(C.spectreStats(11, 7), 8);
 assert.deepEqual([props.base_pv, props.base_for, props.base_res, props.pv, props.base_mvt], [21, 11, 10, 21, 5]);
-assert.deepEqual([props.rang_griffe, props.rang_epee, props.tags, props.pm, props.niveau, props.role], ["D", "E", "volant", 0, 8, "neutre"]);
+assert.deepEqual([props.rang_griffe, props.rang_epee, props.tags, props.pm, props.niveau, props.role], ["D", "D", "volant", 0, 8, "neutre"]);
 
 // Unités de test
-const ranksE = () => Object.fromEntries(Object.keys(C.WEAPON_TYPES).map(k => [k, "E"]));
+const ranksE = () => Object.fromEntries(Object.keys(C.WEAPON_TYPES).map(k => [k, "D"]));
 const weaponOf = (name) => {
   const w = [...C.WEAPONS, ...C.TOMES].find(x => x.nom === name);
   return { id: name, uuid: name, name, cat: C.WEAPON_TYPES[w.type].magic ? "tome" : "arme", type: w.type, rang: w.rang, pui: w.pui, prec: w.prec, crit: w.crit,
@@ -91,7 +91,7 @@ let p = S.spectresAfterCombat({ A: { actor: s1 }, D: foeTok }, { A: { wounds: 1 
 assert.deepEqual(p.lines, []); // sa chute est déjà dans le journal
 p = S.spectresAfterCombat({ A: foeTok, D: { actor: sham } }, { A: null, D: { wounds: 1 } });
 assert.equal(p.lines.length, 2);
-assert.ok(p.lines[0].includes("se dissipe avec son Shaman"));
+assert.ok(p.lines[0].includes("disparaît avec"));
 p = S.spectresAfterCombat({ A: foeTok, D: { actor: sham } }, { A: null, D: null });
 assert.deepEqual(p.lines, []);
 

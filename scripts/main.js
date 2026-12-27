@@ -13,6 +13,7 @@ import { registerTerrainViewSettings, registerTerrainViewHooks, toggleTerrainVie
 import { registerDangerSettings, registerDangerHooks, toggleDangerZone, drawDangerZone, clearDangerZone } from "./danger.js";
 import { registerSocket } from "./socket.js";
 import { registerStatusEffects, registerStatusHooks, syncCounters } from "./status.js";
+import { registerTransportHooks } from "./transport.js";
 import { registerBadgeHooks } from "./badge.js";
 import { attackMacro, staffMacro, useObject, toggleEquip } from "./combat.js";
 import { levelUp, buyDie, buyWeaponRank, endPhase, computeLevelUp, registerDefaultHooks, ensureDefaults } from "./progression.js";
@@ -66,7 +67,7 @@ function registerSettings() {
   reg("rangeAnchor", { name: "Zone ancrée au début de la phase", hint: "Coché : la zone bleue et rouge part de la position de l'unité au début de la phase, même après qu'elle a bougé (on garde sa portée de base sous les yeux). Décoché : la zone suit le jeton. Aussi en cours de partie : bouton ancre dans les outils des jetons (MJ) ou macro FE – Zone ancrée (on/off).", type: Boolean, default: true, onChange: onAnchorSettingChange });
   const TerrainApp = makeTerrainListApp();
   if (TerrainApp) game.settings.registerMenu(MODULE_ID, "terrainList", { name: "Terrains reconnus", label: "Voir la liste des terrains", hint: "Noms exacts, mots reconnus, bonus et coûts de déplacement par profil.", icon: "fas fa-mountain", type: TerrainApp, restricted: false });
-  reg("freeDice", { name: "Dés libres au niveau 1", hint: "Nombre de dés de stats que le joueur place librement à la création (en plus d'1 dé par stat et des 2 dés de classe).", type: Number, default: config.FREE_DICE });
+  reg("freeDice", { name: "Dés libres au niveau 1", hint: "Nombre de dés de stats que le joueur place librement à la création (en plus d'1 dé par stat et des 3 dés de classe).", type: Number, default: config.FREE_DICE });
   reg("traitCost", { name: "Déduire le prix des traits", hint: "Ajouter un trait à une unité retire son prix en PM ; le retirer les rembourse.", type: Boolean, default: true });
   reg("dieCost", { name: "Prix d'un dé de stat (PM)", type: Number, default: 3 });
   reg("supportThresholds", { name: "Seuils des jauges de soutien", hint: "Points pour passer au rang C, B, A puis S (la jauge se vide à chaque rang). Format : 30/45/60/75.", type: String, default: Object.values(config.SUPPORT_THRESHOLDS).join("/") });
@@ -119,6 +120,7 @@ Hooks.once("init", () => {
   registerArmy();
   registerShop();
   registerTraitHooks();
+  registerTransportHooks();
   registerRangeHooks();
   registerTerrainViewHooks();
   registerDangerHooks();

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!uyxtLUuvIoM9PAYW",
+  "_id": "uyxtLUuvIoM9PAYW",
+  "name": "Pas d'ombre",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Ombre",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Au lieu de se déplacer, perd 5 PV (jamais sous 1) et apparaît sur une case libre adjacente à n'importe quelle unité à 6 cases ou moins"
+  },
+  "folder": "siYVEuwSr8PMXFkC",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

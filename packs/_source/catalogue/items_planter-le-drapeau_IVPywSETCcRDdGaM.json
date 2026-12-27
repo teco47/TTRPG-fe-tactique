@@ -1,0 +1,31 @@
+{
+  "_key": "!items!IVPywSETCcRDdGaM",
+  "_id": "IVPywSETCcRDdGaM",
+  "name": "Planter le drapeau",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Héraut",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : place son étendard sur une case adjacente (un seul à la fois, 15 PV, unité de son camp avec le trait Décor). Ses effets partent alors du drapeau, et X compte les alliés autour du drapeau, Héraut compris s'il est à portée. Changer d'étendard retire celui qui est planté"
+  },
+  "folder": "RVQglmBDGK7K7DOX",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

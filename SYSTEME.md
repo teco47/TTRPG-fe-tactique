@@ -2,6 +2,119 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.21.0 : nouveaux sprites de toutes les classes (27/12/2026)
+
+Demandé par Teco le 27/12/2026.
+
+- **84 sprites** refaits pour les classes de base, avancées et d'élite, en 24 × 24 ou 24 × 32 px de jeu. Même règle qu'avant : version sans suffixe par défaut, sinon (M), sinon (F), et le champ *Genre* choisit.
+- **Classes d'élite** : 23 sur 24 ont leur sprite. **Maître d'arme** n'en a pas encore : l'unité garde celui de sa classe avancée.
+- **Assassin** a maintenant une version sans suffixe, qui devient celle par défaut.
+- **Échelle des jetons à 1** (au lieu de 0,75). Un sprite 24 × 32 dépasse d'un tiers de case vers le haut, les pieds au même niveau que les autres.
+- **Portraits** recadrés sur le personnage (`tools/sprite-portraits.sh`).
+- **Mondes existants** : au premier lancement par le MJ, portraits, jetons prototypes et jetons posés sont mis à jour. Les images choisies à la main ne changent pas, et un jeton retourné reste retourné.
+
+### Checklist 0.21.0
+
+- [ ] Monde existant : jetons posés à l'échelle 1, nouveaux sprites, aucune image cassée.
+- [ ] Brute et Écuyer côte à côte : pieds au même niveau, l'Écuyer dépasse un peu sur la case du dessus.
+- [ ] Promouvoir une unité en élite : portrait et jeton de sa nouvelle classe.
+- [ ] FE Palettes : un sprite d'élite passe en Ennemie, Neutre et Grisé.
+- [ ] Avec l'anneau dynamique coché, un sprite 24 × 24 et un 24 × 32 restent lisibles.
+
+## 0.20.0 : classes d'élite et révision des règles (27/12/2026)
+
+Règles fixées avec Teco du 26 au 27/12/2026. **Sauvegarde le monde avant la mise à jour** : les fiches sont converties au premier lancement.
+
+### Rangs, dés et PM
+
+- **Le rang E disparaît.** Toutes les unités commencent au rang D, qui ne donne aucun bonus. Attaque, Précision, Critique : C +2/+5/+2, B +4/+10/+4, A +6/+15/+6, S +10/+25/+10.
+- **Prix des rangs** : C 4, B 6, A 8, S 10 PM. B et A demandent une classe avancée, S une classe d'élite. Un rang par chapitre et par type d'arme, un seul type d'arme au rang S. Le prix du S ne baisse jamais. Le MJ peut passer outre.
+- **3 dés par classe** au lieu de 2, dont deux possibles dans la même stat. Maximum de dés par stat : 4, 6, 8, 10 aux niveaux 1, 10, 20, 30.
+- **Un 6 sur un dé de PV donne +3 PV** au lieu de +2.
+- **Promotion tardive** : les dés de la nouvelle classe sont lancés une fois par niveau passé depuis le niveau requis (10 ou 20), sans PM.
+- **Vente d'un trait** pendant un interlude : son prix moins 1, 2 ou 3 PM. Un trait offert ne se vend pas.
+
+### Combat et états
+
+- **Effets dégressifs** (`scripts/degressif.js`) : les bonus et malus de stats posés sur une unité perdent 1 (5 pour Préc, Esq, Crit) à chaque début de phase de l'unité. Un seul par stat : le plus fort dans le même sens, le nouveau en sens contraire.
+- **Folie** : l'unité vise la cible la plus proche, tous camps confondus, sans art, capacité ni trait à choisir.
+- **Boss** : immunisés contre Silence, Sommeil, Folie et Entravé, et non déplaçables. Le poison marche.
+- **Entravé** (nouvel état) : l'unité ne peut pas se déplacer.
+- **Ralliements** : 2 cases, sans le lanceur, +5 (ou +20 en Précision et Esquive), dégressifs.
+- **Vision nocturne** coûte 2 PM partout. **Fauchage** devient **Croc-en-jambe**.
+
+### Classes d'élite
+
+- 24 classes d'élite, avec leurs stats, dés, armes et traits, depuis le niveau 20 et un Magister supérieur.
+- Leurs capacités sont dans le menu d'action, la prévision et les phases (`scripts/elite.js`) : Guet, Poussée, Postures, Astra, Élémentaires, étendard, Sanctuaire…
+- **Mot-clé Décor** : le drapeau du Héraut et l'obstacle du Gnome sont des jetons à détruire, qui ne comptent ni comme alliés ni comme ennemis.
+
+### Migration
+
+- Au premier lancement par le MJ (`scripts/migration.js`) : rang E changé en D, dés et données des classes du système, noms et textes des traits. Les classes créées par le MJ, les niveaux gagnés, les PM et les dés achetés ne changent pas.
+- Les fiches existantes ne relancent aucun dé pour les niveaux passés.
+
+### Limites connues
+
+- Les classes d'élite n'ont pas encore de sprite : le jeton garde celui par défaut (ajoutés en 0.21.0).
+- Le générateur d'ennemis ne propose que les classes de base.
+- Serres et Enlèvement : le message du chat rappelle la règle, le joueur place lui-même les jetons.
+
+### Checklist 0.20.0
+
+- [ ] Ouvrir un monde 0.18 ou 0.19 sauvegardé : aucune erreur en console, plus de rang E, 3 dés par classe sur les fiches, traits renommés.
+- [ ] Le compendium des classes contient les 24 élites, avec leurs traits.
+- [ ] Promouvoir une unité avancée de niveau 23 en élite : 3 lancers de rattrapage, traits par défaut offerts, Magister supérieur consommé.
+- [ ] Acheter un rang : le même type d'arme est ensuite bloqué jusqu'au chapitre suivant ; B est refusé à une classe de base ; le MJ peut passer outre.
+- [ ] Vendre un trait en interlude, puis essayer sur une carte de bataille : refusé au joueur.
+- [ ] Ralliement : les alliés à 2 cases gagnent +5, pas le lanceur ; le bonus descend à +4 à leur phase suivante.
+- [ ] Unité en Folie : le menu propose la cible la plus proche, même alliée, et la prévision ne propose ni art ni trait.
+- [ ] Sommeil ou Silence sur un boss : sans effet, et le chat le dit. Poison : fonctionne.
+- [ ] Tireur d'élite, Guet : tire sur le premier ennemi qui termine son déplacement à portée pendant la phase adverse.
+- [ ] Invocateur : Conjuration avec 15 jetons Esprit, capacité d'un Élémentaire, Échange d'âmes, Bouclier d'âmes dans la prévision.
+- [ ] Héraut : planter le drapeau, l'attaquer jusqu'à 0 PV, le reprendre.
+- [ ] Grand Chevalier, Poussée : repousse de 2 cases un allié ou un ennemi, mais pas un boss.
+- [ ] Un joueur combat avec le MJ connecté : les effets posés sur les unités des autres s'appliquent.
+
+## 0.19.0 : transport d'unités (26/12/2026)
+
+Règle fixée par Teco le 26/12/2026.
+
+- **Transporter** (menu d'action) : toute unité peut prendre un allié adjacent du même camp, sauf une unité de grande taille (2 × 2). Coûte l'action.
+- **Déposer** : sur une case adjacente libre et franchissable pour l'unité portée. Coûte l'action.
+- **Échanger** : l'unité portée figure dans la fenêtre d'échange d'objets. La confier à un allié adjacent est gratuit ; si les deux portent quelqu'un, on coche les deux.
+- **Alourdi** (nouvel état, icône `alourdi.svg`) : Vitesse et Technique divisées par deux (à l'inférieur, après bonus, malus et blessures) tant que l'unité en porte une autre. Restauration ne le retire pas.
+- Précisions ajoutées, à valider en jeu : une seule unité portée à la fois ; une unité qui porte ne peut pas être prise ; l'unité déposée a fini son tour ; si le porteur tombe, l'unité portée réapparaît sur la case libre la plus proche.
+- L'unité portée est cachée de la carte (ni cible, ni soutien, ni soin de terrain, ni traits de phase) et reste dans la liste du cadre de bataille, en pointillés, avec le nom de son porteur. Le poison et la durée de ses effets continuent.
+- *FE – Fin de carte* et *FE – Nouveau chapitre* reposent toutes les unités portées.
+- Les écritures passent par le MJ connecté (`scripts/transport.js`, op `transport`). L'ancien code du trait Transport est retiré.
+- Règles : *Transporter un allié* dans la page *Tour de jeu*, Alourdi dans la page *États et durées*.
+
+### Checklist 0.19.0
+
+- [ ] Deux alliés côte à côte, *Alt+A* : « Transporter » ; l'allié disparaît, le porteur est grisé, porte l'icône Alourdi, et sa Vit et sa Tec sont divisées par deux sur la fiche et dans la prévision.
+- [ ] Tour suivant : se déplacer, puis « Déposer » ; seules les cases libres et franchissables sont proposées ; l'unité déposée est grisée et l'état Alourdi disparaît.
+- [ ] Avec une unité portée, « Échanger » avec un allié adjacent : cocher l'unité portée ; l'état Alourdi change de porteur et l'action n'est pas utilisée.
+- [ ] Un joueur prend l'unité d'un autre joueur (MJ connecté).
+- [ ] Le porteur tombe au combat : l'unité portée réapparaît à côté.
+- [ ] MJ : réafficher à la main le jeton d'une unité portée retire Alourdi à son porteur.
+
+## 0.18.1 : nouveaux paliers du Canto (26/12/2026)
+
+Demandé par Teco le 26/12/2026.
+
+- **Canto inférieur** (Écuyer, Coursier) : 3 cases au plus après une action, au lieu de 1.
+- **Canto** (Cavalier, Chevalier Pégase, Monteur de hibou, Chevalier vouivre, Troubadour) : 5 cases au plus, au lieu de 2.
+- **Canto supérieur** (élites, à venir) : 7 cases au plus, au lieu de 3. À reprendre quand les classes d'élite seront écrites.
+- La limite du Mouvement restant ne change pas. Le trait reste à annoncer : le joueur déplace le jeton lui-même.
+- Migration : le texte du trait est mis à jour sur les fiches au premier lancement en 0.18.1.
+
+### Checklist 0.18.1
+
+- [ ] Fiche existante d'un Écuyer ou d'un Coursier : Canto inférieur indique 3 cases après la mise à jour.
+- [ ] Fiche existante d'un Cavalier : Canto indique 5 cases.
+- [ ] Compendium *FE – Catalogue* et journal des règles : mêmes valeurs.
+
 ## 0.18.0 : sprites des classes avancées (23/12/2026)
 
 Demandé par Teco le 23/12/2026.

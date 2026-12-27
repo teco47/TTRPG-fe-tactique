@@ -6,6 +6,7 @@
       <a class="fe-a-tr-n" data-action="itemEdit">{{name}}</a>
       <span class="fe-a-bdg sm">{{traitType}}</span><span class="fe-a-bdg sm">{{pm}} PM</span>
       {{#if @root.editable}}<a class="fe-a-star" data-action="itemEquip" data-tooltip="Équiper">{{#if equipped}}★{{else}}☆{{/if}}</a>
+      <a data-action="traitSell" data-tooltip="Vendre (interlude)"><i class="fa-solid fa-coins"></i></a>
       <a data-action="itemDelete" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></a>{{else}}<span class="fe-a-star">{{#if equipped}}★{{else}}☆{{/if}}</span>{{/if}}
     </header>
     {{#if effet}}<p>{{effet}}</p>{{/if}}

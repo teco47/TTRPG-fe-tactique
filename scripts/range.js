@@ -4,7 +4,7 @@
  */
 import { MODULE_ID, isUnitActor } from "./config.js";
 import { readUnit, effectiveStats, equippedWeapon, weaponReach, hasTrait } from "./engine.js";
-import { terrainAtPoint, moveCost, tokenOffset } from "./terrain.js";
+import { terrainAtPoint, moveCost, tokenOffset, zoneCosts } from "./terrain.js";
 import { battleState } from "./battle-hud.js";
 
 const LAYER = "fe-range";
@@ -291,13 +291,15 @@ export function unitMoves(token, { origin = null, mvt = null } = {}) {
   const enemies = new Set(others.filter(t => hostile(token, t)).map(cellOf));
   const occupiedSet = new Set(others.map(cellOf));
   const terrainCache = new Map();
+  const extra = zoneCosts(unit, token.document);
   const cost = (i, j) => {
     const k = key(i, j);
     if (!terrainCache.has(k)) {
       const c = canvas.grid.getCenterPoint({ i: i + i0, j: j + j0 });
       terrainCache.set(k, terrainAtPoint({ x: c.x, y: c.y, elevation: token.document.elevation ?? 0 }));
     }
-    return moveCost(terrainCache.get(k), profil, { forestier });
+    const base = moveCost(terrainCache.get(k), profil, { forestier, couts: unit.couts });
+    return base === null ? null : base + extra({ i: i + i0, j: j + j0 });
   };
   const moves = reachableCells({
     rows, cols, start, mvt: mvt ?? st.mvt, cost,

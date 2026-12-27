@@ -14,6 +14,7 @@ import { FeActor, FeItem } from "./documents.js";
 import { registerSheets } from "./sheets.js";
 import { TYPE_LABELS } from "./schema.js";
 import { importCsbDialog, convertExport, importConverted } from "./import-csb.js";
+import { classMigration, unitMigration } from "../migration.js";
 import { registerClassSprites, applyClassSprite } from "../sprites.js";
 
 Hooks.once("init", () => {
@@ -95,8 +96,8 @@ Hooks.once("ready", async () => {
   // 0.9.0 : classes avancées ; Boost [+10 PV] devient PV +5, Canto et Vision nocturne ont un prix par classe,
   // les classes de base des fiches reçoivent leurs promotions possibles
   if (foundry.utils.isNewerVersion("0.9.0", done || "0.0.0")) { await migrateTraits(); await migrateClassPromotions(); }
-  // 0.9.1 : les classes avancées n'offrent plus le rang D ; Représailles et Épines ne tuent plus
-  if (foundry.utils.isNewerVersion("0.9.1", done || "0.0.0")) { await migrateTraits(); await migrateAdvancedRank(); }
+  // 0.9.1 : Représailles et Épines ne tuent plus (le rang offert par les classes avancées n'existe plus depuis 0.20.0)
+  if (foundry.utils.isNewerVersion("0.9.1", done || "0.0.0")) await migrateTraits();
   // 0.11.0 : bilan d'équilibrage des traits ; Canto en trois niveaux, Transport retiré
   if (foundry.utils.isNewerVersion("0.11.0", done || "0.0.0")) { await migrateTraits(); await migrateCanto(); }
   // 0.12.0 : sprites des classes de base ; les unités dont le portrait ou le jeton est encore l'image par défaut reçoivent celui de leur classe
@@ -113,6 +114,15 @@ Hooks.once("ready", async () => {
   }
   // 0.17.0 : Spectre du Shaman codé (capacité du menu d'action) ; le trait des fiches prend son nouveau type et son effet
   if (foundry.utils.isNewerVersion("0.17.0", done || "0.0.0")) await migrateTraits();
+  // 0.18.1 : Canto inférieur à 3 cases, Canto à 5 cases ; le texte des traits des fiches suit
+  if (foundry.utils.isNewerVersion("0.18.1", done || "0.0.0")) await migrateTraits();
+  // 0.20.0 : rang E supprimé, 3 dés de classe, classes renommées, élites, traits révisés
+  if (foundry.utils.isNewerVersion("0.20.0", done || "0.0.0")) { await migrateClasses(); await migrateTraits(); }
+  // 0.21.0 : nouveaux sprites 24 × 24 et 24 × 32 (échelle 1, nouvel ancrage) et sprites des élites ; après migrateClasses, qui renomme les classes
+  if (foundry.utils.isNewerVersion("0.21.0", done || "0.0.0")) {
+    for (const actor of game.actors) await applyClassSprite(actor);
+    for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
+  }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
@@ -191,21 +201,31 @@ async function migrateClassPromotions() {
   }
 }
 
-/** 0.9.1 : rang offert des classes avancées (D en 0.9.0) ramené à E (aucun rang offert). Les rangs déjà reçus restent. */
-async function migrateAdvancedRank() {
-  const fix = (items) => items.filter(i => i.type === "classe" && config.ADVANCED_CLASSES[i.name] && i.system?.cl_rang === "D")
-    .map(i => ({ _id: i.id, "system.cl_rang": config.ADVANCED_RANK }));
-  const world = fix(game.items.contents);
+/**
+ * 0.20.0 : Scribe → Prêtre, Prêtre avancé → Évêque, 3 dés de classe, Mouvement 4 à pied, promotions vers les élites ;
+ * les dés et le Mouvement des fiches suivent l'écart avec leur ancienne classe. Aucun niveau n'est relancé.
+ */
+async function migrateClasses() {
+  const flat = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`system.${k}`, v]));
+  const world = game.items.filter(i => i.type === "classe").map(i => {
+    const m = classMigration(i.name, i.system);
+    return m ? { _id: i.id, name: m.name, ...flat(m.system) } : null;
+  }).filter(Boolean);
   if (world.length) await Item.updateDocuments(world);
-  for (const actor of game.actors) {
-    const items = fix(actor.items.contents);
-    if (items.length) await actor.updateEmbeddedDocuments("Item", items);
-  }
-  for (const scene of game.scenes) for (const t of scene.tokens) {
-    if (t.actorLink || !t.actor) continue;
-    const items = fix(t.actor.items.contents);
-    if (items.length) await t.actor.updateEmbeddedDocuments("Item", items);
-  }
+  const traits = game.items.filter(i => i.type === "trait").map(i => {
+    const m = config.traitMigration(i.name, i.system ?? {});
+    return m ? { _id: i.id, ...(m.name ? { name: m.name } : {}), ...flat(m.system) } : null;
+  }).filter(Boolean);
+  if (traits.length) await Item.updateDocuments(traits);
+  const fix = async (actor) => {
+    if (actor.type !== "unite") return;
+    const m = unitMigration(actor.system, actor.items.filter(i => i.type === "classe").map(i => ({ id: i.id, name: i.name, props: i.system })));
+    if (!m) return;
+    if (m.items.length) await actor.updateEmbeddedDocuments("Item", m.items.map(i => ({ _id: i._id, name: i.name, ...flat(i.system) })), { feSkipClass: true });
+    if (Object.keys(m.actor).length) await actor.update(flat(m.actor));
+  };
+  for (const actor of game.actors) await fix(actor);
+  for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await fix(t.actor);
 }
 
 /** Remplace « modules/fe-tactique/ » par le dossier du système dans les images des objets (monde et fiches). */

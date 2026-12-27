@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Action : les ennemis à 2 cases ou moins ont −10 Précision jusqu'au début de la prochaine phase de l'unité"
+    "effet": "Action : les ennemis à 2 cases ou moins ont −10 Précision (dégressif)"
   },
   "folder": "GPaNzmEVs9q7ROir",
   "sort": 300,

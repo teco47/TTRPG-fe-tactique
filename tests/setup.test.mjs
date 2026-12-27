@@ -118,8 +118,8 @@ console.log("setup OK");
   assert.equal(a.points, 3); assert.equal(a.des, 4); assert.equal(a.pm, 5); assert.deepEqual(a.alerts, []);
   a = E.allocation(fresh({ base_for: 7, base_pv: 17, des_for: 3, des_vit: 3 }));
   assert.equal(a.points, 0); assert.equal(a.des, 0);
-  a = E.allocation(fresh({ base_for: 9, des_for: 4 }));
-  assert.equal(a.points, -1); assert.ok(a.alerts.some(x => x.includes("en trop"))); assert.ok(a.alerts.some(x => x.includes("3d6")));
+  a = E.allocation(fresh({ base_for: 9, des_for: 5 }));
+  assert.equal(a.points, -1); assert.ok(a.alerts.some(x => x.includes("en trop"))); assert.ok(a.alerts.some(x => x.includes("4d6")));
   // gains de niveau et dés achetés ne comptent pas
   a = E.allocation(fresh({ niveau: 2, niv_for: 1, base_pv: 17, des_tech: 3 }, undefined, { boosts: { pv: 2 }, diceBought: 0 }));
   assert.equal(a.points, 3); assert.equal(a.des, 3);
@@ -147,13 +147,13 @@ console.log("setup OK");
 console.log("allocation OK");
 // Rang D offert par la classe de base
 {
-  const u = E.readUnit({ name: "x", items: [S.catalogItemData("Soldat")], effects: [], flags: {}, system: { props: { ...P.unitPropsFromClass("Soldat"), rang_lance: "E" } } });
-  assert.equal(u.ranks.lance, "D"); assert.equal(u.ranks.epee, "E");
+  const u = E.readUnit({ name: "x", items: [S.catalogItemData("Soldat")], effects: [], flags: {}, system: { props: { ...P.unitPropsFromClass("Soldat"), rang_lance: "E" } /* ancienne fiche : lu comme D */ } });
+  assert.equal(u.ranks.lance, "D"); assert.equal(u.ranks.epee, "D");
   assert.equal(P.unitPropsFromClass("Chasseur").rang_arc, "D");
   const K2 = await import("../scripts/classes.js");
   const blank2 = { niveau: 1, rang_hache: "E" };
   const pl = K2.planClassChange(blank2, {}, E.readClass(S.catalogItemData("Brute")), "initial");
-  assert.equal(pl.updates.rang_hache, "D");
+  assert.equal(pl.updates.rang_hache, undefined); // déjà D
 }
 console.log("rangs OK");
 // Apparence du jeton selon le type
@@ -175,7 +175,7 @@ assert.deepEqual(C.CLASSES.Coursier.armes, ["lance"]);
 assert.equal(C.CLASSES.Coursier.depart, "Lance bronze");
 assert.equal(S.catalogItemData("Coursier").system.cl_armes, "lance");
 assert.equal(P.unitPropsFromClass("Coursier").rang_lance, "D");
-assert.equal(P.unitPropsFromClass("Coursier").rang_epee, "E");
+assert.equal(P.unitPropsFromClass("Coursier").rang_epee, "D");
 await S.createUnit({ name: "Coursier test", classe: "Coursier" });
 assert.equal(embedded[1].name, "Lance bronze");
 

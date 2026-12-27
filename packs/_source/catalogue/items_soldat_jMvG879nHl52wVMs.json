@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-la.png",
   "system": {
     "cl_palier": "1",
-    "cl_mvt": 5,
+    "cl_mvt": 4,
     "cl_mod_pv": 6,
     "cl_mod_for": 1,
     "cl_mod_mag": -2,
@@ -17,6 +17,7 @@
     "cl_promos": "Chevalier, Cavalier, Lancier",
     "cl_de1": "tech",
     "cl_de2": "def",
+    "cl_de3": "pv",
     "cl_armes": "lance",
     "cl_depart": "Lance bronze",
     "cl_trait": "Bouclier",

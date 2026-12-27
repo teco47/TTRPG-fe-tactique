@@ -1,0 +1,31 @@
+{
+  "_key": "!items!5FH8G9GyE0dGAgHZ",
+  "_id": "5FH8G9GyE0dGAgHZ",
+  "name": "Harcèlement",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Archer monté",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Une cible touchée avec un arc a −2 Mouvement jusqu'au début de la prochaine phase de l'unité"
+  },
+  "folder": "guToUrudAnDhIW9g",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

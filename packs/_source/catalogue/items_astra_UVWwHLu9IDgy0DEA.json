@@ -1,0 +1,31 @@
+{
+  "_key": "!items!UVWwHLu9IDgy0DEA",
+  "_id": "UVWwHLu9IDgy0DEA",
+  "name": "Astra",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Bretteur",
+    "prix_pm": 10,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand il attaque à l'épée, si 1d100 ≤ Tech/2 : l'attaque devient 5 coups qui infligent chacun la moitié des dégâts. En Lame foudroyante : +4 Puissance pour ces coups. En Lame venteuse : 10 points de chance de plus. Une fois par combat"
+  },
+  "folder": "kmtv4EiW1IDa30li",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

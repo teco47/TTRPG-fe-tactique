@@ -55,8 +55,8 @@ export function preview(S, freeDice = FREE_DICE) {
   const lord = !foe && S.role === "principal" ? LORD_BONUS.pv : 0;
   const totals = { ...u.totals, pv: u.totals.pv + lord };
   const arme = foe ? S.arme || defaultWeapon(S.classe, u.level, u.rank) : c.depart, info = weaponInfo(arme);
-  const rang = c.armes.includes(info?.type) ? u.rank : "E"; // la classe ne donne un rang que dans ses propres armes
-  return { ...u, totals, foe, arme, info, rang, attaque: info?.pui == null ? null : info.pui + RANKS.indexOf(rang) * RANK_BONUS.pui + totals[WEAPON_TYPES[info.type]?.magic ? "mag" : "for"] };
+  const rang = c.armes.includes(info?.type) ? u.rank : "D"; // la classe ne donne un rang que dans ses propres armes
+  return { ...u, totals, foe, arme, info, rang, attaque: info?.pui == null ? null : info.pui + RANK_BONUS[rang].atq + totals[WEAPON_TYPES[info.type]?.magic ? "mag" : "for"] };
 }
 
 /* ------------------------------------------------------------------ */

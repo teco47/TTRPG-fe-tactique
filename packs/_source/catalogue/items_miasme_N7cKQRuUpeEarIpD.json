@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-te.png",
   "system": {
     "type_arme": "tenebres",
-    "rang_req": "E",
+    "rang_req": "D",
     "pui": 5,
     "prec": 80,
     "crit": 0,

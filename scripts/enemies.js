@@ -1,13 +1,13 @@
 /**
  * FE Tactique – générateur d'ennemis génériques (macro MJ « FE – Générer un ennemi »).
  *
- * Même système que les joueurs : stats de classe, 3 points libres, réserves de d6 (un 6 = +1, +2 en PV).
+ * Même système que les joueurs : stats de classe, 3 points libres, réserves de d6 (un 6 = +1, +3 en PV).
  * Croissance « moyenne » : chaque montée de niveau donne l'espérance des dés (dés / 6), arrondie à la fin ;
  * croissance « aux dés » : chaque montée est lancée comme celle d'un joueur.
- * Les réserves suivent la limite de dés du niveau (3, 6, 9, 12) : l'ennemi « achète » un dé de plus dans
+ * Les réserves suivent la limite de dés du niveau (4, 6, 8, 10) : l'ennemi « achète » un dé de plus dans
  * ses stats de classe à chaque palier de 10 niveaux, comme un joueur qui dépense ses PM.
  */
-import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, propsOf, propPath } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, sixGain, propsOf, propPath } from "./config.js";
 import { randomGenre } from "./sprites.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
@@ -33,7 +33,7 @@ export const BEHAVIORS = {
 
 /** Pure : rang d'arme d'un ennemi selon son niveau (D, puis C au 10, B au 20, A au 30), plus un bonus. */
 export function enemyRank(level, bonus = 0) {
-  const i = 1 + Math.min(3, Math.floor((level) / 10)) + bonus;   // D = index 1
+  const i = Math.min(3, Math.floor((level) / 10)) + bonus;   // D = index 0
   return RANKS[Math.max(0, Math.min(RANKS.length - 1, i))];
 }
 
@@ -52,13 +52,14 @@ export function defaultWeapon(className, level, rank) {
   const c = CLASSES[className];
   const type = c?.armes?.[0];
   if (!type) return null;
-  // Tomes et sceptres suivent les mêmes paliers que les armes : E jusqu'au niveau 4, D 5-9, C 10-29, A 30+
-  const tierRank = { bronze: "E", fer: "D", acier: "C", argent: "A" }[weaponTier(level)];
+  // Tomes et sceptres suivent les mêmes paliers que les armes : tomes de départ jusqu'au niveau 4, D 5-9, C 10-29, A 30+
+  const tierRank = { bronze: "D", fer: "D", acier: "C", argent: "A" }[weaponTier(level)];
   const ri = Math.min(rankIndex(rank), rankIndex(tierRank));
   const riWeapon = rankIndex(rank);
   if (WEAPON_TYPES[type]?.magic && type !== "sceptre") {
     // Tomes : le plus fort de l'école accessible au rang, hors armes de siège et armes personnelles
-    const list = TOMES.filter(t => t.type === type && RANKS.includes(t.rang) && rankIndex(t.rang) <= ri && !t.sansRiposte && t.porMax <= 2 && t.special === "aucun");
+    const list = TOMES.filter(t => t.type === type && RANKS.includes(t.rang) && rankIndex(t.rang) <= ri && !t.sansRiposte && t.porMax <= 2 && t.special === "aucun"
+      && (weaponTier(level) !== "bronze" || t.base));
     return list.sort((a, b) => rankIndex(b.rang) - rankIndex(a.rang) || b.pui - a.pui)[0]?.nom ?? c.depart;
   }
   if (type === "sceptre") {
@@ -72,6 +73,9 @@ export function defaultWeapon(className, level, rank) {
     ?? list.sort((a, b) => b.pui - a.pui)[0]?.nom ?? c.depart;
 }
 
+/** Les deux premières stats de classe : elles reçoivent les points libres et les dés achetés (0.20.0 : 3 dés par classe). */
+const mainStats = (c) => [...new Set(c.des)].slice(0, 2);
+
 /** Pure : réserves de dés de l'ennemi au niveau donné. */
 export function enemyDice(className, level, extraDice = 0) {
   const c = CLASSES[className];
@@ -80,7 +84,7 @@ export function enemyDice(className, level, extraDice = 0) {
   for (const s of STATS) dice[s] = 1 + extraDice;
   for (const d of c.des) dice[d] += 1;
   const bought = Math.floor(level / 10);           // un dé de plus par palier de 10 niveaux, dans les stats de classe
-  for (const d of new Set(c.des)) dice[d] += bought;
+  for (const d of mainStats(c)) dice[d] += bought;
   for (const s of STATS) dice[s] = Math.max(0, Math.min(cap, dice[s]));
   return dice;
 }
@@ -101,7 +105,7 @@ export function generateEnemyStats({ classe, niveau = 1, difficulte = "normal", 
   // Niveau 1 : stats de classe + 3 points libres (+1 à chacune des deux stats de classe, +2 PV)
   const totals = {};
   for (const s of STATS) totals[s] = c[s];
-  const classStats = [...new Set(c.des)];
+  const classStats = mainStats(c);
   if (classStats.length === 1) totals[classStats[0]] += classStats[0] === "pv" ? 4 : 2;
   else for (const s of classStats) totals[s] += s === "pv" ? 2 : 1;
   totals.pv += 2;
@@ -112,7 +116,7 @@ export function generateEnemyStats({ classe, niveau = 1, difficulte = "normal", 
   for (let l = 1; l < level; l++) {
     const dice = enemyDice(classe, l, extra);
     for (const s of STATS) {
-      const per = s === "pv" ? 2 : 1;
+      const per = sixGain(s);
       if (croissance === "des") {
         let sixes = 0;
         for (let i = 0; i < dice[s]; i++) if (Math.floor(rng() * 6) + 1 === 6) sixes++;

@@ -1,0 +1,31 @@
+{
+  "_key": "!items!BBZsmIRWbxOxqjBY",
+  "_id": "BBZsmIRWbxOxqjBY",
+  "name": "Économe",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Sage",
+    "prix_pm": 2,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Quand il utilise un tome ou un sceptre, si 1d100 ≤ Mag : aucune durabilité n'est consommée"
+  },
+  "folder": "8fpKnkGTEMdIiVDT",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -159,7 +159,7 @@ assert.deepEqual([read({ forge: 4, type_arme: "arc", por_min: 2, por_max: 2 }).p
 const br = read({ dur: 0, forge: 4 });
 assert.deepEqual([br.pui, br.prec, br.crit, br.poids, br.efficace, br.special, br.bonusDef, br.broken], [5, 55, -5, 2, "", "aucun", 0, true]);
 assert.equal(read({ dur: 0, special: "dome" }, "tome").special, "dome");
-const staff = (o) => En.readWeapon(it("sceptre", { rang_req: "E", effet_sceptre: "soin", soin_base: 10, dur: 30, dur_max: 30, ...o }));
+const staff = (o) => En.readWeapon(it("sceptre", { rang_req: "D", effet_sceptre: "soin", soin_base: 10, dur: 30, dur_max: 30, ...o }));
 assert.deepEqual([staff({ forge: 3 }).soin, staff({ forge: 3 }).bonusDef, staff({ forge: 3 }).bonusRes], [16, 2, 2]);
 assert.equal(Fo.forgeText("tenebres", 4), "+5 Pui, −3 Poids");
 assert.deepEqual(Fo.workCost(read(), "reparer"), { or: 300, mats: { "Pierre d'affûtage": 3 } }); // exemples du document

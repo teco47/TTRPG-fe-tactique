@@ -1,0 +1,22 @@
+{
+  "_key": "!items!HK6ePr0dwe01BBgT",
+  "_id": "HK6ePr0dwe01BBgT",
+  "name": "Décor",
+  "type": "motcle",
+  "img": "icons/svg/target.svg",
+  "system": {
+    "mc_cle": "decor",
+    "effet": "Obstacle avec des PV (drapeau, Gnome) : pas de Déf ni de Rés, touché à coup sûr, sans critique ni double attaque, ne riposte pas et ne compte pas comme un allié ou un ennemi pour les traits"
+  },
+  "folder": "p1VxZ88gGXAjvn4y",
+  "sort": 1200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "motcle"
+    }
+  }
+}

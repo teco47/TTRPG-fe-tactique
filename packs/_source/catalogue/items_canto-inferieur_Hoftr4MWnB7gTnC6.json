@@ -15,7 +15,7 @@
     "remplace": "",
     "requis_soutien": "aucun",
     "equipe": false,
-    "effet": "Après une action (attaque, objet, dialogue…), il peut encore se déplacer d'1 case au plus (dans la limite de son Mouvement restant)"
+    "effet": "Après une action (attaque, objet, dialogue…), il peut encore se déplacer de 3 cases au plus (dans la limite de son Mouvement restant)"
   },
   "folder": "7DkdM6kApKkwAS0o",
   "sort": 200,

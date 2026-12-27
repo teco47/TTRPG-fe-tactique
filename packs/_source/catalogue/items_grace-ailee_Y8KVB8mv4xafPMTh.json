@@ -1,0 +1,31 @@
+{
+  "_key": "!items!Y8KVB8mv4xafPMTh",
+  "_id": "Y8KVB8mv4xafPMTh",
+  "name": "Grâce ailée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Chevalier faucon",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "Vent arrière",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Gagne des jetons Ailé comme le Coursier et commence chaque bataille avec 5 jetons. Remplace Vent arrière"
+  },
+  "folder": "6KPAGlJ5VeNzz9YO",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

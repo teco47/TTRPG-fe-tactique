@@ -1,0 +1,31 @@
+{
+  "_key": "!items!vA01PFaNM7XTrnYl",
+  "_id": "vA01PFaNM7XTrnYl",
+  "name": "Inspiration",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Monteur de licorne",
+    "prix_pm": 10,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Les alliés à 2 cases ou moins infligent 2 dégâts de plus et en subissent 2 de moins à chaque coup. Ne se cumule pas avec une autre Inspiration"
+  },
+  "folder": "P42Jq7DzkvcZPwcD",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

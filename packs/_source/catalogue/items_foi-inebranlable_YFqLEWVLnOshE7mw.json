@@ -1,0 +1,31 @@
+{
+  "_key": "!items!YFqLEWVLnOshE7mw",
+  "_id": "YFqLEWVLnOshE7mw",
+  "name": "Foi inébranlable",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Parangon",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Une fois par bataille, quand un coup devrait le tuer : il survit à 1 PV et les alliés adjacents récupèrent 10 PV"
+  },
+  "folder": "gpjS6k9fcbRKLEkm",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

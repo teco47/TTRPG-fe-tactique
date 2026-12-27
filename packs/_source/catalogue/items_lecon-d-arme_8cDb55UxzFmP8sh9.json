@@ -1,0 +1,31 @@
+{
+  "_key": "!items!8cDb55UxzFmP8sh9",
+  "_id": "8cDb55UxzFmP8sh9",
+  "name": "Leçon d'arme",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Maître d'arme",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : un allié adjacent qui porte une arme physique a +2 Puissance et +10 Précision pour son prochain combat"
+  },
+  "folder": "4rYH7M9z1NajrTPU",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

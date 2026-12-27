@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-te.png",
   "system": {
     "cl_palier": "1",
-    "cl_mvt": 5,
+    "cl_mvt": 4,
     "cl_mod_pv": 4,
     "cl_mod_for": -2,
     "cl_mod_mag": 4,
@@ -16,7 +16,8 @@
     "cl_mod_vit": -1,
     "cl_promos": "Occultiste, Druide",
     "cl_de1": "mag",
-    "cl_de2": "pv",
+    "cl_de2": "mag",
+    "cl_de3": "pv",
     "cl_armes": "tenebres",
     "cl_depart": "Miasme",
     "cl_trait": "Esprit",

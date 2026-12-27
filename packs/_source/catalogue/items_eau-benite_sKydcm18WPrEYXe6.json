@@ -10,9 +10,9 @@
     "uses": 3,
     "uses_max": 3,
     "prix": 1000,
-    "effet": "+5 Rés pendant 3 tours",
+    "effet": "+5 Rés (dégressif)",
     "tmp_stat": "res",
-    "tmp_tours": 3
+    "tmp_tours": 0
   },
   "folder": "KQUdMg0ZRI5KI3M6",
   "sort": 500,

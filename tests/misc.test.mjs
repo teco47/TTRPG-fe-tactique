@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 const M = new URL("../scripts/", import.meta.url).href;
 const P = await import(M + "progression.js");
 let r = P.computeLevelUp(1, { pv: [6, 2], for: [6], mag: [1], def: [2], res: [3], tech: [4, 6], vit: [5] });
-assert.equal(r.gains.pv, 2); assert.equal(r.gains.for, 1); assert.equal(r.sixes, 3); assert.equal(r.pm, 0);
+assert.equal(r.gains.pv, 3); assert.equal(r.gains.for, 1); assert.equal(r.sixes, 3); assert.equal(r.pm, 0);
 r = P.computeLevelUp(4, { pv: [1], for: [1], mag: [1], def: [1], res: [1], tech: [1], vit: [1] });
 assert.equal(r.newLevel, 5); assert.equal(r.pm, 2 + 5);
 const props = P.unitPropsFromClass("Écuyer", { role: "principal" });
@@ -30,7 +30,7 @@ assert.equal(LA.levelUpReady(90, 100), true); assert.equal(LA.levelUpReady(100, 
   const res = P.computeLevelUp(24, dice);
   const d = LA.levelAnimData({ name: "Maëlle", className: "Élite", level: 24, before: { pv: 52, for: 27, mag: 6, def: 22, res: 12, tech: 19, vit: 25 }, res, dice, img: "a.webp" });
   assert.equal(d.diceCount, 23); assert.equal(d.sixes, 5); assert.equal(d.to, 25); assert.equal(d.pm, 5);
-  assert.equal(d.rows[0].gain, 2); assert.equal(d.rows[1].gain, 2); assert.equal(d.points, 6);
+  assert.equal(d.rows[0].gain, 3); assert.equal(d.rows[1].gain, 2); assert.equal(d.points, 7);
   const tl = LA.diceTimeline(d.rows);
   assert.equal(tl.dice.flat().length, 23); assert.ok(tl.end < 5);
   assert.match(LA.stageHTML(d, { final: true }), /▲ \+2/);

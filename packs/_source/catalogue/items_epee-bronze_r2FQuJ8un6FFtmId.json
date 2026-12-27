@@ -6,7 +6,7 @@
   "img": "systems/fe-tactique/assets/icons/icone-ep.png",
   "system": {
     "type_arme": "epee",
-    "rang_req": "E",
+    "rang_req": "D",
     "pui": 2,
     "prec": 95,
     "crit": 0,

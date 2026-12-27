@@ -1,16 +1,20 @@
 /**
  * FE Tactique – traits automatisés de la révision du 18/12/2026 :
  * effets de début et de fin de phase (Garde ferme, Lecture, Méditation, Bénédiction, Sermon),
- * suites de combat (Larcin, Hantise, Barrel Roll) et capacités spéciales du menu d'action (Siphon, Transport).
+ * suites de combat (Larcin, Hantise, Barrel Roll) et capacités spéciales du menu d'action (Siphon).
  * Classes avancées (19/12/2026) : Escorte, Soulagement, Communion, Frénésie (phases), Représailles, Épines, Soif de sang,
  * Litanie, Moisson, Prémonition, Repli (après le combat), effets des arts, Ralliements, Rugissement, Imposition,
  * Engeance impie, Hache tournoyante, Permutation (menu d'action), Carapace, Vent arrière, Contrat (début de bataille).
  */
 import { MODULE_ID, TRAIT_RULES, RALLIES, STATUS, POISON, isUnitActor, propsOf, propPath } from "./config.js";
-import { readUnit, effectiveStats, hasTrait, gridDistance, tokenMax, hasKeyword, isImmune } from "./engine.js";
+import { readUnit, effectiveStats, hasTrait, gridDistance, tokenMax, hasKeyword, isImmune, isMovable, furyRules } from "./engine.js";
 import { tokenOffset, terrainUnderToken } from "./terrain.js";
 import { applyOperations, activeGM } from "./socket.js";
 import { timedEffectData } from "./status.js";
+import { isCarried } from "./transport.js";
+import { isSpectre, invocationsOf } from "./spectre.js";
+import { decayingOp, decayingText } from "./degressif.js";
+import { eliteStartPhase, eliteEndPhase, sanctuaryPhase, eliteButton, pushedTo, registerEliteHooks } from "./elite.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 
@@ -50,7 +54,7 @@ export function postCombatOffers(side) {
 /*  Plateau                                                            */
 /* ================================================================== */
 
-function tokenCamp(t) {
+export function tokenCamp(t) {
   const d = (t?.document ?? t)?.disposition;
   return d === CONST.TOKEN_DISPOSITIONS.FRIENDLY ? "joueurs" : (d === CONST.TOKEN_DISPOSITIONS.HOSTILE ? "ennemis" : "neutres");
 }
@@ -62,8 +66,10 @@ function adjacent(token) {
   const o = tokenOffset(token);
   return canvas.tokens.placeables.filter(t => t !== token && !t.document.hidden && t.actor && isUnitActor(t.actor) && gridDistance(o, tokenOffset(t)) === 1);
 }
-const allies = (token) => adjacent(token).filter(t => tokenCamp(t) === tokenCamp(token));
-const foes = (token) => adjacent(token).filter(t => tokenCamp(t) !== tokenCamp(token) && tokenCamp(t) !== "neutres" && tokenCamp(token) !== "neutres");
+/** Décor (drapeau, Gnome) : ne compte ni comme un allié ni comme un ennemi pour les traits. */
+export const isDecorToken = (t) => !!(t?.actor?.flags?.[MODULE_ID]?.decor);
+const allies = (token) => adjacent(token).filter(t => !isDecorToken(t) && tokenCamp(t) === tokenCamp(token));
+const foes = (token) => adjacent(token).filter(t => !isDecorToken(t) && tokenCamp(t) !== tokenCamp(token) && tokenCamp(t) !== "neutres" && tokenCamp(token) !== "neutres");
 
 /** Point de départ de la phase en cours (posé par le cadre de bataille au début de la phase du camp). */
 export const phaseStartOf = (token) => (token?.document ?? token)?.getFlag?.(MODULE_ID, "phaseStart") ?? null;
@@ -79,10 +85,10 @@ export function movedFromStart(token) {
   return cellsMoved({ x: doc?.x, y: doc?.y }, phaseStartOf(token), globalThis.canvas?.grid?.size ?? 100);
 }
 
-/** Unités visibles à n cases ou moins (sans l'unité elle-même). */
+/** Unités visibles et debout à n cases ou moins (sans l'unité elle-même ni les Décors). */
 export function unitsWithin(token, n) {
   const o = tokenOffset(token);
-  return canvas.tokens.placeables.filter(t => t !== token && !t.document.hidden && t.actor && isUnitActor(t.actor) && gridDistance(o, tokenOffset(t)) <= n
+  return canvas.tokens.placeables.filter(t => t !== token && !t.document.hidden && t.actor && isUnitActor(t.actor) && !isDecorToken(t) && gridDistance(o, tokenOffset(t)) <= n
     && readUnit(t.actor, { token: t.document }).hp > 0);
 }
 
@@ -131,6 +137,7 @@ async function heal(actor, amount, why, lines) {
   const u = readUnit(actor);
   const gain = healAmount(u.hp, effectiveStats(u).pvMax, amount);
   if (!gain) return;
+  if (u.noHeal) { lines.push(`${esc(actor.name)} ne peut pas récupérer de PV (Excommunication).`); return; }
   await actor.update({ [propPath("pv")]: u.hp + gain });
   lines.push(`${esc(actor.name)} récupère ${gain} PV (${why}).`);
 }
@@ -146,7 +153,7 @@ export async function phaseTraits(endingCamp, lines = []) {
   const R = TRAIT_RULES;
   for (const t of canvas.tokens.placeables) {
     const actor = t.actor;
-    if (!isUnitActor(actor) || seen.has(actor.uuid)) continue;
+    if (!isUnitActor(actor) || seen.has(actor.uuid) || isCarried(t)) continue; // une unité portée n'est plus sur la carte
     seen.add(actor.uuid);
     const u = readUnit(actor, { token: t.document });
     if (u.hp <= 0) continue;
@@ -161,11 +168,13 @@ export async function phaseTraits(endingCamp, lines = []) {
         lines.push(`${esc(actor.name)} : Lecture, +${R.lecture.mag} Mag pendant sa prochaine phase.`);
       }
       if (t.document.getFlag(MODULE_ID, "fought")) await t.document.setFlag(MODULE_ID, "fought", false);
-      // Frénésie : −2 jetons Fureur à la fin de chacune de ses phases
-      if (hasTrait(u, "Frénésie") && u.jetons.fureur > 0) {
-        const left = Math.max(0, u.jetons.fureur - R.frenesie.perte);
+      await eliteEndPhase(t, u, lines);
+      // Frénésie et Fureur domptée : −2 jetons Fureur à la fin de chacune de ses phases
+      const fury = furyRules(u);
+      if (fury && u.jetons.fureur > 0) {
+        const left = Math.max(0, u.jetons.fureur - fury.perte);
         await actor.update({ [propPath("jet_fureur")]: left });
-        lines.push(`${esc(actor.name)} : Frénésie, ${left} jeton${left > 1 ? "s" : ""} Fureur.`);
+        lines.push(`${esc(actor.name)} : ${hasTrait(u, "Fureur domptée") ? "Fureur domptée" : "Frénésie"}, ${left} jeton${left > 1 ? "s" : ""} Fureur.`);
       }
     } else if (camp === starting) {
       if (hasTrait(u, "Soulagement") && !unitsWithin(t, R.soulagement.portee).length) await heal(actor, R.soulagement.pv, "Soulagement", lines);
@@ -182,8 +191,10 @@ export async function phaseTraits(endingCamp, lines = []) {
       if (hasTrait(u, "Bénédiction")) {
         for (const a of allies(t)) if (isUnitActor(a.actor)) await heal(a.actor, R.benediction.pv, `Bénédiction de ${actor.name}`, lines);
       }
+      await eliteStartPhase(t, u, lines);
     }
   }
+  await sanctuaryPhase(starting, lines);
   return lines;
 }
 
@@ -217,7 +228,7 @@ export async function afterCombatTraits(tok, f, result) {
   for (const k of ["A", "D"]) {
     const o = k === "A" ? "D" : "A";
     const offers = postCombatOffers({
-      hasHantise: hasTrait(f[k].unit, "Hantise"), hasBarrel: hasTrait(f[k].unit, "Barrel Roll"),
+      hasHantise: !f[k].unit.confused && hasTrait(f[k].unit, "Hantise"), hasBarrel: !f[k].unit.confused && hasTrait(f[k].unit, "Barrel Roll"), // rien à choisir en Folie
       hpBefore: f[k].hp, hpAfter: st[k].hp, dodges: st[k].dodges, esprit: st[k].jetons.esprit, aile: st[k].jetons.aile,
       alive: st[k].hp > 0, foeAlive: st[o].hp > 0
     });
@@ -225,7 +236,7 @@ export async function afterCombatTraits(tok, f, result) {
     if (!actor) continue;
     if (offers.includes("hantise")) {
       const R = TRAIT_RULES.hantise;
-      lines.push(`<button type="button" class="fe-trait-btn" data-kind="hantise" data-actor="${esc(actor.uuid)}" data-target="${esc(tok[o].actor.uuid)}" data-camp="${otherCamp(phaseOf(tok[k]))}"><i class="fas fa-ghost"></i> Hantise (${R.jetons} Esprit) : ${esc(f[o].unit.name)} ${R.esq} Esq, ${R.res} Rés</button>`);
+      lines.push(`<button type="button" class="fe-trait-btn" data-kind="hantise" data-actor="${esc(actor.uuid)}" data-target="${esc(tok[o].actor.uuid)}"><i class="fas fa-ghost"></i> Hantise (${R.jetons} Esprit) : ${esc(f[o].unit.name)} ${decayingText({ esq: R.esq, res: R.res })}</button>`);
     }
     if (offers.includes("barrel")) {
       const R = TRAIT_RULES.barrelRoll;
@@ -267,13 +278,17 @@ export async function damageUnit(token, amount, why, lines, { lethal = true } = 
   const hp = u.hp - dmg;
   const data = { [propPath("pv")]: hp };
   const ops = [];
-  if (hp <= 0 && tokenCamp(token) === "joueurs") data[propPath("blessures")] = u.wounds + 1;
+  const wounded = tokenCamp(token) === "joueurs" && !isSpectre(actor);
+  if (hp <= 0 && wounded) data[propPath("blessures")] = u.wounds + 1;
   ops.push({ op: "update", uuid: actor.uuid, data });
   if (hp <= 0) ops.push({ op: "status", uuid: actor.uuid, statusId: CONFIG.specialStatusEffects?.DEFEATED ?? "dead", active: true, overlay: true });
   await applyOperations(ops);
   let txt = `${esc(token.name)} subit ${dmg} dégâts (${esc(why)}).`;
   if (hp <= 0) {
-    txt += tokenCamp(token) === "joueurs" ? ` Il tombe : ${u.wounds + 1}e blessure.` : " Il est vaincu.";
+    txt += wounded ? ` Il tombe : ${u.wounds + 1}e blessure.` : isSpectre(actor) ? " Il se dissipe." : " Il est vaincu.";
+    // Une invocation tombée disparaît, un invocateur tombé emporte les siennes
+    const gone = [...(isSpectre(actor) ? [actor.id] : []), ...invocationsOf(actor).map(a => a.id)];
+    if (gone.length) await applyOperations([{ op: "spectre", kind: "dismiss", actors: gone }]);
     if (tokenCamp(token) === "ennemis") { const { dropOnDeath } = await import("./enemies.js"); await dropOnDeath(actor); }
   }
   lines.push(txt);
@@ -301,7 +316,7 @@ async function advancedAfterCombat(tok, f, result, lines, exp) {
       alive: st[k].hp > 0, foeAlive: st[o].hp > 0, killed: !!result.fallen[o], isDefender: k === "D", distance: f.distance,
       dmgTaken: st[k].dmgTaken ?? 0, magicKill: !!fatal && (fatal.art ? !!f.A.art?.magicAttack : !!f[k].magicAttack),
       represailles: hasTrait(unit, "Représailles"), epines: hasTrait(unit, "Épines"), soif: hasTrait(unit, "Soif de sang"),
-      litanie: hasTrait(unit, "Litanie"), moisson: hasTrait(unit, "Moisson"), premonition: hasTrait(unit, "Prémonition"), repli: hasTrait(unit, "Repli")
+      litanie: hasTrait(unit, "Litanie"), moisson: hasTrait(unit, "Moisson"), premonition: hasTrait(unit, "Prémonition"), repli: !unit.confused && hasTrait(unit, "Repli")
     });
     if (offers.includes("represailles")) await damageUnit(tok[o], R.represailles.degats, `Représailles de ${unit.name}`, lines, { lethal: false });
     if (offers.includes("epines")) await damageUnit(tok[o], R.epines.degats, `Épines de ${unit.name}`, lines, { lethal: false });
@@ -330,7 +345,7 @@ async function advancedAfterCombat(tok, f, result, lines, exp) {
       if (ok && bonus > 0) exp.push({ actor, amount: bonus, why: "Prémonition" });
     }
     if (offers.includes("repli")) {
-      lines.push(`Repli : ${esc(unit.name)} peut se déplacer d'une case${hasTrait(unit, "Canto") || hasTrait(unit, "Canto inférieur") ? ", avant son Canto" : ""}.`);
+      lines.push(`Repli : ${esc(unit.name)} peut se déplacer d'une case${["Canto", "Canto inférieur", "Canto supérieur"].some(n => hasTrait(unit, n)) ? ", avant son Canto" : ""}.`);
     }
   }
   // Frénésie : à 10 jetons Fureur, la Folie (le crochet du MJ pose l'état)
@@ -360,47 +375,38 @@ export function artAfterEffects(tok, f, result) {
       }
     }
     if (art.malus) {
-      const origin = `art:${art.name}`;
-      for (const e of target.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === origin) ops.push({ op: "deleteEffect", uuid: e.uuid });
-      const txt = Object.entries(art.malus).map(([k, v]) => `${v} ${k === "def" ? "Déf" : k}`).join(", ");
-      ops.push({ op: "createEffect", uuid: target.uuid, data: timedEffectData({ kind: "malus", name: `${art.name} (${txt})`, bonus: { ...art.malus }, expireCamp: untilA, phases: 1, origin }) });
-      lines.push(`${art.name} : ${name} a ${txt} jusqu'au début de la prochaine phase de ${esc(f.A.unit.name)}.`);
+      ops.push(decayingOp(target, art.malus, art.name));
+      lines.push(`${art.name} : ${name} a ${decayingText(art.malus)} (dégressif).`);
     }
-    if (art.entrave) {
+    if (art.entrave && isImmune(f.D.unit, "entrave")) lines.push(`${art.name} : ${name} peut toujours se déplacer (insensible).`);
+    else if (art.entrave) {
       for (const e of target.effects ?? []) if (e.statuses?.has?.(STATUS.entrave.id)) ops.push({ op: "deleteEffect", uuid: e.uuid });
       ops.push({ op: "createEffect", uuid: target.uuid, data: timedEffectData({ kind: "entrave", name: `Entravé (${art.name})`, expireCamp: untilA, phases: 1, origin: art.name }) });
       lines.push(`${art.name} : ${name} ne peut plus se déplacer jusqu'au début de la prochaine phase de ${esc(f.A.unit.name)}.`);
     }
     if (art.recul && tok.D?.document && tok.A?.document) {
-      const size = canvas.grid.size;
-      const cell = pushCell(tok.A.document, tok.D.document, size);
-      const busy = cell && canvas.tokens.placeables.some(t => t !== tok.D && !t.document.hidden && t.document.x === cell.x && t.document.y === cell.y);
-      const W = canvas.dimensions?.sceneRect ?? canvas.dimensions?.rect;
-      const inside = cell && (!W || (cell.x >= W.x && cell.y >= W.y && cell.x < W.x + W.width && cell.y < W.y + W.height));
-      if (cell && !busy && inside) {
+      const cell = isMovable(f.D.unit) ? pushedTo(tok.A, tok.D, 1) : null;
+      if (cell) {
         ops.push({ op: "update", uuid: tok.D.document.uuid, data: { x: cell.x, y: cell.y } });
-        lines.push(`${art.name} : ${name} recule d'une case (vérifie que le terrain le permet).`);
-      } else lines.push(`${art.name} : ${name} ne peut pas reculer (case occupée ou hors de la carte).`);
+        lines.push(`${art.name} : ${name} recule d'une case.`);
+      } else lines.push(`${art.name} : ${name} ne peut pas reculer.`);
     }
     // Bouclier en avant : la cible recule d'une case et l'unité avance à sa place ; si la case est prise, 5 dégâts (sans tomber sous 1 PV)
     if (art.avance && tok.D?.document && tok.A?.document) {
-      const size = canvas.grid.size;
-      const cell = pushCell(tok.A.document, tok.D.document, size);
-      const busy = cell && canvas.tokens.placeables.some(t => t !== tok.D && !t.document.hidden && t.document.x === cell.x && t.document.y === cell.y);
-      const W = canvas.dimensions?.sceneRect ?? canvas.dimensions?.rect;
-      const inside = cell && (!W || (cell.x >= W.x && cell.y >= W.y && cell.x < W.x + W.width && cell.y < W.y + W.height));
-      if (cell && !busy && inside) {
+      const cell = isMovable(f.D.unit) ? pushedTo(tok.A, tok.D, 1) : null;
+      if (cell) {
         const from = { x: tok.D.document.x, y: tok.D.document.y };
         ops.push({ op: "update", uuid: tok.D.document.uuid, data: { x: cell.x, y: cell.y } });
         ops.push({ op: "update", uuid: tok.A.document.uuid, data: from });
-        lines.push(`${art.name} : ${name} recule d'une case et ${esc(f.A.unit.name)} avance (vérifie que le terrain le permet).`);
+        lines.push(`${art.name} : ${name} recule d'une case et ${esc(f.A.unit.name)} avance.`);
       } else {
         const hp = Math.max(1, st.D.hp - art.bloque);
         if (hp < st.D.hp) ops.push({ op: "update", uuid: target.uuid, data: { [propPath("pv")]: hp } });
         lines.push(`${art.name} : ${name} ne peut pas reculer, personne ne bouge et il subit ${st.D.hp - hp} dégâts.`);
       }
     }
-    if (art.serres) lines.push(`${art.name} : place ${name} sur une case adjacente à ${esc(f.A.unit.name)} où il peut se tenir.`);
+    if (art.serres && !isMovable(f.D.unit)) lines.push(`${art.name} : ${name} ne peut pas être déplacé.`);
+    else if (art.serres) lines.push(`${art.name} : place ${name} sur une case adjacente à ${esc(f.A.unit.name)} où il peut se tenir.`);
   }
   if (art.priere && st.A.artDmg > 0) {
     const amount = Math.floor(st.A.artDmg / 4);
@@ -408,7 +414,7 @@ export function artAfterEffects(tok, f, result) {
     const parts = [];
     for (const a of list) {
       const u = readUnit(a.actor, { token: a.document });
-      const gain = healAmount(u.hp, effectiveStats(u).pvMax, amount);
+      const gain = u.noHeal ? 0 : healAmount(u.hp, effectiveStats(u).pvMax, amount);
       if (!gain) continue;
       ops.push({ op: "update", uuid: a.actor.uuid, data: { [propPath("pv")]: u.hp + gain } });
       parts.push(`${esc(a.name)} +${gain} PV`);
@@ -424,36 +430,32 @@ export function artAfterEffects(tok, f, result) {
 
 /** Ralliements et Rugissement que l'unité peut lancer. */
 export function rallyOptions(token, unit) {
+  if (unit.confused) return [];
   return Object.keys(RALLIES).filter(n => hasTrait(unit, n)).map(n => ({ id: n, label: n, note: RALLIES[n].label }));
 }
 
-/** Ralliement (alliés) ou Rugissement (ennemis) à 2 cases ou moins, jusqu'au début de la prochaine phase de l'unité. Compte comme l'action. */
+/** Ralliement (alliés, sans le lanceur) ou Rugissement (ennemis) à 2 cases ou moins, dégressif. Compte comme l'action. */
 export async function useRally(token, name) {
   const r = RALLIES[name];
   if (!r) return;
   const n = TRAIT_RULES.ralliement.portee;
   const mine = tokenCamp(token);
   const list = unitsWithin(token, n).filter(t => r.cible === "allies" ? tokenCamp(t) === mine : (tokenCamp(t) !== mine && tokenCamp(t) !== "neutres" && mine !== "neutres"));
-  const origin = `rally:${name}`;
-  const ops = [];
-  for (const t of list) {
-    for (const e of t.actor.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === origin) ops.push({ op: "deleteEffect", uuid: e.uuid });
-    ops.push({ op: "createEffect", uuid: t.actor.uuid, data: timedEffectData({ kind: r.cible === "allies" ? "bonus" : "malus", name: `${name} (${r.label})`, bonus: { ...r.bonus }, expireCamp: otherCamp(phaseOf(token)), phases: 1, origin }) });
-  }
+  const ops = list.map(t => decayingOp(t.actor, r.bonus, name));
   ops.push({ op: "update", uuid: token.document.uuid, data: { [`flags.${MODULE_ID}.acted`]: true } });
   await applyOperations(ops);
-  ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><h3>${esc(name)}</h3><p>${list.length ? `${list.map(t => esc(t.name)).join(", ")} : ${esc(r.label)} jusqu'au début de la prochaine phase de ${esc(token.name)}.` : "Personne à 2 cases ou moins."}</p></div>` });
+  ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><h3>${esc(name)}</h3><p>${list.length ? `${list.map(t => esc(t.name)).join(", ")} : ${esc(r.label)} (dégressif : revient de ${Object.keys(r.bonus).some(k => ["prec", "esq", "crit"].includes(k)) ? 5 : 1} vers 0 au début de chacune de leurs phases).` : "Personne à 2 cases ou moins."}</p></div>` });
 }
 
 /** Cibles d'Imposition (alliés adjacents blessés) et d'Engeance impie (Morts-vivants adjacents blessés). */
 export function healTargets(token, unit, kind) {
   const trait = kind === "engeance" ? "Engeance impie" : "Imposition";
-  if (!hasTrait(unit, trait)) return [];
+  if (unit.confused || !hasTrait(unit, trait)) return [];
   const pool = kind === "engeance" ? adjacent(token) : allies(token);
   return pool.filter(t => {
     const u = readUnit(t.actor, { token: t.document });
     if (kind === "engeance" && !hasKeyword(u, "mort-vivant")) return false;
-    return u.hp > 0 && u.hp < effectiveStats(u).pvMax;
+    return u.hp > 0 && !u.noHeal && u.hp < effectiveStats(u).pvMax;
   });
 }
 
@@ -469,7 +471,7 @@ export async function useHealTrait(token, target, kind) {
 }
 
 /** Hache tournoyante possible : le trait et au moins 1 jeton Fureur. */
-export const canWhirl = (unit) => hasTrait(unit, "Hache tournoyante") && unit.jetons.fureur > 0;
+export const canWhirl = (unit) => !unit.confused && hasTrait(unit, "Hache tournoyante") && unit.jetons.fureur > 0;
 
 /** Hache tournoyante : n jetons Fureur (1 à 4), 2 dégâts par jeton à chaque unité adjacente, alliés compris. Compte comme l'action. */
 export async function useWhirl(token) {
@@ -494,15 +496,15 @@ export async function useWhirl(token) {
   ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><h3>Hache tournoyante</h3><p>${esc(token.name)} dépense ${n} jeton${n > 1 ? "s" : ""} Fureur.</p>${lines.length ? `<ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : "<p>Personne autour.</p>"}</div>` });
 }
 
-/** Clé du tour et de la phase en cours (Permutation : une fois par tour). */
-function turnKey() {
+/** Clé du tour et de la phase en cours (Permutation, Carnage, Échange d'âmes… : une fois par tour). */
+export function turnKey() {
   const b = globalThis.canvas?.scene?.flags?.[MODULE_ID]?.battle ?? {};
   return `${b.turn ?? 1}-${b.seq ?? 0}`;
 }
 
 /** Alliés adjacents avec qui échanger sa place (Permutation, une fois par tour). */
 export function swapTargets(token, unit) {
-  if (!hasTrait(unit, "Permutation") || token.document.getFlag(MODULE_ID, "permutation") === turnKey()) return [];
+  if (unit.confused || !hasTrait(unit, "Permutation") || token.document.getFlag(MODULE_ID, "permutation") === turnKey()) return [];
   return allies(token);
 }
 
@@ -520,13 +522,14 @@ export async function useSwap(token, ally) {
 /*  Classes avancées : début de bataille et Frénésie                   */
 /* ------------------------------------------------------------------ */
 
-/** Pur : jetons de départ d'une unité pour une nouvelle bataille (Carapace : 3 Bouclier, Vent arrière : 3 Ailé). */
+/** Pur : jetons de départ d'une unité pour une nouvelle bataille (Carapace, Vent arrière : 3 ; Forteresse, Grâce ailée, Canal des esprits : 5). */
 export function battleStartTokens(unit) {
   const R = TRAIT_RULES;
+  const n = (list) => Math.max(0, ...list.map(([name, r]) => (hasTrait(unit, name) ? r.jetons : 0)));
   return {
-    bouclier: hasTrait(unit, "Carapace") ? R.carapace.jetons : 0,
-    aile: hasTrait(unit, "Vent arrière") ? R.ventArriere.jetons : 0,
-    esprit: 0, fureur: 0
+    bouclier: n([["Carapace", R.carapace], ["Forteresse", R.forteresse]]),
+    aile: n([["Vent arrière", R.ventArriere], ["Grâce ailée", R.graceAilee]]),
+    esprit: n([["Canal des esprits", R.canal]]), fureur: 0
   };
 }
 
@@ -545,9 +548,8 @@ export async function rollContracts() {
   return lines;
 }
 
-/** Pur : état de Folie de la Frénésie selon les jetons Fureur : "on" (poser), "off" (retirer) ou null. */
-export function frenzyChange(fureur, mad) {
-  const R = TRAIT_RULES.frenesie;
+/** Pur : état de Folie selon les jetons Fureur : "on" (poser), "off" (retirer) ou null. R : seuils (Frénésie, ou Fureur domptée). */
+export function frenzyChange(fureur, mad, R = TRAIT_RULES.frenesie) {
   if (!mad && fureur >= R.folie) return "on";
   if (mad && fureur <= R.sain) return "off";
   return null;
@@ -556,12 +558,13 @@ export function frenzyChange(fureur, mad) {
 /** Pose ou retire la Folie de la Frénésie (MJ actif). */
 async function syncFrenzy(actor) {
   const u = readUnit(actor);
-  if (!hasTrait(u, "Frénésie")) return;
+  const R = furyRules(u);
+  if (!R) return;
   const mine = (actor.effects ?? []).filter(e => e.flags?.[MODULE_ID]?.origin === "frenesie");
-  const change = frenzyChange(u.jetons.fureur, mine.length > 0);
+  const change = frenzyChange(u.jetons.fureur, mine.length > 0, R);
   if (change === "on") {
-    await actor.createEmbeddedDocuments("ActiveEffect", [timedEffectData({ kind: "folie", name: "Folie (Frénésie)", expireCamp: "", phases: 1, origin: "frenesie" })]);
-    ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><p>${esc(actor.name)} est pris de <b>Folie</b> (10 jetons Fureur) : il attaque l'unité la plus proche jusqu'à retomber à ${TRAIT_RULES.frenesie.sain} jetons.</p></div>` });
+    await actor.createEmbeddedDocuments("ActiveEffect", [timedEffectData({ kind: "folie", name: "Folie (Fureur)", expireCamp: "", phases: 1, origin: "frenesie" })]);
+    ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><p>${esc(actor.name)} est pris de <b>Folie</b> (${R.folie} jetons Fureur) : il attaque l'unité la plus proche, sans art ni capacité, jusqu'à retomber à ${R.sain} jetons.</p></div>` });
   } else if (change === "off") {
     for (const e of mine) await e.delete();
     ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><p>${esc(actor.name)} retrouve ses esprits.</p></div>` });
@@ -576,6 +579,13 @@ async function onTraitButton(btn) {
   const u = readUnit(actor);
   const kind = btn.dataset.kind;
   const ops = [];
+  const elite = await eliteButton(kind, actor, btn);
+  if (elite === false) return;
+  if (elite !== null) {
+    btn.disabled = true;
+    if (elite) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><p>${elite}</p></div>` });
+    return;
+  }
   let text = "";
   if (kind === "hantise") {
     const R = TRAIT_RULES.hantise;
@@ -583,9 +593,8 @@ async function onTraitButton(btn) {
     const target = await fromUuid(btn.dataset.target);
     if (!target) return ui.notifications.warn("Cible introuvable.");
     ops.push({ op: "update", uuid: actor.uuid, data: { [propPath("jet_esprit")]: u.jetons.esprit - R.jetons } });
-    for (const e of target.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === "hantise") ops.push({ op: "deleteEffect", uuid: e.uuid });
-    ops.push({ op: "createEffect", uuid: target.uuid, data: timedEffectData({ kind: "malus", name: `Hantise (${R.esq} Esq, ${R.res} Rés)`, bonus: { esq: R.esq, res: R.res }, expireCamp: btn.dataset.camp, phases: 1, origin: "hantise" }) });
-    text = `${esc(actor.name)} hante ${esc(target.name)} : ${R.esq} Esq et ${R.res} Rés jusqu'au début de sa prochaine phase.`;
+    ops.push(decayingOp(target, { esq: R.esq, res: R.res }, "Hantise"));
+    text = `${esc(actor.name)} hante ${esc(target.name)} : ${decayingText({ esq: R.esq, res: R.res })} (dégressifs).`;
   } else if (kind === "barrel") {
     const R = TRAIT_RULES.barrelRoll;
     if (u.jetons.aile < R.jetons) return ui.notifications.warn(`${actor.name} n'a plus ${R.jetons} jetons Ailé.`);
@@ -603,7 +612,7 @@ async function onTraitButton(btn) {
 
 /** Cibles de Siphon : ennemis adjacents, si l'unité a le trait et assez de jetons Esprit. */
 export function siphonTargets(token, unit) {
-  if (!hasTrait(unit, "Siphon") || unit.jetons.esprit < TRAIT_RULES.siphon.jetons) return [];
+  if (unit.confused || !hasTrait(unit, "Siphon") || unit.jetons.esprit < TRAIT_RULES.siphon.jetons) return [];
   return foes(token).filter(t => readUnit(t.actor, { token: t.document }).hp > 0);
 }
 
@@ -614,7 +623,7 @@ export async function useSiphon(token, target) {
   const v = readUnit(target.actor, { token: target.document });
   if (u.jetons.esprit < R.jetons) return ui.notifications.warn(`${token.name} n'a pas ${R.jetons} jetons Esprit.`);
   const dmg = Math.min(R.degats, Math.max(0, v.hp - 1));
-  const gain = healAmount(u.hp, effectiveStats(u).pvMax, R.soin);
+  const gain = u.noHeal ? 0 : healAmount(u.hp, effectiveStats(u).pvMax, R.soin);
   await applyOperations([
     { op: "update", uuid: token.actor.uuid, data: { [propPath("jet_esprit")]: u.jetons.esprit - R.jetons, [propPath("pv")]: u.hp + gain } },
     { op: "update", uuid: target.actor.uuid, data: { [propPath("pv")]: v.hp - dmg } },
@@ -623,47 +632,8 @@ export async function useSiphon(token, target) {
   ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><h3>Siphon</h3><p>${esc(target.name)} subit ${dmg} dégâts, ${esc(token.name)} récupère ${gain} PV (−${R.jetons} Esprit).</p></div>` });
 }
 
-/** Unité portée par ce jeton (Transport), ou null. */
-export const carriedOf = (token) => token.document.getFlag(MODULE_ID, "carrying") ?? null;
-
-/** Alliés adjacents que l'unité peut porter : aucun depuis le retrait de Transport. */
-export function rescueTargets(token, unit) {
-  // Transport est retiré (0.11.0) : plus de nouveau portage. Un allié déjà porté peut encore être posé (placeTargets).
-  return [];
-}
-
-/** Cases libres adjacentes où poser l'allié porté : [{ id, label, x, y }]. */
-export function dropCells(token) {
-  if (!carriedOf(token)) return [];
-  const size = canvas.grid.size;
-  const { x, y } = token.document;
-  const busy = new Set(canvas.tokens.placeables.filter(t => !t.document.hidden).map(t => `${t.document.x},${t.document.y}`));
-  const dirs = [["nord", "Au nord", 0, -1], ["sud", "Au sud", 0, 1], ["ouest", "À l'ouest", -1, 0], ["est", "À l'est", 1, 0]];
-  const W = canvas.dimensions?.sceneRect ?? canvas.dimensions?.rect;
-  return dirs.map(([id, label, dx, dy]) => ({ id, label, note: "", x: x + dx * size, y: y + dy * size }))
-    .filter(c => !busy.has(`${c.x},${c.y}`) && (!W || (c.x >= W.x && c.y >= W.y && c.x < W.x + W.width && c.y < W.y + W.height)));
-}
-
-/** Récupérer un allié : il disparaît de la carte, porté par l'unité. Compte comme l'action. */
-export async function rescueAlly(token, ally) {
-  await applyOperations([
-    { op: "update", uuid: ally.document.uuid, data: { hidden: true, [`flags.${MODULE_ID}.carriedBy`]: token.document.id } },
-    { op: "update", uuid: token.document.uuid, data: { [`flags.${MODULE_ID}.carrying`]: ally.document.id, [`flags.${MODULE_ID}.acted`]: true } }
-  ]);
-  ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><p>${esc(token.name)} récupère ${esc(ally.name)}.</p></div>` });
-}
-
-/** Placer l'allié porté sur une case libre adjacente. Compte comme l'action. */
-export async function dropAlly(token, cell) {
-  const id = carriedOf(token);
-  const ally = id ? canvas.scene.tokens.get(id) : null;
-  const ops = [{ op: "update", uuid: token.document.uuid, data: { [`flags.${MODULE_ID}.carrying`]: null, [`flags.${MODULE_ID}.acted`]: true } }];
-  if (ally) ops.push({ op: "update", uuid: ally.uuid, data: { hidden: false, x: cell.x, y: cell.y, [`flags.${MODULE_ID}.carriedBy`]: null } });
-  await applyOperations(ops);
-  if (ally) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: token.document }), content: `<div class="fe-chat"><p>${esc(token.name)} pose ${esc(ally.name)}.</p></div>` });
-}
-
 export function registerTraitHooks() {
+  registerEliteHooks();
   Hooks.on("updateActor", (actor, changes) => {
     if (game.user.id !== activeGM()?.id || !isUnitActor(actor)) return;
     const p = changes?.system?.props ?? changes?.system;

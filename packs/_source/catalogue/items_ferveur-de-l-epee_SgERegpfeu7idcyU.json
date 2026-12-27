@@ -1,0 +1,31 @@
+{
+  "_key": "!items!SgERegpfeu7idcyU",
+  "_id": "SgERegpfeu7idcyU",
+  "name": "Ferveur de l'épée",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Bretteur",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+2 Puissance avec une épée"
+  },
+  "folder": "kmtv4EiW1IDa30li",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

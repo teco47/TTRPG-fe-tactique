@@ -27,13 +27,13 @@ const C = api.config;
 const actor = {
   uuid: "A.1", id: "1", name: "Mercenaire", effects: [],
   system: { props: { ...(await import("../scripts/progression.js")).unitPropsFromClass("Mercenaire") } },
-  items: [mkItem("w", C.TEMPLATE_IDS.arme, { type_arme: "epee", rang_req: "E", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true }, "Épée bronze"),
+  items: [mkItem("w", C.TEMPLATE_IDS.arme, { type_arme: "epee", rang_req: "D", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true }, "Épée bronze"),
           mkItem("t", C.TEMPLATE_IDS.trait, { type_trait: "boost", boost_stat: "esq", boost_val: 10, equipe: true }, "Boost [+10 Esquive]")]
 };
-assert.equal(sheet(actor, "atq"), 11); // rang D offert par la classe : +2 Pui
-assert.equal(sheet(actor, "prec"), 109);
+assert.equal(sheet(actor, "atq"), 9); // rang D : aucun bonus
+assert.equal(sheet(actor, "prec"), 104);
 assert.equal(sheet(actor, "esq"), 24);
-assert.equal(sheet(actor, "crit"), 3); // Bronze : −5 au critique
+assert.equal(sheet(actor, "crit"), 0); // Bronze : −5 au critique
 assert.equal(sheet(actor, "slots_text"), "1 / 4");
 // Terrain
 const { regionTerrain, moveCost } = await import("../scripts/terrain.js");
@@ -117,7 +117,7 @@ console.log("arcs OK");
   const out = X.buildSceneExport(api);
   assert.deepEqual(out.terrain, [". . F .", ". . . ."]);
   assert.deepEqual(out.regions[0].cells, ["C1"]); assert.equal(out.regions[0].terrain, "foret");
-  assert.equal(out.tokens[0].case, "A2"); assert.equal(out.tokens[0].unit.fiche.atq, 11); assert.equal(out.tokens[0].items.length, 2);
+  assert.equal(out.tokens[0].case, "A2"); assert.equal(out.tokens[0].unit.fiche.atq, 9); assert.equal(out.tokens[0].items.length, 2);
   assert.equal(out.walls[0].type, "porte"); assert.equal(out.walls[0].ouverte, false);
   JSON.stringify(out);
 }
@@ -298,11 +298,11 @@ console.log("flottants OK");
   const unit = api.readUnit(actor);
   const d = UP.panelData(unit, { img: "a.png" });
   assert.equal(d.pvMax, Number(sheet(actor, "pv_max")));
-  assert.equal(d.combat.find(c => c.k === "atq").value, 11);
+  assert.equal(d.combat.find(c => c.k === "atq").value, 9);
   assert.equal(d.stats.length, 7);
   assert.deepEqual(d.inventory.map(i => [i.name, i.equipped, i.count]), [["Épée bronze", true, "50/50"]]);
   assert.equal(d.traits[0].name, "Boost [+10 Esquive]");
-  assert.match(UP.panelHTML(d, "stats"), /Préc<\/span><b>109/);
+  assert.match(UP.panelHTML(d, "stats"), /Préc<\/span><b>104/);
   assert.match(UP.panelHTML(d, "inv"), /icone-ep\.png/);
   assert.match(UP.panelHTML(d, "traits"), /★ Boost/);
   const limited = UP.panelHTML(UP.panelData(unit, { full: false }), "stats");

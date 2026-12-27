@@ -1,0 +1,31 @@
+{
+  "_key": "!items!zsUiD1vqdWyKoPYb",
+  "_id": "zsUiD1vqdWyKoPYb",
+  "name": "Volée de flèches",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Archer monté",
+    "prix_pm": 8,
+    "prix_classes": "",
+    "type_trait": "art",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Art de combat (arc, à 2 cases ou plus, −5 Dur) : une attaque supplémentaire pendant ce combat, qui s'ajoute au double coup dû à la Vitesse. Pendant ce combat, toutes ses attaques ont −10 Précision et la Puissance de son arc est divisée par 2 (arrondie à l'inférieur)"
+  },
+  "folder": "guToUrudAnDhIW9g",
+  "sort": 300,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

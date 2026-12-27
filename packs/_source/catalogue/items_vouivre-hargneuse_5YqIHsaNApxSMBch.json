@@ -1,0 +1,31 @@
+{
+  "_key": "!items!5YqIHsaNApxSMBch",
+  "_id": "5YqIHsaNApxSMBch",
+  "name": "Vouivre hargneuse",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Seigneur vouivre",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Tant qu'au moins deux ennemis lui sont adjacents : +2 Puissance, +10 Précision et +10 Critique"
+  },
+  "folder": "WEp6H2ylrOz9VAZC",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

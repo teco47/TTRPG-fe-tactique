@@ -3,6 +3,7 @@
  * Un joueur n'a pas le droit de modifier les PV d'un ennemi : ses demandes passent par le MJ connecté.
  */
 import { MODULE_ID, feChannel } from "./config.js";
+import { applyDecaying } from "./degressif.js";
 import { handleFloatMessage } from "./floating.js";
 import { handleLootMessage } from "./loot.js";
 import { handleLevelAnimMessage } from "./levelup-anim.js";
@@ -17,10 +18,12 @@ const pending = new Map();
  *  { op: "status", uuid (acteur), statusId, active, overlay }
  *  { op: "createEffect", uuid (acteur), data }
  *  { op: "deleteEffect", uuid (effet) }
+ *  { op: "degressif", uuid (acteur), bonus, source } : bonus et malus dégressifs (degressif.js)
  *  { op: "shop", uuid (convoi), name, buyer (id d'acteur) } : achat, toujours traité par le MJ
  *  { op: "forge", uuid (convoi), holder (id d'acteur ou "convoi"), item, kind (reparer | forger), n (forges avant) } : toujours traité par le MJ
  *  { op: "camp", uuid (scène), add | del | done } : programme de l'interlude
- *  { op: "spectre", kind (summon | dismiss), … } : Spectre du Shaman, toujours traité par le MJ (création d'acteurs)
+ *  { op: "spectre", kind (summon | dismiss | flag | conjure | obstacle), … } : Spectres, drapeau du Héraut, Élémentaires, toujours traité par le MJ (création d'acteurs)
+ *  { op: "transport", kind (take | drop | exchange), carrier (jeton), … } : unité portée, toujours traité par le MJ
  */
 async function runOperations(ops) {
   for (const o of ops) {
@@ -34,6 +37,9 @@ async function runOperations(ops) {
       } else if (o.op === "createEffect") {
         const actor = await fromUuid(o.uuid);
         if (actor) await actor.createEmbeddedDocuments("ActiveEffect", [o.data]);
+      } else if (o.op === "degressif") {
+        const actor = await fromUuid(o.uuid);
+        if (actor) await applyDecaying(actor, o.bonus, o.source);
       } else if (o.op === "createItems") {
         const actor = await fromUuid(o.uuid);
         if (actor) await actor.createEmbeddedDocuments("Item", o.data);
@@ -52,6 +58,9 @@ async function runOperations(ops) {
       } else if (o.op === "spectre") {
         const { runSpectreOperation } = await import("./spectre.js");
         await runSpectreOperation(o);
+      } else if (o.op === "transport") {
+        const { runTransportOperation } = await import("./transport.js");
+        await runTransportOperation(o);
       } else if (o.op === "deleteEffect") {
         const effect = await fromUuid(o.uuid);
         if (effect) await effect.delete();
@@ -65,7 +74,7 @@ async function runOperations(ops) {
 function canRunLocally(ops) {
   if (game.user.isGM) return true;
   return ops.every(o => {
-    if (o.op === "shop" || o.op === "forge" || o.op === "spectre") return false; // or, stock et matériaux communs ; acteurs créés par le MJ
+    if (o.op === "shop" || o.op === "forge" || o.op === "spectre" || o.op === "transport") return false; // or, stock et matériaux communs ; acteurs créés et unités cachées par le MJ
     const doc = o.op === "deleteEffect" ? fromUuidSync(o.uuid) : fromUuidSync(o.uuid);
     return doc?.isOwner;
   });

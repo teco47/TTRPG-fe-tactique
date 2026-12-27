@@ -1,0 +1,31 @@
+{
+  "_key": "!items!EJ3vAIeqo16pCsJE",
+  "_id": "EJ3vAIeqo16pCsJE",
+  "name": "Départ en trombe",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Seigneur vouivre",
+    "prix_pm": 6,
+    "prix_classes": "",
+    "type_trait": "auto",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "+15 Précision et +15 Esquive au premier tour, puis 3 de moins à chaque tour"
+  },
+  "folder": "WEp6H2ylrOz9VAZC",
+  "sort": 200,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

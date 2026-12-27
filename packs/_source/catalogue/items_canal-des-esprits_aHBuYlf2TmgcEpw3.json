@@ -1,0 +1,31 @@
+{
+  "_key": "!items!aHBuYlf2TmgcEpw3",
+  "_id": "aHBuYlf2TmgcEpw3",
+  "name": "Canal des esprits",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Invocateur",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Gagne des jetons Esprit comme le Shaman, jusqu'à 15, et commence chaque bataille avec 5 jetons"
+  },
+  "folder": "E5ep4HJgE6PZeEOA",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

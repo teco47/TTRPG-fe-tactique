@@ -1,0 +1,31 @@
+{
+  "_key": "!items!nNS6arECOKDF5YHj",
+  "_id": "nNS6arECOKDF5YHj",
+  "name": "Forteresse",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Général",
+    "prix_pm": 0,
+    "prix_classes": "",
+    "type_trait": "jetons",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "Carapace",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Gagne des jetons Bouclier comme le Soldat et commence chaque bataille avec 5 jetons. Son maximum de jetons Bouclier passe à 15. Remplace Carapace"
+  },
+  "folder": "EctXrpmTCFps3BNI",
+  "sort": 100,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

@@ -5,7 +5,7 @@
   "type": "trait",
   "img": "icons/svg/aura.svg",
   "system": {
-    "classes": "Scribe, Moine",
+    "classes": "Prêtre, Moine",
     "prix_pm": 6,
     "prix_classes": "",
     "type_trait": "auto",

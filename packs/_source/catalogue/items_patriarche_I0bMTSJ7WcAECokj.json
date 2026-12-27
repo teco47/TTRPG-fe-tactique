@@ -1,0 +1,39 @@
+{
+  "_key": "!items!I0bMTSJ7WcAECokj",
+  "_id": "I0bMTSJ7WcAECokj",
+  "name": "Patriarche",
+  "type": "classe",
+  "img": "systems/fe-tactique/assets/icons/icone-lu.png",
+  "system": {
+    "cl_palier": "3",
+    "cl_mvt": 6,
+    "cl_mod_pv": 2,
+    "cl_mod_for": 0,
+    "cl_mod_mag": 3,
+    "cl_mod_def": 0,
+    "cl_mod_res": 3,
+    "cl_mod_tech": 0,
+    "cl_mod_vit": 1,
+    "cl_promos": "",
+    "cl_de1": "mag",
+    "cl_de2": "mag",
+    "cl_de3": "res",
+    "cl_armes": "lumiere, sceptre",
+    "cl_depart": "",
+    "cl_trait": "Main tendue",
+    "cl_mots": "",
+    "cl_rang": "D",
+    "effet": "Classe d'élite, depuis : Évêque, Troubadour."
+  },
+  "folder": "ndxDyxk5CcIggvEL",
+  "sort": 2400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "classe"
+    }
+  }
+}

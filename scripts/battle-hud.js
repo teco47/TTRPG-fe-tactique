@@ -8,6 +8,7 @@
 import { MODULE_ID, isUnitActor, unitPortrait } from "./config.js";
 import { readUnit, effectiveStats } from "./engine.js";
 import { CAMP_ZONES, CAMP_FLOAT_ZONES, isPlaceZone, campZoneHTML, campFont, handleCampClick } from "./camp.js";
+import { carrierDoc } from "./transport.js";
 import { sceneType } from "./scene-type.js";
 import { panelState, onPanelRefresh, refresh, currentToken, tokenPanelHTML, handleTabClick } from "./unit-panel.js";
 
@@ -76,21 +77,21 @@ export function pickCamp(entries, wanted) {
 }
 
 /**
- * entries : [{ id, name, img, hp, pvMax, role, acted, selected, hidden }] déjà triées, tous camps confondus.
+ * entries : [{ id, name, img, hp, pvMax, role, acted, selected, hidden, carriedBy (nom du porteur) }] déjà triées, tous camps confondus.
  * Un onglet par camp présent ; seules les unités du camp choisi sont listées.
  */
 export function rosterHTML(allEntries, wanted = "joueurs") {
   const camp = pickCamp(allEntries, wanted);
   const present = Object.keys(CAMPS).filter(c => allEntries.some(e => campOfRole(e.role) === c));
   const entries = allEntries.filter(e => campOfRole(e.role) === camp);
-  const left = entries.filter(e => !e.acted).length;
+  const left = entries.filter(e => !e.acted && !e.carriedBy).length;
   const tabs = present.length > 1
     ? `<nav class="fe-bh-camps">${present.map(c => `<a data-camp="${c}" class="fe-bh-camp-${c}${c === camp ? " on" : ""}">${CAMPS[c]} <span>${allEntries.filter(e => campOfRole(e.role) === c).length}</span></a>`).join("")}</nav>`
     : `<div class="fe-bh-head">${CAMPS[camp]} <span>${entries.length}</span></div>`;
   return `${tabs}
     <div class="fe-bh-roster">${entries.map(e => {
       const pct = Math.max(0, Math.min(100, Math.round(100 * e.hp / (e.pvMax || 1))));
-      return `<div class="fe-bh-unit fe-bh-u-${camp}${e.selected ? " sel" : ""}${e.acted ? " done" : ""}${e.hidden ? " hid" : ""}" data-token="${esc(e.id)}"${e.hidden ? ' title="Caché : visible par le MJ seulement"' : ""}>
+      return `<div class="fe-bh-unit fe-bh-u-${camp}${e.selected ? " sel" : ""}${e.acted ? " done" : ""}${e.hidden || e.carriedBy ? " hid" : ""}" data-token="${esc(e.id)}"${e.carriedBy ? ` title="Porté par ${esc(e.carriedBy)}"` : e.hidden ? ' title="Caché : visible par le MJ seulement"' : ""}>
         ${e.img ? `<img src="${esc(e.img)}" class="${e.role === "principal" ? "lord" : ""}" alt="">` : `<div class="fe-bh-noimg"></div>`}
         <div class="fe-bh-uname">${esc(e.name)}</div>
         <div class="fe-bh-bar${pct <= 50 ? " low" : ""}"><div style="width:${pct}%"></div></div>
@@ -300,12 +301,13 @@ function rosterEntries(scene) {
   const out = [];
   for (const t of canvas.tokens.placeables) {
     const actor = t.actor;
-    if (!actor || !isUnitActor(actor) || (t.document.hidden && !game.user.isGM)) continue;
+    const carrier = carrierDoc(t); // une unité portée reste dans la liste, même cachée de la carte
+    if (!actor || !isUnitActor(actor) || (t.document.hidden && !game.user.isGM && (!carrier || carrier.hidden))) continue;
     const unit = readUnit(actor, { token: t.document });
     const pvMax = effectiveStats(unit).pvMax;
     out.push({
       id: t.id, name: t.name || actor.name, img: unitPortrait(actor, t.document), role: unit.role,
-      hp: unit.hp, pvMax, acted: !!t.document.getFlag(MODULE_ID, "acted"), selected: t.id === selected, hidden: !!t.document.hidden
+      hp: unit.hp, pvMax, acted: !!t.document.getFlag(MODULE_ID, "acted"), selected: t.id === selected, hidden: !!t.document.hidden, carriedBy: carrier?.name ?? ""
     });
   }
   return sortRoster(out);
@@ -554,9 +556,12 @@ async function onClick(ev) {
   if (card) {
     const token = tokenById(card.dataset.token);
     if (!token) return;
-    if (token.isOwner) { token.control({ releaseOthers: true }); panelState.pinned = null; }
+    const carrier = carrierDoc(token)?.object;
+    if (carrier) panelState.pinned = token; // portée : on montre sa fiche et on va à son porteur
+    else if (token.isOwner) { token.control({ releaseOthers: true }); panelState.pinned = null; }
     else panelState.pinned = token;
-    canvas.animatePan({ x: token.center.x, y: token.center.y, duration: 250 });
+    const at = (carrier ?? token).center;
+    canvas.animatePan({ x: at.x, y: at.y, duration: 250 });
     refresh();
   }
 }

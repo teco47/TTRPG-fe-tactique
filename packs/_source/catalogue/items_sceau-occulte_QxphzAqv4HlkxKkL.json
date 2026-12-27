@@ -1,0 +1,31 @@
+{
+  "_key": "!items!QxphzAqv4HlkxKkL",
+  "_id": "QxphzAqv4HlkxKkL",
+  "name": "Sceau occulte",
+  "type": "trait",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "classes": "Occultiste",
+    "prix_pm": 4,
+    "prix_classes": "",
+    "type_trait": "special",
+    "boost_stat": "aucun",
+    "boost_val": 0,
+    "requis": "",
+    "remplace": "",
+    "requis_soutien": "aucun",
+    "equipe": false,
+    "effet": "Action : perd 5 PV (jamais sous 1) et gagne 5 jetons Esprit"
+  },
+  "folder": "Xha2exe8RPXyWj8D",
+  "sort": 400,
+  "effects": [],
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "fe-tactique": {
+      "catalog": "trait"
+    }
+  }
+}

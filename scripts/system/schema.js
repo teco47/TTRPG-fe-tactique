@@ -12,7 +12,7 @@
  * Ce fichier ne dépend pas de Foundry : il est lu par les tests.
  */
 
-const RANG = ["E", "D", "C", "B", "A", "S"];
+const RANG = ["D", "C", "B", "A", "S"];
 const RANG_ARME = [...RANG, "Perso"];
 const STATS_CHOIX = [["aucun", "—"], ["pv", "PV"], ["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"]];
 /** Stats qu'un bonus temporaire peut modifier (mêmes clés que les effets « bonus » du moteur). */
@@ -38,7 +38,7 @@ const ARMES = { epee: "Épée", lance: "Lance", hache: "Hache", arc: "Arc", lumi
 
 const combatFields = (types, porMax) => [
   ["type_arme", "c", types[0][0], "Type", types],
-  ["rang_req", "c", "E", "Rang requis", RANG_ARME],
+  ["rang_req", "c", "D", "Rang requis", RANG_ARME],
   ["pui", "n", 0, "Puissance"],
   ["prec", "n", 80, "Précision"],
   ["crit", "n", 0, "Critique"],
@@ -85,8 +85,8 @@ export const FIELDS = {
     ["bon_atq", "n", 0, "Bonus Attaque"],
     ["bon_def", "n", 0, "Bonus Défense"],
     ...statFields,
-    ["base_mvt", "n", 5, "Mouvement"],
-    ...Object.entries(ARMES).map(([k, nom]) => [`rang_${k}`, "c", "E", `Rang ${nom}`, RANG]),
+    ["base_mvt", "n", 4, "Mouvement"],
+    ...Object.entries(ARMES).map(([k, nom]) => [`rang_${k}`, "c", "D", `Rang ${nom}`, RANG]),
     ["sout_bonus", "n", 0, "Points de profil en plus (MJ)"],
     ["sout_actifs", "b", false, "Soutiens actifs (ennemi)"],
     ["sout_esq", "n", 0, "Soutien : Esquive"],
@@ -132,7 +132,7 @@ export const FIELDS = {
   arme: combatFields([["epee", "Épée"], ["lance", "Lance"], ["hache", "Hache"], ["arc", "Arc"], ["griffe", "Griffe"]], 1),
   tome: combatFields([["lumiere", "Lumière"], ["anima", "Anima"], ["tenebres", "Ténèbres"]], 2),
   sceptre: [
-    ["rang_req", "c", "E", "Rang requis", RANG],
+    ["rang_req", "c", "D", "Rang requis", RANG],
     ["effet_sceptre", "c", "soin", "Effet", [
       ["soin", "Soin"], ["recouvrement", "Recouvrement"], ["restauration", "Restauration (retire les états)"], ["halo", "Halo (alliés adjacents)"],
       ["silence", "Silence"], ["sommeil", "Sommeil"], ["folie", "Folie"], ["secours", "Secours"], ["teleporte", "Téléporte"], ["autre", "Autre"]
@@ -152,9 +152,9 @@ export const FIELDS = {
   objet: [
     ["effet_objet", "c", "autre", "Effet", [["soin", "Soin"], ["antidote", "Antidote"], ["cle", "Clé"], ["booster", "Booster"], ["magister", "Magister"], ["bonus", "Bonus temporaire"], ["autre", "Autre"]]],
     ["valeur", "n", 0, "Valeur"],
-    // 0.3.0 : objet « Bonus temporaire » (ex. Eau bénite : +10 Rés pendant 3 tours)
+    // 0.3.0 : objet « Bonus temporaire » (ex. Eau bénite : +5 Rés dégressif ; la durée ne sert qu'au Mouvement)
     ["tmp_stat", "c", "res", "Bonus : stat", BONUS_CHOIX],
-    ["tmp_tours", "n", 1, "Bonus : durée (tours)"],
+    ["tmp_tours", "n", 1, "Bonus : durée (tours, Mouvement seulement)"],
     // 0.7.0 : stat d'un booster (« choix » : demandée à l'utilisation)
     ["booster_stat", "c", "choix", "Booster : stat", [["choix", "Au choix"], ["pv", "PV"], ["for", "Force"], ["mag", "Magie"], ["def", "Défense"], ["res", "Résistance"], ["tech", "Technique"], ["vit", "Vitesse"], ["mvt", "Mouvement"]]],
     ["uses", "n", 1, "Utilisations"],
@@ -178,10 +178,11 @@ export const FIELDS = {
   ],
   classe: [
     ["cl_palier", "c", "1", "Palier", PALIER],
-    ["cl_mvt", "n", 5, "Mouvement"],
+    ["cl_mvt", "n", 4, "Mouvement"],
     ...Object.entries(STAT_NOMS).map(([k, nom]) => [`cl_mod_${k}`, "n", 0, `Modificateur ${nom}`]),
     ["cl_de1", "c", "aucun", "Dé de classe 1", STATS_CHOIX],
     ["cl_de2", "c", "aucun", "Dé de classe 2", STATS_CHOIX],
+    ["cl_de3", "c", "aucun", "Dé de classe 3", STATS_CHOIX],
     ["cl_rang", "c", "D", "Rang offert", RANG],
     ["cl_armes", "s", "", "Armes (types séparés par des virgules)"],
     ["cl_depart", "s", "", "Équipement de départ"],
