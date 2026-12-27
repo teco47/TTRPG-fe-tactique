@@ -118,6 +118,11 @@ Hooks.once("ready", async () => {
   if (foundry.utils.isNewerVersion("0.18.1", done || "0.0.0")) await migrateTraits();
   // 0.20.0 : rang E supprimé, 3 dés de classe, classes renommées, élites, traits révisés
   if (foundry.utils.isNewerVersion("0.20.0", done || "0.0.0")) { await migrateClasses(); await migrateTraits(); }
+  // 0.21.0 : nouveaux sprites 24 × 24 et 24 × 32 (échelle 1, nouvel ancrage) et sprites des élites ; après migrateClasses, qui renomme les classes
+  if (foundry.utils.isNewerVersion("0.21.0", done || "0.0.0")) {
+    for (const actor of game.actors) await applyClassSprite(actor);
+    for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
+  }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 

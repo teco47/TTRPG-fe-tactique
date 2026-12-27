@@ -2,6 +2,25 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.21.0 : nouveaux sprites de toutes les classes (27/12/2026)
+
+Demandé par Teco le 27/12/2026.
+
+- **84 sprites** refaits pour les classes de base, avancées et d'élite, en 24 × 24 ou 24 × 32 px de jeu. Même règle qu'avant : version sans suffixe par défaut, sinon (M), sinon (F), et le champ *Genre* choisit.
+- **Classes d'élite** : 23 sur 24 ont leur sprite. **Maître d'arme** n'en a pas encore : l'unité garde celui de sa classe avancée.
+- **Assassin** a maintenant une version sans suffixe, qui devient celle par défaut.
+- **Échelle des jetons à 1** (au lieu de 0,75). Un sprite 24 × 32 dépasse d'un tiers de case vers le haut, les pieds au même niveau que les autres.
+- **Portraits** recadrés sur le personnage (`tools/sprite-portraits.sh`).
+- **Mondes existants** : au premier lancement par le MJ, portraits, jetons prototypes et jetons posés sont mis à jour. Les images choisies à la main ne changent pas, et un jeton retourné reste retourné.
+
+### Checklist 0.21.0
+
+- [ ] Monde existant : jetons posés à l'échelle 1, nouveaux sprites, aucune image cassée.
+- [ ] Brute et Écuyer côte à côte : pieds au même niveau, l'Écuyer dépasse un peu sur la case du dessus.
+- [ ] Promouvoir une unité en élite : portrait et jeton de sa nouvelle classe.
+- [ ] FE Palettes : un sprite d'élite passe en Ennemie, Neutre et Grisé.
+- [ ] Avec l'anneau dynamique coché, un sprite 24 × 24 et un 24 × 32 restent lisibles.
+
 ## 0.20.0 : classes d'élite et révision des règles (27/12/2026)
 
 Règles fixées avec Teco du 26 au 27/12/2026. **Sauvegarde le monde avant la mise à jour** : les fiches sont converties au premier lancement.
@@ -37,7 +56,7 @@ Règles fixées avec Teco du 26 au 27/12/2026. **Sauvegarde le monde avant la mi
 
 ### Limites connues
 
-- Les classes d'élite n'ont pas encore de sprite : le jeton garde celui par défaut.
+- Les classes d'élite n'ont pas encore de sprite : le jeton garde celui par défaut (ajoutés en 0.21.0).
 - Le générateur d'ennemis ne propose que les classes de base.
 - Serres et Enlèvement : le message du chat rappelle la règle, le joueur place lui-même les jetons.
 

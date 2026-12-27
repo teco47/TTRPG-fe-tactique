@@ -303,7 +303,7 @@
 .fe-sheet.fe-a .fe-sout-bar.full > span { background: var(--fe-gl); }
 .fe-sheet.fe-a .fe-sout-gauge small { color: var(--fe-mute); }
 
-/* Sprites de classe (pixel art 128 px) : agrandis sans flou. */
+/* Sprites de classe (pixel art agrandi 8 fois) : agrandis sans flou. */
 img[src*="/assets/sprites/"] { image-rendering: pixelated; }
 /* Convoi : quantités de matériaux */
 .fe-cv-mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px; }
