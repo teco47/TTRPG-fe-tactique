@@ -32,9 +32,9 @@ assert.deepEqual([byName("Thoron").porMin, byName("Thoron").porMax], [1, 3]);
 assert.deepEqual([byName("Fulguration").porMin, byName("Fulguration").porMax, byName("Fulguration").sansRiposte], [3, 10, true]);
 assert.deepEqual(C.TOMES.filter(t => ["Bourrasque", "Vent", "Tempête", "Excalibur"].includes(t.nom)).map(t => t.poids), [0, 1, 2, 3]);
 assert.equal(byName("Éclat").efficace ?? "", ""); // 18/12/2026 : l'efficacité passe à l'art Séraphin
-assert.deepEqual([byName("Flash").malusStat, byName("Flash").malusVal], ["prec", -20]);
+assert.deepEqual([byName("Flash").malusStat, byName("Flash").malusVal], ["prec", -15]);
 assert.deepEqual([byName("Banshee").malusStat, byName("Banshee").malusVal], ["mvt", -2]);
-for (const [cls, start] of [["Scribe", "Éclat"], ["Apprentie", "Flamme"], ["Shaman", "Miasme"]]) {
+for (const [cls, start] of [["Prêtre", "Éclat"], ["Apprentie", "Flamme"], ["Shaman", "Miasme"]]) {
   assert.equal(C.CLASSES[cls].depart, start);
   assert.ok(byName(start), start);
 }
@@ -42,12 +42,12 @@ for (const c of Object.values(C.CLASSES)) assert.ok(byName(c.depart) || C.STAVES
 assert.equal(C.OBJECTS.filter(o => o.effetCle === "booster").length, 8);
 assert.ok(!C.OBJECTS.some(o => o.nom === "Booster" || o.nom === "Fleur"));
 assert.equal(C.OBJECTS.find(o => o.nom === "Bottes").stat, "mvt");
-assert.deepEqual(["stat", "tours", "uses", "prix"].map(k => C.OBJECTS.find(o => o.nom === "Peau de pierre")[k]), ["def", 3, 3, 1000]);
+assert.deepEqual(["stat", "tours", "uses", "prix"].map(k => C.OBJECTS.find(o => o.nom === "Peau de pierre")[k]), ["def", 0, 3, 1000]);
 assert.ok(C.KEYWORDS.some(k => k.cle === "bete") && C.KEYWORDS.some(k => k.cle === "mort-vivant"));
 
 // Efficace contre les morts-vivants : seulement avec l'art Séraphin (18/12/2026)
 {
-  const scribe = unit("Scribe", "Scribe", null, "Éclat", { traits: [{ name: "Séraphin", equipped: true, type: "art" }] });
+  const scribe = unit("Prêtre", "Prêtre", null, "Éclat", { traits: [{ name: "Séraphin", equipped: true, type: "art" }] });
   const ghost = unit("Spectre", "Brute", null, "Hache bronze", { keywords: ["infanterie", "mort-vivant"] });
   assert.equal(E.buildForecast(scribe, ghost, scribe.weapons[0], ghost.weapons[0], { distance: 2 }).A.effective, false);
   assert.equal(E.buildForecast(scribe, ghost, scribe.weapons[0], ghost.weapons[0], { distance: 2, artA: "Séraphin" }).A.art.effective, true);
@@ -66,7 +66,7 @@ assert.ok(C.KEYWORDS.some(k => k.cle === "bete") && C.KEYWORDS.some(k => k.cle =
   const sh = unit("Shaman", "Shaman", null, "Nuée");
   const ch = unit("Chasseur", "Chasseur", null, "Arc venin");
   const tgt = unit("Cible", "Brute", null, "Hache bronze");
-  assert.deepEqual(E.buildForecast(sh, tgt, sh.weapons[0], tgt.weapons[0], { distance: 3 }).A.malus, { stat: "vit", value: -5 });
+  assert.deepEqual(E.buildForecast(sh, tgt, sh.weapons[0], tgt.weapons[0], { distance: 3 }).A.malus, { stat: "vit", value: -3 });
   const f = E.buildForecast(ch, tgt, ch.weapons[0], tgt.weapons[0], { distance: 2 });
   assert.equal(f.A.poison, true);
   const r = E.resolveCombat(f, seq([1, 1, 100]));
@@ -81,7 +81,7 @@ assert.ok(C.KEYWORDS.some(k => k.cle === "bete") && C.KEYWORDS.some(k => k.cle =
 
 // Dôme : ne peut pas attaquer ni riposter, +5 Déf/Rés équipé
 {
-  const sc = unit("Scribe", "Scribe", null, "Dôme");
+  const sc = unit("Prêtre", "Prêtre", null, "Dôme");
   const tgt = unit("Cible", "Brute", null, "Hache bronze");
   let f = E.buildForecast(sc, tgt, sc.weapons[0], tgt.weapons[0], { distance: 1 });
   assert.equal(f.A.can, false);
@@ -94,7 +94,7 @@ assert.ok(C.KEYWORDS.some(k => k.cle === "bete") && C.KEYWORDS.some(k => k.cle =
 
 // Requiem : survit à 5 PV une fois par combat et riposte avec Pui × 2, à n'importe quelle distance
 {
-  const sc = unit("Scribe", "Scribe", [19, 3, 10, 3, 3, 6, 6], "Requiem", { hp: 4 });
+  const sc = unit("Prêtre", "Prêtre", [19, 3, 10, 3, 3, 6, 6], "Requiem", { hp: 4 });
   const archer = unit("Archer", "Chasseur", [20, 9, 3, 2, 1, 8, 6], "Arc argent");
   const f = E.buildForecast(archer, sc, archer.weapons[0], sc.weapons[0], { distance: 2 });
   assert.equal(f.D.requiem, true);
@@ -114,7 +114,7 @@ assert.ok(C.KEYWORDS.some(k => k.cle === "bete") && C.KEYWORDS.some(k => k.cle =
 }
 {
   // Requiem à PV pleins, coup mortel : reste à 5 PV ; une seule fois par combat
-  const sc = unit("Scribe", "Scribe", [19, 3, 10, 3, 3, 6, 0], "Requiem", { hp: 12 });
+  const sc = unit("Prêtre", "Prêtre", [19, 3, 10, 3, 3, 6, 0], "Requiem", { hp: 12 });
   const brute = unit("Brute", "Brute", [100, 30, 3, 2, 30, 8, 20], "Hache argent");
   const f = E.buildForecast(brute, sc, brute.weapons[0], sc.weapons[0], { distance: 1 });
   assert.equal(f.A.double, true);
@@ -151,7 +151,7 @@ assert.ok(C.KEYWORDS.some(k => k.cle === "bete") && C.KEYWORDS.some(k => k.cle =
 
 // Générateur d'ennemis : tomes de base de chaque école
 assert.equal(G.defaultWeapon("Apprentie", 1, "D"), "Flamme");
-assert.equal(G.defaultWeapon("Scribe", 1, "D"), "Éclat");
+assert.equal(G.defaultWeapon("Prêtre", 1, "D"), "Éclat");
 assert.equal(G.defaultWeapon("Shaman", 12, "C"), "Mort");
 assert.equal(G.defaultWeapon("Moine", 30, "A"), "Guérison");
 console.log("révision 0.7.0 OK");

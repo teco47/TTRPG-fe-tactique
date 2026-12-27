@@ -3,13 +3,14 @@
  */
 import { reducedCost } from "./camp-rules.js";
 import { playSound } from "./sounds.js";
-import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, nextWeaponRank, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
-import { readUnit, effectiveStats, readTrait, traitPrice, bestSupportRank, supportRankIndex } from "./engine.js";
+import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, CLASSES, TEMPLATE_IDS, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, TRAIT_RULES, START_RANK, nextWeaponRank, rankBlock, traitSaleFee, sixGain, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
+import { readUnit, effectiveStats, readTrait, traitPrice, traitPriceForUnit, hasTrait, bestSupportRank, supportRankIndex } from "./engine.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
 import { advanceBattle } from "./battle-hud.js";
 import { phaseTraits } from "./traits.js";
 import { isCarried } from "./transport.js";
+import { decayAll } from "./degressif.js";
 import { levelAnimData, broadcastLevelAnim, frameOf, portraitImg } from "./levelup-anim.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
@@ -31,7 +32,7 @@ export function computeLevelUp(level, dice) {
   for (const s of STATS) {
     const n = (dice[s] ?? []).filter(v => v === 6).length;
     sixes += n;
-    gains[s] = s === "pv" ? 2 * n : n;
+    gains[s] = n * sixGain(s);
   }
   const newLevel = level + 1;
   let pm = Math.max(0, masteryReference(level) - sixes);
@@ -78,7 +79,7 @@ export async function levelUp(actor) {
   <div class="fe-chat fe-levelup">
     <h3>${esc(actor.name)} passe niveau ${res.newLevel} !</h3>
     <table class="fe-log">${rows}</table>
-    <p>Stats gagnées : ${res.sixes} (un 6 de PV donne +2 PV et compte pour 1).</p>
+    <p>Stats gagnées : ${res.sixes} (un 6 de PV donne +3 PV et compte pour 1).</p>
     <p>Points de maîtrise : +${res.pmMalchance} (référence ${masteryReference(level)})${res.pmPalier ? ` +${res.pmPalier} (palier du niveau ${res.newLevel})` : ""} = <b>+${res.pm} PM</b>.</p>
     <p class="fe-sub">Limite de dés par stat à ce niveau : ${limit}d6. Emplacements de traits : ${4 + 2 * Math.min(4, Math.floor(res.newLevel / 10))}.</p>
   </div>`;
@@ -112,15 +113,24 @@ export async function buyDie(actor) {
   ui.notifications.info(`${actor.name} : +1 dé de ${STAT_LABELS[stat]}.`);
 }
 
-/** Prochain rang et prix, réductions d'entraînement comprises (interlude). */
-function rankPrice(actor, type, rank) {
-  const { next, cost } = nextWeaponRank(rank);
-  return { next, cost: reducedCost(cost, next, actor.getFlag?.(MODULE_ID, "reducRangs")?.[type]) };
+/** Prochain rang et prix, réductions d'entraînement (interlude) et des Disciplines comprises ; block : pourquoi il ne s'achète pas. */
+function rankPrice(actor, unit, type) {
+  const { next, cost } = nextWeaponRank(unit.ranks[type]);
+  const trained = reducedCost(cost, next, actor.getFlag?.(MODULE_ID, "reducRangs")?.[type]);
+  const block = rankBlock(type, next, { tier: Math.max(1, ...unit.classList.map(c => c.palier)), ranks: unit.ranks, bought: actor.getFlag?.(MODULE_ID, "rangsChapitre") ?? [] });
+  return { next, cost: disciplineCost(trained, next, type, (n) => hasTrait(unit, n)), block };
+}
+
+/** Pur : Discipline martiale (armes physiques) et Discipline magique (tomes, sceptre) : −2 PM, jamais sous 1 ni pour le rang S. */
+export function disciplineCost(cost, next, type, has) {
+  if (cost === null || cost === undefined || next === "S") return cost;
+  const magic = type === "sceptre" || !!WEAPON_TYPES[type]?.magic;
+  return has(magic ? "Discipline magique" : "Discipline martiale") ? Math.max(1, cost - TRAIT_RULES.discipline.reduction) : cost;
 }
 
 /**
- * Acheter un rang d'arme avec des PM (révision du 19/12/2026) : D 1 PM, C 4 PM, B 6 PM, A 8 PM, dans les types d'arme des classes de l'unité.
- * La classe de base donne le rang D ; il s'achète pour un type d'arme ouvert par une promotion. On achète les rangs dans l'ordre.
+ * Acheter un rang d'arme avec des PM (0.20.0) : C 4 PM, B 6 PM, A 8 PM, S 10 PM, dans les types d'arme des classes de l'unité et dans l'ordre.
+ * Conditions : palier de classe, un rang par chapitre et par arme, une seule arme au rang S. Le MJ peut passer outre.
  */
 export async function buyWeaponRank(actor) {
   actor ??= targetActors()[0];
@@ -130,24 +140,67 @@ export async function buyWeaponRank(actor) {
   const types = [...new Set(unit.classList.flatMap(c => c.armes ?? []))].filter(t => WEAPON_TYPES[t]);
   if (!types.length) return ui.notifications.warn(`${actor.name} n'a pas de type d'arme de classe.`);
   const pm = Number(p.pm ?? 0);
+  const gm = !!game.user.isGM;
   const options = types.map(t => {
-    const cur = unit.ranks[t] ?? "E";
-    const { next, cost } = rankPrice(actor, t, cur);
-    const ok = next && cost !== null;
-    return `<option value="${t}" ${ok ? "" : "disabled"}>${WEAPON_TYPES[t].label} : ${cur}${ok ? ` → ${next} (${cost} PM)` : " (ne s'achète pas)"}</option>`;
+    const { next, cost, block } = rankPrice(actor, unit, t);
+    const ok = next && cost !== null && (!block || gm);
+    return `<option value="${t}" ${ok ? "" : "disabled"}>${WEAPON_TYPES[t].label} : ${unit.ranks[t]}${next ? ` → ${next} (${cost} PM)` : ""}${block ? ` – ${block}` : ""}</option>`;
   }).join("");
+  const C = WEAPON_RANK_COST;
   const type = await DialogV2().wait({
     window: { title: `Acheter un rang d'arme – ${actor.name}` },
-    content: `<p>PM disponibles : ${pm}. Rang D : ${WEAPON_RANK_COST.D} PM, C : ${WEAPON_RANK_COST.C} PM, B : ${WEAPON_RANK_COST.B} PM, A : ${WEAPON_RANK_COST.A} PM. Les réductions d'entraînement sont comptées.</p><select name="type">${options}</select>`,
+    content: `<p>PM disponibles : ${pm}. Rang C : ${C.C} PM (classe de base), B : ${C.B} PM et A : ${C.A} PM (classe avancée), S : ${C.S} PM (classe d'élite, une seule arme). Un rang par chapitre et par arme. Les réductions sont comptées, sauf pour le rang S.${gm ? " Le MJ peut passer outre les conditions." : ""}</p><select name="type">${options}</select>`,
     buttons: [{ action: "ok", label: "Acheter", default: true, callback: (e, b) => b.form.elements.type.value }, { action: "cancel", label: "Annuler" }],
     rejectClose: false
   }).catch(() => null);
   if (!type || type === "cancel") return;
-  const { next, cost } = rankPrice(actor, type, unit.ranks[type]);
-  if (!next || cost === null) return;
+  const { next, cost, block } = rankPrice(actor, unit, type);
+  if (!next || cost === null || (block && !gm)) return;
   if (pm < cost) return ui.notifications.warn(`Pas assez de PM (${cost} PM pour le rang ${next}).`);
-  await actor.update({ [propPath(`rang_${type}`)]: next, [propPath("pm")]: pm - cost });
+  const bought = new Set(actor.getFlag?.(MODULE_ID, "rangsChapitre") ?? []);
+  await actor.update({ [propPath(`rang_${type}`)]: next, [propPath("pm")]: pm - cost, [`flags.${MODULE_ID}.rangsChapitre`]: [...bought.add(type)] });
   ui.notifications.info(`${actor.name} : rang ${next} en ${WEAPON_TYPES[type].label} (−${cost} PM).`);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Vente d'un trait (0.20.0)                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Pur : ce que rend la vente d'un trait : { value, fee, refund }, ou null pour un trait gratuit.
+ * trait : { nom, prix, remplace } (prix pour cette unité) ; paid : PM réellement payés ; free : trait par défaut d'une de ses classes.
+ * La valeur compte les traits remplacés (Enlèvement vaut 8 PM, Serres compris), et jamais moins que ce qui a été payé.
+ */
+export function traitSale(trait, { paid = 0, free = false, lookup = () => null } = {}) {
+  if (!paid && (free || !Number(trait.prix))) return null;
+  let value = Number(trait.prix) || 0;
+  const seen = new Set();
+  for (let t = lookup(trait.remplace); t && !seen.has(t.nom); t = lookup(t.remplace)) { seen.add(t.nom); value += Number(t.prix) || 0; }
+  value = Math.max(value, Number(paid) || 0);
+  const fee = traitSaleFee(value);
+  return { value, fee, refund: value - fee };
+}
+
+/** Vendre un trait pendant un interlude (joueur), ou à tout moment (MJ). Le trait se rachète à son prix normal. */
+export async function sellTrait(item) {
+  const actor = item?.parent;
+  if (!actor || !isUnitSheet(actor)) return;
+  const { sceneType } = await import("./scene-type.js");
+  if (!game.user.isGM && sceneType(game.scenes?.active ?? canvas?.scene) !== "interlude") return ui.notifications.warn("Un trait se vend pendant un interlude.");
+  const unit = readUnit(actor);
+  const t = readTrait(item);
+  const free = unit.classList.some(c => String(c.traitDefaut ?? "").split(/[,;]+/).some(n => n.trim().toLowerCase() === item.name.trim().toLowerCase()));
+  const sale = traitSale({ nom: item.name, prix: traitPriceForUnit(t, unit), remplace: t.remplace }, { paid: Number(item.getFlag?.(MODULE_ID, "paid") ?? 0), free, lookup: (n) => (n ? traitLookup(actor)(n) : null) });
+  if (!sale) return ui.notifications.warn(`${item.name} est un trait gratuit : il ne se vend pas.`);
+  const ok = await DialogV2().confirm({
+    window: { title: `Vendre ${item.name}` },
+    content: `<p><b>${esc(item.name)}</b> vaut ${sale.value} PM. La vente coûte ${sale.fee} PM : ${esc(actor.name)} récupère <b>${sale.refund} PM</b>. Le racheter coûtera son prix normal.</p>`,
+    rejectClose: false
+  }).catch(() => false);
+  if (!ok) return;
+  await item.delete({ feNoCost: true });
+  await actor.update({ [propPath("pm")]: Number(propsOf(actor)?.pm ?? 0) + sale.refund });
+  ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="fe-chat"><p>${esc(actor.name)} vend le trait ${esc(item.name)} : +${sale.refund} PM (valeur ${sale.value}, coût ${sale.fee}).</p></div>` });
 }
 
 /* ------------------------------------------------------------------ */
@@ -189,6 +242,8 @@ export async function endPhase(endingCamp) {
       if (left <= 0) { await e.delete(); lines.push(`${esc(actor.name)} : ${esc(e.name)} prend fin.`); }
       else await e.setFlag(MODULE_ID, "phasesLeft", left);
     }
+    // Bonus et malus dégressifs (0.20.0) : un cran vers 0 au début de chaque phase de l'unité
+    if ((tokenCamp(t) === "ennemis" ? "ennemis" : "joueurs") === starting) await decayAll(actor);
     // Poison (0.7.0) : −POISON.degats PV au début de chaque phase de l'unité empoisonnée, jamais sous 1 PV
     const phaseOf = tokenCamp(t) === "ennemis" ? "ennemis" : "joueurs";
     if (phaseOf === starting && actor.effects.some(e => !e.disabled && e.statuses?.has?.(STATUS.poison.id))) {
@@ -205,7 +260,7 @@ export async function endPhase(endingCamp) {
       if (terrain?.soin) {
         const unit = readUnit(actor);
         const max = effectiveStats(unit).pvMax;
-        if (unit.hp > 0 && unit.hp < max) {
+        if (unit.hp > 0 && unit.hp < max && !unit.noHeal) {
           const heal = Math.max(1, Math.floor(max * terrain.soin));
           const hp = Math.min(max, unit.hp + heal);
           await actor.update({ [propPath("pv")]: hp });
@@ -238,7 +293,7 @@ export function unitPropsFromClass(className, overrides = {}) {
   for (const s of STATS) props[`niv_${s}`] = 0;
   for (const s of STATS) props[`des_${s}`] = 1;
   for (const d of c.des) props[`des_${d}`] += 1;
-  for (const t of Object.keys(WEAPON_TYPES)) props[`rang_${t}`] = (c.armes ?? []).includes(t) ? "D" : "E";
+  for (const t of Object.keys(WEAPON_TYPES)) props[`rang_${t}`] = START_RANK;
   // totals : stats totales voulues. L'écart avec la classe va dans les points libres (niveau 1) ou les gains de niveau.
   const { totals, ...rest } = overrides;
   const out = { ...props, ...rest };
@@ -335,6 +390,13 @@ export function registerDefaultHooks() {
     if (pm < price) ui.notifications.warn(`${actor.name} : ${item.name} coûte ${price} PM${why}, il n'en avait que ${pm}. PM négatifs : retire le trait ou corrige les PM.`);
     else ui.notifications.info(`${actor.name} débloque ${item.name} : −${price} PM${why} (reste ${pm - price}).${replaced ? ` ${replaced.name} est remplacé.` : ""}`);
   });
+  // Un joueur ne supprime pas un trait payé (remboursement complet réservé au MJ) : il le vend pendant un interlude.
+  Hooks.on("preDeleteItem", (item, options, userId) => {
+    if (options?.feNoCost || !(item.parent instanceof Actor) || !isUnitSheet(item.parent) || propsOf(item)?.type_trait === undefined) return;
+    if (game.users.get(userId)?.isGM || !Number(item.getFlag?.(MODULE_ID, "paid") ?? 0)) return;
+    if (userId === game.user.id) ui.notifications.warn(`${item.name} a été acheté : vends-le pendant un interlude (bouton de la fiche), ou demande au MJ de le retirer.`);
+    return false;
+  });
   Hooks.on("deleteItem", async (item, options, userId) => {
     if (userId !== game.user.id || options?.feNoCost) return;
     const actor = item.parent;
@@ -374,10 +436,10 @@ export const UNIT_DEFAULTS = {
   niveau: 1, exp: 0, pm: 5, pv: 15, blessures: 0, role: "secondaire", palier: "1",
   jet_bouclier: 0, jet_aile: 0, jet_esprit: 0, jet_fureur: 0,
   bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0,
-  base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,
+  base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 4,
   niv_pv: 0, niv_for: 0, niv_mag: 0, niv_def: 0, niv_res: 0, niv_tech: 0, niv_vit: 0,
   des_pv: 1, des_for: 1, des_mag: 1, des_def: 1, des_res: 1, des_tech: 1, des_vit: 1,
-  rang_epee: "E", rang_lance: "E", rang_hache: "E", rang_arc: "E", rang_lumiere: "E", rang_anima: "E", rang_tenebres: "E", rang_sceptre: "E", rang_griffe: "E"
+  ...Object.fromEntries(Object.keys(WEAPON_TYPES).map(t => [`rang_${t}`, START_RANK]))
 };
 
 /** Champs manquants ou vides d'une unité (null, "" ou absent). */

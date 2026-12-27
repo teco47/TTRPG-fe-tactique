@@ -6,8 +6,8 @@
  *  2. par son nom : « Forêt », « Colline nord », « Maison du doyen »… (mots-clés de config.js).
  * Les cases sans Région sont des plaines.
  */
-import { MODULE_ID, TERRAINS, TERRAIN_KEYWORDS, MOVE_COSTS, PROFILES, isUnitActor, propsOf } from "./config.js";
-import { readUnit } from "./engine.js";
+import { MODULE_ID, TERRAINS, TERRAIN_KEYWORDS, MOVE_COSTS, PROFILES, TRAIT_RULES, isUnitActor, propsOf } from "./config.js";
+import { readUnit, hasTrait } from "./engine.js";
 
 const normalize = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -65,9 +65,9 @@ export function reportTerrainAtCursor() {
   msg += regions.length ? ` Régions : ${regions.map(r => `${r.name} → ${r.terrain ? TERRAINS[r.terrain].label : "ignorée"}`).join(", ")}.` : " Aucune Région.";
   const token = canvas.tokens.controlled[0];
   if (isUnitActor(token?.actor)) {
-    const profil = readUnit(token.actor).profil;
+    const { profil, couts } = readUnit(token.actor);
     const forestier = token.actor.items.some(i => i.name?.trim().toLowerCase() === "forestier" && (propsOf(i)?.equipe === true || propsOf(i)?.equipe === "true"));
-    const c = moveCost(terrain, profil, { forestier });
+    const c = moveCost(terrain, profil, { forestier, couts });
     msg += ` ${token.name} (${PROFILES[profil] ?? profil}) : ${c === null ? "infranchissable" : `coût ${c}`}.`;
     if (!game.settings.get(MODULE_ID, "terrainCosts")) msg += " (Coûts par profil désactivés dans les réglages.)";
   }
@@ -99,13 +99,43 @@ export function tokenOffset(token) {
   }
 }
 
-/** Coût d'entrée dans une case pour un profil (null = infranchissable). */
-export function moveCost(terrain, profil, { forestier = false } = {}) {
+/**
+ * Coût d'entrée dans une case pour un profil (null = infranchissable).
+ * couts : coûts propres à l'unité (Élémentaires), « * » pour tous les autres terrains franchissables.
+ */
+export function moveCost(terrain, profil, { forestier = false, couts = null } = {}) {
   const row = MOVE_COSTS[terrain] ?? MOVE_COSTS.plaine;
   let c = (profil in row) ? row[profil] : row.pied;
+  if (couts) c = couts[terrain] ?? (c === null ? null : couts["*"] ?? c);
   if (c !== null && forestier && terrain === "foret") c = Math.max(1, c - 1);
   return c;
 }
+
+/**
+ * Surcoûts des cases autour des unités adverses (0.20.0) : Pique plantée (+2 aux Cavaliers sur les cases adjacentes),
+ * Tempétueux (+1 aux Volants à 2 cases ou moins). Renvoie une fonction ({ i, j }) → points de Mouvement en plus.
+ */
+export function zoneCosts(unit, tokenDoc) {
+  const rider = unit.keywords.includes("cavalier"), flier = unit.keywords.includes("volant");
+  const side = tokenDoc?.disposition;
+  if ((!rider && !flier) || !side) return () => 0;
+  const zones = [];
+  for (const t of canvas?.tokens?.placeables ?? []) {
+    if (!t.actor || t.document.hidden || t.document.disposition !== -side || !isUnitActor(t.actor)) continue;
+    const u = readUnit(t.actor, { token: t.document });
+    if (u.hp <= 0) continue;
+    if (rider && hasTrait(u, "Pique plantée")) zones.push({ ...tokenOffset(t), n: 1, cout: TRAIT_RULES.piquePlantee.cout });
+    if (flier && hasTrait(u, "Tempétueux")) zones.push({ ...tokenOffset(t), n: TRAIT_RULES.tempetueux.portee, cout: TRAIT_RULES.tempetueux.cout });
+  }
+  return zoneExtra(zones);
+}
+
+/** Pur : surcoût d'une case, zones : [{ i, j, n (portée), cout }]. Chaque sorte de surcoût compte une fois, la plus forte. */
+export const zoneExtra = (zones) => (cell) => {
+  const best = {};
+  for (const z of zones) if (Math.abs(z.i - cell.i) + Math.abs(z.j - cell.j) <= z.n) best[z.n] = Math.max(best[z.n] ?? 0, z.cout);
+  return Object.values(best).reduce((a, b) => a + b, 0);
+};
 
 /**
  * Remplace la fonction de coût des actions de déplacement mesurées (marche, vol, etc.).
@@ -125,15 +155,15 @@ export function registerMovementCosts() {
       if (!game.settings.get(MODULE_ID, "terrainCosts")) return fallback;
       const actor = token?.actor;
       if (!isUnitActor(actor)) return fallback;
-      const profil = readUnit(actor).profil;
+      const unit = readUnit(actor), profil = unit.profil, extra = zoneCosts(unit, token?.document ?? token);
       const forestier = actor.items?.some(i => i.name?.trim().toLowerCase() === "forestier" && (propsOf(i)?.equipe === true || propsOf(i)?.equipe === "true"));
       return (cost, from, to, distance, segment) => {
         try {
           const center = canvas.grid.getCenterPoint({ i: to.i, j: to.j });
           const terrain = terrainAtPoint({ x: center.x, y: center.y, elevation: segment?.elevation ?? 0 }, token.parent ?? canvas.scene);
-          const c = moveCost(terrain, profil, { forestier });
+          const c = moveCost(terrain, profil, { forestier, couts: unit.couts });
           if (c === null) return Infinity;
-          return distance * c;
+          return distance * c + extra(to);
         } catch (e) {
           return fallback(cost, from, to, distance, segment);
         }

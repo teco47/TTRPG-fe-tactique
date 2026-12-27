@@ -26,7 +26,7 @@ export const UNLIMITED = -1;
 
 export const SHELVES = {
   armes:  { label: "Armurerie", vendeur: "Le forgeron",    sprite: "Brute",  icon: "fa-solid fa-khanda" },
-  bazar:  { label: "Bazar",     vendeur: "La colporteuse", sprite: "Scribe", icon: "fa-solid fa-flask" },
+  bazar:  { label: "Bazar",     vendeur: "La colporteuse", sprite: "Prêtre", icon: "fa-solid fa-flask" },
   marche: { label: "Marché",    vendeur: "Le maraîcher",   sprite: "Voleur", icon: "fa-solid fa-apple-whole" }
 };
 
@@ -55,7 +55,7 @@ export const shelfOf = (name) => Object.keys(SHELVES).find(s => catalogOf(s).som
 /** Stock proposé la première fois ; le MJ le change ensuite. */
 export function defaultStock() {
   const out = { Potion: UNLIMITED, Concoction: 3, Antidote: 2, Torche: 2, "Clé": 2, Soin: UNLIMITED };
-  for (const w of [...WEAPONS, ...TOMES]) if (["E", "D"].includes(w.rang)) out[w.nom] = w.base || w.rang === "E" ? UNLIMITED : 1;
+  for (const w of [...WEAPONS, ...TOMES]) if (w.rang === "D") out[w.nom] = w.base ? UNLIMITED : 1;
   for (const [n, m] of Object.entries(MATERIALS)) out[n] = m.prix === 30 ? UNLIMITED : m.prix === 100 ? 2 : m.effet === "Aliment" ? 5 : 3;
   return out;
 }

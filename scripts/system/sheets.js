@@ -9,10 +9,10 @@
  */
 import { BROKEN, forgeText } from "../forge-rules.js";
 import { FIELDS, TYPE_LABELS, BONUS_CHOIX, choicesOf } from "./schema.js";
-import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES, STATUS, SUPPORT_RANKS, SUPPORT_LINE_MAX } from "../config.js";
+import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES, STATUS, SUPPORT_RANKS, SUPPORT_LINE_MAX, RANKS } from "../config.js";
 import { itemCategory, readUnit, traitBoosts, woundMalus, effectiveStats } from "../engine.js";
 import { toggleEquip, useObject, BONUS_LABELS, unitCamp } from "../combat.js";
-import { levelUp, buyDie, buyWeaponRank, computeLevelUp } from "../progression.js";
+import { levelUp, buyDie, buyWeaponRank, computeLevelUp, sellTrait } from "../progression.js";
 import { classMacro } from "../classes.js";
 import { supportsDialog, supportRows, supportProfileRows, lockSupportProfile, resetSupportProfile } from "../supports.js";
 import { portraitDialog } from "../levelup-anim.js";
@@ -28,7 +28,6 @@ const STAT_KEYS = ["pv", "for", "mag", "def", "res", "tech", "vit"];
 const STAT_SHORT = { pv: "PV", for: "For", mag: "Mag", def: "Déf", res: "Rés", tech: "Tech", vit: "Vit" };
 /** Échelle des jauges : 60 pour les PV, 30 pour les autres stats (au-delà, la jauge est pleine). */
 const GAUGE_MAX = { pv: 60 };
-const RANKS = ["E", "D", "C", "B", "A", "S"];
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const signed = (v) => (v > 0 ? `+${v}` : (v < 0 ? `−${-v}` : "0"));
 const pct = (v, max) => Math.max(0, Math.min(100, Math.round(100 * v / (max || 1))));
@@ -85,7 +84,7 @@ export function effectRows(actor) {
     const fl = e.flags?.[MODULE_ID] ?? {};
     const bonus = Object.entries(fl.bonus ?? {}).filter(([, v]) => Number(v));
     // Altérations (0.7.0 : Empoisonné, Endormi, Folie en plus du Silence)
-    const state = ["silence", "poison", "sommeil", "folie", "alourdi"].find(k => STATUS[k] && e.statuses?.has?.(STATUS[k].id));
+    const state = ["silence", "poison", "sommeil", "folie", "entrave", "alourdi"].find(k => STATUS[k] && e.statuses?.has?.(STATUS[k].id));
     if (!bonus.length && !state) continue;
     const total = bonus.reduce((a, [, v]) => a + Number(v), 0);
     const left = Number(fl.phasesLeft ?? 1);
@@ -93,7 +92,7 @@ export function effectRows(actor) {
       id: e.id, name: e.name, img: e.img, disabled: !!e.disabled,
       text: state && !bonus.length ? STATUS[state].name : bonus.map(([k, v]) => `${BONUS_LABELS[k] ?? k} ${signed(Number(v))}`).join(" · "),
       negative: !!state || total < 0,
-      duration: fl.expireCamp ? `${left} tour${left > 1 ? "s" : ""} (phase des ${fl.expireCamp})` : "jusqu'au retrait"
+      duration: fl.expireCamp ? `${left} tour${left > 1 ? "s" : ""} (phase des ${fl.expireCamp})` : fl.degressif ? "dégressif" : "jusqu'au retrait"
     });
   }
   return rows;
@@ -154,6 +153,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actions: {
       itemEdit: UniteSheet.#onItemEdit,
       itemDelete: UniteSheet.#onItemDelete,
+      traitSell: function (event, target) { return sellTrait(this.document.items.get(target.closest("[data-item-id]")?.dataset.itemId)); },
       itemEquip: UniteSheet.#onItemEquip,
       itemUse: UniteSheet.#onItemUse,
       itemConvoy: UniteSheet.#onItemConvoy,
@@ -246,10 +246,10 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         ["Atq", calc.atq], ["Préc", calc.prec], ["Crit", calc.crit], ["Esq", calc.esq],
         ["Vit. att.", calc.vit_att], ["Esq. crit", calc.esq_crit], ["Portée", calc.portee], ["Mvt", calc.mvt]
       ].map(([label, value]) => ({ label, value: value ?? "—" })),
-      // Griffe (invocations) : seulement sur les fiches qui y ont un rang (Spectre)
-      ranks: Object.entries(WEAPON_TYPES).filter(([k, w]) => !w.invocation || unit.ranks[k] !== "E").map(([k, w]) => ({
+      // Griffe (invocations) : seulement sur les fiches qui en portent une (Spectre). Grisé : type que les classes ne donnent pas, au rang D
+      ranks: Object.entries(WEAPON_TYPES).filter(([k, w]) => !w.invocation || unit.weapons.some(x => x.type === k)).map(([k, w]) => ({
         key: k, label: w.label, name: `system.rang_${k}`, value: sys[`rang_${k}`], effective: unit.ranks[k],
-        dim: unit.ranks[k] === "E", icon: `${MODULE_PATH}/assets/icons/${w.icon}`,
+        dim: unit.ranks[k] === RANKS[0] && !unit.classList.some(c => (c.armes ?? []).includes(k)), icon: `${MODULE_PATH}/assets/icons/${w.icon}`,
         options: RANKS.map(r => ({ value: r, label: r, selected: sys[`rang_${k}`] === r }))
       })),
       bonusOptions: BONUS_CHOIX.map(([value, label]) => ({ value, label })),
@@ -501,7 +501,7 @@ const EDIT_GROUPS = {
   sceptre: [["Identité", ["rang_req", "effet_sceptre", "soin_base", "prix"]], ["Portée et utilisations", ["por_min", "por_max", "dur", "dur_max", "forge"]]],
   objet: [["Effet", ["effet_objet", "valeur", "prix", "booster_stat"]], ["Bonus temporaire", ["tmp_stat", "tmp_tours"]], ["Utilisations", ["uses", "uses_max"]]],
   trait: [["Réglages", ["prix_pm", "type_trait", "classes", "prix_classes"]], ["Boost", ["boost_stat", "boost_val"]]],
-  classe: [["Identité", ["cl_palier", "cl_mvt", "cl_rang"]], ["Modificateurs", ["cl_mod_pv", "cl_mod_for", "cl_mod_mag", "cl_mod_def", "cl_mod_res", "cl_mod_tech", "cl_mod_vit"]], ["Dés et équipement", ["cl_de1", "cl_de2", "cl_armes", "cl_depart", "cl_trait", "cl_mots", "cl_promos"]]],
+  classe: [["Identité", ["cl_palier", "cl_mvt", "cl_rang"]], ["Modificateurs", ["cl_mod_pv", "cl_mod_for", "cl_mod_mag", "cl_mod_def", "cl_mod_res", "cl_mod_tech", "cl_mod_vit"]], ["Dés et équipement", ["cl_de1", "cl_de2", "cl_de3", "cl_armes", "cl_depart", "cl_trait", "cl_mots", "cl_promos"]]],
   motcle: [["Réglages", ["mc_cle"]]]
 };
 EDIT_GROUPS.tome = EDIT_GROUPS.arme;
@@ -564,10 +564,10 @@ export function itemView(type, s, name = "") {
   } else if (type === "classe") {
     v.sub = `Classe · ${choiceLabel("classe", "cl_palier", s.cl_palier)}`;
     v.rank = s.cl_rang; v.rankLabel = "rang offert";
-    const dice = [s.cl_de1, s.cl_de2];
+    const dice = [s.cl_de1, s.cl_de2, s.cl_de3];
     v.mods = CLASS_MODS.map(([k, label]) => {
       const n = Number(s[`cl_mod_${k}`]) || 0;
-      return { label, value: signed(n), up: n > 0, down: n < 0, die: dice.includes(k) };
+      return { label, value: signed(n), up: n > 0, down: n < 0, die: dice.includes(k), dice: dice.filter(d => d === k).length };
     });
     v.chips = [["Mouvement", s.cl_mvt], ["Armes", s.cl_armes], ["Départ", s.cl_depart], ["Trait", s.cl_trait], ["Mots-clés", s.cl_mots]]
       .filter(([, x]) => String(x ?? "").trim()).map(([a, b]) => `${a} : ${b}`);

@@ -3,7 +3,7 @@
  * Entraînement, étude, fouille, repas et repos : prix, difficultés, chances et résultats.
  * Tout est pur : aucune lecture de Foundry ici, l'interface est dans camp.js.
  */
-import { RANKS } from "./config.js";
+import { RANKS, normRank, WEAPON_RANK_COST } from "./config.js";
 
 export const CAMP_POINTS = 4;          // points d'action de l'équipe
 export const MOTIVATION_MAX = 3;
@@ -119,9 +119,9 @@ export function trainingGain({ level, difficulty, degree, nextRank }) {
   return { exp, rank: nextRank, pm: red ? red + (degree === 0 ? 1 : 0) : 0 };
 }
 
-/** Prix d'un rang après les réductions d'entraînement : jamais moins de 1 PM. reduc : { rank, pm } ou rien. */
+/** Prix d'un rang après les réductions d'entraînement : jamais moins de 1 PM ; le rang S ne baisse jamais. reduc : { rank, pm } ou rien. */
 export function reducedCost(cost, next, reduc) {
-  if (cost === null || cost === undefined) return cost;
+  if (cost === null || cost === undefined || next === "S") return cost;
   return reduc?.rank === next ? Math.max(1, cost - (Number(reduc.pm) || 0)) : cost;
 }
 
@@ -171,10 +171,10 @@ export const restDD = (level) => 15 + Math.floor((Number(level) || 1) / 5);
 /** Chance de guérir une blessure : 1d20 + bonus contre le DD. */
 export const restChance = (bonus, dd) => Math.max(0, Math.min(1, (21 - (dd - bonus)) / 20));
 
-/** Prochain rang à acheter dans un type d'arme (null au-delà de A). */
+/** Prochain rang à acheter dans un type d'arme (null au rang S). */
 export function nextRankOf(rank) {
-  const next = RANKS[RANKS.indexOf(String(rank ?? "E")) + 1];
-  return ["D", "C", "B", "A"].includes(next) ? next : null;
+  const next = RANKS[RANKS.indexOf(normRank(rank)) + 1];
+  return next in WEAPON_RANK_COST ? next : null;
 }
 
 /** Prix en or d'une action. */

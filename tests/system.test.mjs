@@ -10,7 +10,7 @@ const { convertExport, convertActor, csbType } = await import("../scripts/system
 /* 2. Le moteur lit une fiche du système comme une fiche CSB. */
 const { unitPropsFromClass } = await import("../scripts/progression.js");
 const props = unitPropsFromClass("Mercenaire");
-const weaponProps = { type_arme: "epee", rang_req: "E", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true };
+const weaponProps = { type_arme: "epee", rang_req: "D", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true };
 const traitProps = { type_trait: "boost", boost_stat: "esq", boost_val: 10, equipe: true };
 const csbActor = {
   uuid: "A.1", id: "1", name: "Mercenaire", type: "character", effects: [], flags: {},
@@ -36,8 +36,8 @@ assert.equal(C.propPath("pv", sysActor), "system.pv");
 assert.equal(C.propPath("pv", csbActor), "system.props.pv");
 const sCsb = E.sheetSummary(E.readUnit(csbActor));
 const sSys = E.sheetSummary(E.readUnit(sysActor));
-assert.equal(sSys.atq, 11);
-assert.equal(sSys.prec, 109);
+assert.equal(sSys.atq, 9);
+assert.equal(sSys.prec, 104);
 assert.equal(sSys.esq, 24);
 assert.deepEqual(sSys, sCsb);
 
@@ -100,7 +100,7 @@ const cleaned = DM.UniteData.migrateData({ pv: "18", niveau: "", palier: 2, rang
 assert.equal(cleaned.pv, "18"); // texte numérique : laissé à NumberField, qui le convertit
 assert.equal(cleaned.niveau, 1);
 assert.equal(cleaned.palier, "2");
-assert.equal(cleaned.rang_epee, "E");
+assert.equal(cleaned.rang_epee, "D");
 assert.equal(DM.ITEM_MODELS.arme.migrateData({ equipee: "true" }).equipee, true);
 
 console.log("system OK");

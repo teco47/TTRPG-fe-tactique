@@ -8,6 +8,7 @@ import { MODULE_ID, TERRAINS, isUnitActor, propsOf, unitPortrait } from "./confi
 import { readUnit, weaponRestriction, weaponRange, weaponReach, effectiveStats, gridDistance, itemCategory, cannotAttack } from "./engine.js";
 import { spectreCells, summonSpectre } from "./spectre.js";
 import { siphonTargets, useSiphon, rallyOptions, useRally, healTargets, useHealTrait, canWhirl, useWhirl, swapTargets, useSwap } from "./traits.js";
+import { eliteEntries, runElite } from "./elite.js";
 import { takeTargets, takeAlly, dropCells, dropAlly, carriedDoc, carriedNote, isCarried, exchangeCarried, exchangeOperation } from "./transport.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { attackMacro, staffMacro, useObject, toggleEquip, camp } from "./combat.js";
@@ -30,7 +31,7 @@ const TRADEABLE = ["arme", "tome", "sceptre", "objet"];
  * ctx : { acted, isGM, attackTargets[], staff: { label, targets[] } | null, items[], tradePartners[], convoy, visit,
  *         carried, transport[], drop[], siphon[], spectre[], rally[], imposition[], engeance[], whirl, swap[] }
  *         (capacités spéciales : Siphon, Spectre (cases libres) ; transport : unité elle-même portée, alliés à prendre, cases où déposer ; classes avancées : Ralliements, Rugissement, Imposition, Engeance impie,
- *          Hache tournoyante, Permutation)
+ *          Hache tournoyante, Permutation ; elite[] : capacités des élites, { id, label, icon, list? })
  * Chaque entrée : { id, label, icon, sub? (nombre d'éléments du sous-menu) }.
  */
 export function rootEntries(ctx) {
@@ -50,6 +51,7 @@ export function rootEntries(ctx) {
   if (ctx.engeance?.length) out.push({ id: "engeance", label: "Engeance impie", icon: "fa-skull", sub: ctx.engeance.length });
   if (ctx.whirl) out.push({ id: "hache-tournoyante", label: "Hache tournoyante", icon: "fa-tornado" });
   if (ctx.swap?.length) out.push({ id: "permutation", label: "Permutation", icon: "fa-arrows-rotate", sub: ctx.swap.length });
+  for (const e of ctx.elite ?? []) out.push({ id: `elite:${e.id}`, label: e.label, icon: e.icon, ...(e.list ? { sub: e.list.length } : {}) });
   if (ctx.transport?.length) out.push({ id: "transporter", label: "Transporter", icon: "fa-hands-holding-child", sub: ctx.transport.length });
   if (ctx.drop?.length) out.push({ id: "deposer", label: "Déposer", icon: "fa-person-arrow-down-to-line", sub: ctx.drop.length });
   if (ctx.visit) out.push({ id: "visiter", label: ctx.visit, icon: "fa-house-chimney" });
@@ -134,11 +136,13 @@ export function menuContext(token) {
   const arms = unit.weapons.filter(w => !cannotAttack(w) && !weaponRestriction(unit, w));
   const inReach = (ranges, d) => ranges.some(([mn, mx]) => d >= mn && d <= mx);
   const armRanges = arms.map(w => weaponReach(unit, w)); // avec les arts qui allongent la portée (Tir courbé)
-  const attackTargets = others.filter(o => hostile(token, o.t) && inReach(armRanges, o.d))
-    .sort((a, b) => a.d - b.d).map(o => ({ id: o.t.id, label: o.t.name, note: `${o.d} case${o.d > 1 ? "s" : ""} · ${hpText(o.t)}` }));
+  const reach = others.filter(o => (unit.confused || hostile(token, o.t)) && inReach(armRanges, o.d)).sort((a, b) => a.d - b.d);
+  // Folie : la cible est l'unité la plus proche à portée, quel que soit son camp
+  const attackTargets = (unit.confused ? reach.filter(o => o.d === reach[0].d) : reach)
+    .map(o => ({ id: o.t.id, label: o.t.name, note: `${o.d} case${o.d > 1 ? "s" : ""} · ${hpText(o.t)}` }));
 
   // Sceptres : soins sur un allié blessé, altérations sur un ennemi, Restauration, Secours et Téléporte sur un allié, autre effet sur n'importe qui
-  const staves = unit.weapons.filter(w => w.cat === "sceptre" && !weaponRestriction(unit, w));
+  const staves = unit.confused ? [] : unit.weapons.filter(w => w.cat === "sceptre" && !weaponRestriction(unit, w));
   let staff = null;
   if (staves.length) {
     const targets = others.filter(o => staves.some(w => {
@@ -147,7 +151,7 @@ export function menuContext(token) {
       if (HEAL_STAVES.includes(w.effetCle)) {
         if (camp(o.t) !== camp(token)) return false;
         const u = readUnit(o.t.actor, { token: o.t.document });
-        return u.hp < effectiveStats(u).pvMax;
+        return !u.noHeal && u.hp < effectiveStats(u).pvMax;
       }
       if (HOSTILE_STAVES.includes(w.effetCle)) return hostile(token, o.t);
       if (["restauration", "secours", "teleporte"].includes(w.effetCle)) return camp(o.t) === camp(token);
@@ -191,6 +195,7 @@ export function menuContext(token) {
     imposition: healTargets(token, unit, "imposition").map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
     engeance: healTargets(token, unit, "engeance").map(t => ({ id: t.id, label: t.name, note: hpText(t) })),
     whirl: canWhirl(unit),
+    elite: eliteEntries(token, unit),
     swap: swapTargets(token, unit).map(t => ({ id: t.id, label: t.name, note: "" })),
     visit, terrain: TERRAINS[terrain]?.label ?? ""
   };
@@ -277,6 +282,7 @@ function showSub(id) {
     deposer: { title: `Déposer ${carriedDoc(state.token)?.name ?? "l'unité"} où ?`, list: (c.drop ?? []).map(t => ({ ...t, icon: "fa-location-dot" })) },
     imposition: { title: "Imposition : quel allié ?", list: (c.imposition ?? []).map(t => ({ ...t, icon: "fa-heart" })) },
     engeance: { title: "Engeance impie : quel mort-vivant ?", list: (c.engeance ?? []).map(t => ({ ...t, icon: "fa-skull" })) },
+    ...Object.fromEntries((c.elite ?? []).filter(e => e.list).map(e => [`elite:${e.id}`, { title: `${e.label} : quel choix ?`, list: e.list.map(t => ({ ...t, icon: e.icon })) }])),
     permutation: { title: "Permutation : avec quel allié ?", list: (c.swap ?? []).map(t => ({ ...t, icon: "fa-user" })) }
   };
   const l = lists[id];
@@ -379,6 +385,10 @@ async function activate() {
       if (cell) await summonSpectre(token, cell);
       return;
     }
+    if (level.startsWith("elite:")) {
+      if (await runElite(token, level.slice("elite:".length), e.id)) openMenu(token);
+      return;
+    }
     if (level === "deposer") {
       const cell = (ctx.drop ?? []).find(c => c.id === e.id);
       if (cell) await dropAlly(token, cell);
@@ -397,6 +407,10 @@ async function activate() {
 async function rootAction(id, token) {
   if (id.startsWith("ralliement:")) return useRally(token, id.slice("ralliement:".length));
   if (id === "hache-tournoyante") return useWhirl(token);
+  if (id.startsWith("elite:")) {
+    if (await runElite(token, id.slice("elite:".length))) openMenu(token);
+    return;
+  }
   switch (id) {
     case "attendre":
       await markActed(token);

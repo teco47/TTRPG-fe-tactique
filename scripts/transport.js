@@ -78,7 +78,7 @@ const sizeOf = (doc) => doc.parent?.grid?.size ?? globalThis.canvas?.grid?.size 
 /** Ce porteur peut-il prendre cet allié maintenant ? */
 export function canTake(carrier, ally) {
   const a = docOf(carrier), b = docOf(ally);
-  return a.id !== b.id && isUnitActor(b.actor) && !b.hidden && b.disposition === a.disposition && !isLarge(b)
+  return a.id !== b.id && isUnitActor(b.actor) && !b.actor.flags?.[MODULE_ID]?.decor && !b.hidden && b.disposition === a.disposition && !isLarge(b)
     && !carriedDoc(a) && !isCarried(a) && !carriedDoc(b) && !isDown(a) && !isDown(b)
     && tokenDistance(a, b, sizeOf(a)) === 1;
 }

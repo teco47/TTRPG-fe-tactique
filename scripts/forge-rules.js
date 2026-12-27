@@ -2,7 +2,7 @@
  * FE Tactique – règles de la forge (document « Intermède et tests hors combat », 21/12/2026).
  * Réparation, améliorations +1 à +4 et armes brisées. Tout est pur : l'interface est dans shop.js.
  */
-import { RANKS, WEAPON_TYPES } from "./config.js";
+import { RANKS, STARTER_ITEMS, WEAPON_TYPES } from "./config.js";
 
 export const FORGE_MAX = 4;
 const steps = (key, unit) => [1, 2, 3, 4].map(n => ({ pui: n + 1, ...(n > 1 ? { [key]: (n - 1) * unit } : {}) }));
@@ -53,12 +53,12 @@ export const FORGE_MATERIALS = {
   "Rougalith": "Épée, Lumière", "Azuline": "Lance, Ténèbres", "Jadeïth": "Hache, Anima", "Ivoryline": "Arc, sceptre"
 };
 const kitOf = (type) => (type === "sceptre" || WEAPON_TYPES[type]?.magic ? "Parchemin" : "Pierre d'affûtage");
-/** E = 1 … S = 6 ; une arme personnelle compte comme un rang S. */
-const weight = (rang) => (RANKS.includes(rang) ? RANKS.indexOf(rang) : RANKS.length - 1) + 1;
+/** Équipement de départ = 1, D = 2 … S = 6 ; une arme personnelle compte comme un rang S. */
+const weight = (w) => (STARTER_ITEMS.includes(w.name) ? 1 : (RANKS.includes(w.rang) ? RANKS.indexOf(w.rang) : RANKS.length - 1) + 2);
 
 /** Coût d'un travail : { or, mats: { nom: quantité } }. kind : reparer | forger (niveau suivant). */
 export function workCost(w, kind) {
-  const n = kind === "forger" ? w.forge + 1 : Math.max(1, w.forge), q = weight(w.rang) * n;
+  const n = kind === "forger" ? w.forge + 1 : Math.max(1, w.forge), q = weight(w) * n;
   return { or: 100 * q, mats: { [kitOf(w.type)]: q, ...(kind === "forger" ? { [STONES[w.type]]: q } : {}) } };
 }
 

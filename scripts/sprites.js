@@ -26,7 +26,7 @@ export const CLASS_SPRITES = {
   "Voleur":     { m: "voleur-m", f: "voleur-f" },
   "Brute":      { n: "brute" },
   "Mercenaire": { m: "mercenaire-m", f: "mercenaire-f" },
-  "Scribe":     { m: "scribe-m", f: "scribe-f" },
+  "Prêtre":     { m: "scribe-m", f: "scribe-f" },
   "Sauvage":    { n: "sauvage" },
   "Moine":      { m: "moine-m", f: "moine-f" },
   "Apprentie":  { m: "apprentie-m", f: "apprentie-f" },
@@ -48,7 +48,7 @@ export const CLASS_SPRITES = {
   "Occultiste":         { n: "occultiste" },
   "Druide":             { m: "druide-m", f: "druide-f" },
   "Mage":               { m: "mage-m", f: "mage-f" },
-  "Prêtre":             { m: "pretre-m", f: "pretre-f" },
+  "Évêque":             { m: "pretre-m", f: "pretre-f" },
   "Troubadour":         { m: "troubadour-m", f: "troubadour-f" }
 };
 

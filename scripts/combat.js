@@ -4,14 +4,16 @@
 import { DESTROYED_STAVES } from "./forge-rules.js";
 import { combatExpAfter, staffExpAfter } from "./experience.js";
 import {
-  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_FROM_END, TOKEN_MAX, SUPPORT_RANGE,
+  MODULE_ID, MODULE_PATH, WEAPON_TYPES, TERRAINS, COMBAT_ACTIVATIONS, STATUS, DEFAULT_ANIMATIONS, ANIMA_LINES, DEFAULT_IMPACT_FROM_END, SUPPORT_RANGE,
   HACHE_NOIRE_CHANCE, POISON, AEGIS_BONUS, TRAIT_RULES, ART_DUR_COST, INDOOR_TERRAINS, TRAITS, isUnitActor, propsOf, propPath
 } from "./config.js";
 import {
   readUnit, buildForecast, resolveCombat, weaponRestriction, weaponRange, equippedWeapon, effectiveStats,
-  hasTrait, gridDistance, itemCategory, strikeCount, isImmune, availableArts, weaponReach, HEAL_EFFECTS, tokenMax
+  hasTrait, gridDistance, itemCategory, strikeCount, isImmune, availableArts, weaponReach, HEAL_EFFECTS, tokenMax, activationAllowed, furyRules
 } from "./engine.js";
-import { gardeFermeNow, murDeBoucliers, recueillement, interposers, afterCombatTraits, artAfterEffects, unitsWithin, movedFromStart } from "./traits.js";
+import { gardeFermeNow, murDeBoucliers, recueillement, interposers, afterCombatTraits, artAfterEffects, unitsWithin, movedFromStart, isDecorToken } from "./traits.js";
+import { eliteSituational, eliteAfterCombat, shieldOptions, shieldData, moveMalusOps } from "./elite.js";
+import { isDecaying, decayingOp, decayingText } from "./degressif.js";
 import { battleState } from "./battle-hud.js";
 import { terrainUnderToken, tokenOffset } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -26,8 +28,12 @@ import { isSpectre, spectresAfterCombat } from "./spectre.js";
 
 const esc = (s) => foundry.utils.escapeHTML ? foundry.utils.escapeHTML(String(s ?? "")) : String(s ?? "");
 const DialogV2 = () => foundry.applications.api.DialogV2;
-/** Réglages de l'art de sceptre Miraculé (catalogue des traits). */
-const TRAITS_STAFF_ART = () => TRAITS.find(t => t.nom === "Miraculé")?.artSceptre ?? { soin: 5, dur: 5, portee: [1, 1] };
+/** Arts de sceptre (catalogue des traits) : Miraculé (Troubadour), Purification (Monteur de licorne). */
+const STAFF_ARTS = {
+  "Miraculé": { soin: 5, dur: 5, portee: [1, 1], texte: "+5 PV de soin et effet de Miracle jusqu'au début de ta prochaine phase" },
+  "Purification": { soin: 0, dur: 8, portee: [1, 1], purifie: true, texte: "le soin retire aussi tous les états négatifs et malus" }
+};
+const staffArt = (name) => (STAFF_ARTS[name] ? { ...STAFF_ARTS[name], ...(TRAITS.find(t => t.nom === name)?.artSceptre ?? {}) } : null);
 
 /* ================================================================== */
 /*  Contexte de plateau                                                */
@@ -58,11 +64,11 @@ function alterationOps(actor, kind, name, phases, expireCamp, origin = "") {
 
 function adjacentTokens(token) {
   const o = tokenOffset(token);
-  return canvas.tokens.placeables.filter(t => t !== token && !t.document.hidden && gridDistance(o, tokenOffset(t)) === 1);
+  return canvas.tokens.placeables.filter(t => t !== token && !t.document.hidden && !isDecorToken(t) && gridDistance(o, tokenOffset(t)) === 1);
 }
 
 /** Bonus de situation des traits automatiques qui dépendent du plateau. */
-function situational(unit, token, terrain, foeToken) {
+function situational(unit, token, terrain, foeToken, ctx = {}) {
   const s = { prec: 0, esq: 0, crit: 0, atq: 0, def: 0, mag: 0 };
   const notes = [];
   const R = TRAIT_RULES;
@@ -102,16 +108,20 @@ function situational(unit, token, terrain, foeToken) {
   if (hasTrait(unit, "Concentration") && !alliesWithin(R.concentration.portee).length) { s.crit += R.concentration.crit; notes.push("Concentration"); }
   if (hasTrait(unit, "Communion") && terrain === "foret") { s.mag += R.communion.mag; notes.push("Communion"); }
   if (hasTrait(unit, "Incantation") && ownPhase && !movedFromStart(token)) { s.mag += R.incantation.mag; notes.push("Incantation"); }
-  if (hasTrait(unit, "Furie") && unit.jetons.fureur > 0) notes.push(`Furie (+${TRAIT_RULES.furie.crit * Math.min(10, unit.jetons.fureur)} Crit)`);
+  if (hasTrait(unit, "Furie") && unit.jetons.fureur > 0) notes.push(`Furie (+${TRAIT_RULES.furie.crit * Math.min(tokenMax(unit, "fureur"), unit.jetons.fureur)} Crit)`);
   // Maléfice : les ennemis adjacents à un Occultiste perdent 1 Esquive par jeton Esprit de celui-ci
   const hex = adjacentTokens(token).filter(t => t.actor && isUnitActor(t.actor) && camp(t) !== camp(token) && camp(t) !== "neutres" && camp(token) !== "neutres")
     .map(t => readUnit(t.actor, { token: t.document })).filter(u => hasTrait(u, "Maléfice") && u.hp > 0)
     .reduce((m, u) => Math.max(m, Math.min(R.malefice.max, u.jetons.esprit)), 0);
   if (hex) { s.esq -= hex; notes.push(`Maléfice (−${hex} Esq)`); }
-  return { s, notes };
+  // Classes d'élite (0.20.0) : auras, position, tour, Sanctuaire
+  const el = eliteSituational(unit, token, foeToken, ctx);
+  for (const [k, v] of Object.entries(el.s)) s[k] = (s[k] ?? 0) + v;
+  notes.push(...el.notes);
+  return { s, notes, joug: el.joug };
 }
 
-/** Cases à cocher de la prévision cochées d'office : élan des arts Piétinement et Piqué brutal (4 cases ou plus depuis la case de départ). */
+/** Cases à cocher de la prévision cochées d'office : élan des arts Piétinement, Piqué brutal, Charge blindée et Chute écrasante (4 cases ou plus depuis la case de départ). */
 function autoActivations(token) {
   const unit = readUnit(token.actor, { token: token.document });
   const out = {};
@@ -120,7 +130,7 @@ function autoActivations(token) {
   }
   return out;
 }
-const ARTS_ELAN = { "Piétinement": 4, "Piqué brutal": 4 };
+const ARTS_ELAN = { "Piétinement": 4, "Piqué brutal": 4, "Charge blindée": 4, "Chute écrasante": 4 };
 
 /* ================================================================== */
 /*  Prévision                                                          */
@@ -137,11 +147,11 @@ function computeForecast(attTok, defTok0, choice) {
   const terrainD = terrainUnderToken(defTok);
   const wA = A.weapons.find(w => w.id === choice.weaponId) ?? null;
   const wD = equippedWeapon(D);
-  const sitA = situational(A, attTok, terrainA, defTok);
-  const sitD = situational(D, defTok, terrainD, attTok);
+  const sitA = situational(A, attTok, terrainA, defTok, { distance, weapon: wA, initie: true });
+  const sitD = situational(D, defTok, terrainD, attTok, { distance, weapon: wD });
   // Soutien : tous les partenaires à 2 cases ou moins, additionnés puis plafonnés (règle du 17/12/2026)
-  const supA = combatSupport(attTok, [defTok]);
-  const supD = combatSupport(defTok, [attTok]);
+  const supA = sitA.joug ? null : combatSupport(attTok, [defTok]); // Joug du Tyran : aucun soutien
+  const supD = sitD.joug ? null : combatSupport(defTok, [attTok]);
   for (const [sit, sup] of [[sitA, supA], [sitD, supD]]) {
     if (!sup) continue;
     for (const [k, v] of Object.entries(sup.bonus)) sit.s[k] = (sit.s[k] ?? 0) + v;
@@ -149,8 +159,12 @@ function computeForecast(attTok, defTok0, choice) {
   const f = buildForecast(A, D, wA, wD, {
     distance, terrainA, terrainD,
     activationsA: choice.activations ?? {}, activationsD: choice.activationsD ?? {},
-    situationalA: sitA.s, situationalD: sitD.s, artA: choice.art || null
+    situationalA: sitA.s, situationalD: sitD.s, artA: choice.art || null,
+    coupUnique: !!choice.coupUnique, sansRiposte: choice.sansRiposte ?? null
   });
+  // Bouclier d'âmes : une invocation adjacente au défenseur encaisse à sa place
+  const soul = guard ? null : shieldOptions(defTok).find(t => t.id === choice.bouclier);
+  if (soul) { f.shield = shieldData(soul); f.shieldTok = soul; }
   if (guard) { f.interposition = { by: guard.name, for: defTok0.name }; f.defTok = guard; }
   f.notes = { A: [...sitA.notes, ...(f.traitNotes?.A ?? [])], D: [...sitD.notes, ...(f.traitNotes?.D ?? [])] };
   f.support = { A: supA, D: supD };
@@ -196,6 +210,15 @@ function sideHtml(side, f, key) {
   if (art?.double) tags.push("double garanti avant la riposte");
   if (art?.effective && !side.effective) tags.push("Efficace avec l'art (Pui ×3)");
   if (key === "D" && f.interposition) tags.push(`Interposition : prend les coups à la place de ${f.interposition.for}`);
+  if (key === "D" && f.shield) tags.push(`Bouclier d'âmes : ${f.shield.name} prend les coups (${f.shield.hp} PV)`);
+  if (art?.volee) tags.push("Volée : un coup de plus à la fin, Pui de l'arc ÷ 2");
+  if (art?.inverse) tags.push("Conversion : triangle inversé");
+  if (art?.drainMoitie) tags.push("rend la moitié des dégâts");
+  if (art?.antiSoin) tags.push("si touché : plus de soin");
+  if (art?.eclat) tags.push(`éclat : ${art.eclat} dégâts autour de la cible`);
+  if (key === "A" && f.critFirst) tags.push("Tempête de plumes : premier coup critique s'il touche");
+  if (key === "A" && f.prepay) tags.push(`Pacte de sang : −${f.prepay} PV avant le combat`);
+  if (key === "A" && f.coupUnique) tags.push("Guet : un seul coup");
   if (side.effective) tags.push("Efficace (Pui ×3)");
   if (side.brave) tags.push("Deux coups");
   if (side.dual) tags.push("Dual : double garantie");
@@ -245,6 +268,7 @@ function controlsHtml(attTok, defTok, choice) {
     <label>Arme : <select name="weaponId">${opts}</select></label>
     <span class="fe-art-slot">${artSelectHtml(attTok, defTok, choice)}</span>
     ${interposeHtml(defTok, choice)}
+    ${shieldHtml(defTok, choice)}
   </div>`;
 }
 
@@ -272,6 +296,14 @@ function interposeHtml(defTok, choice) {
   return `<label>Interposition : <select name="interpose"><option value="">Personne</option>${o}</select></label>`;
 }
 
+/** Bouclier d'âmes : une invocation adjacente à l'Invocateur peut prendre les coups à sa place (choix du défenseur). */
+function shieldHtml(defTok, choice) {
+  const list = shieldOptions(defTok);
+  if (!list.length) return "";
+  const o = list.map(t => `<option value="${esc(t.id)}" ${t.id === choice.bouclier ? "selected" : ""}>${esc(t.name)} (${readUnit(t.actor).hp} PV)</option>`).join("");
+  return `<label>Bouclier d'âmes : <select name="bouclier"><option value="">Personne</option>${o}</select></label>`;
+}
+
 const TRAIT_TYPE_LABEL = { auto: "auto", boost: "auto", jetons: "jetons", special: "menu" };
 
 /** Panneau latéral des traits d'une unité : traits à activer (cases à cocher), automatiques et manuels. */
@@ -285,9 +317,9 @@ function supportPanelHtml(token, other) {
 function traitPanelHtml(token, key, active = {}, other = null) {
   const U = readUnit(token.actor, { token: token.document });
   const equipped = U.traits.filter(t => t.equipped);
-  const acts = equipped.filter(t => COMBAT_ACTIVATIONS[t.name] && !(COMBAT_ACTIVATIONS[t.name].art && key === "D")).map(t => {
+  const acts = equipped.filter(t => COMBAT_ACTIVATIONS[t.name] && !((COMBAT_ACTIVATIONS[t.name].art || COMBAT_ACTIVATIONS[t.name].attaque) && key === "D")).map(t => {
     const a = COMBAT_ACTIVATIONS[t.name];
-    const enough = !a.jeton || U.jetons[a.jeton] >= a.cout;
+    const enough = activationAllowed(U, t.name, a.arme ? { cat: a.arme } : null); // assez de jetons, pas en Folie
     const left = a.jeton ? ` <small>(${U.jetons[a.jeton]} jeton${U.jetons[a.jeton] > 1 ? "s" : ""})</small>` : "";
     return `<label class="fe-act ${enough ? "" : "off"}"><input type="checkbox" name="act_${key}_${esc(t.name)}" ${active[t.name] ? "checked" : ""} ${enough ? "" : "disabled"}> ${esc(a.label)}${left}</label>`;
   }).join("");
@@ -316,7 +348,7 @@ function readChoice(form) {
     if (m) (m[1] === "A" ? activations : activationsD)[m[2]] = true;
   }
   const field = (n) => form?.elements?.namedItem?.(n)?.value;
-  return { weaponId: field("weaponId") ?? null, activations, activationsD, art: field("art") || null, interpose: field("interpose") || null };
+  return { weaponId: field("weaponId") ?? null, activations, activationsD, art: field("art") || null, interpose: field("interpose") || null, bouclier: field("bouclier") || null };
 }
 
 /** Point d'entrée : jeton contrôlé = attaquant, jeton ciblé (touche T) = défenseur. */
@@ -339,7 +371,7 @@ export async function attackMacro(opts = {}) {
   const choices = weaponChoices(attTok, defTok);
   const first = choices.find(c => c.w.id === eq?.id && c.ok) ?? choices.find(c => c.ok) ?? choices[0];
   if (!first) return ui.notifications.warn(`${A.name} n'a aucune arme.`);
-  let choice = { weaponId: first.w.id, activations: autoActivations(attTok), activationsD: {}, art: null, interpose: null };
+  let choice = { weaponId: first.w.id, activations: autoActivations(attTok), activationsD: {}, art: null, interpose: null, bouclier: null };
   // Cible hors de portée normale mais atteignable avec un art (Tir courbé) : l'art est choisi d'office
   {
     const d = gridDistance(tokenOffset(attTok), tokenOffset(defTok));
@@ -401,6 +433,15 @@ export async function attackMacro(opts = {}) {
   return executeCombat(attTok, f.defTok ?? defTok, f);
 }
 
+/** Tir de Guet (Tireur d'élite) : un seul coup avec l'arc équipé, sans riposte, et l'unité ne compte pas comme ayant agi. */
+export async function watchAttack(attTok, defTok) {
+  const w = equippedWeapon(readUnit(attTok.actor, { token: attTok.document }));
+  if (!w) return;
+  const f = computeForecast(attTok, defTok, { weaponId: w.id, activations: {}, activationsD: {}, art: null, coupUnique: true, sansRiposte: "tir de Guet" });
+  if (!f.A.can) return ui.notifications.warn(`Tir de Guet impossible : ${f.A.restriction ?? "cible hors de portée"}.`);
+  return executeCombat(attTok, defTok, f, { acts: false });
+}
+
 /* ================================================================== */
 /*  Exécution                                                          */
 /* ================================================================== */
@@ -416,8 +457,8 @@ function propsUpdate(actor, data) {
   return { op: "update", uuid: actor.uuid, data: Object.fromEntries(Object.entries(data).map(([k, v]) => [propPath(k), v])) };
 }
 
-async function executeCombat(attTok, defTok, f) {
-  const { roll, rng } = await rollPool(96); // jusqu'à 8 coups (double attaque et armes braves), jusqu'à 7 jets chacun (traits de classe avancée)
+async function executeCombat(attTok, defTok, f, { acts = true } = {}) {
+  const { roll, rng } = await rollPool(240); // jusqu'à 16 coups (double attaque, armes braves, Volée, Astra des deux camps), jusqu'à 12 jets chacun
   const result = resolveCombat(f, rng, { durabilityOnMiss: game.settings.get(MODULE_ID, "durabilityOnMiss") });
   const ops = [];
 
@@ -464,13 +505,11 @@ async function executeCombat(attTok, defTok, f) {
     if (st.jetons.aile !== j.aile) jUpd.jet_aile = st.jetons.aile;
     if (st.jetons.esprit !== j.esprit) jUpd.jet_esprit = st.jetons.esprit;
     if (st.jetons.fureur !== (j.fureur ?? 0)) jUpd.jet_fureur = st.jetons.fureur;
-    // Traits cochés dans la prévision qui coûtent : Déchaînement (5 jetons Fureur), Pacte (10 PV, +2 jetons Esprit)
+    // Traits cochés dans la prévision qui coûtent des jetons : Déchaînement, Combattant prudent, Tempête de plumes (les PV du Pacte de sang sont déjà payés)
     for (const [name, on] of Object.entries(side.activations ?? {})) {
       const a = on ? COMBAT_ACTIVATIONS[name] : null;
-      if (!a || !hasTrait(side.unit, name)) continue;
+      if (!a || !hasTrait(side.unit, name) || !activationAllowed(side.unit, name, side.weapon) || (a.attaque && k === "D")) continue;
       if (a.jeton && a.cout) { const key = `jet_${a.jeton}`; jUpd[key] = Math.max(0, (jUpd[key] ?? st.jetons[a.jeton] ?? 0) - a.cout); }
-      for (const [kind, n] of Object.entries(a.gain ?? {})) { const key = `jet_${kind}`; jUpd[key] = Math.min(tokenMax(side.unit, kind), (jUpd[key] ?? st.jetons[kind] ?? 0) + n); }
-      if (a.pv && st.hp > 0) jUpd.pv = Math.max(1, st.hp - a.pv);
     }
     // Second souffle : une fois par bataille
     if (st.secondSouffle) ops.push({ op: "update", uuid: actor.uuid, data: { [`flags.${MODULE_ID}.secondSouffle`]: true } });
@@ -481,15 +520,20 @@ async function executeCombat(attTok, defTok, f) {
       ops.push({ op: "status", uuid: actor.uuid, statusId: CONFIG.specialStatusEffects?.DEFEATED ?? "dead", active: true, overlay: true });
     }
   }
+  // Bouclier d'âmes : l'invocation garde les dégâts pris à la place de l'Invocateur, et se dissipe à 0 PV
+  if (result.shield?.dmg && f.shieldTok) {
+    ops.push(result.shield.hp > 0 ? propsUpdate(f.shieldTok.actor, { pv: result.shield.hp }) : { op: "spectre", kind: "dismiss", actors: [f.shieldTok.actor.id] });
+  }
   // Poison, malus des tomes, Aegis, effets des arts (Lame empoisonnée, Brise-garde, Tir entravant, Racines, Prière, Piétinement, Serres)
   const after = combatAfterEffects(tok, f, result);
   ops.push(...after.ops);
   const artFx = artAfterEffects(tok, f, result);
   ops.push(...artFx.ops);
   after.lines.push(...artFx.lines);
-  const acted = actedOperation(attTok);
+  const acted = acts ? actedOperation(attTok) : null;
   if (acted) ops.push(acted);
   await applyOperations(ops);
+  after.lines.push(...await eliteAfterCombat(tok, f, result));
 
   // Prime : l'or va au convoi
   if (result.fallen.D && hasTrait(f.A.unit, "Prime") && camp(defTok) === "ennemis") await addGold(25, { reason: "Prime" });
@@ -512,7 +556,7 @@ async function executeCombat(attTok, defTok, f) {
 
 /**
  * Effets après le combat (0.7.0) : poison (Arc venin), malus (Flash, Fange, Nuée, Banshee), Aegis.
- * Renvoie { ops, lines } ; les malus durent jusqu'au début de la prochaine phase du lanceur, le poison 3 tours de la cible.
+ * Renvoie { ops, lines } ; les malus de stats sont dégressifs, celui de Mouvement dure jusqu'au début de la prochaine phase du lanceur, le poison 3 tours de la cible.
  */
 function combatAfterEffects(tok, f, result) {
   const ops = [];
@@ -540,27 +584,23 @@ function combatAfterEffects(tok, f, result) {
     }
     if (side.malus) {
       const w = side.weapon;
-      const origin = `malus:${w.name}`;
-      for (const e of actor.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === origin) ops.push({ op: "deleteEffect", uuid: e.uuid });
-      const label = `${side.malus.value > 0 ? "+" : ""}${side.malus.value} ${BONUS_LABELS[side.malus.stat] ?? side.malus.stat}`;
-      // Jusqu'au début de la prochaine phase du lanceur : fin de la phase du camp opposé au lanceur
-      ops.push({ op: "createEffect", uuid: actor.uuid, data: timedEffectData({
-        kind: side.malus.value < 0 ? "malus" : "bonus", name: `${w.name} (${label})`, bonus: { [side.malus.stat]: side.malus.value },
-        expireCamp: otherCamp(phaseCamp(tok[k])), phases: 1, origin
-      }) });
-      lines.push(`${name} subit ${esc(label)} (${esc(w.name)}) jusqu'au début de la prochaine phase de ${esc(side.unit.name)}.`);
+      const { stat, value } = side.malus;
+      const label = `${value > 0 ? "+" : "−"}${Math.abs(value)} ${BONUS_LABELS[stat] ?? stat}`;
+      if (isDecaying(stat)) {
+        ops.push(decayingOp(actor, { [stat]: value }, w.name));
+        lines.push(`${name} subit ${esc(label)} (${esc(w.name)}, dégressif).`);
+      } else {
+        // Mouvement : jusqu'au début de la prochaine phase du lanceur, soit la fin de la phase du camp opposé
+        ops.push(...moveMalusOps(actor, value, `${w.name} (${label})`, otherCamp(phaseCamp(tok[k]))));
+        lines.push(`${name} subit ${esc(label)} (${esc(w.name)}) jusqu'au début de la prochaine phase de ${esc(side.unit.name)}.`);
+      }
     }
   }
-  // Aegis : le porteur engage le combat, ses alliés adjacents gagnent +5 Déf/Rés jusqu'au début de sa prochaine phase
+  // Aegis : le porteur engage le combat, ses alliés adjacents gagnent +5 Déf/Rés (dégressif)
   if (f.A.aegis && f.A.can) {
     const allies = adjacentTokens(tok.A).filter(t => t.actor && isUnitActor(t.actor) && camp(t) === camp(tok.A));
-    for (const t of allies) {
-      for (const e of t.actor.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === "aegis") ops.push({ op: "deleteEffect", uuid: e.uuid });
-      ops.push({ op: "createEffect", uuid: t.actor.uuid, data: timedEffectData({
-        kind: "bonus", name: "Aegis (+5 Déf, +5 Rés)", bonus: { ...AEGIS_BONUS }, expireCamp: otherCamp(phaseCamp(tok.A)), phases: 1, origin: "aegis"
-      }) });
-    }
-    if (allies.length) lines.push(`Aegis : ${allies.map(t => esc(t.name)).join(", ")} gagne${allies.length > 1 ? "nt" : ""} +5 Déf et +5 Rés.`);
+    for (const t of allies) ops.push(decayingOp(t.actor, AEGIS_BONUS, "Aegis"));
+    if (allies.length) lines.push(`Aegis : ${allies.map(t => esc(t.name)).join(", ")} gagne${allies.length > 1 ? "nt" : ""} ${decayingText(AEGIS_BONUS)} (dégressif).`);
   }
   return { ops, lines };
 }
@@ -577,6 +617,14 @@ function procText(s) {
   if (s.coeurPur) p.push(`Cœur pur, jet ${s.coeurRoll} : ÷ 2`);
   if (s.lethal) p.push(`jet ${s.lethalRoll}`);
   if (s.sol) p.push(`Sol : +${s.sol} PV`);
+  if (s.astra) p.push(`Astra, coup ${s.astra} sur ${TRAIT_RULES.astra.coups}`);
+  if (s.plumes) p.push("Tempête de plumes");
+  if (s.oeil) p.push(`Œil mortel, jet ${s.oeilRoll} : × ${TRAIT_RULES.oeilMortel.mult}`);
+  if (s.shield) p.push(`${esc(s.shield)} encaisse${s.shieldDown ? " et se dissipe" : ""}`);
+  if (s.egide) p.push(`Égide, jet ${s.egideRoll} : ÷ ${TRAIT_RULES.egide.div}`);
+  if (s.danse) p.push(`Danse mortelle, jet ${s.danseRoll} (≤ ${s.danseSeuil}) : survit`);
+  if (s.foi) p.push("Foi inébranlable : survit à 1 PV");
+  if (s.econome) p.push(`Économe, jet ${s.economeRoll} : pas de durabilité`);
   if (s.secondSouffle) p.push(`Second souffle : +${s.secondSouffle} PV`);
   return p.length ? ` <small>(${p.join(" · ")})</small>` : "";
 }
@@ -908,11 +956,27 @@ async function playOn(target, kind) {
 /*  Sceptres                                                           */
 /* ================================================================== */
 
+/** Retire les états négatifs et les malus d'une unité (Restauration, Purification) ; la Fureur redescend à son seuil sain. Renvoie le texte. */
+function cleanse(actor, T, ops) {
+  const kinds = ["poison", "sommeil", "folie", "silence", "entrave", "malus"].map(k => STATUS[k].id);
+  const gone = [...(actor.effects ?? [])].filter(e => kinds.some(id => e.statuses?.has?.(id))
+    || Object.values(e.flags?.[MODULE_ID]?.bonus ?? {}).reduce((a, v) => a + (Number(v) || 0), 0) < 0);
+  for (const e of gone) ops.push({ op: "deleteEffect", uuid: e.uuid });
+  let text = gone.length ? `${esc(T.name)} est libéré de : ${gone.map(e => esc(e.name)).join(", ")}.` : `${esc(T.name)} n'avait aucun état négatif.`;
+  // Folie : les jetons Fureur retombent au seuil où l'unité redevient saine (Frénésie 5, Fureur domptée 10)
+  const sain = furyRules(T)?.sain;
+  if (sain !== undefined && T.jetons.fureur > sain) {
+    ops.push(propsUpdate(actor, { jet_fureur: sain }));
+    text += ` Jetons Fureur ramenés à ${sain}.`;
+  }
+  return text;
+}
+
 export async function staffMacro(srcTok, tgtTok) {
   srcTok ??= canvas.tokens.controlled[0];
   tgtTok ??= [...game.user.targets][0];
   if (!srcTok || !tgtTok) return ui.notifications.warn("Sélectionne l'unité au sceptre, puis cible l'unité visée (touche T).");
-  const S = readUnit(srcTok.actor);
+  const S = readUnit(srcTok.actor, { token: srcTok.document });
   const staves = S.weapons.filter(w => w.cat === "sceptre");
   if (!staves.length) return ui.notifications.warn(`${S.name} n'a pas de sceptre.`);
   const distance = gridDistance(tokenOffset(srcTok), tokenOffset(tgtTok));
@@ -922,15 +986,14 @@ export async function staffMacro(srcTok, tgtTok) {
     const ok = !r && distance >= mn && distance <= mx;
     return `<option value="${w.id}" ${ok ? "" : "disabled"}>${esc(w.label ?? w.name)} (${w.broken ? "brisée" : `${w.dur}/${w.durMax}`})${ok ? "" : ` – ${esc(r ?? "hors de portée")}`}</option>`;
   }).join("");
-  // Miraculé (Troubadour) : art de sceptre, choisi au moment de soigner, à 1 case
-  const miracArt = TRAITS_STAFF_ART();
-  const canMiracle = hasTrait(S, "Miraculé") && distance >= miracArt.portee[0] && distance <= miracArt.portee[1];
+  // Arts de sceptre (Miraculé, Purification), choisis au moment de soigner, à 1 case ; aucun en Folie
+  const arts = Object.keys(STAFF_ARTS).filter(n => !S.confused && hasTrait(S, n)).filter(n => { const [mn, mx] = staffArt(n).portee; return distance >= mn && distance <= mx; });
   const choice = await DialogV2().wait({
     window: { title: `Sceptre : ${S.name} → ${tgtTok.name}`, icon: "fa-solid fa-wand-sparkles" },
     content: `<label>Sceptre : <select name="staff">${opts}</select></label><p>Distance : ${distance} case(s).</p>
-      ${canMiracle ? `<label><input type="checkbox" name="miracule"> Miraculé : +${miracArt.soin} PV de soin et effet de Miracle jusqu'au début de ta prochaine phase (sceptre de soin, −${miracArt.dur} Dur)</label>` : ""}`,
+      ${arts.length ? `<label>Art de sceptre : <select name="art"><option value="">Aucun</option>${arts.map(n => `<option value="${esc(n)}">${esc(n)} (−${staffArt(n).dur} Dur) : ${esc(staffArt(n).texte)}</option>`).join("")}</select></label>` : ""}`,
     buttons: [
-      { action: "use", label: "Utiliser", default: true, callback: (e, b) => ({ id: b.form.elements.staff.value, miracule: !!b.form.elements.miracule?.checked }) },
+      { action: "use", label: "Utiliser", default: true, callback: (e, b) => ({ id: b.form.elements.staff.value, art: b.form.elements.art?.value || null }) },
       { action: "cancel", label: "Annuler" }
     ],
     rejectClose: false
@@ -938,24 +1001,31 @@ export async function staffMacro(srcTok, tgtTok) {
   if (!choice || choice === "cancel") return;
   const w = staves.find(s => s.id === choice.id);
   if (!w) return;
-  const miracule = choice.miracule && !w.broken && HEAL_EFFECTS.includes(w.effetCle);
+  const artName = choice.art && !w.broken && HEAL_EFFECTS.includes(w.effetCle) ? choice.art : null;
+  const art = staffArt(artName);
+  const miracule = artName === "Miraculé";
   const st = effectiveStats(S);
-  const T = readUnit(tgtTok.actor);
+  // Alternance (Sage) : +3 Mag si sa dernière magie n'était pas un sceptre
+  const alterne = hasTrait(S, "Alternance") && S.lastMagic && S.lastMagic !== w.type;
+  if (alterne) st.mag += TRAIT_RULES.alternance.mag;
+  const T = readUnit(tgtTok.actor, { token: tgtTok.document });
   const tStats = effectiveStats(T);
   const ops = [];
-  let text = "";
+  let text = "", healed = 0; // PV rendus aux autres (Vivre pour servir)
   // Toucher guérisseur : +5 PV avec les sceptres de soin (Soin, Guérison, Fortifiant, Halo) ; Miraculé : +5 PV
-  const healBonus = (hasTrait(S, "Toucher guérisseur") ? TRAIT_RULES.toucherGuerisseur.soin : 0) + (miracule ? miracArt.soin : 0);
+  const healBonus = (hasTrait(S, "Toucher guérisseur") ? TRAIT_RULES.toucherGuerisseur.soin : 0) + (art?.soin ?? 0);
   const halved = (n) => (w.broken ? Math.floor(n / 2) : n); // sceptre brisé : soins ÷ 2
   const heal = halved(w.soin + Math.floor(st.mag / 2) + healBonus);
   const ALTER = { silence: ["Silence", 1, "est réduit au Silence (ni tome ni sceptre)"], sommeil: ["Endormi", 1, "s'endort : ni déplacement ni action"], folie: ["Folie", 3, "est pris de Folie : il attaque l'unité la plus proche pendant 3 tours"] };
   if (w.effetCle === "soin" || w.effetCle === "recouvrement") {
     const amount = w.effetCle === "recouvrement" ? halved(tStats.pvMax) : heal;
-    const newHp = Math.min(tStats.pvMax, T.hp + amount);
+    const newHp = T.noHeal ? T.hp : Math.max(T.hp, Math.min(tStats.pvMax, T.hp + amount));
+    if (tgtTok !== srcTok) healed = newHp - T.hp;
     await playOn(tgtTok, w.effetCle === "recouvrement" ? "recouvrement" : "soin");
     ops.push(propsUpdate(tgtTok.actor, { pv: newHp }));
-    text = `${esc(T.name)} récupère ${newHp - T.hp} PV (${newHp}/${tStats.pvMax}).`;
+    text = T.noHeal ? `${esc(T.name)} ne peut pas récupérer de PV (Excommunication).` : `${esc(T.name)} récupère ${newHp - T.hp} PV (${newHp}/${tStats.pvMax}).`;
     showFloat(tgtTok, `+${newHp - T.hp}`, "soin");
+    if (art?.purifie) text += ` Purification : ${cleanse(tgtTok.actor, T, ops)}`;
     if (miracule) {
       for (const e of tgtTok.actor.effects ?? []) if (e.flags?.[MODULE_ID]?.origin === "miracule") ops.push({ op: "deleteEffect", uuid: e.uuid });
       const data = timedEffectData({ kind: "bonus", name: `Miraculé (Miracle, de ${S.name})`, bonus: {}, expireCamp: otherCamp(phaseCamp(srcTok)), phases: 1, origin: "miracule" });
@@ -971,8 +1041,9 @@ export async function staffMacro(srcTok, tgtTok) {
     for (const t of allies) {
       const U = readUnit(t.actor, { token: t.document });
       const max = effectiveStats(U).pvMax;
-      const hp = Math.min(max, U.hp + heal);
-      if (hp === U.hp) continue;
+      const hp = U.noHeal ? U.hp : Math.min(max, U.hp + heal);
+      if (hp <= U.hp) continue;
+      healed += hp - U.hp;
       playOn(t, "soin");
       showFloat(t, `+${hp - U.hp}`, "soin");
       ops.push(propsUpdate(t.actor, { pv: hp }));
@@ -980,17 +1051,8 @@ export async function staffMacro(srcTok, tgtTok) {
     }
     text = parts.length ? `Halo : ${parts.join(", ")}.` : "Halo : aucun allié adjacent blessé.";
   } else if (w.effetCle === "restauration") {
-    const kinds = ["poison", "sommeil", "folie", "silence", "malus"].map(k => STATUS[k].id);
-    const gone = (tgtTok.actor.effects ?? []).filter(e => kinds.some(id => e.statuses?.has?.(id))
-      || Object.values(e.flags?.[MODULE_ID]?.bonus ?? {}).reduce((a, v) => a + (Number(v) || 0), 0) < 0);
-    for (const e of gone) ops.push({ op: "deleteEffect", uuid: e.uuid });
     await playOn(tgtTok, "restauration");
-    text = gone.length ? `${esc(T.name)} est libéré de : ${gone.map(e => esc(e.name)).join(", ")}.` : `${esc(T.name)} n'avait aucun état négatif.`;
-    // Folie du Berserker : les jetons Fureur retombent à 5
-    if (T.jetons.fureur > TRAIT_RULES.frenesie.sain) {
-      ops.push(propsUpdate(tgtTok.actor, { jet_fureur: TRAIT_RULES.frenesie.sain }));
-      text += ` Jetons Fureur ramenés à ${TRAIT_RULES.frenesie.sain}.`;
-    }
+    text = cleanse(tgtTok.actor, T, ops);
   } else if (ALTER[w.effetCle]) {
     const [name, phases, verb] = ALTER[w.effetCle];
     if (isImmune(T, w.effetCle)) {
@@ -1012,7 +1074,14 @@ export async function staffMacro(srcTok, tgtTok) {
   } else {
     text = `${esc(w.name)} est utilisé : effet à appliquer par le MJ.`;
   }
-  const dur = Math.max(0, w.dur - (miracule ? miracArt.dur : 1));
+  // Vivre pour servir : la moitié des PV rendus
+  if (healed > 1 && hasTrait(S, "Vivre pour servir") && !S.noHeal) {
+    const gain = Math.min(Math.floor(healed / 2), effectiveStats(S).pvMax - S.hp);
+    if (gain > 0) { ops.push(propsUpdate(srcTok.actor, { pv: S.hp + gain })); showFloat(srcTok, `+${gain}`, "soin"); text += ` Vivre pour servir : ${esc(S.name)} récupère ${gain} PV.`; }
+  }
+  if (alterne) text += " Alternance : +3 Mag.";
+  ops.push({ op: "update", uuid: srcTok.actor.uuid, data: { [`flags.${MODULE_ID}.derniereMagie`]: w.type, [`flags.${MODULE_ID}.derniereArme`]: w.type } });
+  const dur = Math.max(0, w.dur - (art?.dur ?? 1));
   // Le sceptre utilisé devient l'arme équipée : les autres armes sont déséquipées
   for (const o of S.weapons) if (o.id !== w.id && o.equipped) ops.push({ op: "update", uuid: o.uuid, data: { [propPath("equipee")]: false } });
   const destroyed = dur === 0 && DESTROYED_STAVES.includes(w.effetCle);
@@ -1058,6 +1127,7 @@ export async function useObject(item) {
   const ops = [];
   let text = "";
   if (effet === "soin") {
+    if (unit.noHeal) return ui.notifications.warn(`${actor.name} ne peut pas récupérer de PV (Excommunication).`);
     const newHp = Math.min(st.pvMax, unit.hp + Number(p.valeur ?? 0));
     ops.push(propsUpdate(actor, { pv: newHp }));
     text = `${esc(actor.name)} récupère ${newHp - unit.hp} PV (${newHp}/${st.pvMax}).`;
@@ -1092,12 +1162,13 @@ export async function useObject(item) {
     const value = Number(p.valeur ?? 0);
     const turns = Math.max(1, Number(p.tmp_tours ?? 1) || 1);
     if (!value) return ui.notifications.warn(`${item.name} : la valeur du bonus est à 0.`);
-    const data = timedEffectData({
-      kind: value < 0 ? "malus" : "bonus", name: item.name, bonus: { [stat]: value },
-      expireCamp: unitCamp(actor), phases: turns, origin: item.uuid
-    });
-    ops.push({ op: "createEffect", uuid: actor.uuid, data });
-    text = `${esc(actor.name)} utilise ${esc(item.name)} : ${value > 0 ? "+" : ""}${value} ${BONUS_LABELS[stat] ?? stat} pendant ${turns} tour${turns > 1 ? "s" : ""}.`;
+    if (isDecaying(stat)) {
+      ops.push(decayingOp(actor, { [stat]: value }, item.name));
+      text = `${esc(actor.name)} utilise ${esc(item.name)} : ${decayingText({ [stat]: value })} (dégressif).`;
+    } else {
+      ops.push({ op: "createEffect", uuid: actor.uuid, data: timedEffectData({ kind: value < 0 ? "malus" : "bonus", name: item.name, bonus: { [stat]: value }, expireCamp: unitCamp(actor), phases: turns, origin: item.uuid }) });
+      text = `${esc(actor.name)} utilise ${esc(item.name)} : ${value > 0 ? "+" : ""}${value} ${BONUS_LABELS[stat] ?? stat} pendant ${turns} tour${turns > 1 ? "s" : ""}.`;
+    }
   } else {
     text = `${esc(actor.name)} utilise ${esc(item.name)} : ${esc(p.effet ?? "effet à appliquer par le MJ")}.`;
   }

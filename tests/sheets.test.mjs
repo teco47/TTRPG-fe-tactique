@@ -105,8 +105,8 @@ globalThis.fromUuidSync = (u) => (u === owner.uuid ? owner : u === flask.uuid ? 
 await useObject(flask);
 assert.equal(made.length, 1, "un effet créé");
 assert.deepEqual(made[0].flags["fe-tactique"].bonus, { res: 10 });
-assert.equal(made[0].flags["fe-tactique"].phasesLeft, 3);
-assert.equal(made[0].flags["fe-tactique"].expireCamp, "joueurs");
+assert.equal(made[0].flags["fe-tactique"].degressif, "res"); // 0.20.0 : dégressif, plus de durée
+assert.equal(made[0].flags["fe-tactique"].expireCamp, undefined);
 assert.deepEqual(updates[0], { "system.uses": 0 });
 
 // 0.15.0 : onglet Bio
