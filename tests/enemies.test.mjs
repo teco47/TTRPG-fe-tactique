@@ -30,7 +30,7 @@ assert.deepEqual(L.resolvePath("Général", "Brute › Guerrier › Général"),
 assert.deepEqual(L.resolvePath("Général", "Moine › Général"), L.defaultPath("Général")); // parcours impossible
 assert.throws(() => L.resolvePath("Inconnue"), /Classe inconnue/);
 const gen = L.lineClass(["Soldat", "Chevalier", "Général"]);
-assert.deepEqual([gen.pv, gen.for, gen.def, gen.mvt, gen.des.length], [30, 8, 11, 5, 6]);
+assert.deepEqual([gen.pv, gen.for, gen.def, gen.mvt, gen.des.length], [36, 8, 11, 5, 6]);
 assert.deepEqual(gen.traits, ["Bouclier", "Forteresse"]); // Forteresse remplace Carapace
 assert.deepEqual(L.lineClass(["Écuyer", "Chevalier Pégase", "Chevalier faucon"]).traits, ["Canto supérieur", "Grâce ailée"]);
 

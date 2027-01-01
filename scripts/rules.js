@@ -9,7 +9,7 @@ import { STEP_CRANS, nextSize } from "./dice.js";
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, POISON,
   WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, ELITE_CLASSES, ELEMENTAIRES, BOSS_IMMUNITIES, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
-  MAX_LEVEL, FREE_POINTS, FREE_CRANS, CRAN_COST, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
+  MAX_LEVEL, FREE_POINTS, FREE_CRANS, CRAN_COST, PROMOTION_HP, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
   masteryReference, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats, traitSaleFee
 } from "./config.js";
@@ -139,7 +139,7 @@ function pageClasses() {
 <p>Les modificateurs s'ajoutent à 20 PV et à 5 dans les autres stats. Toutes les unités commencent au rang D dans tous les types d'arme, mais ne manient que ceux de leur classe.</p>
 ${table(["Classe", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Trait par défaut"], base)}
 <h2>Classes avancées</h2>
-<p>La classe avancée s'ajoute à la classe de base : les modificateurs et les dés des deux se cumulent. Le Mouvement, les armes et les mots-clés deviennent ceux de la classe avancée. Ses traits par défaut sont offerts.</p>
+<p>La classe avancée s'ajoute à la classe de base : les modificateurs et les dés des deux se cumulent. Le Mouvement, les armes et les mots-clés deviennent ceux de la classe avancée. Ses traits par défaut sont offerts. Chaque promotion donne aussi <b>+${PROMOTION_HP} PV</b>, déjà comptés dans les tableaux.</p>
 ${table(["Classe", "Depuis", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Traits par défaut"], promoted(ADVANCED_CLASSES))}
 <h2>Classes d'élite</h2>
 <p>La classe d'élite s'ajoute aux deux autres, avec les mêmes règles. Une unité garde le choix entre toutes les élites de sa classe avancée.</p>

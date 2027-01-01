@@ -7,7 +7,7 @@
   "system": {
     "cl_palier": "2",
     "cl_mvt": 6,
-    "cl_mod_pv": 0,
+    "cl_mod_pv": 3,
     "cl_mod_for": 2,
     "cl_mod_mag": 0,
     "cl_mod_def": 0,

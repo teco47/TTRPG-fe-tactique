@@ -2,6 +2,13 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.23.2 : +3 PV par promotion (01/01/2027)
+
+Demandé par Teco le 01/01/2027.
+
+- Les 42 classes avancées et d'élite donnent **3 PV de plus**, en plus de leurs 5 points (3 si elles sont montées ou volantes). Une unité d'élite a donc 6 PV de plus.
+- Les fiches des personnages déjà promus sont mises à jour au premier lancement, PV actuels compris. Les ennemis déjà créés ne changent pas ; les nouveaux reçoivent aussi ces PV.
+
 ## 0.23.1 : bonus de trois classes (01/01/2027)
 
 Demandé par Teco le 01/01/2027.

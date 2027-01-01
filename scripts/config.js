@@ -369,7 +369,10 @@ export const CLASSES = {
 // mvt : Mouvement de la classe (remplace celui de la classe de base). de : classes de base qui y mènent.
 // traitsDefaut : traits gratuits posés à la promotion. promotions : classes d'élite (pas encore écrites).
 // Rang offert dans les types d'arme de la classe : D, comme les classes de base (les rangs C, B, A s'achètent en PM).
-const CM = (pv, f, mag, def, res, tech, vit) => ({ pv, for: f, mag, def, res, tech, vit });
+/** PV offerts par chaque promotion, en plus du budget de la classe (0.23.2) : les classes fragiles gagnent trop peu de PV avec leurs dés. */
+export const PROMOTION_HP = 3;
+// CM : bonus du budget ; les PV de promotion s'y ajoutent ici, donc « mods » est le total que reçoit l'unité.
+const CM = (pv, f, mag, def, res, tech, vit) => ({ pv: pv + PROMOTION_HP, for: f, mag, def, res, tech, vit });
 export const ADVANCED_CLASSES = {
   "Chevalier":          { mods: CM(4, 1, 0, 2, -1, 0, 1), des: ["def", "for"], armes: ["lance"], mvt: 4, motsCles: ["blinde"], traitsDefaut: ["Carapace"], de: ["Soldat"], promotions: ["Général", "Grand Chevalier", "Hallebardier"] },
   "Cavalier":           { mods: CM(2, 1, 0, 1, 0, 0, 0), des: ["for", "def"], armes: ["lance"], mvt: 7, motsCles: ["cavalier"], traitsDefaut: ["Canto"], de: ["Soldat", "Écuyer"], promotions: ["Général", "Grand Chevalier", "Archer monté", "Paladin"] },

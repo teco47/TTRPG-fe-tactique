@@ -146,6 +146,13 @@ assert.equal(convoy.system.or, 0);
   game.actors = [fresh]; sys.version = "0.23.1"; await ready();
   assert.deepEqual([fresh.system.base_pv, fresh.system.pv, fresh.system.des_for, fresh.system.d8_for, fresh.items[0].system.cl_mod_pv], [22, 20, 4, 1, 4]);
   assert.equal(messages.length, 1);
+  // 0.23.2 : +3 PV par promotion, PV actuels compris ; une seconde fois ne change rien
+  const knight = doc("Promu", "secondaire");
+  knight.items = [{ id: "b", name: "Brute", type: "classe", system: { ...S.catalogItemData("Brute").system } }, { id: "g", name: "Guerrier", type: "classe", system: { ...S.catalogItemData("Guerrier").system, cl_mod_pv: 4 } }];
+  knight.updateEmbeddedDocuments = async (_t, l) => l.forEach(u => put(knight.items.find(i => i.id === u._id), u));
+  knight.system.pv = 20; game.actors = [knight]; sys.version = "0.23.2";
+  for (let i = 0; i < 2; i++) { settings.set("systemVersion", "0.23.1"); await ready(); }
+  assert.deepEqual([knight.system.pv, knight.items[1].system.cl_mod_pv], [23, 7]);
 }
 
 console.log("system-mode OK");

@@ -52,7 +52,7 @@ for (const [nom, c] of Object.entries(C.CLASSES)) {
 }
 for (const [nom, c] of Object.entries(C.PROMOTED_CLASSES)) {
   const { pv, ...m } = c.mods;
-  assert.equal(pv / 2 + Object.values(m).reduce((a, b) => a + b, 0), c.motsCles.some(k => ["cavalier", "volant"].includes(k)) ? 3 : 5, nom);
+  assert.equal((pv - C.PROMOTION_HP) / 2 + Object.values(m).reduce((a, b) => a + b, 0), c.motsCles.some(k => ["cavalier", "volant"].includes(k)) ? 3 : 5, nom);
 }
 // Unité faite à la main (10/5 partout, aucun objet Classe) -> choix de la Brute
 const blank = { niveau: 1, pv: 10, base_pv: 10, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,

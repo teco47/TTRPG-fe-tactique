@@ -125,8 +125,8 @@ Hooks.once("ready", async () => {
   }
   // 0.23.0 : dés du d10 au d4, base de 20 PV, nouveaux bonus de classe ; après migrateClasses, qui renomme les classes
   if (foundry.utils.isNewerVersion("0.23.0", done || "0.0.0")) await migrateDice();
-  // 0.23.1 : bonus ajustés (Sauvage, Chevalier, Général) ; les fiches sont déjà aux nouveaux dés, seuls leurs objets Classe suivent
-  else if (foundry.utils.isNewerVersion("0.23.1", done)) await migrateDice({ classesOnly: true });
+  // 0.23.1 : bonus ajustés (Sauvage, Chevalier, Général) ; 0.23.2 : +3 PV par promotion ; les fiches sont déjà aux nouveaux dés, seuls leurs objets Classe suivent
+  else if (foundry.utils.isNewerVersion("0.23.2", done)) await migrateDice({ classesOnly: true });
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
@@ -149,7 +149,11 @@ async function migrateDice({ classesOnly = false } = {}) {
     // Fiche déjà convertie : seuls ses objets Classe sont repris, ce qui est sans effet s'ils sont à jour.
     const done = classesOnly || actor.getFlag(MODULE_ID, "des10");
     if (!done) await actor.update({ ...flat(m.actor), [`flags.${MODULE_ID}.des10`]: true, [`flags.${MODULE_ID}.diceBought`]: 0 });
+    // Classe qui donne plus de PV qu'avant : les PV actuels montent d'autant (après les objets, sinon ensureDefaults les ramène à l'ancien maximum)
+    const hpOf = (id) => Number(actor.items.find(x => x.id === id)?.system.cl_mod_pv ?? 0);
+    const gain = classesOnly ? m.items.reduce((a, i) => a + Number(i.system.cl_mod_pv ?? hpOf(i._id)) - hpOf(i._id), 0) : 0;
     if (m.items.length) await actor.updateEmbeddedDocuments("Item", m.items.map(i => ({ _id: i._id, ...flat(i.system) })), { feSkipClass: true });
+    if (gain > 0 && actor.system.pv > 0) await actor.update({ "system.pv": actor.system.pv + gain });
     if (!done) report.push(`<li><b>${foundry.utils.escapeHTML(actor.name)}</b>${m.refund ? ` : ${m.refund} PM rendus` : ""}</li>`);
   };
   for (const actor of game.actors) await fix(actor);

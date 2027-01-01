@@ -26,14 +26,14 @@ for (const [nom, c] of Object.entries(C.ADVANCED_CLASSES)) {
   }
 }
 // Valeurs validées (decisions.md)
-assert.deepEqual(C.ADVANCED_CLASSES["Chevalier"].mods, { pv: 4, for: 1, mag: 0, def: 2, res: -1, tech: 0, vit: 1 });
+assert.deepEqual(C.ADVANCED_CLASSES["Chevalier"].mods, { pv: 7, for: 1, mag: 0, def: 2, res: -1, tech: 0, vit: 1 });
 assert.equal(C.ADVANCED_CLASSES["Chevalier"].mvt, 4);
 assert.deepEqual(C.ADVANCED_CLASSES["Héros"].motsCles, []); // à pied, plus Lourd
-assert.deepEqual(C.ADVANCED_CLASSES["Héros"].mods, { pv: 2, for: 1, mag: 0, def: 1, res: 0, tech: 1, vit: 1 });
-assert.deepEqual(C.ADVANCED_CLASSES["Troubadour"].mods, { pv: 0, for: 0, mag: 1, def: 0, res: 2, tech: 0, vit: 0 });
+assert.deepEqual(C.ADVANCED_CLASSES["Héros"].mods, { pv: 5, for: 1, mag: 0, def: 1, res: 0, tech: 1, vit: 1 });
+assert.deepEqual(C.ADVANCED_CLASSES["Troubadour"].mods, { pv: 3, for: 0, mag: 1, def: 0, res: 2, tech: 0, vit: 0 });
 assert.equal(C.ADVANCED_CLASSES["Troubadour"].mvt, 7);
-assert.deepEqual(C.ADVANCED_CLASSES["Occultiste"].mods, { pv: 2, for: 0, mag: 2, def: 0, res: 1, tech: 1, vit: 0 });
-assert.deepEqual(C.ADVANCED_CLASSES["Lancier"].mods, { pv: 2, for: 2, mag: 0, def: 1, res: 0, tech: 1, vit: 0 });
+assert.deepEqual(C.ADVANCED_CLASSES["Occultiste"].mods, { pv: 5, for: 0, mag: 2, def: 0, res: 1, tech: 1, vit: 0 });
+assert.deepEqual(C.ADVANCED_CLASSES["Lancier"].mods, { pv: 5, for: 2, mag: 0, def: 1, res: 0, tech: 1, vit: 0 });
 // Brute → Prêtre de bataille (4 promotions)
 assert.deepEqual(C.basePromotions("Brute"), ["Héros", "Guerrier", "Berserker", "Prêtre de bataille"]);
 assert.deepEqual(C.basePromotions("Soldat"), ["Chevalier", "Cavalier", "Lancier"]);
@@ -45,7 +45,7 @@ for (const b of Object.keys(C.CLASSES)) assert.ok(C.basePromotions(b).length >= 
   assert.equal(d.type, "classe");
   const c = E.readClass({ ...d, id: "x" });
   assert.equal(c.palier, 2); assert.equal(c.mvt, 7); assert.equal(c.rang, "D");
-  assert.deepEqual(c.mods, { pv: 0, for: 0, mag: 0, def: 0, res: 1, tech: 0, vit: 2 });
+  assert.deepEqual(c.mods, { pv: 3, for: 0, mag: 0, def: 0, res: 1, tech: 0, vit: 2 });
   assert.deepEqual(c.des, ["vit", "res"]);
   assert.deepEqual(c.motsCles, ["volant", "cavalier"]);
   assert.equal(c.traitDefaut, "Canto, Vent arrière");
