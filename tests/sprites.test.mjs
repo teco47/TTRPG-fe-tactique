@@ -6,10 +6,9 @@ const S = await import("../scripts/sprites.js");
 const C = await import("../scripts/config.js");
 const { FIELDS, defaultsOf } = await import("../scripts/system/schema.js");
 
-// Chaque classe a un sprite (sauf celles qui l'attendent encore), et chaque fichier référencé existe (webm animé + png du portrait).
-const SANS_SPRITE = ["Maître d'arme"];
+// Chaque classe a un sprite, et chaque fichier référencé existe (webm animé + png du portrait).
 for (const nom of [...Object.keys(C.CLASSES), ...Object.keys(C.ADVANCED_CLASSES), ...Object.keys(C.ELITE_CLASSES)]) {
-  if (!SANS_SPRITE.includes(nom)) assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
+  assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
 }
 for (const nom of Object.keys(S.CLASS_SPRITES)) assert.ok(C.CLASSES[nom] || C.PROMOTED_CLASSES[nom], `classe inconnue : ${nom}`);
 for (const [nom, e] of Object.entries(S.CLASS_SPRITES)) {
@@ -29,7 +28,13 @@ assert.equal(S.classSprite("Voleur", "f").token, `${P}voleur-f.webm`);
 assert.equal(S.classSprite("Brute", "f").token, `${P}brute.webm`);
 assert.equal(S.classSprite("Soldat", "m").token, `${P}soldat.webm`);
 assert.equal(S.classSprite("Général").token, `${P}general.webm`);
-assert.equal(S.classSprite("Maître d'arme"), null);
+assert.equal(S.classSprite("Maître d'arme").token, `${P}maitre-d-arme-m.webm`);
+assert.equal(S.classSprite("Classe inventée"), null);
+
+// Invocations : Spectre, drapeau et chaque Élémentaire ont leur sprite.
+for (const kind of ["", "drapeau", ...Object.keys(C.ELEMENTAIRES)]) assert.ok(S.summonSprite(kind), `invocation sans sprite : ${kind}`);
+assert.equal(S.summonSprite(undefined).token, `${P}spectre.webm`);
+assert.equal(S.summonSprite("gnome").portrait, `${P}esprit-gnome.png`);
 
 // Tirage au hasard parmi les sprites de la classe.
 assert.deepEqual(S.spriteGenres("Shaman"), ["defaut", "m", "f"]);
@@ -43,7 +48,7 @@ assert.equal(S.randomGenre("Brute", () => 0.99), "defaut");
 // Classe donnant le sprite : plus haut palier qui en a un (une promotion sans sprite garde la classe de base).
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Cavalier", palier: 2 }]), "Cavalier");
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Classe sans sprite", palier: 3 }]), "Soldat");
-assert.equal(S.spriteClass([{ nom: "Mercenaire", palier: 1 }, { nom: "Héros", palier: 2 }, { nom: "Maître d'arme", palier: 3 }]), "Héros");
+assert.equal(S.spriteClass([{ nom: "Mercenaire", palier: 1 }, { nom: "Héros", palier: 2 }, { nom: "Maître d'arme", palier: 3 }]), "Maître d'arme");
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Chevalier", palier: 2 }, { nom: "Général", palier: 3 }]), "Général");
 assert.equal(S.classSprite("Berserker", "f").token, `${P}berserker.webm`);
 assert.equal(S.classSprite("Berserker", "m").token, `${P}berserker-m.webm`);
@@ -112,7 +117,7 @@ const webmSize = (file) => {
   return out;
 };
 const pngSize = (file) => { const b = fs.readFileSync(file); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
-for (const file of new Set(Object.values(S.CLASS_SPRITES).flatMap(e => Object.values(e)))) {
+for (const file of new Set([...Object.values(S.CLASS_SPRITES).flatMap(e => Object.values(e)), ...Object.values(S.SUMMON_SPRITES)])) {
   const { w, h } = webmSize(`${S.SPRITE_DIR}/${file}.webm`);
   assert.equal(S.spriteRatio(`${P}${file}.webm`), h / w, `${file} : rapport ${h}/${w}`);
   const p = pngSize(`${S.SPRITE_DIR}/${file}.png`);
@@ -156,3 +161,18 @@ assert.equal(ecrit.actor["prototypeToken.texture.src"], `${P}paladin-m.webm`);
 assert.equal(ecrit.actor["prototypeToken.texture.scaleX"], 1);
 assert.deepEqual(ecrit.tokens, [{ _id: "t1", "texture.src": `${P}paladin-m.webm`, "texture.fit": "width", "texture.anchorX": 0.5, "texture.anchorY": 0.625, "texture.scaleX": -1, "texture.scaleY": 1 }]);
 console.log("mise à jour des jetons : ok");
+
+// Mise à jour 0.24.2 : un Spectre déjà invoqué perd sa teinte et prend son sprite ; les autres unités ne changent pas.
+const { migrateSummonSprites } = await import("../scripts/spectre.js");
+const vus = [];
+const invoc = (id, spectre) => ({ id, flags: { "fe-tactique": spectre ? { spectre } : {} }, prototypeToken: { texture: {} }, update: async (c) => { vus.push([id, c]); } });
+const jetons = [];
+globalThis.game = {
+  actors: [invoc("s", { shaman: "x" }), invoc("d", { shaman: "x", kind: "dryade" }), invoc("u", null)],
+  scenes: [{ tokens: [{ id: "js", actorId: "s", texture: { scaleX: -1 } }, { id: "ju", actorId: "u", texture: {} }], updateEmbeddedDocuments: async (_, u) => { jetons.push(...u); } }]
+};
+await migrateSummonSprites();
+delete globalThis.game;
+assert.deepEqual(vus.map(([id, c]) => [id, c.img]), [["s", `${P}spectre.png`], ["d", `${P}esprit-dryade.png`]]);
+assert.deepEqual(jetons, [{ _id: "js", "texture.src": `${P}spectre.webm`, "texture.fit": "width", "texture.anchorX": 0.5, "texture.anchorY": 0.625, "texture.scaleX": -1, "texture.scaleY": 1, "texture.tint": null, alpha: 1 }]);
+console.log("invocations : ok");

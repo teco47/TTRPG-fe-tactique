@@ -51,7 +51,7 @@ export const CLASS_SPRITES = {
   "Mage":               { m: "mage-m", f: "mage-f" },
   "Évêque":             { m: "pretre-m", f: "pretre-f" },
   "Troubadour":         { m: "troubadour-m", f: "troubadour-f" },
-  // Classes d'élite (Maître d'arme : pas encore de sprite)
+  // Classes d'élite
   "Général":             { n: "general" },
   "Grand Chevalier":     { m: "grand-chevalier-m", f: "grand-chevalier-f" },
   "Hallebardier":        { m: "hallebardier-m", f: "hallebardier-f" },
@@ -60,6 +60,7 @@ export const CLASS_SPRITES = {
   "Bretteur":            { m: "bretteur-m", f: "bretteur-f" },
   "Ombre":               { n: "ombre" },
   "Sorcelâme":           { m: "sorcelame-m", f: "sorcelame-f" },
+  "Maître d'arme":       { m: "maitre-d-arme-m", f: "maitre-d-arme-f" },
   "Héraut":              { n: "heraut" },
   "Tireur d'élite":      { m: "tireur-d-elite-m", f: "tireur-d-elite-f" },
   "Seigneur des serres": { n: "seigneur-des-serres" },
@@ -76,6 +77,18 @@ export const CLASS_SPRITES = {
   "Monteur de licorne":  { m: "monteur-de-licorne-m", f: "monteur-de-licorne-f" },
   "Patriarche":          { m: "patriarche-m", f: "patriarche-f" }
 };
+
+/** Invocations → fichier : clé vide pour le Spectre du Shaman, sinon « drapeau » (Héraut) ou l'Élémentaire (config.js). */
+export const SUMMON_SPRITES = {
+  "": "spectre", drapeau: "drapeau", dryade: "esprit-dryade", sylphe: "esprit-sylphe", ondine: "esprit-ondine",
+  gnome: "esprit-gnome", salamandre: "esprit-salamandre"
+};
+
+/** Sprite d'une invocation : { token, portrait } ou null. */
+export function summonSprite(kind) {
+  const file = SUMMON_SPRITES[kind || ""];
+  return file ? { token: `${MODULE_PATH}/${SPRITE_DIR}/${file}.webm`, portrait: `${MODULE_PATH}/${SPRITE_DIR}/${file}.png` } : null;
+}
 
 /** Ordre de recherche selon le genre. */
 const ORDER = { defaut: ["n", "m", "f"], m: ["m", "n", "f"], f: ["f", "n", "m"] };
@@ -114,7 +127,8 @@ export const TALL_SPRITES = Object.fromEntries([
   "pretre-de-bataille-f", "troubadour-m", "troubadour-f",
   "general", "grand-chevalier-m", "grand-chevalier-f", "hallebardier-m", "hallebardier-f", "paladin-m", "paladin-f",
   "archer-monte", "heraut", "seigneur-des-serres", "chevalier-faucon", "tyran", "ravageur", "seigneur-vouivre", "belliciste",
-  "chevalier-noir", "augure-celeste", "monteur-de-licorne-m", "monteur-de-licorne-f", "patriarche-m", "patriarche-f"
+  "chevalier-noir", "augure-celeste", "monteur-de-licorne-m", "monteur-de-licorne-f", "patriarche-m", "patriarche-f",
+  "spectre"
 ].map(f => [f, 4 / 3]));
 
 /** Rapport hauteur / largeur du sprite d'un chemin (1 si carré ou inconnu). */
@@ -160,7 +174,7 @@ export function spriteClass(classes) {
   return withSprite.reduce((best, c) => (Number(c.palier) || 1) > (Number(best.palier) || 1) ? c : best).nom;
 }
 
-/** Classe qui donne le sprite d'un parcours [base, avancée, élite] : la dernière, sinon la précédente (Maître d'arme). */
+/** Classe qui donne le sprite d'un parcours [base, avancée, élite] : la dernière, sinon la précédente. */
 export const spriteClassOf = (path) => spriteClass(path.map((nom, i) => ({ nom, palier: i + 1 }))) ?? path.at(-1);
 
 /**
