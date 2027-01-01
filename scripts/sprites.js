@@ -51,7 +51,7 @@ export const CLASS_SPRITES = {
   "Mage":               { m: "mage-m", f: "mage-f" },
   "Évêque":             { m: "pretre-m", f: "pretre-f" },
   "Troubadour":         { m: "troubadour-m", f: "troubadour-f" },
-  // Classes d'élite (Maître d'arme : pas encore de sprite)
+  // Classes d'élite
   "Général":             { n: "general" },
   "Grand Chevalier":     { m: "grand-chevalier-m", f: "grand-chevalier-f" },
   "Hallebardier":        { m: "hallebardier-m", f: "hallebardier-f" },
@@ -60,6 +60,7 @@ export const CLASS_SPRITES = {
   "Bretteur":            { m: "bretteur-m", f: "bretteur-f" },
   "Ombre":               { n: "ombre" },
   "Sorcelâme":           { m: "sorcelame-m", f: "sorcelame-f" },
+  "Maître d'arme":       { m: "maitre-d-arme-m", f: "maitre-d-arme-f" },
   "Héraut":              { n: "heraut" },
   "Tireur d'élite":      { m: "tireur-d-elite-m", f: "tireur-d-elite-f" },
   "Seigneur des serres": { n: "seigneur-des-serres" },
@@ -160,7 +161,7 @@ export function spriteClass(classes) {
   return withSprite.reduce((best, c) => (Number(c.palier) || 1) > (Number(best.palier) || 1) ? c : best).nom;
 }
 
-/** Classe qui donne le sprite d'un parcours [base, avancée, élite] : la dernière, sinon la précédente (Maître d'arme). */
+/** Classe qui donne le sprite d'un parcours [base, avancée, élite] : la dernière, sinon la précédente. */
 export const spriteClassOf = (path) => spriteClass(path.map((nom, i) => ({ nom, palier: i + 1 }))) ?? path.at(-1);
 
 /**

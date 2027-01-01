@@ -129,6 +129,11 @@ Hooks.once("ready", async () => {
   else if (foundry.utils.isNewerVersion("0.23.2", done)) await migrateDice({ classesOnly: true });
   // 0.24.0 : +2 Puissance sur toutes les armes, celles des ennemis et du convoi comprises
   if (foundry.utils.isNewerVersion("0.24.0", done || "0.0.0")) await migrateWeapons();
+  // 0.24.1 : sprites du Maître d'arme ; ceux des fiches et des jetons quittent le sprite de leur classe avancée
+  if (foundry.utils.isNewerVersion("0.24.1", done || "0.0.0")) {
+    for (const actor of game.actors) await applyClassSprite(actor);
+    for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
+  }
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 

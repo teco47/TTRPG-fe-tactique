@@ -6,10 +6,9 @@ const S = await import("../scripts/sprites.js");
 const C = await import("../scripts/config.js");
 const { FIELDS, defaultsOf } = await import("../scripts/system/schema.js");
 
-// Chaque classe a un sprite (sauf celles qui l'attendent encore), et chaque fichier référencé existe (webm animé + png du portrait).
-const SANS_SPRITE = ["Maître d'arme"];
+// Chaque classe a un sprite, et chaque fichier référencé existe (webm animé + png du portrait).
 for (const nom of [...Object.keys(C.CLASSES), ...Object.keys(C.ADVANCED_CLASSES), ...Object.keys(C.ELITE_CLASSES)]) {
-  if (!SANS_SPRITE.includes(nom)) assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
+  assert.ok(S.CLASS_SPRITES[nom], `sprite manquant : ${nom}`);
 }
 for (const nom of Object.keys(S.CLASS_SPRITES)) assert.ok(C.CLASSES[nom] || C.PROMOTED_CLASSES[nom], `classe inconnue : ${nom}`);
 for (const [nom, e] of Object.entries(S.CLASS_SPRITES)) {
@@ -29,7 +28,8 @@ assert.equal(S.classSprite("Voleur", "f").token, `${P}voleur-f.webm`);
 assert.equal(S.classSprite("Brute", "f").token, `${P}brute.webm`);
 assert.equal(S.classSprite("Soldat", "m").token, `${P}soldat.webm`);
 assert.equal(S.classSprite("Général").token, `${P}general.webm`);
-assert.equal(S.classSprite("Maître d'arme"), null);
+assert.equal(S.classSprite("Maître d'arme").token, `${P}maitre-d-arme-m.webm`);
+assert.equal(S.classSprite("Classe inventée"), null);
 
 // Tirage au hasard parmi les sprites de la classe.
 assert.deepEqual(S.spriteGenres("Shaman"), ["defaut", "m", "f"]);
@@ -43,7 +43,7 @@ assert.equal(S.randomGenre("Brute", () => 0.99), "defaut");
 // Classe donnant le sprite : plus haut palier qui en a un (une promotion sans sprite garde la classe de base).
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Cavalier", palier: 2 }]), "Cavalier");
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Classe sans sprite", palier: 3 }]), "Soldat");
-assert.equal(S.spriteClass([{ nom: "Mercenaire", palier: 1 }, { nom: "Héros", palier: 2 }, { nom: "Maître d'arme", palier: 3 }]), "Héros");
+assert.equal(S.spriteClass([{ nom: "Mercenaire", palier: 1 }, { nom: "Héros", palier: 2 }, { nom: "Maître d'arme", palier: 3 }]), "Maître d'arme");
 assert.equal(S.spriteClass([{ nom: "Soldat", palier: 1 }, { nom: "Chevalier", palier: 2 }, { nom: "Général", palier: 3 }]), "Général");
 assert.equal(S.classSprite("Berserker", "f").token, `${P}berserker.webm`);
 assert.equal(S.classSprite("Berserker", "m").token, `${P}berserker-m.webm`);

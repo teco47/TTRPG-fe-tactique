@@ -2,6 +2,18 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.24.1 : sprites du Maître d'arme (01/01/2027)
+
+Demandé par Teco le 01/01/2027.
+
+- **Maître d'arme** a ses sprites (M) et (F). Toutes les classes ont maintenant le leur.
+- Les Maîtres d'arme déjà créés les reçoivent au premier lancement par le MJ, sauf image choisie à la main.
+
+### Checklist 0.24.1
+
+- [ ] Maître d'arme existant : son portrait et son jeton changent après la mise à jour.
+- [ ] Générateur d'ennemis : un Maître d'arme a son propre sprite, M ou F.
+
 ## 0.24.0 : +2 Puissance sur toutes les armes (01/01/2027)
 
 Demandé par Teco le 01/01/2027 : les combats de niveau 1 duraient trop longtemps.
@@ -101,7 +113,7 @@ Demandé par Teco le 27/12/2026.
 ### Limites connues
 
 - Les ennemis n'ont que leurs traits par défaut : les arts et les traits payants s'ajoutent à la main.
-- Maître d'arme n'a pas de sprite : il garde celui de sa classe avancée.
+- Maître d'arme n'a pas de sprite : il garde celui de sa classe avancée (ajouté en 0.24.1).
 
 ### Checklist 0.22.0
 
