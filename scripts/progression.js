@@ -442,7 +442,7 @@ export function registerDefaultHooks() {
   Hooks.on("createActor", async (actor, options, userId) => {
     if (userId !== game.user.id || !isUnitActor(actor)) return;
     if (!actor.getFlag(MODULE_ID, "statModel")) await actor.setFlag(MODULE_ID, "statModel", 2);
-    ensureDefaults(actor);
+    if (!options?.feNoDefaults) ensureDefaults(actor); // createUnit : ses objets Classe arrivent après
   });
   for (const h of ["renderActorSheet", "renderActorSheetV2"]) Hooks.on(h, (app) => {
     const actor = app.actor ?? app.document;

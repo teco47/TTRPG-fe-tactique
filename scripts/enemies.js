@@ -1,11 +1,10 @@
 /**
  * FE Tactique – générateur d'ennemis génériques (macro MJ « FE – Générer un ennemi »).
  *
- * Même système que les joueurs : stats de classe, 3 points libres, réserves de d6 (un 6 = +1, +3 en PV).
- * Croissance « moyenne » : chaque montée de niveau donne l'espérance des dés (dés / 6), arrondie à la fin ;
+ * Même système que les joueurs : stats de classe, 3 points libres, dés du d10 au d4 (la face maximale = +1, PV compris).
+ * Croissance « moyenne » : chaque montée de niveau donne l'espérance des dés, arrondie à la fin ;
  * croissance « aux dés » : chaque montée est lancée comme celle d'un joueur.
- * Les réserves suivent la limite de dés du niveau (4, 6, 8, 10) : l'ennemi « achète » un dé de plus dans
- * ses stats de classe à chaque palier de 10 niveaux, comme un joueur qui dépense ses PM.
+ * L'ennemi réduit ses dés de 3 crans par tranche de 10 niveaux, dans les stats de sa dernière classe.
  * Classes avancées et d'élite (0.22.0) : l'ennemi suit un parcours (Soldat › Chevalier › Général) et compte comme promu
  * dès le niveau requis (10, puis 20) : il cumule les bonus et les dés de toutes ses classes.
  */

@@ -5,7 +5,7 @@ globalThis.foundry = { utils: { deepClone: x => structuredClone(x) } };
 const C = await import("../scripts/config.js");
 let created = null, embedded = null;
 globalThis.game = { system: { id: "fe-tactique" }, items: new Map(), actors: new Map() };
-globalThis.Actor = { create: async (d) => (created = d, { createEmbeddedDocuments: async (t, list) => (embedded = list) }) };
+globalThis.Actor = { create: async (d) => (created = d, { ...d, items: [], update: async () => {}, createEmbeddedDocuments: async (t, list) => (embedded = list) }) };
 const S = await import("../scripts/setup.js");
 await S.createUnit({ name: "Soldat test", classe: "Soldat" });
 assert.equal(created.type, "unite");
