@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 const M = new URL("../scripts/", import.meta.url).href;
 const P = await import(M + "progression.js");
-let r = P.computeLevelUp(1, { pv: [6, 2], for: [6], mag: [1], def: [2], res: [3], tech: [4, 6], vit: [5] });
-assert.equal(r.gains.pv, 3); assert.equal(r.gains.for, 1); assert.equal(r.sixes, 3); assert.equal(r.pm, 0);
-r = P.computeLevelUp(4, { pv: [1], for: [1], mag: [1], def: [1], res: [1], tech: [1], vit: [1] });
+const face = (o) => Object.fromEntries(Object.entries(o).map(([k, l]) => [k, l.map(([v, s]) => ({ v, s }))])); // [valeur, taille]
+let r = P.computeLevelUp(1, face({ pv: [[10, 10], [2, 8]], for: [[4, 4]], mag: [[8, 10]], def: [[6, 8]], res: [[4, 6]], tech: [[4, 6], [8, 8]], vit: [[5, 6]] }));
+assert.deepEqual(r.gains, { pv: 1, for: 1, mag: 0, def: 0, res: 0, tech: 1, vit: 0 }); assert.equal(r.hits, 3); assert.equal(r.pm, 0);
+r = P.computeLevelUp(4, Object.fromEntries(["pv", "for", "mag", "def", "res", "tech", "vit"].map(s => [s, [{ v: 1, s: 10 }]])));
 assert.equal(r.newLevel, 5); assert.equal(r.pm, 2 + 5);
 const props = P.unitPropsFromClass("Écuyer", { role: "principal" });
 assert.equal(props.des_for, 2); assert.equal(props.des_vit, 2); assert.equal(props.base_mvt, 6); assert.equal(props.profil, undefined); // 0.32.0 : déplacement déduit des mots-clés
@@ -26,14 +27,14 @@ const LA = await import(M + "levelup-anim.js");
 assert.equal(LA.gaugeMax("pv", 26), 60); assert.equal(LA.gaugeMax("for", 13), 30); assert.equal(LA.gaugeMax("for", 29), 40);
 assert.equal(LA.levelUpReady(90, 100), true); assert.equal(LA.levelUpReady(100, 120), false); assert.equal(LA.levelUpReady(230, 130, true), true); assert.equal(LA.levelUpReady(150, 50, true), false);
 {
-  const dice = { pv: [6, 2, 4], for: [3, 6, 1, 5, 6], mag: [4], def: [2, 5, 3, 1], res: [6, 3], tech: [5, 2, 4], vit: [1, 6, 3, 2, 5] };
+  const dice = face({ pv: [[6, 6], [2, 10], [4, 10]], for: [[4, 4], [8, 8], [1, 10]], mag: [[4, 10]], def: [[2, 8], [5, 10]], res: [[10, 10], [3, 10]], tech: [[5, 6], [2, 8]], vit: [[1, 4], [6, 6], [3, 10]] });
   const res = P.computeLevelUp(24, dice);
   const d = LA.levelAnimData({ name: "Maëlle", className: "Élite", level: 24, before: { pv: 52, for: 27, mag: 6, def: 22, res: 12, tech: 19, vit: 25 }, res, dice, img: "a.webp" });
-  assert.equal(d.diceCount, 23); assert.equal(d.sixes, 5); assert.equal(d.to, 25); assert.equal(d.pm, 5);
-  assert.equal(d.rows[0].gain, 3); assert.equal(d.rows[1].gain, 2); assert.equal(d.points, 7);
+  assert.equal(d.diceCount, 16); assert.equal(d.hits, 5); assert.equal(d.to, 25); assert.equal(d.pm, 5);
+  assert.equal(d.rows[0].gain, 1); assert.equal(d.rows[1].gain, 2); assert.equal(d.points, 5);
   const tl = LA.diceTimeline(d.rows);
-  assert.equal(tl.dice.flat().length, 23); assert.ok(tl.end < 5);
-  assert.match(LA.stageHTML(d, { final: true }), /▲ \+2/);
+  assert.equal(tl.dice.flat().length, 16); assert.ok(tl.end < 5);
+  assert.match(LA.stageHTML(d, { final: true }), /▲ \+2/); assert.match(LA.stageHTML(d), /fe-lva-die d4 six/);
 }
 assert.ok(Math.abs(LA.rollStart(2.26) - 2.41) < 1e-9); assert.equal(LA.rollStart(0), 1.8); assert.equal(LA.rollStart(undefined), 1.8);
 console.log("animation OK");

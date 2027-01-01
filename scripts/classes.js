@@ -6,7 +6,8 @@
  * la nouvelle, ajuste les PV actuels et le Mouvement. Le niveau, les stats gagnées, les points libres, les dés achetés,
  * les rangs d'arme et les traits débloqués ne bougent pas.
  */
-import { MODULE_ID, RANKS, normRank, sixGain, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc, isSystemMode, traitPriceFor, parsePrixClasses } from "./config.js";
+import { DIE_GAIN, readPool, poolProps, resizePool } from "./dice.js";
+import { MODULE_ID, RANKS, normRank, STATS, STAT_LABELS, TIERS, PROMOTION, EQUIVALENCE_ITEM, TRAITS, TEMPLATE_IDS, propsOf, propPath, isUnitSheet, isSystemDoc, isSystemMode, traitPriceFor, parsePrixClasses } from "./config.js";
 import { readClass, classFromConfig, itemCategory } from "./engine.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -94,7 +95,8 @@ export function planClassChange(props, slots, cls, mode) {
   const mvtDelta = cls.mvt - (previous?.mvt ?? 4);
   const updates = { classe: cls.nom, palier: String(t), base_mvt: n(props.base_mvt, 4) + mvtDelta };
   for (const s of STATS) {
-    if (dice[s]) updates[`des_${s}`] = Math.max(0, n(props[`des_${s}`], 1) + dice[s]);
+    // Un dé perdu est le moins bon de la stat ; les crans qu'il portait redeviennent libres (allocation du moteur)
+    if (dice[s]) Object.assign(updates, poolProps(s, resizePool(readPool(props, s), dice[s])));
   }
   if (delta.pv && props.pv !== undefined && props.pv !== null && props.pv !== "") updates.pv = Math.max(1, n(props.pv) + delta.pv);
   // Rang offert par la nouvelle classe dans ses types d'arme
@@ -113,11 +115,11 @@ export function catchUpLevels(tier, level) {
 
 /**
  * Pur : dés de classe rattrapés à la promotion (0.20.0). des : dés de la classe ; rolls : un tableau de résultats par dé.
- * Un 6 donne +1 à la stat du dé (+3 en PV). Aucun PM.
+ * Ce sont des d10 : un 10 donne +1 à la stat du dé, PV compris. Aucun PM.
  */
 export function catchUpGains(des, rolls) {
   const gains = {};
-  des.forEach((d, i) => { const six = (rolls[i] ?? []).filter(v => v === 6).length; if (six) gains[d] = (gains[d] ?? 0) + six * sixGain(d); });
+  des.forEach((d, i) => { const hits = (rolls[i] ?? []).filter(v => v === 10).length; if (hits) gains[d] = (gains[d] ?? 0) + hits * DIE_GAIN; });
   return gains;
 }
 
@@ -133,7 +135,7 @@ export function describePlan(plan, cls) {
   const parts = [];
   const stats = STATS.filter(s => plan.delta[s]).map(s => `${STAT_LABELS[s]} ${signed(plan.delta[s])}`);
   if (stats.length) parts.push(stats.join(", "));
-  const dice = STATS.filter(s => plan.dice[s]).map(s => `${signed(plan.dice[s])} dé ${STAT_LABELS[s]}`);
+  const dice = STATS.filter(s => plan.dice[s]).map(s => `${signed(plan.dice[s])} d10 ${STAT_LABELS[s]}`);
   if (dice.length) parts.push(dice.join(", "));
   if (plan.mvtDelta) parts.push(`Mouvement ${signed(plan.mvtDelta)}`);
   if (plan.lost.length) parts.push(`perd ${plan.lost.map(c => c.nom).join(" et ")}`);
@@ -232,7 +234,7 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
   const rolls = [];
   let gains = {};
   if (catchUp && cls.des.length) {
-    for (let i = 0; i < cls.des.length; i++) rolls.push(await new Roll(`${catchUp}d6`).evaluate());
+    for (let i = 0; i < cls.des.length; i++) rolls.push(await new Roll(`${catchUp}d10`).evaluate());
     gains = catchUpGains(cls.des, rolls.map(r => r.dice[0].results.map(x => x.result)));
     const p = propsOf(actor) ?? {};
     const upd = Object.fromEntries(Object.entries(gains).map(([k, v]) => [propPath(`niv_${k}`), n(p[`niv_${k}`]) + v]));
@@ -271,7 +273,7 @@ export async function applyClassChange(actor, source, { mode = null, existingIte
   const title = { initial: "Classe choisie", promotion: "Promotion", equivalence: "Changement de classe" }[finalMode];
   const lines = [esc(describePlan(plan, cls))];
   if (rolls.length) {
-    const faces = cls.des.map((d, i) => `${STAT_LABELS[d]} ${rolls[i].dice[0].results.map(x => `<span class="fe-die ${x.result === 6 ? "six" : ""}">${x.result}</span>`).join("")}`).join(" · ");
+    const faces = cls.des.map((d, i) => `${STAT_LABELS[d]} ${rolls[i].dice[0].results.map(x => `<span class="fe-die ${x.result === 10 ? "six" : ""}">${x.result}</span>`).join("")}`).join(" · ");
     const won = STATS.filter(s => gains[s]).map(s => `+${gains[s]} ${STAT_LABELS[s]}`).join(", ");
     lines.push(`Dés de classe rattrapés (${catchUp} niveau${catchUp > 1 ? "x" : ""}) : ${faces}. Gains : <b>${won || "aucun"}</b>.`);
   }

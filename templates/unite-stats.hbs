@@ -1,6 +1,6 @@
 <section class="tab fe-a-pn fe-a-body {{tab.cssClass}}" data-group="primary" data-tab="stats">
   <div class="fe-a-tl">
-    Points libres <b>{{calc.pts_libres}}</b> · Dés libres <b>{{calc.des_libres}}</b> · PM <b>{{calc.pm_restants}}</b>
+    Points libres <b>{{calc.pts_libres}}</b> · D10 libres <b>{{calc.des_libres}}</b> · Crans de dés libres <b>{{calc.crans_libres}}</b> · PM <b>{{calc.pm_restants}}</b>
     <span class="fe-a-tl-alert">{{{calc.alerte}}}</span>
     {{#if editable}}<span class="fe-a-sp">{{#if editStats}}<button type="button" class="fe-a-btn" data-action="toggleStats"><i class="fa-solid fa-check"></i> Terminer</button>{{else}}<button type="button" class="fe-a-btn ghost" data-action="toggleStats"><i class="fa-solid fa-pen"></i> Modifier les stats</button>{{/if}}</span>{{/if}}
   </div>
@@ -15,12 +15,12 @@
       <td><input class="lv" type="number" name="system.niv_{{key}}" value="{{niv}}"></td>
       <td class="{{#if up}}tp{{/if}}{{#if down}}tn{{/if}}">{{#if deltaText}}{{deltaText}}{{else}}—{{/if}}</td>
       <td class="tot">{{shown}}</td>
-      <td><span class="fe-a-dz"><button type="button" data-action="diceAdj" data-key="{{key}}" data-delta="-1">−</button><i>{{pips}}</i><button type="button" data-action="diceAdj" data-key="{{key}}" data-delta="1">+</button></span></td>
+      <td><span class="fe-a-dz"><button type="button" data-action="diceAdj" data-key="{{key}}" data-delta="-1">−</button>{{#each pool}}<button type="button" class="die" data-action="dieStep" data-key="{{../key}}" data-size="{{size}}" data-tooltip="{{tip}}">d{{size}}</button>{{/each}}<button type="button" data-action="diceAdj" data-key="{{key}}" data-delta="1">+</button></span></td>
     </tr>
     {{/each}}
     <tr><td>Mvt</td><td><input type="number" name="system.base_mvt" value="{{system.base_mvt}}"></td><td class="ro">—</td><td></td><td>—</td><td class="tot">{{calc.mvt}}</td><td></td></tr>
   </table>
-  <p class="fe-a-note">Base : création et points libres. Niveaux : remplis par « Montée de niveau », modifiables à la main. Classe et Temporaire (effets et blessures) sont calculés. Les dés se règlent avec − et +.</p>
+  <p class="fe-a-note">Base : création et points libres. Niveaux : remplis par « Montée de niveau », modifiables à la main. Classe et Temporaire (effets et blessures) sont calculés. Un clic sur un dé le réduit (d10 → d8 → d6 → d4, puis retour au d10) : 1, 2 puis 3 crans. + ajoute un d10 : c'est là que se place le d10 libre de la création. − enlève le moins bon dé.</p>
   <h4>Rangs d'arme appris</h4>
   <div class="fe-a-rk">{{#each ranks}}<label><img src="{{icon}}" alt="">{{label}}<select name="{{name}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/each}}</div>
   {{else}}
@@ -30,7 +30,7 @@
     <span>{{short}}</span>
     <b class="{{#if up}}up{{/if}}{{#if down}}dn{{/if}}">{{shown}}{{#if deltaText}}<sup>{{deltaText}}</sup>{{/if}}</b>
     <div class="fe-a-g"><i class="b" style="width: {{w.base}}%"></i><i class="c" style="width: {{w.cls}}%"></i><i class="l" style="width: {{w.niv}}%"></i>{{#if w.pos}}<i class="tp" style="width: {{w.pos}}%"></i>{{/if}}{{#if w.neg}}<i class="tn" style="left: {{w.negLeft}}%; width: {{w.neg}}%"></i>{{/if}}</div>
-    <small>{{breakdown}}{{#if tempText}} <em class="{{#if tempUp}}tp{{else}}tn{{/if}}">{{tempText}}</em>{{/if}}{{#if woundText}} <em class="tn">{{woundText}}</em>{{/if}} · {{pips}}</small>
+    <small>{{breakdown}}{{#if tempText}} <em class="{{#if tempUp}}tp{{else}}tn{{/if}}">{{tempText}}</em>{{/if}}{{#if woundText}} <em class="tn">{{woundText}}</em>{{/if}} · {{poolText}}</small>
   </div>
   {{/each}}
   <h4>Effets temporaires</h4>

@@ -12,6 +12,7 @@ import { FIELDS, TYPE_LABELS, BONUS_CHOIX, choicesOf } from "./schema.js";
 import { MODULE_ID, MODULE_PATH, WEAPON_TYPES, STAT_LABELS, UNIT_ROLES, STATUS, SUPPORT_RANKS, SUPPORT_LINE_MAX, RANKS } from "../config.js";
 import { itemCategory, readUnit, traitBoosts, woundMalus, effectiveStats } from "../engine.js";
 import { toggleEquip, useObject, BONUS_LABELS, unitCamp } from "../combat.js";
+import { STEP_CRANS, nextSize, readPool, poolProps, improvePool, resizePool, poolText } from "../dice.js";
 import { levelUp, buyDie, buyWeaponRank, computeLevelUp, sellTrait } from "../progression.js";
 import { classMacro } from "../classes.js";
 import { supportsDialog, supportRows, supportProfileRows, lockSupportProfile, resetSupportProfile } from "../supports.js";
@@ -127,7 +128,8 @@ export function statRowsOf(unit) {
       tempText: temp ? signed(temp) : "", tempUp: temp > 0, tempDown: temp < 0,
       woundText: wound ? `−${wound}` : "",
       breakdown: parts.join(" "),
-      dice: Number(unit.dice[k] ?? 1), pips: "●".repeat(Math.max(0, Number(unit.dice[k] ?? 1))),
+      poolText: poolText(unit.dice[k] ?? [10]),
+      pool: (unit.dice[k] ?? [10]).map(size => ({ size, tip: nextSize(size) ? `Réduire en d${nextSize(size)} : ${STEP_CRANS[size]} cran${STEP_CRANS[size] > 1 ? "s" : ""}` : "Remettre en d10 (rend 6 crans)" })),
       w: {
         base: pct(Math.max(0, base + lord), max), cls: pct(Math.max(0, cls), max), niv: pct(Math.max(0, niv + boost), max),
         pos: pct(Math.max(0, delta), max), neg: pct(Math.max(0, -delta), max),
@@ -160,6 +162,7 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       editImage: UniteSheet.#onEditImage,
       toggleStats: UniteSheet.#onToggleStats,
       diceAdj: UniteSheet.#onDiceAdj,
+      dieStep: UniteSheet.#onDieStep,
       setWounds: UniteSheet.#onSetWounds,
       effectAdd: UniteSheet.#onEffectAdd,
       effectDelete: UniteSheet.#onEffectDelete,
@@ -328,13 +331,23 @@ export class UniteSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.render({ parts: ["stats"] });
   }
 
-  /** − / + sur les dés d'une stat (au moins 1 dé). */
+  /** − / + sur le nombre de dés d'une stat (au moins 1 dé) ; − enlève le moins bon. */
   static async #onDiceAdj(event, target) {
     const key = target.dataset.key;
     const delta = Number(target.dataset.delta) || 0;
-    const current = Number(this.document.system[`des_${key}`] ?? 1);
-    const next = Math.max(1, current + delta);
-    if (next !== current) await this.document.update({ [`system.des_${key}`]: next });
+    const pool = readPool(this.document.system, key);
+    if (pool.length + delta >= 1) await this.#savePool(key, resizePool(pool, delta));
+  }
+
+  /** Clic sur un dé : taille suivante ; un d4 redevient un d10. */
+  static async #onDieStep(event, target) {
+    const { key } = target.dataset, size = Number(target.dataset.size);
+    const pool = readPool(this.document.system, key);
+    await this.#savePool(key, nextSize(size) ? improvePool(pool, size) : [...resizePool(pool.slice(1), 1)]);
+  }
+
+  #savePool(key, sizes) {
+    return this.document.update(Object.fromEntries(Object.entries(poolProps(key, sizes)).map(([k, v]) => [`system.${k}`, v])));
   }
 
   /** Clic sur une pastille de blessure : met le nombre de blessures à cette valeur (ou une de moins si elle est déjà cochée). */
@@ -501,7 +514,7 @@ const EDIT_GROUPS = {
   sceptre: [["Identité", ["rang_req", "effet_sceptre", "soin_base", "prix"]], ["Portée et utilisations", ["por_min", "por_max", "dur", "dur_max", "forge"]]],
   objet: [["Effet", ["effet_objet", "valeur", "prix", "booster_stat"]], ["Bonus temporaire", ["tmp_stat", "tmp_tours"]], ["Utilisations", ["uses", "uses_max"]]],
   trait: [["Réglages", ["prix_pm", "type_trait", "classes", "prix_classes"]], ["Boost", ["boost_stat", "boost_val"]]],
-  classe: [["Identité", ["cl_palier", "cl_mvt", "cl_rang"]], ["Modificateurs", ["cl_mod_pv", "cl_mod_for", "cl_mod_mag", "cl_mod_def", "cl_mod_res", "cl_mod_tech", "cl_mod_vit"]], ["Dés et équipement", ["cl_de1", "cl_de2", "cl_de3", "cl_armes", "cl_depart", "cl_trait", "cl_mots", "cl_promos"]]],
+  classe: [["Identité", ["cl_palier", "cl_mvt", "cl_rang"]], ["Modificateurs", ["cl_mod_pv", "cl_mod_for", "cl_mod_mag", "cl_mod_def", "cl_mod_res", "cl_mod_tech", "cl_mod_vit"]], ["Dés et équipement", ["cl_de1", "cl_de2", "cl_armes", "cl_depart", "cl_trait", "cl_mots", "cl_promos"]]],
   motcle: [["Réglages", ["mc_cle"]]]
 };
 EDIT_GROUPS.tome = EDIT_GROUPS.arme;
@@ -564,7 +577,7 @@ export function itemView(type, s, name = "") {
   } else if (type === "classe") {
     v.sub = `Classe · ${choiceLabel("classe", "cl_palier", s.cl_palier)}`;
     v.rank = s.cl_rang; v.rankLabel = "rang offert";
-    const dice = [s.cl_de1, s.cl_de2, s.cl_de3];
+    const dice = [s.cl_de1, s.cl_de2];
     v.mods = CLASS_MODS.map(([k, label]) => {
       const n = Number(s[`cl_mod_${k}`]) || 0;
       return { label, value: signed(n), up: n > 0, down: n < 0, die: dice.includes(k), dice: dice.filter(d => d === k).length };

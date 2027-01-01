@@ -30,7 +30,7 @@ const actor = {
   items: [mkItem("w", C.TEMPLATE_IDS.arme, { type_arme: "epee", rang_req: "D", pui: 2, prec: 90, crit: 0, sans_crit: true, poids: 0, por_min: 1, por_max: 1, dur: 50, dur_max: 50, equipee: true }, "Épée bronze"),
           mkItem("t", C.TEMPLATE_IDS.trait, { type_trait: "boost", boost_stat: "esq", boost_val: 10, equipe: true }, "Boost [+10 Esquive]")]
 };
-assert.equal(sheet(actor, "atq"), 9); // rang D : aucun bonus
+assert.equal(sheet(actor, "atq"), 8); // rang D : aucun bonus
 assert.equal(sheet(actor, "prec"), 104);
 assert.equal(sheet(actor, "esq"), 24);
 assert.equal(sheet(actor, "crit"), 0); // Bronze : −5 au critique
@@ -117,7 +117,7 @@ console.log("arcs OK");
   const out = X.buildSceneExport(api);
   assert.deepEqual(out.terrain, [". . F .", ". . . ."]);
   assert.deepEqual(out.regions[0].cells, ["C1"]); assert.equal(out.regions[0].terrain, "foret");
-  assert.equal(out.tokens[0].case, "A2"); assert.equal(out.tokens[0].unit.fiche.atq, 9); assert.equal(out.tokens[0].items.length, 2);
+  assert.equal(out.tokens[0].case, "A2"); assert.equal(out.tokens[0].unit.fiche.atq, 8); assert.equal(out.tokens[0].items.length, 2);
   assert.equal(out.walls[0].type, "porte"); assert.equal(out.walls[0].ouverte, false);
   JSON.stringify(out);
 }
@@ -233,7 +233,7 @@ console.log("flottants OK");
   const G = await import("../scripts/enemies.js");
   // Niveau 1 : stats de classe + 3 points libres (Brute : +1 For, +4 PV)
   const b1 = G.generateEnemyStats({ classe: "Brute", niveau: 1 });
-  assert.deepEqual(b1.totals, { pv: 29, for: 9, mag: 3, def: 7, res: 4, tech: 3, vit: 5 });
+  assert.deepEqual(b1.totals, { pv: 28, for: 8, mag: 3, def: 7, res: 5, tech: 4, vit: 5 });
   assert.equal(b1.rank, "D");
   // Plus haut niveau = stats plus hautes, croissance moyenne stable
   const b10 = G.generateEnemyStats({ classe: "Brute", niveau: 10 });
@@ -245,13 +245,15 @@ console.log("flottants OK");
   const boss = G.generateEnemyStats({ classe: "Brute", niveau: 10, boss: true });
   assert.ok(hard.totals.for > b10.totals.for && boss.totals.for > hard.totals.for && boss.totals.pv >= b10.totals.pv + 8);
   assert.ok(G.generateEnemyStats({ classe: "Brute", niveau: 10, difficulte: "facile" }).totals.for < b10.totals.for);
-  // Aux dés : que des 6 = maximum, que des 1 = stats de niveau 1
+  // Aux dés : que des réussites = maximum, que des 1 = stats de niveau 1
   const lucky = G.generateEnemyStats({ classe: "Brute", niveau: 10, croissance: "des", rng: () => 0.99 });
   const unlucky = G.generateEnemyStats({ classe: "Brute", niveau: 10, croissance: "des", rng: () => 0 });
   assert.ok(lucky.totals.for > b10.totals.for);
   assert.deepEqual(unlucky.totals, b1.totals);
-  // Réserves : limite du niveau respectée
-  for (const l of [1, 9, 10, 25, 40]) for (const v of Object.values(G.enemyDice("Coursier", l, 1))) assert.ok(v <= C.maxDicePerStat(l));
+  // Réserves : 1d10 par stat et 2d10 de classe, puis 3 crans tous les 10 niveaux dans les stats de classe
+  assert.deepEqual(G.enemyDice("Coursier", 9), { pv: [10], for: [10, 10], mag: [10], def: [10], res: [10], tech: [10], vit: [10, 10] });
+  assert.deepEqual(G.enemyDice("Coursier", 10).vit.concat(G.enemyDice("Coursier", 10).for).sort((a, b) => a - b), [8, 8, 8, 10]);
+  assert.deepEqual(G.enemyDice("Coursier", 1, 1).pv, [10, 10]);
   // Armes de base
   assert.equal(G.defaultWeapon("Brute", 1, "D"), "Hache bronze");
   assert.equal(G.defaultWeapon("Brute", 6, "D"), "Hache fer");
@@ -276,14 +278,14 @@ console.log("flottants OK");
     globalThis.game = prevGame;
   }
   console.log("ennemis OK");
-  // Personnage principal : +3 PV max, +2 dés libres, +3 PV actuels à la création
+  // Personnage principal : +3 PV max, +3 crans libres, +3 PV actuels à la création
   const P = await import("../scripts/progression.js");
   const mk = (role) => ({ uuid: "A." + role, id: role, name: role, effects: [], items: [], system: { props: P.unitPropsFromClass("Mercenaire", { role }) } });
   const lord = mk("principal"), rec = mk("secondaire");
   const E2 = api.engine;
   assert.equal(E2.effectiveStats(api.readUnit(lord)).pvMax, E2.effectiveStats(api.readUnit(rec)).pvMax + C.LORD_BONUS.pv);
   assert.equal(lord.system.props.pv, rec.system.props.pv + C.LORD_BONUS.pv);
-  assert.equal(E2.allocation(api.readUnit(lord)).des, E2.allocation(api.readUnit(rec)).des + C.LORD_BONUS.des);
+  assert.equal(E2.allocation(api.readUnit(lord)).crans, E2.allocation(api.readUnit(rec)).crans + C.LORD_BONUS.crans);
   console.log("lord OK");
   const pl = Cb.critCutInPayload({ name: "Payreb", actorId: "abc", weaponName: "Épée fer", dmg: 24 }, { theme: "blitz", duration: 3 });
   assert.deepEqual(pl, { theme: "blitz", format: "popout", text: "Payreb – CRITIQUE !", subText: "Épée fer · −24 PV", customDuration: 3, actorId: "abc", characterImageSource: "actor" });
@@ -298,7 +300,7 @@ console.log("flottants OK");
   const unit = api.readUnit(actor);
   const d = UP.panelData(unit, { img: "a.png" });
   assert.equal(d.pvMax, Number(sheet(actor, "pv_max")));
-  assert.equal(d.combat.find(c => c.k === "atq").value, 9);
+  assert.equal(d.combat.find(c => c.k === "atq").value, 8);
   assert.equal(d.stats.length, 7);
   assert.deepEqual(d.inventory.map(i => [i.name, i.equipped, i.count]), [["Épée bronze", true, "50/50"]]);
   assert.equal(d.traits[0].name, "Boost [+10 Esquive]");

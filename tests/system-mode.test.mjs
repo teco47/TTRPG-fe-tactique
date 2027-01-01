@@ -75,7 +75,7 @@ assert.equal(sword.system.type_arme, "epee");
 assert.equal(sword.system.props, undefined);
 assert.equal(S.catalogItemData("Flamme").type, "tome");
 assert.equal(S.catalogItemData("Mercenaire").type, "classe");
-assert.equal(S.catalogItemData("Mercenaire").system.cl_mod_pv, 4);
+assert.equal(S.catalogItemData("Mercenaire").system.cl_mod_pv, 2);
 assert.equal(S.tokenBars().bar1.attribute, "barre_pv");
 
 // Création d'une unité : acteur « unite », objets du système, arme de départ équipée
@@ -115,5 +115,44 @@ const { ensureConvoy } = await import("../scripts/convoi.js");
 const convoy = await ensureConvoy();
 assert.equal(convoy.type, "convoi");
 assert.equal(convoy.system.or, 0);
+
+// 0.23.0 : conversion au premier lancement, une seule fois même si elle est relancée
+{
+  const P = await import("../scripts/progression.js"), messages = [];
+  const put = (o, d) => { for (const [k, v] of Object.entries(d)) { const p = k.split("."); let x = o; for (const q of p.slice(0, -1)) x = x[q] ??= {}; x[p.at(-1)] = v; } };
+  const doc = (name, role) => {
+    const item = { id: "c", name: "Brute", type: "classe", system: { ...S.catalogItemData("Brute").system, cl_mod_pv: 10 } };
+    const a = { id: name, name, type: "unite", flags: {}, items: [item], system: { ...P.unitPropsFromClass("Brute"), base_pv: 15, pv: 25, role, des_for: 4 } };
+    a.getFlag = (m, k) => a.flags[m]?.[k]; a.update = async (d) => put(a, d);
+    a.updateEmbeddedDocuments = async (_t, l) => l.forEach(u => put(item, u));
+    return a;
+  };
+  const hero = doc("Héros", "secondaire"), foe = doc("Bandit", "ennemi");
+  const before = JSON.stringify(foe);
+  const ready = hooks.ready.find(f => f.toString().includes("migrateDice"));
+  const num = (v) => v.split(".").reduce((a, x) => a * 1000 + Number(x), 0);
+  foundry.utils.isNewerVersion = (a, b) => num(a) > num(b);
+  globalThis.ChatMessage = { create: async (m) => messages.push(m) };
+  Object.assign(game, { users: { activeGM: game.user }, actors: [hero, foe], scenes: [], items: [] });
+  sys.version = "0.23.0";
+  for (let i = 0; i < 2; i++) { settings.set("systemVersion", "0.22.0"); await ready(); }
+  assert.deepEqual([hero.system.base_pv, hero.system.pv, hero.system.des_for, hero.items[0].system.cl_mod_pv], [20, 24, 2, 4]);
+  assert.equal(JSON.stringify(foe), before); // les ennemis gardent leurs stats
+  assert.equal(messages.length, 1); assert.match(messages[0].content, /Héros/); assert.doesNotMatch(messages[0].content, /Bandit/);
+  assert.equal(settings.get("systemVersion"), "0.23.0");
+  // 0.23.1 : une fiche créée en 0.23.0 (sans drapeau) garde sa base et ses dés, seul son objet Classe est mis à jour
+  const fresh = doc("Neuf", "secondaire");
+  Object.assign(fresh.system, { base_pv: 22, pv: 20, d8_for: 1 });
+  game.actors = [fresh]; sys.version = "0.23.1"; await ready();
+  assert.deepEqual([fresh.system.base_pv, fresh.system.pv, fresh.system.des_for, fresh.system.d8_for, fresh.items[0].system.cl_mod_pv], [22, 20, 4, 1, 4]);
+  assert.equal(messages.length, 1);
+  // 0.23.2 : +3 PV par promotion, PV actuels compris ; une seconde fois ne change rien
+  const knight = doc("Promu", "secondaire");
+  knight.items = [{ id: "b", name: "Brute", type: "classe", system: { ...S.catalogItemData("Brute").system } }, { id: "g", name: "Guerrier", type: "classe", system: { ...S.catalogItemData("Guerrier").system, cl_mod_pv: 4 } }];
+  knight.updateEmbeddedDocuments = async (_t, l) => l.forEach(u => put(knight.items.find(i => i.id === u._id), u));
+  knight.system.pv = 20; game.actors = [knight]; sys.version = "0.23.2";
+  for (let i = 0; i < 2; i++) { settings.set("systemVersion", "0.23.1"); await ready(); }
+  assert.deepEqual([knight.system.pv, knight.items[1].system.cl_mod_pv], [23, 7]);
+}
 
 console.log("system-mode OK");

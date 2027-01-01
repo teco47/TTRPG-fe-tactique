@@ -8,6 +8,7 @@
  * Élites (0.20.0) : le drapeau planté du Héraut et les Élémentaires de l'Invocateur suivent les mêmes règles de vie.
  * flags.spectre : { shaman, kind } ; kind vide pour un Spectre, « drapeau », ou la clé de l'Élémentaire (config.js).
  */
+import { poolProps } from "./dice.js";
 import { MODULE_ID, TRAITS, TRAIT_RULES, WEAPON_TYPES, ELEMENTAIRES, spectreStats, propsOf, propPath } from "./config.js";
 import { readUnit, effectiveStats, hasTrait } from "./engine.js";
 import { terrainAtPoint } from "./terrain.js";
@@ -33,7 +34,7 @@ export function spectreProps(stats, level = 1) {
     pv: stats.pv, blessures: 0, jet_bouclier: 0, jet_aile: 0, jet_esprit: 0, jet_fureur: 0,
     bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0, base_mvt: stats.mvt
   };
-  for (const k of ["pv", "for", "mag", "def", "res", "tech", "vit"]) Object.assign(props, { [`base_${k}`]: stats[k], [`niv_${k}`]: 0, [`des_${k}`]: 1 });
+  for (const k of ["pv", "for", "mag", "def", "res", "tech", "vit"]) Object.assign(props, { [`base_${k}`]: stats[k], [`niv_${k}`]: 0, ...poolProps(k, [10]) });
   for (const t of Object.keys(WEAPON_TYPES)) props[`rang_${t}`] = t === "griffe" ? TRAIT_RULES.spectre.rang : "D";
   return props;
 }

@@ -1,13 +1,14 @@
 /**
- * FE Tactique – migration 0.20.0 des fiches existantes (partie pure, testable hors Foundry).
- * Rang E supprimé (la lecture des fiches le convertit en D), Scribe → Prêtre, Prêtre avancé → Évêque, 3 dés de classe,
+ * FE Tactique – migrations 0.20.0 et 0.23.0 des fiches existantes (partie pure, testable hors Foundry).
+ * 0.20.0 : rang E supprimé (la lecture des fiches le convertit en D), Scribe → Prêtre, Prêtre avancé → Évêque, dés de classe,
  * Mouvement 4 des classes de base à pied, promotions et traits par défaut. Aucun dé n'est relancé pour les niveaux déjà passés.
  */
 import { classItemData } from "./setup.js";
-import { CLASSES, PROMOTED_CLASSES, propsOf } from "./config.js";
+import { CLASSES, PROMOTED_CLASSES, STATS, propsOf } from "./config.js";
+import { poolProps } from "./dice.js";
 
 /** Champs d'une classe remis à jour depuis le catalogue ; les modificateurs de stats de la fiche ne bougent pas. */
-const CLASS_FIELDS = ["cl_mvt", "cl_promos", "cl_de1", "cl_de2", "cl_de3", "cl_trait", "cl_mots", "cl_armes", "cl_rang"];
+const CLASS_FIELDS = ["cl_mvt", "cl_promos", "cl_de1", "cl_de2", "cl_trait", "cl_mots", "cl_armes", "cl_rang"];
 
 /** Nom d'une classe en 0.20.0. Le palier distingue l'ancien Prêtre (avancé) du nouveau (de base). */
 export function renamedClass(name, palier = 1) {
@@ -17,7 +18,7 @@ export function renamedClass(name, palier = 1) {
   return n;
 }
 
-const diceOf = (p) => [p.cl_de1, p.cl_de2, p.cl_de3].map(d => String(d ?? "aucun")).filter(d => d && d !== "aucun");
+const diceOf = (p) => [p.cl_de1, p.cl_de2].map(d => String(d ?? "aucun")).filter(d => d && d !== "aucun");
 
 /**
  * Objet Classe d'avant 0.20.0 → { name, system (champs changés), dice (écart de dés par stat), mvt (écart) }, ou null si rien ne change.
@@ -52,4 +53,57 @@ export function unitMigration(props, classes = []) {
   const classe = renamedClass(props?.classe, top ? top.props?.cl_palier : props?.palier);
   if (props?.classe && classe !== String(props.classe).trim()) actor.classe = classe;
   return items.length || Object.keys(actor).length ? { items, actor } : null;
+}
+
+/* ------------------------------------------------------------------ */
+/*  0.23.0 : dés du d10 au d4                                          */
+/* ------------------------------------------------------------------ */
+
+/** Avant la 0.23.0 : un dé acheté coûtait 3 PM, un 6 de PV donnait +3, les PV de départ étaient de 15. */
+const OLD = { diePrice: 3, hpPerHit: 3, baseHp: 15, newBaseHp: 20 };
+const DICE_FIELDS = ["cl_de1", "cl_de2", ...STATS.map(s => `cl_mod_${s}`)];
+const num = (v, d = 0) => { const x = Number(v ?? d); return Number.isFinite(x) ? x : d; };
+
+/** Objet Classe du catalogue → champs à changer (bonus et deux d10), ou null. Une classe inventée par le MJ n'est pas touchée. */
+export function classDiceMigration(name, props) {
+  const nom = String(name ?? "").trim();
+  if (!CLASSES[nom] && !PROMOTED_CLASSES[nom]) return null;
+  const next = propsOf(classItemData(nom));
+  const system = Object.fromEntries(DICE_FIELDS.filter(k => String(props?.[k] ?? "") !== String(next[k])).map(k => [k, next[k]]));
+  return Object.keys(system).length ? system : null;
+}
+
+/**
+ * Fiche d'un personnage → { items: [{ _id, system }], actor: { champ: valeur }, refund }, ou null si elle ne se convertit pas.
+ * Les ennemis gardent leurs stats (fixées par le scénario), et les invocations ou décors n'ont pas de classe.
+ * Base : 20 PV au lieu de 15. Gains de niveau : gardés, sauf les PV, divisés par 3 comme ce que donne un dé réussi.
+ * Dés : 1d10 par stat et les 2d10 de chaque classe ; les crans libres sont à placer ; les dés achetés sont remboursés en PM.
+ * classes : [{ id, name, props }] ; flags : { diceBought, boosts } de la fiche.
+ */
+export function unitDiceMigration(props, classes = [], flags = {}) {
+  if (props?.role === "ennemi") return null;
+  const virtual = !classes.length && CLASSES[String(props?.classe ?? "").trim()];
+  if (!classes.length && !virtual) return null;
+  const items = [], pools = Object.fromEntries(STATS.map(s => [s, 1]));
+  let classHp = virtual ? virtual.pv - OLD.newBaseHp : 0; // PV venant des classes, après conversion
+  let oldClassHp = virtual ? classHp : 0;
+  for (const c of classes) {
+    const system = classDiceMigration(c.name, c.props);
+    if (system) items.push({ _id: c.id, system });
+    const after = { ...c.props, ...system };
+    for (const d of diceOf(after)) if (d in pools) pools[d] += 1;
+    classHp += num(after.cl_mod_pv); oldClassHp += num(c.props?.cl_mod_pv);
+  }
+  if (virtual) for (const d of virtual.des) pools[d] += 1;
+  const boost = num(flags.boosts?.pv); // booster de PV : compté dans les niveaux, gardé entier
+  const oldGain = num(props?.niv_pv), gain = boost + Math.round((oldGain - boost) / OLD.hpPerHit);
+  const base = num(props?.base_pv, OLD.baseHp) + OLD.newBaseHp - OLD.baseHp;
+  const actor = { base_pv: base, niv_pv: gain };
+  const hpDelta = (base + classHp + gain) - (num(props?.base_pv, OLD.baseHp) + oldClassHp + oldGain);
+  const hp = num(props?.pv);
+  if (hp > 0) actor.pv = Math.max(1, hp + hpDelta);
+  for (const s of STATS) Object.assign(actor, poolProps(s, Array(pools[s]).fill(10)));
+  const refund = Math.max(0, num(flags.diceBought)) * OLD.diePrice;
+  if (refund) actor.pm = num(props?.pm) + refund;
+  return { items, actor, refund };
 }

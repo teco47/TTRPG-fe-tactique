@@ -9,6 +9,7 @@
  * Les identifiants sont conservés : les soutiens (rangés par identifiant d'acteur) restent valides.
  */
 import { TEMPLATE_IDS, MODULE_ID } from "../config.js";
+import { classMigration, unitMigration, classDiceMigration, unitDiceMigration } from "../migration.js";
 import { FIELDS, ACTOR_TYPES, ITEM_TYPES } from "./schema.js";
 
 const BY_TEMPLATE = Object.fromEntries(Object.entries(TEMPLATE_IDS).map(([type, id]) => [id, type]));
@@ -62,12 +63,39 @@ export function convertActor(data) {
     token.bar1 = { attribute: "barre_pv" };
     if (token.bar2) token.bar2 = { attribute: null };
   }
-  return {
+  const actor = {
     _id: data._id, name: data.name, type, img: data.img, sort: data.sort ?? 0,
     folder: data.folder ?? null, flags: data.flags ?? {}, ownership: data.ownership,
     prototypeToken: token, effects: data.effects ?? [],
     system: pickProps(type, data.system?.props), items
   };
+  return type === "unite" ? upgradeUnit(actor) : actor;
+}
+
+/** Un monde CSB a toujours les anciennes règles : classes renommées (0.20.0), puis dés du d10 au d4 (0.23.0). */
+function upgradeUnit(actor) {
+  const classes = () => actor.items.filter(i => i.type === "classe").map(i => ({ id: i._id, name: i.name, props: i.system }));
+  for (const plan of [(p, c) => unitMigration(p, c), (p, c) => unitDiceMigration(p, c, actor.flags?.[MODULE_ID])]) {
+    const m = plan(actor.system, classes());
+    if (!m) continue;
+    for (const { _id, name, system } of m.items) {
+      const item = actor.items.find(i => i._id === _id);
+      Object.assign(item.system, system);
+      if (name) item.name = name;
+    }
+    Object.assign(actor.system, m.actor);
+    if ("refund" in m) actor.flags = { ...actor.flags, [MODULE_ID]: { ...actor.flags?.[MODULE_ID], des10: true, diceBought: 0 } };
+  }
+  return actor;
+}
+
+/** Objet Classe posé dans le monde CSB : mêmes mises à jour. */
+function upgradeItem(item) {
+  if (item?.type !== "classe") return item;
+  const m = classMigration(item.name, item.system);
+  if (m) { item.name = m.name; Object.assign(item.system, m.system); }
+  Object.assign(item.system, classDiceMigration(item.name, item.system));
+  return item;
 }
 
 const foundry_clone = (o) => JSON.parse(JSON.stringify(o));
@@ -79,7 +107,7 @@ export function convertExport(json) {
   for (const d of list) {
     const a = convertActor(d);
     if (a) { actors.push(a); continue; }
-    const i = convertItem(d);
+    const i = upgradeItem(convertItem(d));
     if (i) { items.push(i); continue; }
     if (d && !String(d.type ?? "").startsWith("_")) skipped.push(d.name ?? "?");
   }

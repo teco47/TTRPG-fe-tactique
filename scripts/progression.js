@@ -1,10 +1,11 @@
 /**
- * FE Tactique – montée de niveau (réserves de d6), fin de phase, nouvelle unité.
+ * FE Tactique – montée de niveau (dés de stat, du d10 au d4), fin de phase, nouvelle unité.
  */
 import { reducedCost } from "./camp-rules.js";
 import { playSound } from "./sounds.js";
-import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, TEMPLATE_IDS, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, TRAIT_RULES, START_RANK, nextWeaponRank, rankBlock, traitSaleFee, sixGain, masteryReference, maxDicePerStat, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
+import { MODULE_ID, TRAITS, SUPPORT_LINES, STATS, STAT_LABELS, MAX_LEVEL, TEMPLATE_IDS, TERRAINS, WEAPON_TYPES, WEAPON_RANK_COST, TRAIT_RULES, START_RANK, nextWeaponRank, rankBlock, traitSaleFee, masteryReference, CRAN_COST, isUnitActor, LORD_BONUS, propsOf, propPath, isUnitSheet, changedProps, isSystemMode, STATUS, POISON } from "./config.js";
 import { readUnit, effectiveStats, readTrait, traitPrice, traitPriceForUnit, hasTrait, bestSupportRank, supportRankIndex } from "./engine.js";
+import { STEP_CRANS, DIE_GAIN, nextSize, readPool, poolProps, improvePool, poolText, poolFormula, rollFaces, isHit } from "./dice.js";
 import { resolvePath, lineClass } from "./class-line.js";
 import { terrainUnderToken } from "./terrain.js";
 import { applyOperations } from "./socket.js";
@@ -25,20 +26,33 @@ function targetActors() {
 
 /**
  * Pure : calcule une montée de niveau à partir des résultats de dés.
- * dice : { pv: [..], for: [..], ... } ; level : niveau avant la montée.
+ * dice : { pv: [{ v, s }], for: [...], ... } (v : résultat, s : taille du dé) ; level : niveau avant la montée.
  */
 export function computeLevelUp(level, dice) {
   const gains = {};
-  let sixes = 0;
+  let hits = 0;
   for (const s of STATS) {
-    const n = (dice[s] ?? []).filter(v => v === 6).length;
-    sixes += n;
-    gains[s] = n * sixGain(s);
+    const n = (dice[s] ?? []).filter(isHit).length;
+    hits += n;
+    gains[s] = n * DIE_GAIN;
   }
   const newLevel = level + 1;
-  let pm = Math.max(0, masteryReference(level) - sixes);
+  const pm = Math.max(0, masteryReference(level) - hits);
   const milestone = newLevel % 5 === 0 ? 5 : 0;
-  return { newLevel, gains, sixes, pmMalchance: pm, pmPalier: milestone, pm: pm + milestone };
+  return { newLevel, gains, hits, pmMalchance: pm, pmPalier: milestone, pm: pm + milestone };
+}
+
+/** Lance toutes les réserves ({ stat: tailles }) : { dice: { stat: [{ v, s }] }, rolls }. */
+async function rollPools(pools) {
+  const rolls = [], dice = {};
+  for (const s of STATS) {
+    dice[s] = [];
+    if (!pools[s].length) continue;
+    const r = await new Roll(poolFormula(pools[s])).evaluate();
+    rolls.push(r);
+    dice[s] = rollFaces(r, pools[s]);
+  }
+  return { dice, rolls };
 }
 
 export async function levelUp(actor) {
@@ -48,17 +62,11 @@ export async function levelUp(actor) {
   const level = Number(p.niveau ?? 1);
   if (level >= MAX_LEVEL) return ui.notifications.warn(`${actor.name} est déjà au niveau maximum (${MAX_LEVEL}).`);
 
-  const pools = {};
-  const rolls = [];
-  const dice = {};
-  for (const s of STATS) {
-    pools[s] = Math.max(0, Number(p[`des_${s}`] ?? 1));
-    if (pools[s] > 0) {
-      const r = await new Roll(`${pools[s]}d6`).evaluate();
-      rolls.push(r);
-      dice[s] = r.dice[0].results.map(x => x.result);
-    } else dice[s] = [];
-  }
+  const pools = Object.fromEntries(STATS.map(s => [s, readPool(p, s)]));
+  let drawn = await rollPools(pools);
+  // Aucun dé réussi : relance unique et discrète. Le premier tirage n'apparaît nulle part (ni animation, ni message, ni dés 3D).
+  if (!Object.values(drawn.dice).flat().some(isHit)) drawn = await rollPools(pools);
+  const { dice, rolls } = drawn;
   const res = computeLevelUp(level, dice);
   const unit = readUnit(actor);
   const frame = frameOf(actor);
@@ -71,47 +79,59 @@ export async function levelUp(actor) {
   // L'animation joue le jingle sur chaque poste ; sans animation, le jingle est diffusé seul.
   if (!broadcastLevelAnim(anim)) playSound("niveau");
 
-  const rows = STATS.map(s => {
-    const faces = dice[s].map(v => `<span class="fe-die ${v === 6 ? "six" : ""}">${v}</span>`).join("");
-    return `<tr><th>${STAT_LABELS[s]}</th><td>${faces || "<i>aucun dé</i>"}</td><td>${res.gains[s] ? `<b>+${res.gains[s]}</b>` : "—"}</td></tr>`;
-  }).join("");
-  const limit = maxDicePerStat(res.newLevel);
+  const rows = STATS.map(s => `<tr><th>${STAT_LABELS[s]}</th><td>${facesHTML(dice[s]) || "<i>aucun dé</i>"}</td><td>${res.gains[s] ? `<b>+${res.gains[s]}</b>` : "—"}</td></tr>`).join("");
   const content = `
   <div class="fe-chat fe-levelup">
     <h3>${esc(actor.name)} passe niveau ${res.newLevel} !</h3>
     <table class="fe-log">${rows}</table>
-    <p>Stats gagnées : ${res.sixes} (un 6 de PV donne +3 PV et compte pour 1).</p>
+    <p>Dés réussis : ${res.hits} (un dé réussit sur sa plus haute face et donne +1).</p>
     <p>Points de maîtrise : +${res.pmMalchance} (référence ${masteryReference(level)})${res.pmPalier ? ` +${res.pmPalier} (palier du niveau ${res.newLevel})` : ""} = <b>+${res.pm} PM</b>.</p>
-    <p class="fe-sub">Limite de dés par stat à ce niveau : ${limit}d6. Emplacements de traits : ${4 + 2 * Math.min(4, Math.floor(res.newLevel / 10))}.</p>
+    <p class="fe-sub">Emplacements de traits à ce niveau : ${4 + 2 * Math.min(4, Math.floor(res.newLevel / 10))}.</p>
   </div>`;
   return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content, rolls, flags: { [MODULE_ID]: { levelUp: true } } });
 }
 
-/** Achat d'un dé de stat avec des PM (3 PM par défaut). */
+/** Résultats de dés pour un message : la taille en petit, les dés réussis en doré. */
+export const facesHTML = (faces) => faces.map(d => `<span class="fe-die ${isHit(d) ? "six" : ""}" data-tooltip="d${d.s}">${d.v}<sub>d${d.s}</sub></span>`).join("");
+
+/** Prix en PM pour réduire un dé de cette taille (1, 2 ou 3 crans). */
+export function dieStepCost(size) {
+  let cran = CRAN_COST;
+  try { const v = game.settings.get(MODULE_ID, "cranCost"); if (v !== undefined && v !== null && Number.isFinite(Number(v))) cran = Number(v); } catch (e) { /* réglage absent */ }
+  return STEP_CRANS[size] * cran;
+}
+
+/** Réduire un dé de stat d'une taille avec des PM : d10→d8 2 PM, d8→d6 4 PM, d6→d4 6 PM. */
 export async function buyDie(actor) {
   actor ??= targetActors()[0];
   if (!isUnitActor(actor)) return ui.notifications.warn("Sélectionne une unité FE.");
   const p = propsOf(actor);
-  const level = Number(p.niveau ?? 1);
-  const limit = maxDicePerStat(level);
-  const cost = Number(game.settings.get(MODULE_ID, "dieCost") ?? 3);
-  const options = STATS.map(s => {
-    const n = Number(p[`des_${s}`] ?? 1);
-    return `<option value="${s}" ${n >= limit ? "disabled" : ""}>${STAT_LABELS[s]} (${n}d6${n >= limit ? ", limite atteinte" : ""})</option>`;
+  const pm = Number(p.pm ?? 0);
+  const options = STATS.flatMap(s => {
+    const pool = readPool(p, s);
+    return [...new Set(pool)].filter(nextSize).map(size => {
+      const cost = dieStepCost(size);
+      return `<option value="${s}:${size}" ${cost > pm ? "disabled" : ""}>${STAT_LABELS[s]} (${poolText(pool)}) : d${size} → d${nextSize(size)}, ${cost} PM</option>`;
+    });
   }).join("");
-  const stat = await DialogV2().wait({
-    window: { title: `Acheter un dé (${cost} PM) – ${actor.name}` },
-    content: `<p>PM disponibles : ${p.pm ?? 0}. Limite : ${limit}d6 par stat au niveau ${level}.</p><select name="stat">${options}</select>`,
-    buttons: [{ action: "ok", label: "Acheter", default: true, callback: (e, b) => b.form.elements.stat.value }, { action: "cancel", label: "Annuler" }],
+  const choice = await DialogV2().wait({
+    window: { title: `Améliorer un dé – ${actor.name}` },
+    content: `<p>PM disponibles : <b>${pm}</b>. Un dé plus petit réussit plus souvent : 1 chance sur sa taille.</p><select name="die">${options}</select>`,
+    buttons: [{ action: "ok", label: "Améliorer", default: true, callback: (e, b) => b.form.elements.die.value }, { action: "cancel", label: "Annuler" }],
     rejectClose: false
   }).catch(() => null);
-  if (!stat || stat === "cancel") return;
-  if (Number(p.pm ?? 0) < cost) return ui.notifications.warn("Pas assez de PM.");
+  if (!choice || choice === "cancel") return;
+  const [stat, text] = choice.split(":"), size = Number(text), cost = dieStepCost(size);
+  // La fiche est relue : elle a pu changer pendant que la fenêtre était ouverte.
+  const now = propsOf(actor), pool = readPool(now, stat);
+  if (!pool.includes(size)) return ui.notifications.warn("Ce dé a changé entre-temps : recommence.");
+  if (Number(now.pm ?? 0) < cost) return ui.notifications.warn("Pas assez de PM.");
   await actor.update({
-    [propPath(`des_${stat}`)]: Number(p[`des_${stat}`] ?? 1) + 1, [propPath("pm")]: Number(p.pm) - cost,
-    [`flags.${MODULE_ID}.diceBought`]: Number(actor.getFlag(MODULE_ID, "diceBought") ?? 0) + 1
+    ...Object.fromEntries(Object.entries(poolProps(stat, improvePool(pool, size))).map(([k, v]) => [propPath(k), v])),
+    [propPath("pm")]: Number(now.pm) - cost,
+    [`flags.${MODULE_ID}.cransBought`]: Number(actor.getFlag(MODULE_ID, "cransBought") ?? 0) + STEP_CRANS[size]
   });
-  ui.notifications.info(`${actor.name} : +1 dé de ${STAT_LABELS[stat]}.`);
+  ui.notifications.info(`${actor.name} : un d${size} de ${STAT_LABELS[stat]} devient un d${nextSize(size)}.`);
 }
 
 /** Prochain rang et prix, réductions d'entraînement (interlude) et des Disciplines comprises ; block : pourquoi il ne s'achète pas. */
@@ -287,12 +307,12 @@ export function unitPropsFromClass(className, overrides = {}, parcours = "") {
   const c = lineClass(resolvePath(className, parcours));
   const props = {
     classe: className, niveau: 1, exp: 0, pm: 5, role: "secondaire", palier: String(c.palier), tags: "",
-    base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: c.mvt,
+    base_pv: 20, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: c.mvt,
     pv: c.pv, blessures: 0, jet_bouclier: 0, jet_aile: 0, jet_esprit: 0, jet_fureur: 0,
     bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0
   };
   for (const s of STATS) props[`niv_${s}`] = 0;
-  for (const s of STATS) props[`des_${s}`] = 1;
+  for (const s of STATS) Object.assign(props, poolProps(s, [10]));
   for (const d of c.des) props[`des_${d}`] += 1;
   for (const t of Object.keys(WEAPON_TYPES)) props[`rang_${t}`] = START_RANK;
   // totals : stats totales voulues. L'écart avec la classe va dans les points libres (niveau 1) ou les gains de niveau.
@@ -303,7 +323,7 @@ export function unitPropsFromClass(className, overrides = {}, parcours = "") {
     for (const st of STATS) {
       if (totals[st] === undefined) continue;
       const diff = totals[st] - c[st];
-      if (lvl <= 1) out[`base_${st}`] = (st === "pv" ? 15 : 5) + diff;
+      if (lvl <= 1) out[`base_${st}`] = (st === "pv" ? 20 : 5) + diff;
       else out[`niv_${st}`] = diff;
     }
     if (totals.pv !== undefined && rest.pv === undefined) out.pv = totals.pv;
@@ -434,12 +454,12 @@ export function registerDefaultHooks() {
 /*  Valeurs par défaut manquantes                                      */
 /* ------------------------------------------------------------------ */
 export const UNIT_DEFAULTS = {
-  niveau: 1, exp: 0, pm: 5, pv: 15, blessures: 0, role: "secondaire", palier: "1",
+  niveau: 1, exp: 0, pm: 5, pv: 20, blessures: 0, role: "secondaire", palier: "1",
   jet_bouclier: 0, jet_aile: 0, jet_esprit: 0, jet_fureur: 0,
   bon_prec: 0, bon_esq: 0, bon_crit: 0, bon_atq: 0, bon_def: 0,
-  base_pv: 15, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 4,
+  base_pv: 20, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 4,
   niv_pv: 0, niv_for: 0, niv_mag: 0, niv_def: 0, niv_res: 0, niv_tech: 0, niv_vit: 0,
-  des_pv: 1, des_for: 1, des_mag: 1, des_def: 1, des_res: 1, des_tech: 1, des_vit: 1,
+  ...Object.assign({}, ...STATS.map(s => poolProps(s, [10]))),
   ...Object.fromEntries(Object.keys(WEAPON_TYPES).map(t => [`rang_${t}`, START_RANK]))
 };
 

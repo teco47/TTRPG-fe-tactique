@@ -36,7 +36,7 @@ assert.equal(C.propPath("pv", sysActor), "system.pv");
 assert.equal(C.propPath("pv", csbActor), "system.props.pv");
 const sCsb = E.sheetSummary(E.readUnit(csbActor));
 const sSys = E.sheetSummary(E.readUnit(sysActor));
-assert.equal(sSys.atq, 9);
+assert.equal(sSys.atq, 8);
 assert.equal(sSys.prec, 104);
 assert.equal(sSys.esq, 24);
 assert.deepEqual(sSys, sCsb);
@@ -53,10 +53,10 @@ const exported = {
 };
 const conv = convertActor(exported);
 assert.equal(conv.type, "unite");
-assert.equal(conv.system.pv, "18"); // nettoyé par migrateData (texte -> nombre)
+assert.equal(conv.system.pv, 23); // fiche CSB convertie aux règles 0.23.0 : 5 PV de base en plus
 assert.ok(!("calcul_csb" in conv.system));
 assert.equal(conv.prototypeToken.bar1.attribute, "barre_pv");
-assert.deepEqual(conv.flags, exported.flags);
+assert.deepEqual(conv.flags["fe-tactique"].supports, { zzz: "C" });
 assert.deepEqual(conv.items.map(i => i.type), ["arme", "tome"]);
 assert.equal(csbType({ type: "_template", system: { props: {} } }), null);
 const bundle = convertExport({

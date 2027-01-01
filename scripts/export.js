@@ -106,7 +106,7 @@ export function buildSceneExport(api) {
     legendeTerrain: Object.fromEntries(Object.entries(LETTERS).map(([k, v]) => [v, C.TERRAINS[k]?.label ?? k])),
     terrain: terrainGrid, casesParTerrain: counts,
     regions, walls, tokens,
-    reglages: Object.fromEntries(["terrainCosts", "durabilityOnMiss", "fortHeal", "freeDice", "traitCost", "dieCost"].map(k => { try { return [k, game.settings.get(C.MODULE_ID, k)]; } catch (e) { return [k, null]; } }))
+    reglages: Object.fromEntries(["terrainCosts", "durabilityOnMiss", "fortHeal", "freeCrans", "freeD10", "traitCost", "cranCost"].map(k => { try { return [k, game.settings.get(C.MODULE_ID, k)]; } catch (e) { return [k, null]; } }))
   };
 }
 

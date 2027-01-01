@@ -32,7 +32,7 @@ assert.equal(D.decayingText({ def: -3, prec: 20 }), "−3 Déf, +20 Préc");
 assert.equal(Object.keys(C.ELITE_CLASSES).length, 24);
 for (const [nom, c] of Object.entries(C.ELITE_CLASSES)) {
   assert.ok(c.de.length && c.de.every(b => C.ADVANCED_CLASSES[b]), `${nom} : classe avancée inconnue`);
-  assert.equal(c.des.length, 3, nom);
+  assert.equal(c.des.length, 2, nom);
   for (const t of c.traitsDefaut) { const x = C.TRAITS.find(y => y.nom === t); assert.ok(x, `${nom} : ${t}`); assert.equal(C.traitPriceFor(x.prix, x.prixClasses, [nom]), 0, `${nom} : ${t} gratuit`); }
   assert.equal(E.readClass({ ...S.classItemData(nom), id: "x" }).palier, 3);
 }
@@ -55,7 +55,7 @@ assert.deepEqual([0, 2, 4, 6, 8, 10].map(C.traitSaleFee), [0, 1, 1, 2, 2, 3]);
   assert.deepEqual(m.items.map(i => i.name), ["Prêtre", "Évêque"]);
   assert.ok(!("cl_mod_mag" in m.items[0].system)); // modificateurs du MJ gardés
   assert.equal(m.actor.classe, "Évêque");
-  assert.deepEqual([m.actor.des_vit, m.actor.des_pv, m.actor.des_mag], [2, 2, undefined]);
+  assert.deepEqual([m.actor.des_vit, m.actor.des_res, m.actor.des_mag], [2, 2, undefined]); // Prêtre : mag vit ; Évêque : res mag
   assert.equal(m.actor.base_mvt, undefined); // l’Évêque garde le Mouvement de l’ancien Prêtre
   // Deuxième passage : rien ne change
   const again = [["Prêtre", oldScribe, 0], ["Évêque", oldPriest, 1]].map(([name, p, i]) => ({ id: "x", name, props: { ...p, ...m.items[i].system } }));
