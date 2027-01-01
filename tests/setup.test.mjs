@@ -45,8 +45,9 @@ assert.deepEqual(bruteC.mods, { pv: 4, for: 2, mag: -2, def: 2, res: 0, tech: -1
 for (const [nom, c] of Object.entries(C.CLASSES)) {
   const m = { pv: c.pv - 20, for: c.for - 5, mag: c.mag - 5, def: c.def - 5, res: c.res - 5, tech: c.tech - 5, vit: c.vit - 5 };
   const magique = m.for === -2 && m.mag > 0;
-  assert.equal(magique ? m.for : m.mag, -2, nom);
-  const utile = m.pv / 2 + (magique ? m.mag : m.for) + m.def + m.res + m.tech + m.vit;
+  const inutile = magique ? m.for : m.mag;
+  assert.equal(inutile, nom === "Sauvage" ? -1 : -2, nom); // le Sauvage peut devenir Druide
+  const utile = inutile + 2 + m.pv / 2 + (magique ? m.mag : m.for) + m.def + m.res + m.tech + m.vit;
   assert.equal(utile, C.profileFromKeywords(c.motsCles ?? []) === "pied" ? 5 : 3, nom);
 }
 for (const [nom, c] of Object.entries(C.PROMOTED_CLASSES)) {

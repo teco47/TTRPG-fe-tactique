@@ -125,6 +125,8 @@ Hooks.once("ready", async () => {
   }
   // 0.23.0 : dés du d10 au d4, base de 20 PV, nouveaux bonus de classe ; après migrateClasses, qui renomme les classes
   if (foundry.utils.isNewerVersion("0.23.0", done || "0.0.0")) await migrateDice();
+  // 0.23.1 : bonus ajustés (Sauvage, Chevalier, Général) ; les fiches sont déjà aux nouveaux dés, seuls leurs objets Classe suivent
+  else if (foundry.utils.isNewerVersion("0.23.1", done)) await migrateDice({ classesOnly: true });
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
 
@@ -132,7 +134,7 @@ Hooks.once("ready", async () => {
  * 0.23.0 : conversion des personnages et des objets Classe. Le drapeau « des10 » évite de convertir deux fois une fiche
  * si le premier lancement est interrompu. Les ennemis gardent leurs stats et leurs objets Classe.
  */
-async function migrateDice() {
+async function migrateDice({ classesOnly = false } = {}) {
   const flat = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`system.${k}`, v]));
   const world = game.items.filter(i => i.type === "classe").map(i => {
     const system = classDiceMigration(i.name, i.system);
@@ -145,7 +147,7 @@ async function migrateDice() {
     const m = unitDiceMigration(actor.system, actor.items.filter(i => i.type === "classe").map(i => ({ id: i.id, name: i.name, props: i.system })), actor.flags?.[MODULE_ID] ?? {});
     if (!m) return;
     // Fiche déjà convertie : seuls ses objets Classe sont repris, ce qui est sans effet s'ils sont à jour.
-    const done = actor.getFlag(MODULE_ID, "des10");
+    const done = classesOnly || actor.getFlag(MODULE_ID, "des10");
     if (!done) await actor.update({ ...flat(m.actor), [`flags.${MODULE_ID}.des10`]: true, [`flags.${MODULE_ID}.diceBought`]: 0 });
     if (m.items.length) await actor.updateEmbeddedDocuments("Item", m.items.map(i => ({ _id: i._id, ...flat(i.system) })), { feSkipClass: true });
     if (!done) report.push(`<li><b>${foundry.utils.escapeHTML(actor.name)}</b>${m.refund ? ` : ${m.refund} PM rendus` : ""}</li>`);

@@ -2,6 +2,15 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.23.1 : bonus de trois classes (01/01/2027)
+
+Demandé par Teco le 01/01/2027.
+
+- **Sauvage** : Mag −1 (au lieu de −2) et Déf −1 (au lieu de 0).
+- **Chevalier** : Déf +2 (au lieu de +3) et Vit +1 (au lieu de 0).
+- **Général** : PV +2 (au lieu de +4) et Vit +1 (au lieu de 0).
+- Les fiches des personnages de ces classes sont mises à jour au premier lancement. Les ennemis déjà créés ne changent pas.
+
 ## 0.23.0 : dés du d10 au d4 (01/01/2027)
 
 Système fixé avec Teco du 31/12/2026 au 01/01/2027. **Sauvegarde le monde avant la mise à jour** : les fiches sont converties au premier lancement.

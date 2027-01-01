@@ -26,7 +26,7 @@ for (const [nom, c] of Object.entries(C.ADVANCED_CLASSES)) {
   }
 }
 // Valeurs validées (decisions.md)
-assert.deepEqual(C.ADVANCED_CLASSES["Chevalier"].mods, { pv: 4, for: 1, mag: 0, def: 3, res: -1, tech: 0, vit: 0 });
+assert.deepEqual(C.ADVANCED_CLASSES["Chevalier"].mods, { pv: 4, for: 1, mag: 0, def: 2, res: -1, tech: 0, vit: 1 });
 assert.equal(C.ADVANCED_CLASSES["Chevalier"].mvt, 4);
 assert.deepEqual(C.ADVANCED_CLASSES["Héros"].motsCles, []); // à pied, plus Lourd
 assert.deepEqual(C.ADVANCED_CLASSES["Héros"].mods, { pv: 2, for: 1, mag: 0, def: 1, res: 0, tech: 1, vit: 1 });

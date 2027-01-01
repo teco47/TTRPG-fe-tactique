@@ -343,7 +343,8 @@ export const OBJECTS = [
 /*  Classes de base (bonus et dés de la 0.23.0)                        */
 /* ------------------------------------------------------------------ */
 // stats après modificateurs de classe, avant les 3 points libres (base 20 PV / 5 depuis la 0.23.0)
-// Budget : la stat d'attaque inutile (Mag des classes physiques, For des mages et du Moine) est à −2 et ne compte pas ;
+// Budget : la stat d'attaque inutile (Mag des classes physiques, For des mages et du Moine) est à −2 et ne compte pas
+// (le Sauvage, qui peut devenir Druide, y met 1 point : Mag −1) ;
 // les 6 autres (PV/2, attaque, Déf, Rés, Tech, Vit) totalisent +5 à pied et +3 monté ou volant. Deux d10 par classe.
 export const CLASSES = {
   "Soldat":     { pv: 24, for: 6, mag: 3, def: 7, res: 4, tech: 6, vit: 5, des: ["def", "pv"], armes: ["lance"], depart: "Lance bronze", mvt: 4, traitDefaut: "Bouclier" },
@@ -354,7 +355,7 @@ export const CLASSES = {
   "Brute":      { pv: 24, for: 7, mag: 3, def: 7, res: 5, tech: 4, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 4 },
   "Mercenaire": { pv: 22, for: 6, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "tech"], armes: ["epee"], depart: "Épée bronze", mvt: 4 },
   "Prêtre":     { pv: 22, for: 3, mag: 7, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "vit"], armes: ["lumiere"], depart: "Éclat", mvt: 4 },
-  "Sauvage":    { pv: 24, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 4 },
+  "Sauvage":    { pv: 24, for: 7, mag: 4, def: 4, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 4 },
   "Moine":      { pv: 22, for: 3, mag: 7, def: 4, res: 7, tech: 5, vit: 6, des: ["res", "mag"], armes: ["sceptre"], depart: "Soin", mvt: 4 },
   "Apprentie":  { pv: 22, for: 3, mag: 7, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Flamme", mvt: 4 },
   "Shaman":     { pv: 24, for: 3, mag: 7, def: 5, res: 7, tech: 5, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Miasme", mvt: 4, traitDefaut: "Esprit" }
@@ -370,7 +371,7 @@ export const CLASSES = {
 // Rang offert dans les types d'arme de la classe : D, comme les classes de base (les rangs C, B, A s'achètent en PM).
 const CM = (pv, f, mag, def, res, tech, vit) => ({ pv, for: f, mag, def, res, tech, vit });
 export const ADVANCED_CLASSES = {
-  "Chevalier":          { mods: CM(4, 1, 0, 3, -1, 0, 0), des: ["def", "for"], armes: ["lance"], mvt: 4, motsCles: ["blinde"], traitsDefaut: ["Carapace"], de: ["Soldat"], promotions: ["Général", "Grand Chevalier", "Hallebardier"] },
+  "Chevalier":          { mods: CM(4, 1, 0, 2, -1, 0, 1), des: ["def", "for"], armes: ["lance"], mvt: 4, motsCles: ["blinde"], traitsDefaut: ["Carapace"], de: ["Soldat"], promotions: ["Général", "Grand Chevalier", "Hallebardier"] },
   "Cavalier":           { mods: CM(2, 1, 0, 1, 0, 0, 0), des: ["for", "def"], armes: ["lance"], mvt: 7, motsCles: ["cavalier"], traitsDefaut: ["Canto"], de: ["Soldat", "Écuyer"], promotions: ["Général", "Grand Chevalier", "Archer monté", "Paladin"] },
   "Assassin":           { mods: CM(0, 2, 0, 0, 0, 1, 2), des: ["vit", "for"], armes: ["epee"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Voleur", "Mercenaire"], promotions: ["Ombre", "Seigneur des serres", "Sorcelâme", "Bretteur"] },
   "Lancier":            { mods: CM(2, 2, 0, 1, 0, 1, 0), des: ["for", "tech"], armes: ["lance"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Soldat"], promotions: ["Général", "Maître d'arme", "Héraut", "Hallebardier"] },
@@ -395,7 +396,7 @@ export const ADVANCED_CLASSES = {
 /* ------------------------------------------------------------------ */
 // Même forme que les classes avancées ; de : classes avancées qui y mènent. À partir du niveau 20, avec un Magister supérieur.
 export const ELITE_CLASSES = {
-  "Général": { mods: CM(4, 1, 0, 2, 0, 0, 0), des: ["def", "pv"], armes: ["lance", "hache"], mvt: 5, motsCles: ["blinde"], traitsDefaut: ["Forteresse"], de: ["Chevalier", "Cavalier", "Lancier", "Guerrier"], promotions: [] },
+  "Général": { mods: CM(2, 1, 0, 2, 0, 0, 1), des: ["def", "pv"], armes: ["lance", "hache"], mvt: 5, motsCles: ["blinde"], traitsDefaut: ["Forteresse"], de: ["Chevalier", "Cavalier", "Lancier", "Guerrier"], promotions: [] },
   "Grand Chevalier": { mods: CM(2, 1, 0, 2, 0, 0, -1), des: ["def", "for"], armes: ["epee", "lance", "hache"], mvt: 7, motsCles: ["cavalier", "blinde"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier", "Cavalier", "Héros"], promotions: [] },
   "Hallebardier": { mods: CM(2, 3, 0, 0, 0, 1, 0), des: ["for", "for"], armes: ["lance"], mvt: 6, motsCles: [], traitsDefaut: ["Bocle"], de: ["Chevalier", "Lancier"], promotions: [] },
   "Paladin": { mods: CM(0, 1, 0, 1, 1, 0, 0), des: ["for", "res"], armes: ["epee", "lance"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Cavalier", "Chevalier Pégase"], promotions: [] },

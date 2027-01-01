@@ -140,6 +140,12 @@ assert.equal(convoy.system.or, 0);
   assert.equal(JSON.stringify(foe), before); // les ennemis gardent leurs stats
   assert.equal(messages.length, 1); assert.match(messages[0].content, /Héros/); assert.doesNotMatch(messages[0].content, /Bandit/);
   assert.equal(settings.get("systemVersion"), "0.23.0");
+  // 0.23.1 : une fiche créée en 0.23.0 (sans drapeau) garde sa base et ses dés, seul son objet Classe est mis à jour
+  const fresh = doc("Neuf", "secondaire");
+  Object.assign(fresh.system, { base_pv: 22, pv: 20, d8_for: 1 });
+  game.actors = [fresh]; sys.version = "0.23.1"; await ready();
+  assert.deepEqual([fresh.system.base_pv, fresh.system.pv, fresh.system.des_for, fresh.system.d8_for, fresh.items[0].system.cl_mod_pv], [22, 20, 4, 1, 4]);
+  assert.equal(messages.length, 1);
 }
 
 console.log("system-mode OK");
