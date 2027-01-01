@@ -2,6 +2,13 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.24.4 : relecture des règles (01/01/2027)
+
+Demandé par Teco le 01/01/2027 : vérifier que les règles et le guide suivent le système.
+
+- **Règles** : l'aide-mémoire cite la macro par son nom actuel, *FE – Améliorer un dé de stat*. Le reste des règles et du guide était à jour.
+- **Spectre** : l'encadré des traits donnait encore 4 Pui à la Griffe spectrale. Il affiche maintenant les valeurs du catalogue (6 Pui depuis la 0.24.0).
+
 ## 0.24.3 : ennemis générés à leurs PV maximum (01/01/2027)
 
 Signalé par Teco le 01/01/2027.
