@@ -427,6 +427,7 @@ ${ul([
 function pageSpectre() {
   const R = TRAIT_RULES.spectre;
   const st = spectreStats(10, 6);
+  const griffe = WEAPONS.find(w => w[0] === R.arme);
   const tr = TRAITS.find(t => t.nom === R.art);
   return `
 <h2>Invocation : le Spectre du Shaman</h2>
@@ -434,7 +435,7 @@ ${ul([
     `<b>Invoquer</b> (menu, compte comme l'action) : le Shaman dépense <b>${R.jetons} jetons Esprit</b> et choisit une case adjacente libre. Il peut en invoquer autant qu'il veut, tant qu'il a les jetons.`,
     "<b>Contrôle</b> : le Spectre joue dans le camp du Shaman, avec le même joueur. Il agit à partir de la phase suivante.",
     `<b>Stats</b>, fixées à l'invocation d'après la Mag et la Rés du Shaman (moitiés arrondies à l'inférieur) : PV 10 + Mag, For 6 + Mag/2, Mag 6 + Mag/2, Déf 3 + Rés/2, Rés 7 + Rés/2, Tech 5 + Mag/2, Vit 5 + Mag/2. Mvt ${R.mvt}, <b>Volant</b>. Exemple, Shaman à 10 Mag et 6 Rés : PV ${st.pv}, For ${st.for}, Mag ${st.mag}, Déf ${st.def}, Rés ${st.res}, Tech ${st.tech}, Vit ${st.vit}.`,
-    `<b>Arme</b> : ${esc(R.arme)} (Griffe, physique, rang ${R.rang}), 4 Pui, 80 Préc, 5 Crit, 1 Poids, durabilité infinie.`,
+    `<b>Arme</b> : ${esc(R.arme)} (Griffe, physique, rang ${R.rang}), ${griffe[2]} Pui, ${griffe[3]} Préc, ${griffe[4]} Crit, ${griffe[5]} Poids, durabilité infinie.`,
     `<b>${esc(R.art)}</b> : ${esc(tr?.effet ?? "")}. Les PV sont payés au début du combat, il faut en avoir plus de ${tr?.art?.coutPV ?? 5}.`,
     "<b>Fin</b> : le Spectre ne gagne pas d'EXP et ne reçoit pas de blessure. Il disparaît s'il tombe, quand son Shaman tombe (tous ses Spectres avec lui) et à la fin de la bataille (Fin de carte ou Nouveau chapitre)."
   ])}`;
@@ -694,7 +695,7 @@ ${table(["Macro", "Usage"], [
     ["FE – Nouvelle unité", "Créer un personnage"],
     ["FE – Montée de niveau", "Monter de niveau avec 100 EXP"],
     ["FE – Classe et promotion", "Choisir sa classe ou se promouvoir"],
-    ["FE – Acheter un dé de stat", "Dépenser des PM pour un dé"],
+    ["FE – Améliorer un dé de stat", "Dépenser des PM pour réduire un dé"],
     ["FE – Acheter un rang d'arme", "Dépenser des PM pour un rang"],
     ["FE – Pool d'EXP", "Répartir l'EXP commune"],
     ["FE – Soutiens", "Voir les soutiens de l'unité"],
