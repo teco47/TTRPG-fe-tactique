@@ -2,6 +2,46 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.23.0 : dés du d10 au d4 (01/01/2027)
+
+Système fixé avec Teco du 31/12/2026 au 01/01/2027. **Sauvegarde le monde avant la mise à jour** : les fiches sont converties au premier lancement.
+
+### Dés et stats
+
+- **Départ** : 20 PV et 5 partout ailleurs, avant les bonus de la classe. Chaque stat a **1d10**.
+- **Réussite** : un dé réussit sur sa plus haute face et donne **+1**, PV compris (un 6 de PV donnait +3).
+- **Crans** : d10 → d8 coûte 1 cran, d8 → d6 2 crans, d6 → d4 3 crans. **6 crans libres** à la création, puis 2 PM par cran. Il n'y a plus de nombre maximum de dés par stat.
+- **Classes** : les 54 classes ont de nouveaux bonus. Chacune donne **2d10** et **+5 points** (+3 si elle est montée ou volante), 1 point valant 2 PV. Les 3 points libres de la création restent.
+- **Personnage principal** : 3 crans de plus (au lieu de 2 dés) et toujours +3 PV.
+- **Relance discrète** : si aucun dé ne réussit, tous les dés sont relancés une fois. Seul le second tirage est montré et compté.
+- **PM** : références inchangées (2, 4, 5, 6), moins le nombre de dés réussis, et 5 PM tous les 5 niveaux.
+- **Promotion tardive** : les 2d10 de la classe sont lancés une fois par niveau passé, comme avant.
+
+### Dans Foundry
+
+- Fiche : bouton **Améliorer un dé**. En mode *Modifier les stats*, un clic sur un dé le réduit ; − et + changent le nombre de dés.
+- Création : un bouton par dé, avec les crans restants.
+- Animation : chaque dé a la forme de sa taille (losange, carré, triangle).
+- **Ennemis** : mêmes dés que les personnages, et 3 crans tous les 10 niveaux dans les stats de leur dernière classe.
+- Réglages *Crans libres au niveau 1* et *Prix d'un cran de dé*, à la place de *Dés libres* et *Prix d'un dé*.
+
+### Conversion des mondes existants
+
+- Personnages et neutres : base de 20 PV, nouveaux bonus et dés de classe, crans libres à placer. Les stats gagnées en montant de niveau restent ; les PV gagnés sont divisés par 3.
+- Les dés achetés sont remboursés 3 PM chacun. Le MJ reçoit la liste des fiches converties dans le chat.
+- Les bonus des classes du système sont remplacés, même s'ils avaient été modifiés à la main. Une classe créée par le MJ garde ses bonus et ses deux premiers dés.
+- Les ennemis déjà créés gardent leurs stats. Pour profiter des nouvelles valeurs, recrée-les avec le générateur.
+
+### Checklist 0.23.0
+
+- [ ] Ouvrir un monde 0.22 sauvegardé : message de conversion, aucune erreur en console, PV et dés corrects sur chaque fiche.
+- [ ] Placer les 6 crans d'un personnage (fiche, *Modifier les stats*) : le compteur tombe à 0 et l'alerte disparaît.
+- [ ] Améliorer un dé avec des PM : 2, 4 puis 6 PM, et les crans libres ne bougent pas.
+- [ ] Monter de niveau : formes des dés lisibles, dés réussis en doré, même résultat dans le chat.
+- [ ] Créer un personnage principal : 9 crans à placer, boutons grisés quand il n'en reste pas assez.
+- [ ] Promouvoir une unité au niveau 12 : les 2d10 sont ajoutés et rattrapés sur 2 niveaux.
+- [ ] Générer un Général de niveau 24 et un boss : les combats restent équilibrés.
+
 ## 0.22.0 : générateur d'ennemis pour toutes les classes (27/12/2026)
 
 Demandé par Teco le 27/12/2026.

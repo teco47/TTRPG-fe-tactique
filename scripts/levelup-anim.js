@@ -5,6 +5,7 @@
  * Jouée chez tous les joueurs (socket), cadrage du portrait réglé par acteur (flag levelPortrait).
  * Message de chat avec bouton quand une unité atteint 100 EXP.
  */
+import { DIE_GAIN, drawPools } from "./dice.js";
 import { MODULE_ID, STATS, STAT_LABELS, isUnitActor, propsOf, propPath, feChannel } from "./config.js";
 import { playSound, preloadSounds } from "./sounds.js";
 
@@ -34,7 +35,7 @@ export function diceTimeline(rows, { start = 0.1, roll = 0.5 } = {}) {
   const total = rows.reduce((a, r) => a + r.dice.length, 0);
   const step = total > 0 ? Math.min(0.075, 1.8 / total) : 0.075;
   let d = start;
-  const out = rows.map(r => r.dice.map(v => { const x = { v, d, land: d + roll }; d += step; return x; }));
+  const out = rows.map(r => r.dice.map(({ v, s }) => { const x = { v, s, hit: v === s, d, land: d + roll }; d += step; return x; }));
   const end = total ? d - step + roll : start;
   return { dice: out, end };
 }
@@ -43,11 +44,11 @@ export function diceTimeline(rows, { start = 0.1, roll = 0.5 } = {}) {
 export function levelAnimData({ name, className, level, before, res, dice, img, frame }) {
   const rows = STATS.map(s => {
     const o = Number(before?.[s] ?? 0);
-    return { key: s, label: STAT_LABELS[s], o, per: s === "pv" ? 2 : 1, gain: Number(res.gains[s] ?? 0), max: gaugeMax(s, o + Number(res.gains[s] ?? 0)), dice: [...(dice[s] ?? [])] };
+    return { key: s, label: STAT_LABELS[s], o, gain: Number(res.gains[s] ?? 0), max: gaugeMax(s, o + Number(res.gains[s] ?? 0)), dice: [...(dice[s] ?? [])] };
   });
   return {
     name, className: className ?? "", from: level, to: res.newLevel, img: img ?? "", frame: { ...DEFAULT_FRAME, ...(frame ?? {}) },
-    rows, sixes: res.sixes, diceCount: rows.reduce((a, r) => a + r.dice.length, 0),
+    rows, hits: res.hits, diceCount: rows.reduce((a, r) => a + r.dice.length, 0),
     points: rows.reduce((a, r) => a + r.gain, 0), pm: res.pm, pmMalchance: res.pmMalchance, pmPalier: res.pmPalier
   };
 }
@@ -56,8 +57,15 @@ export function levelAnimData({ name, className, level, before, res, dice, img, 
 /*  Rendu                                                              */
 /* ------------------------------------------------------------------ */
 
-const PIPS = { 1: [[15, 15]], 2: [[8, 8], [22, 22]], 3: [[8, 8], [15, 15], [22, 22]], 4: [[8, 8], [22, 8], [8, 22], [22, 22]], 5: [[8, 8], [22, 8], [15, 15], [8, 22], [22, 22]], 6: [[8, 7], [22, 7], [8, 15], [22, 15], [8, 23], [22, 23]] };
-const dieHTML = (v, d) => `<i class="fe-lva-die${v === 6 ? " six" : ""}" style="--d:${d.toFixed(3)}s"><svg viewBox="0 0 30 30">${(PIPS[v] ?? []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${v === 6 ? "#8e1b1b" : "#2b2b2b"}"/>`).join("")}</svg></i>`;
+/** Contour de chaque dé (30 × 30) : losange du d10 et du d8, carré du d6, triangle du d4 ; y : hauteur du chiffre. */
+const DIE_SHAPES = {
+  10: { d: "M15 1 29 12 15 29 1 12Z", y: 18.5, f: 12 }, 8: { d: "M15 1 29 15 15 29 1 15Z", y: 20, f: 14 },
+  6: { d: "M4 2H26a2 2 0 0 1 2 2V26a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z", y: 21, f: 17 }, 4: { d: "M15 2 29 27H1Z", y: 24, f: 14 }
+};
+const dieHTML = ({ v, s, hit, d }) => {
+  const k = DIE_SHAPES[s] ?? DIE_SHAPES[6];
+  return `<i class="fe-lva-die d${s}${hit ? " six" : ""}" style="--d:${d.toFixed(3)}s"><svg viewBox="0 0 30 30"><path d="${k.d}"/><text x="15" y="${k.y}" font-size="${k.f}">${v}</text></svg></i>`;
+};
 const pct = (x) => `${Math.max(0, Math.min(100, x * 100)).toFixed(2)}%`;
 
 /** Style de l'image du portrait selon le cadrage. */
@@ -73,7 +81,7 @@ export function stageHTML(data, { final = false } = {}) {
   const rows = data.rows.map((r, i) => {
     const n = final ? r.o + r.gain : r.o;
     return `<div class="fe-lva-row" data-i="${i}"><i class="fe-lva-flash"></i><span class="fe-lva-lab">${esc(r.label)}</span>
-      <span class="fe-lva-dice">${tl.dice[i].map(x => dieHTML(x.v, x.d)).join("")}</span>
+      <span class="fe-lva-dice">${tl.dice[i].map(x => dieHTML(x)).join("")}</span>
       <span class="fe-lva-bar"><i class="b0" style="width:${pct(r.o / r.max)}"></i><i class="b1" style="left:${pct(r.o / r.max)};width:${final ? pct(r.gain / r.max) : 0}"></i></span>
       <span class="fe-lva-num${final && r.gain ? " up" : ""}">${n}</span><span class="fe-lva-gain">${final && r.gain ? `▲ +${r.gain}` : ""}</span></div>`;
   }).join("");
@@ -87,7 +95,7 @@ export function stageHTML(data, { final = false } = {}) {
 
 function noteHTML(d) {
   const pal = d.pmPalier ? ` + ${d.pmPalier} de palier` : "";
-  return `<b>${d.sixes}</b> six sur ${d.diceCount} dés · <b>+${d.points}</b> points · maîtrise <b>+${d.pm} PM</b> (${d.pmMalchance} de malchance${pal})`;
+  return `<b>${d.hits}</b> dé${d.hits > 1 ? "s" : ""} réussi${d.hits > 1 ? "s" : ""} sur ${d.diceCount} · maîtrise <b>+${d.pm} PM</b> (${d.pmMalchance} de malchance${pal})`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -169,9 +177,9 @@ function roll(stage, data, later, sound, close) {
     let cum = 0;
     const el = rowEls[i];
     tl.dice[i].forEach(x => {
-      if (x.v !== 6) return;
+      if (!x.hit) return;
       later(x.land, () => {
-        cum += r.per;
+        cum += DIE_GAIN;
         const num = el.querySelector(".fe-lva-num"), gain = el.querySelector(".fe-lva-gain");
         const bump = (n, c) => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
         bump(el, "hit");
@@ -215,8 +223,9 @@ export function portraitImg(actor, frame = frameOf(actor)) {
 
 /** Exemple de données pour l'aperçu : stats actuelles, un lancer tiré au hasard. */
 function sampleData(actor, frame, unit, computeLevelUp) {
-  const dice = {};
-  for (const s of STATS) dice[s] = Array.from({ length: Math.max(0, Number(unit?.dice?.[s] ?? 1)) }, () => 1 + Math.floor(Math.random() * 6));
+  const pools = {};
+  for (const s of STATS) pools[s] = unit?.dice?.[s] ?? [10];
+  const dice = drawPools(pools);
   const level = Number(unit?.level ?? 1);
   const res = computeLevelUp(level, dice);
   return levelAnimData({ name: actor.name, className: unit?.className, level, before: unit?.base, res, dice, img: portraitImg(actor, frame), frame });

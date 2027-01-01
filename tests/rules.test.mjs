@@ -29,7 +29,7 @@ for (const w of [...C.WEAPONS, ...C.TOMES]) assert.ok(byName["Catalogue des arme
 for (const s of C.STAVES) assert.ok(byName["Sceptres et objets"].includes(`<b>${esc(s.nom)}</b>`), s.nom);
 for (const t of C.TRAITS) assert.ok(byName["Traits"].includes(`<b>${esc(t.nom)}</b>`), t.nom);
 // Chiffres clés
-assert.match(byName["Classes et promotions"], /<td><b>Soldat<\/b><\/td><td>\+6<\/td><td>\+1<\/td><td>−2<\/td><td>\+3<\/td>/);
+assert.match(byName["Classes et promotions"], /<td><b>Soldat<\/b><\/td><td>\+4<\/td><td>\+1<\/td><td>−2<\/td><td>\+2<\/td>/);
 assert.match(byName["Terrain et déplacement"], /<td><b>Montagne<\/b><\/td><td>5<\/td><td>✕<\/td><td>✕<\/td><td>✕<\/td><td>1<\/td>/);
 assert.match(byName["Le combat"], /au moins <b>6<\/b>/);
 

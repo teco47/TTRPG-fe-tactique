@@ -28,7 +28,7 @@ Le catalogue, les macros et les règles sont dans l'onglet *Compendiums*, dossie
 
 ### Personnages
 
-*FE – Nouvelle unité* ouvre la fenêtre de création : classe, type, points, dés et joueur. L'unité créée est celle de l'aperçu. Le joueur complète ensuite sa fiche avec ses PM, son profil de soutien et ses goûts.
+*FE – Nouvelle unité* ouvre la fenêtre de création : classe, type, points, crans de dés et joueur. L'unité créée est celle de l'aperçu. Le joueur complète ensuite sa fiche avec ses PM, son profil de soutien et ses goûts.
 
 *FE – Gestion de l'armée* montre toutes les unités dans un tableau. Tu peux y changer le joueur d'une unité et poser les unités choisies sur la carte.
 
@@ -40,12 +40,14 @@ Le catalogue, les macros et les règles sont dans l'onglet *Compendiums*, dossie
 |---|---|
 | Facile | Croissance × 0,75 et −1 aux stats |
 | Normal | Croissance d'un personnage |
-| Difficile | Croissance × 1,25, +1 aux stats et 1 dé |
-| Extrême | Croissance × 1,5, +2 aux stats, 1 dé et 1 rang d'arme |
+| Difficile | Croissance × 1,25, +1 aux stats et 1d10 par stat |
+| Extrême | Croissance × 1,5, +2 aux stats, 1d10 par stat et 1 rang d'arme |
 
-L'option **Boss** ajoute +3 aux stats, 8 PV, 1 dé et 1 rang d'arme. Un boss est immunisé contre Silence, Sommeil, Folie et Entravé, et on ne peut pas le déplacer.
+L'option **Boss** ajoute +3 aux stats, 8 PV, 1d10 par stat et 1 rang d'arme. Un boss est immunisé contre Silence, Sommeil, Folie et Entravé, et on ne peut pas le déplacer.
 
 Pour une classe avancée ou d'élite, le **parcours** dit par quelles classes l'ennemi est passé (Soldat › Chevalier › Général). Il cumule leurs stats, leurs dés et leurs traits par défaut, comme un personnage promu dès le niveau requis. Le parcours conseillé est déjà choisi. L'arme suit la meilleure stat d'attaque de l'ennemi, sauf si tu en choisis une.
+
+Tous les 10 niveaux, un ennemi place 3 crans dans les stats de sa dernière classe.
 
 Le **comportement** s'affiche sur le jeton et te rappelle comment jouer l'ennemi. Il n'est pas automatique. *FE – Comportement* le modifie.
 
@@ -148,14 +150,18 @@ L'onglet *Matériaux* de la boutique et de la fiche du convoi montre les quantit
 
 La revente n'existe pas encore : ajoute l'or au convoi à la main.
 
+## Montée de niveau : la relance discrète
+
+Si aucun dé ne réussit à une montée de niveau, le système relance tous les dés une seule fois. Seul le second tirage s'affiche, dans l'animation comme dans le chat, et les joueurs ne voient pas la relance. Les PM de malchance se comptent sur ce second tirage. Les ennemis générés avec la croissance aux dés suivent la même règle.
+
 ## Régler le jeu
 
 Les réglages sont dans *Configurer les réglages*, section du système. Voici ceux qui changent les règles :
 
 | Réglage | Par défaut |
 |---|---|
-| Dés libres au niveau 1 | 4 |
-| Prix d'un dé de stat | 3 PM |
+| Crans libres au niveau 1 | 6 |
+| Prix d'un cran de dé | 2 PM : d10 → d8 coûte 2 PM, d8 → d6 4 PM, d6 → d4 6 PM |
 | Déduire le prix des traits | Oui. Retirer un trait rembourse ses PM. |
 | Un coup raté use l'arme | Oui |
 | Soin des forts et trônes | Oui |
@@ -197,7 +203,7 @@ Les raccourcis clavier sont dans la page *Aide-mémoire Foundry* des règles. Le
 | Gain d'EXP | Donner de l'EXP aux unités sélectionnées |
 | Fin de carte (MJ) | Distribuer les gains du chapitre |
 | Pool d'EXP | Répartir l'EXP commune |
-| Acheter un dé de stat, un rang d'arme | Dépenser des PM |
+| Améliorer un dé de stat, acheter un rang d'arme | Dépenser des PM |
 | Soutiens | Voir les soutiens, ou les gérer si tu es MJ |
 
 | Carte et affichage | Usage |

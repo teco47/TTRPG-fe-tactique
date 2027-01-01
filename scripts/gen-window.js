@@ -2,10 +2,11 @@
  * FE Tactique – fenêtre de création (macros « FE – Générer un ennemi » et « FE – Nouvelle unité »).
  * À gauche les choix, à droite l'unité telle qu'elle sera créée : les stats de l'aperçu sont celles de la fiche.
  */
-import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, RANKS, RANK_BONUS, MAX_LEVEL, WEAPON_TYPES, FREE_DICE, LORD_BONUS, WOUND_LIMIT, FREE_POINTS, CLASS_TIER, maxDicePerStat } from "./config.js";
+import { MODULE_ID, STATS, STAT_LABELS, CLASSES, WEAPONS, TOMES, STAVES, OBJECTS, RANKS, RANK_BONUS, MAX_LEVEL, WEAPON_TYPES, FREE_CRANS, LORD_BONUS, WOUND_LIMIT, FREE_POINTS, CLASS_TIER } from "./config.js";
 import { DIFFICULTIES, BEHAVIORS, generateEnemyStats, enemyRanks, defaultWeapon, createEnemy } from "./enemies.js";
 import { classSprite, randomGenre, spriteClassOf } from "./sprites.js";
 import { CLASSES_BY_TIER, classPaths, resolvePath, lineClass, pathLabel, classMinLevel } from "./class-line.js";
+import { STEP_CRANS, nextSize, improvePool, cransOf, poolProps, poolText } from "./dice.js";
 import { ownershipFor } from "./army.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -23,15 +24,15 @@ export const defaultState = (mode = "ennemi") => ({
 /*  Calculs purs                                                       */
 /* ------------------------------------------------------------------ */
 
-/** Personnage de niveau 1 : stats, dés, et ce qu'il reste à répartir. 1 point = +1, ou +2 PV. */
-export function characterStats({ classe, role = "secondaire", pts = {}, des = {}, freeDice = FREE_DICE }) {
+/** Personnage de niveau 1 : stats, dés, et ce qu'il reste à répartir. 1 point = +1, ou +2 PV. des : { stat: [tailles des dés réduits, dans l'ordre] }. */
+export function characterStats({ classe, role = "secondaire", pts = {}, des = {}, freeCrans = FREE_CRANS }) {
   const c = CLASSES[classe], totals = {}, dice = {};
   for (const s of STATS) {
     totals[s] = c[s] + (pts[s] ?? 0) * (s === "pv" ? 2 : 1);
-    dice[s] = 1 + c.des.filter(d => d === s).length + (des[s] ?? 0);
+    dice[s] = (des[s] ?? []).reduce(improvePool, Array(1 + c.des.filter(d => d === s).length).fill(10));
   }
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-  return { level: 1, totals, dice, rank: "D", points: FREE_POINTS - sum(pts), libres: freeDice + (role === "principal" ? LORD_BONUS.des : 0) - sum(des) };
+  return { level: 1, totals, dice, rank: "D", points: FREE_POINTS - sum(pts), libres: freeCrans + (role === "principal" ? LORD_BONUS.crans : 0) - Object.values(dice).reduce((a, d) => a + cransOf(d), 0) };
 }
 
 /** Fiche d'une arme du catalogue : { type, pui, rang }. */
@@ -67,10 +68,10 @@ function rollEnemy(S) {
 }
 
 /** Unité décrite par les choix en cours. */
-export function preview(S, freeDice = FREE_DICE) {
+export function preview(S, freeCrans = FREE_CRANS) {
   const foe = S.mode === "ennemi", path = pathOf(S), c = lineClass(path);
   if (foe && !S.gen) rollEnemy(S);
-  const u = foe ? S.gen : characterStats({ ...S, freeDice });
+  const u = foe ? S.gen : characterStats({ ...S, freeCrans });
   const lord = !foe && S.role === "principal" ? LORD_BONUS.pv : 0;
   const totals = { ...u.totals, pv: u.totals.pv + lord };
   const arme = foe ? S.arme || defaultWeapon(S.classe, u.level, u.rank, { parcours: path, stats: totals }) : c.depart, info = weaponInfo(arme);
@@ -92,21 +93,28 @@ function weaponOptions(classe, cur) {
   return `<optgroup label="Maniées par la classe">${opts(all.filter(mine).map(line), cur)}</optgroup><optgroup label="Autres">${opts(all.filter(w => !mine(w)).map(line), cur)}</optgroup>`;
 }
 
+/** Dé d'une stat à la création : un clic le réduit d'une taille. */
+function dieButton(s, size, left) {
+  const next = nextSize(size), cost = STEP_CRANS[size];
+  const label = next ? `${STAT_LABELS[s]} : d${size} vers d${next}, ${cost} cran${cost > 1 ? "s" : ""}` : `${STAT_LABELS[s]} : d4, le meilleur dé`;
+  return `<button type="button" class="fe-win-btn die" data-de="${s}" data-size="${size}"${next && cost <= left ? "" : " disabled"} aria-label="${label}" title="${label}">d${size}</button>`;
+}
+
 /** Aperçu de droite. */
-export function previewHTML(S, freeDice) {
-  const u = preview(S, freeDice), path = pathOf(S), c = lineClass(path), name = S.nom || `${S.classe}${u.foe && S.boss ? " (boss)" : ""}`;
+export function previewHTML(S, freeCrans) {
+  const u = preview(S, freeCrans), path = pathOf(S), c = lineClass(path), name = S.nom || `${S.classe}${u.foe && S.boss ? " (boss)" : ""}`;
   const tags = u.foe ? [DIFFICULTIES[S.difficulte].label, S.boss && "Boss", BEHAVIORS[S.behavior].label] : [ROLES[S.role]];
   const notes = [...(path.length > 1 ? [["Parcours", pathLabel(path)]] : []), ["Mouvement", c.mvt], [c.traits.length > 1 ? "Traits de départ" : "Trait de départ", c.traits.join(", ") || "Aucun"], u.foe ? ["Objet", S.objet === "aleatoire" ? "1 chance sur 3" : S.objet || "Aucun"] : ["Points de maîtrise", 5]];
   return `<div class="fe-gen-id"><img src="${esc(classSprite(spriteClassOf(path), genreOf(S))?.portrait ?? "icons/svg/mystery-man.svg")}" alt=""><div><h2>${esc(name)}</h2>${esc(S.classe)} niveau ${u.level}<p>${tags.filter(Boolean).map(t => `<span class="fe-gen-tag">${esc(t)}</span>`).join("")}</p></div></div>
-    <div class="fe-gen-box">${STATS.map(s => `<div class="fe-gen-stat${c.desClasse.includes(s) ? " cls" : ""}"><span>${STAT_LABELS[s]}</span><b>${u.totals[s]}</b><em class="${u.totals[s] < c[s] ? "neg" : ""}">${signed(u.totals[s] - c[s])}</em><i><u style="width:${Math.min(100, Math.round(100 * u.totals[s] / (s === "pv" ? 80 : 40)))}%"></u></i><small>${u.dice[s]}d6</small></div>`).join("")}<small>En vert : l'écart avec ${path.length > 1 ? "ses classes" : "la classe"}. En jaune : les stats de classe.</small></div>
+    <div class="fe-gen-box">${STATS.map(s => `<div class="fe-gen-stat${c.desClasse.includes(s) ? " cls" : ""}"><span>${STAT_LABELS[s]}</span><b>${u.totals[s]}</b><em class="${u.totals[s] < c[s] ? "neg" : ""}">${signed(u.totals[s] - c[s])}</em><i><u style="width:${Math.min(100, Math.round(100 * u.totals[s] / (s === "pv" ? 80 : 40)))}%"></u></i><small>${poolText(u.dice[s])}</small></div>`).join("")}<small>En vert : l'écart avec ${path.length > 1 ? "ses classes" : "la classe"}. En jaune : les stats de classe.</small></div>
     <div class="fe-gen-box fe-gen-arme"><span><b>${esc(u.arme ?? "Aucune arme")}</b><small>${u.info ? `${WEAPON_TYPES[u.info.type]?.label ?? ""} · rang ${u.rang}` : ""}</small></span>${u.attaque === null ? "" : `<span><b>${u.attaque}</b><small>Attaque</small></span>`}</div>
     <div class="fe-gen-box">${notes.map(([k, v]) => `<div class="fe-gen-note"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
     ${u.foe && S.croissance === "des" ? `<button type="button" class="fe-win-btn" data-do="relancer">Relancer les dés de croissance</button>` : ""}`;
 }
 
 /** Contenu de la fenêtre. joueurs : [{ id, name }]. */
-export function genHTML(S, { joueurs = [], isGM = true, freeDice = FREE_DICE } = {}) {
-  const foe = S.mode === "ennemi", u = preview(S, freeDice), tier = foe ? Number(S.palier) || 1 : 1;
+export function genHTML(S, { joueurs = [], isGM = true, freeCrans = FREE_CRANS } = {}) {
+  const foe = S.mode === "ennemi", u = preview(S, freeCrans), tier = foe ? Number(S.palier) || 1 : 1;
   const portrait = (k) => classSprite(spriteClassOf(k === S.classe ? pathOf(S) : resolvePath(k)), k === S.classe ? genreOf(S) : "defaut")?.portrait ?? "icons/svg/mystery-man.svg";
   const common = field("Nom", `<input type="text" name="nom" value="${esc(S.nom)}" placeholder="${esc(S.classe)}">`)
     + field("Apparence", `<select name="genre">${opts([["aleatoire", "Au hasard"], ["defaut", "Par défaut"], ["m", "Masculin"], ["f", "Féminin"]], S.genre)}</select>`);
@@ -120,32 +128,32 @@ export function genHTML(S, { joueurs = [], isGM = true, freeDice = FREE_DICE } =
       ${field("Objet porté", `<select name="objet">${opts([["aleatoire", "Au hasard (1 chance sur 3)"], ["", "Aucun"], ...OBJECTS.map(o => [o.nom, o.nom])], S.objet)}</select>`)}${field("Croissance", `<select name="croissance">${opts([["moyenne", "Moyenne"], ["des", "Lancée aux dés"]], S.croissance)}</select>`)}</div>
     <div>${check("drop", "Lâche l'objet à sa mort", S.drop)}${check("place", "Poser le jeton sur la carte", S.place)}</div>`;
   const char = () => `<div class="fe-gen-3">${common}${isGM ? field("Joueur", `<select name="joueur">${opts([["", "MJ"], ...joueurs.map(j => [j.id, j.name])], S.joueur)}</select>`) : ""}</div>
-    <h3>Type</h3><div class="fe-gen-btns">${btns("role", ROLES, S.role)}</div><small>${S.role === "principal" ? `${LORD_BONUS.des} dés libres et ${LORD_BONUS.pv} PV de plus, ${WOUND_LIMIT.principal} blessures avant la mort.` : S.role === "neutre" ? "Contrôlé par le MJ, dans le camp neutre." : `${freeDice} dés libres, ${WOUND_LIMIT.secondaire} blessures avant la mort.`}</small>
-    <div class="fe-gen-box"><div class="fe-gen-note"><h3>À répartir</h3><span>Points de stats : <b>${u.points}</b>, dés : <b>${u.libres}</b></span></div>
-      <div class="fe-gen-7">${STATS.map(s => `<div><b>${SHORT[s]}</b><button type="button" class="fe-win-btn" data-pt="${s}"${u.points > 0 ? "" : " disabled"} aria-label="Ajouter un point : ${STAT_LABELS[s]}">+${s === "pv" ? 2 : 1}</button><button type="button" class="fe-win-btn" data-de="${s}"${u.libres > 0 && u.dice[s] < maxDicePerStat(1) ? "" : " disabled"} aria-label="Ajouter un dé : ${STAT_LABELS[s]}">+1 dé</button></div>`).join("")}</div>
-      <button type="button" class="fe-win-btn" data-do="vider">Tout remettre à zéro</button> <small>Ce qui reste peut aussi se placer plus tard, sur la fiche.</small></div>`;
+    <h3>Type</h3><div class="fe-gen-btns">${btns("role", ROLES, S.role)}</div><small>${S.role === "principal" ? `${LORD_BONUS.crans} crans de dés et ${LORD_BONUS.pv} PV de plus, ${WOUND_LIMIT.principal} blessures avant la mort.` : S.role === "neutre" ? "Contrôlé par le MJ, dans le camp neutre." : `${freeCrans} crans de dés, ${WOUND_LIMIT.secondaire} blessures avant la mort.`}</small>
+    <div class="fe-gen-box"><div class="fe-gen-note"><h3>À répartir</h3><span>Points de stats : <b>${u.points}</b>, crans de dés : <b>${u.libres}</b></span></div>
+      <div class="fe-gen-7">${STATS.map(s => `<div><b>${SHORT[s]}</b><button type="button" class="fe-win-btn" data-pt="${s}"${u.points > 0 ? "" : " disabled"} aria-label="Ajouter un point : ${STAT_LABELS[s]}">+${s === "pv" ? 2 : 1}</button>${u.dice[s].map(size => dieButton(s, size, u.libres)).join("")}</div>`).join("")}</div>
+      <button type="button" class="fe-win-btn" data-do="vider">Tout remettre à zéro</button> <small>Un clic sur un dé le réduit : d10 → d8 (1 cran), d8 → d6 (2), d6 → d4 (3). Plus il est petit, plus il réussit souvent. Ce qui reste peut aussi se placer plus tard, sur la fiche.</small></div>`;
   return `<div class="fe-gen ${foe ? "foe" : "pj"}"><main>
       ${isGM ? `<div class="fe-gen-btns fe-gen-mode">${btns("mode", { ennemi: "Ennemi", personnage: "Personnage" }, S.mode)}</div>` : ""}
       ${foe ? `<div class="fe-gen-btns">${btns("palier", TIER_TABS, String(tier))}</div>` : ""}
       <div class="fe-gen-classes">${CLASSES_BY_TIER[tier].map(k => `<button type="button" class="${k === S.classe ? "on" : ""}" data-set="classe" data-val="${esc(k)}" aria-pressed="${k === S.classe}"><img src="${esc(portrait(k))}" alt=""><b>${esc(k)}</b></button>`).join("")}</div>
       ${foe ? enemy() : char()}
       <button type="button" class="fe-win-btn gold big" data-do="creer">${foe ? (S.place ? "Créer et poser sur la carte" : "Créer l'ennemi") : "Créer le personnage"}</button></main>
-    <aside>${previewHTML(S, freeDice)}</aside></div>`;
+    <aside>${previewHTML(S, freeCrans)}</aside></div>`;
 }
 
 /* ------------------------------------------------------------------ */
 /*  Fenêtre et création                                                */
 /* ------------------------------------------------------------------ */
-const freeDiceSetting = () => { try { const v = Number(game.settings.get(MODULE_ID, "freeDice")); return Number.isFinite(v) ? v : FREE_DICE; } catch (e) { return FREE_DICE; } };
+const freeCransSetting = () => { try { const v = Number(game.settings.get(MODULE_ID, "freeCrans")); return Number.isFinite(v) ? v : FREE_CRANS; } catch (e) { return FREE_CRANS; } };
 
 /** Crée l'unité décrite par les choix. */
 export async function createFromState(S) {
-  const u = preview(S, freeDiceSetting()), genre = genreOf(S);
+  const u = preview(S, freeCransSetting()), genre = genreOf(S);
   if (u.foe) return createEnemy({ classe: S.classe, parcours: S.parcours, niveau: S.niveau, nom: S.nom.trim(), difficulte: S.difficulte, croissance: S.croissance, genre, boss: S.boss, behavior: S.behavior, arme: S.arme, arme2: S.arme2, objet: S.objet, drop: S.drop, place: S.place, gen: S.gen });
   const { createUnit } = await import("./setup.js");
   // Le moteur ajoute lui-même les PV du personnage principal : on passe les stats sans ce bonus.
-  const base = characterStats({ ...S, freeDice: freeDiceSetting() });
-  const actor = await createUnit({ name: S.nom.trim() || S.classe, classe: S.classe, props: { role: S.role, genre, totals: base.totals, ...Object.fromEntries(STATS.map(s => [`des_${s}`, base.dice[s]])) } });
+  const base = characterStats({ ...S, freeCrans: freeCransSetting() });
+  const actor = await createUnit({ name: S.nom.trim() || S.classe, classe: S.classe, props: { role: S.role, genre, totals: base.totals, ...Object.assign({}, ...STATS.map(s => poolProps(s, base.dice[s]))) } });
   if (actor && S.joueur && game.user.isGM) await actor.update({ ownership: ownershipFor(actor.ownership, S.joueur) });
   return actor;
 }
@@ -159,7 +167,7 @@ function makeGenApp() {
     static DEFAULT_OPTIONS = { id: "fe-generator", classes: ["fe-win"], window: { title: "Créer une unité", icon: "fa-solid fa-user-plus", resizable: true }, position: { width: 1040, height: 780 } };
     state = defaultState();
     busy = false;
-    get context() { return { joueurs: [...game.users].filter(u => !u.isGM).map(u => ({ id: u.id, name: u.name })), isGM: game.user.isGM, freeDice: freeDiceSetting() }; }
+    get context() { return { joueurs: [...game.users].filter(u => !u.isGM).map(u => ({ id: u.id, name: u.name })), isGM: game.user.isGM, freeCrans: freeCransSetting() }; }
     async _renderHTML() { return genHTML(this.state, this.context); }
     _replaceHTML(result, content) {
       const top = content.querySelector(".fe-gen main")?.scrollTop ?? 0;
@@ -180,7 +188,7 @@ function makeGenApp() {
       if (name === "genre") S.tirage = randomGenre(spriteClassOf(pathOf(S)));
       if (["niveau", "croissance", "parcours"].includes(name)) S.gen = null;
       // Pendant la frappe, seul l'aperçu est redessiné : le champ garde le curseur.
-      if (["nom", "niveau"].includes(name)) this.element.querySelector(".fe-gen aside").innerHTML = previewHTML(S, freeDiceSetting());
+      if (["nom", "niveau"].includes(name)) this.element.querySelector(".fe-gen aside").innerHTML = previewHTML(S, freeCransSetting());
     }
     async #click(ev) {
       const b = ev.target.closest?.("button"), d = b?.dataset, S = this.state;
@@ -193,7 +201,7 @@ function makeGenApp() {
         if (d.set === "difficulte") S.gen = null;
       } else if (d.niv) { S.niveau = Math.max(classMinLevel(S.classe), Math.min(MAX_LEVEL, S.niveau + Number(d.niv))); S.gen = null; }
       else if (d.pt) S.pts = { ...S.pts, [d.pt]: (S.pts[d.pt] ?? 0) + 1 };
-      else if (d.de) S.des = { ...S.des, [d.de]: (S.des[d.de] ?? 0) + 1 };
+      else if (d.de) S.des = { ...S.des, [d.de]: [...(S.des[d.de] ?? []), Number(d.size)] };
       else if (d.do === "boss") { S.boss = !S.boss; S.gen = null; }
       else if (d.do === "vider") Object.assign(S, { pts: {}, des: {} });
       else if (d.do === "relancer") S.gen = null;

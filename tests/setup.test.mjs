@@ -9,10 +9,10 @@ globalThis.Actor = { create: async (d) => (created = d, { createEmbeddedDocument
 const S = await import("../scripts/setup.js");
 await S.createUnit({ name: "Soldat test", classe: "Soldat" });
 assert.equal(created.type, "unite");
-assert.equal(created.system.des_tech, 2);
+assert.equal(created.system.des_pv, 2);
 assert.equal(embedded.length, 3);
 assert.equal(embedded[0].name, "Soldat"); assert.equal(embedded[0].type, "classe");
-assert.equal(embedded[0].system.cl_mod_def, 3); assert.equal(embedded[0].system.cl_trait, "Bouclier");
+assert.equal(embedded[0].system.cl_mod_def, 2); assert.equal(embedded[0].system.cl_trait, "Bouclier");
 assert.equal(embedded[1].name, "Lance bronze"); assert.equal(embedded[1].system.equipee, true);
 assert.equal(embedded[1].system.sans_crit, true);
 assert.equal(embedded[2].name, "Bouclier"); assert.equal(embedded[2].system.equipe, true);
@@ -37,17 +37,21 @@ const brasier = E.readWeapon(S.catalogItemData("Dracocide")); // efficace contre
 assert.equal(E.isEffective(u, brasier, u), true);
 // Classes : emplacements, conditions et écarts
 const K = await import("../scripts/classes.js");
-assert.equal(embedded[0].system.cl_mod_res, 3); // Moine : Rés 8 = 5 + 3
+assert.equal(embedded[0].system.cl_mod_res, 2); // Moine : Rés 7 = 5 + 2
 const brute = S.catalogItemData("Brute");
 const bruteC = E.readClass(brute);
-assert.deepEqual(bruteC.mods, { pv: 10, for: 3, mag: -2, def: 2, res: -1, tech: -2, vit: 0 });
-// 0.8.0 : budget des classes de base (stat d'attaque inutile à −2, +7 à pied, +5 monté ou volant)
+assert.deepEqual(bruteC.mods, { pv: 4, for: 2, mag: -2, def: 2, res: 0, tech: -1, vit: 0 });
+// 0.23.0 : budget des classes (stat d'attaque inutile à −2 dans les classes de base, +5 à pied, +3 monté ou volant)
 for (const [nom, c] of Object.entries(C.CLASSES)) {
-  const m = { pv: c.pv - 15, for: c.for - 5, mag: c.mag - 5, def: c.def - 5, res: c.res - 5, tech: c.tech - 5, vit: c.vit - 5 };
+  const m = { pv: c.pv - 20, for: c.for - 5, mag: c.mag - 5, def: c.def - 5, res: c.res - 5, tech: c.tech - 5, vit: c.vit - 5 };
   const magique = m.for === -2 && m.mag > 0;
   assert.equal(magique ? m.for : m.mag, -2, nom);
   const utile = m.pv / 2 + (magique ? m.mag : m.for) + m.def + m.res + m.tech + m.vit;
-  assert.equal(utile, C.profileFromKeywords(c.motsCles ?? []) === "pied" ? 7 : 5, nom);
+  assert.equal(utile, C.profileFromKeywords(c.motsCles ?? []) === "pied" ? 5 : 3, nom);
+}
+for (const [nom, c] of Object.entries(C.PROMOTED_CLASSES)) {
+  const { pv, ...m } = c.mods;
+  assert.equal(pv / 2 + Object.values(m).reduce((a, b) => a + b, 0), c.motsCles.some(k => ["cavalier", "volant"].includes(k)) ? 3 : 5, nom);
 }
 // Unité faite à la main (10/5 partout, aucun objet Classe) -> choix de la Brute
 const blank = { niveau: 1, pv: 10, base_pv: 10, base_for: 5, base_mag: 5, base_def: 5, base_res: 5, base_tech: 5, base_vit: 5, base_mvt: 5,
@@ -57,7 +61,7 @@ assert.equal(K.currentTier(slots), 0);
 let el = K.classEligibility(bruteC, slots, blank);
 assert.equal(el.mode, "initial");
 let plan = K.planClassChange(blank, slots, bruteC, "initial");
-assert.equal(plan.updates.base_pv, undefined); assert.equal(plan.updates.pv, 20);
+assert.equal(plan.updates.base_pv, undefined); assert.equal(plan.updates.pv, 14);
 assert.equal(plan.updates.des_for, 2); assert.equal(plan.updates.des_pv, 2); assert.equal(plan.updates.base_mvt, 5);
 // Mercenaire de 0.1 (classe en texte) qui passe Brute au niveau 1 : on retire Mercenaire puis on ajoute Brute
 const merc = P.unitPropsFromClass("Mercenaire");
@@ -115,34 +119,34 @@ console.log("setup OK");
 {
   const fresh = (props = {}, items = [S.catalogItemData("Soldat")], flags = {}) => E.readUnit({ name: "x", items, effects: [], flags: { "fe-tactique": flags }, system: { props: { ...P.unitPropsFromClass("Soldat"), ...props } } });
   let a = E.allocation(fresh());
-  assert.equal(a.points, 3); assert.equal(a.des, 4); assert.equal(a.pm, 5); assert.deepEqual(a.alerts, []);
-  a = E.allocation(fresh({ base_for: 7, base_pv: 17, des_for: 3, des_vit: 3 }));
-  assert.equal(a.points, 0); assert.equal(a.des, 0);
-  a = E.allocation(fresh({ base_for: 9, des_for: 5 }));
-  assert.equal(a.points, -1); assert.ok(a.alerts.some(x => x.includes("en trop"))); assert.ok(a.alerts.some(x => x.includes("4d6")));
-  // gains de niveau et dés achetés ne comptent pas
-  a = E.allocation(fresh({ niveau: 2, niv_for: 1, base_pv: 17, des_tech: 3 }, undefined, { boosts: { pv: 2 }, diceBought: 0 }));
-  assert.equal(a.points, 3); assert.equal(a.des, 3);
-  a = E.allocation(fresh({ des_tech: 3 }, undefined, { diceBought: 1 }));
-  assert.equal(a.des, 4);
+  assert.equal(a.points, 3); assert.equal(a.crans, 6); assert.equal(a.pm, 5); assert.deepEqual(a.alerts, []);
+  a = E.allocation(fresh({ base_for: 7, base_pv: 22, d8_for: 1, d6_vit: 1, d8_pv: 2 }));
+  assert.equal(a.points, 0); assert.equal(a.crans, 0); assert.deepEqual(a.alerts, []);
+  a = E.allocation(fresh({ base_for: 9, des_for: 2, d4_for: 1, d8_pv: 1 }));
+  assert.equal(a.points, -1); assert.ok(a.alerts.some(x => x.includes("en trop"))); assert.equal(a.crans, -1); assert.ok(a.alerts.some(x => x.includes("1 cran"))); assert.ok(a.alerts.some(x => x.includes("1 dé(s) en trop")));
+  // gains de niveau et crans achetés ne comptent pas
+  a = E.allocation(fresh({ niveau: 2, niv_for: 1, base_pv: 22, d8_tech: 1 }, undefined, { boosts: { pv: 2 } }));
+  assert.equal(a.points, 3); assert.equal(a.crans, 5);
+  a = E.allocation(fresh({ d6_tech: 1 }, undefined, { cransBought: 3 }));
+  assert.equal(a.crans, 6);
   // unité 0.1 sans objet Classe
   a = E.allocation(fresh({}, []));
   assert.equal(a.points, 3);
   const sum = E.sheetSummary(fresh());
-  assert.ok(sum.a_attribuer.includes("3 pts de stats") && sum.a_attribuer.includes("4 dés") && sum.a_attribuer.includes("5 PM"));
+  assert.ok(sum.a_attribuer.includes("3 pts de stats") && sum.a_attribuer.includes("6 crans de dés") && sum.a_attribuer.includes("5 PM"));
 }
 // Colonnes de la fiche et totaux
 {
   const u = E.readUnit({ name: "x", items: [S.catalogItemData("Soldat")], effects: [], flags: {}, system: { props: { ...P.unitPropsFromClass("Soldat"), base_for: 6, niv_for: 2 } } });
-  assert.equal(u.base.for, 6 + 1 + 2); assert.equal(u.base.pv, 21);
+  assert.equal(u.base.for, 6 + 1 + 2); assert.equal(u.base.pv, 24);
   const sum = E.sheetSummary(u);
-  assert.equal(sum.cls_for, "+1"); assert.equal(sum.cls_mag, "−2"); assert.equal(sum.tot_for, 9); assert.equal(sum.tot_pv, 21);
+  assert.equal(sum.cls_for, "+1"); assert.equal(sum.cls_mag, "−2"); assert.equal(sum.tot_for, 9); assert.equal(sum.tot_pv, 24);
   // Ennemi de niveau 4 : écart avec la classe en gains de niveau
   const g = P.unitPropsFromClass("Brute", { niveau: 4, totals: { pv: 29, for: 10, mag: 4, def: 6, res: 4, tech: 3, vit: 5 } });
-  assert.equal(g.base_for, 5); assert.equal(g.niv_for, 2); assert.equal(g.niv_pv, 4); assert.equal(g.pv, 29);
+  assert.equal(g.base_for, 5); assert.equal(g.niv_for, 3); assert.equal(g.niv_pv, 5); assert.equal(g.pv, 29);
   // PNJ niveau 1 : écart en points libres
-  const y = P.unitPropsFromClass("Moine", { totals: { pv: 14, for: 5, mag: 8, def: 3, res: 7, tech: 5, vit: 6 } });
-  assert.equal(y.base_pv, 10); assert.equal(y.base_mag, 5); assert.equal(y.niv_mag, 0);
+  const y = P.unitPropsFromClass("Moine", { totals: { pv: 17, for: 5, mag: 7, def: 3, res: 7, tech: 5, vit: 6 } });
+  assert.equal(y.base_pv, 15); assert.equal(y.base_mag, 5); assert.equal(y.niv_mag, 0);
 }
 console.log("allocation OK");
 // Rang D offert par la classe de base
@@ -179,9 +183,9 @@ assert.equal(P.unitPropsFromClass("Coursier").rang_epee, "D");
 await S.createUnit({ name: "Coursier test", classe: "Coursier" });
 assert.equal(embedded[1].name, "Lance bronze");
 
-// 0.33.0 : base de 15 PV
-assert.equal(E.STAT_BASELINE.pv, 15);
-assert.equal(P.unitPropsFromClass("Coursier").base_pv, 15);
-assert.equal(P.unitPropsFromClass("Coursier").pv, 21);
-assert.equal(S.catalogItemData("Coursier").system.cl_mod_pv, 6);
+// 0.23.0 : base de 20 PV
+assert.equal(E.STAT_BASELINE.pv, 20);
+assert.equal(P.unitPropsFromClass("Coursier").base_pv, 20);
+assert.equal(P.unitPropsFromClass("Coursier").pv, 22);
+assert.equal(S.catalogItemData("Coursier").system.cl_mod_pv, 2);
 assert.equal(E.readClass({ system: { props: { cl_palier: "1", cl_pv: 16 } } }).mods.pv, 6); // avant 0.2.0 : stats absolues sur base 10

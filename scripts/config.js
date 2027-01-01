@@ -340,53 +340,54 @@ export const OBJECTS = [
 ].map(([nom, effetCle, valeur, uses, prix, effet, o = {}]) => ({ nom, effetCle, valeur, uses, prix, effet, stat: o.stat ?? "", tours: o.tours ?? 0 }));
 
 /* ------------------------------------------------------------------ */
-/*  Classes de base (équilibrage du 25/11/2026)                        */
+/*  Classes de base (bonus et dés de la 0.23.0)                        */
 /* ------------------------------------------------------------------ */
-// stats après modificateurs de classe, avant les 3 points libres (base 15 PV / 5 depuis la 0.33.0)
+// stats après modificateurs de classe, avant les 3 points libres (base 20 PV / 5 depuis la 0.23.0)
 // Budget : la stat d'attaque inutile (Mag des classes physiques, For des mages et du Moine) est à −2 et ne compte pas ;
-// les 6 autres (PV/2, attaque, Déf, Rés, Tech, Vit) totalisent +7 à pied et +5 monté ou volant (monture ≈ 2 points).
+// les 6 autres (PV/2, attaque, Déf, Rés, Tech, Vit) totalisent +5 à pied et +3 monté ou volant. Deux d10 par classe.
 export const CLASSES = {
-  "Soldat":     { pv: 21, for: 6, mag: 3, def: 8, res: 4, tech: 6, vit: 5, des: ["tech", "def", "pv"], armes: ["lance"], depart: "Lance bronze", mvt: 4, traitDefaut: "Bouclier" },
-  "Écuyer":     { pv: 21, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit", "tech"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Canto inférieur", motsCles: ["cavalier"] },
-  "Coursier":   { pv: 21, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "vit", "for"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Ailé, Canto inférieur", motsCles: ["volant"] },
-  "Chasseur":   { pv: 19, for: 7, mag: 3, def: 3, res: 5, tech: 8, vit: 7, des: ["tech", "for", "vit"], armes: ["arc"], depart: "Arc bronze", mvt: 4 },
-  "Voleur":     { pv: 19, for: 6, mag: 3, def: 3, res: 5, tech: 8, vit: 8, des: ["tech", "tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 4 },
-  "Brute":      { pv: 25, for: 8, mag: 3, def: 7, res: 4, tech: 3, vit: 5, des: ["for", "pv", "def"], armes: ["hache"], depart: "Hache bronze", mvt: 4 },
-  "Mercenaire": { pv: 19, for: 7, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "def", "tech"], armes: ["epee"], depart: "Épée bronze", mvt: 4 },
-  "Prêtre":     { pv: 19, for: 3, mag: 8, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "res", "vit"], armes: ["lumiere"], depart: "Éclat", mvt: 4 },
-  "Sauvage":    { pv: 23, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 4 },
-  "Moine":      { pv: 19, for: 3, mag: 8, def: 3, res: 8, tech: 5, vit: 6, des: ["res", "res", "mag"], armes: ["sceptre"], depart: "Soin", mvt: 4 },
-  "Apprentie":  { pv: 19, for: 3, mag: 8, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech", "vit"], armes: ["anima"], depart: "Flamme", mvt: 4 },
-  "Shaman":     { pv: 19, for: 3, mag: 9, def: 4, res: 7, tech: 6, vit: 4, des: ["mag", "mag", "pv"], armes: ["tenebres"], depart: "Miasme", mvt: 4, traitDefaut: "Esprit" }
+  "Soldat":     { pv: 24, for: 6, mag: 3, def: 7, res: 4, tech: 6, vit: 5, des: ["def", "pv"], armes: ["lance"], depart: "Lance bronze", mvt: 4, traitDefaut: "Bouclier" },
+  "Écuyer":     { pv: 22, for: 7, mag: 3, def: 6, res: 3, tech: 5, vit: 6, des: ["for", "vit"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Canto inférieur", motsCles: ["cavalier"] },
+  "Coursier":   { pv: 22, for: 5, mag: 3, def: 4, res: 4, tech: 7, vit: 7, des: ["vit", "for"], armes: ["lance"], depart: "Lance bronze", mvt: 6, traitDefaut: "Ailé, Canto inférieur", motsCles: ["volant"] },
+  "Chasseur":   { pv: 22, for: 7, mag: 3, def: 3, res: 5, tech: 7, vit: 7, des: ["tech", "for"], armes: ["arc"], depart: "Arc bronze", mvt: 4 },
+  "Voleur":     { pv: 22, for: 6, mag: 3, def: 4, res: 5, tech: 7, vit: 7, des: ["tech", "vit"], armes: ["epee"], depart: "Épée bronze", mvt: 4 },
+  "Brute":      { pv: 24, for: 7, mag: 3, def: 7, res: 5, tech: 4, vit: 5, des: ["for", "pv"], armes: ["hache"], depart: "Hache bronze", mvt: 4 },
+  "Mercenaire": { pv: 22, for: 6, mag: 3, def: 6, res: 3, tech: 7, vit: 7, des: ["for", "tech"], armes: ["epee"], depart: "Épée bronze", mvt: 4 },
+  "Prêtre":     { pv: 22, for: 3, mag: 7, def: 3, res: 7, tech: 6, vit: 6, des: ["mag", "vit"], armes: ["lumiere"], depart: "Éclat", mvt: 4 },
+  "Sauvage":    { pv: 24, for: 7, mag: 3, def: 5, res: 4, tech: 5, vit: 7, des: ["for", "vit"], armes: ["hache"], depart: "Hache bronze", mvt: 4 },
+  "Moine":      { pv: 22, for: 3, mag: 7, def: 4, res: 7, tech: 5, vit: 6, des: ["res", "mag"], armes: ["sceptre"], depart: "Soin", mvt: 4 },
+  "Apprentie":  { pv: 22, for: 3, mag: 7, def: 3, res: 6, tech: 7, vit: 6, des: ["mag", "tech"], armes: ["anima"], depart: "Flamme", mvt: 4 },
+  "Shaman":     { pv: 24, for: 3, mag: 7, def: 5, res: 7, tech: 5, vit: 4, des: ["mag", "pv"], armes: ["tenebres"], depart: "Miasme", mvt: 4, traitDefaut: "Esprit" }
 };
 
 /* ------------------------------------------------------------------ */
 /*  Classes avancées (révision validée par Teco les 18-19/12/2026)     */
 /* ------------------------------------------------------------------ */
+// Même budget que les classes de base depuis la 0.23.0 : +5 (+3 monté ou volant), 2 PV = 1 point, et deux d10.
 // mods : bonus de promotion, ajoutés aux modificateurs de la classe de base (qui reste dans son emplacement).
 // mvt : Mouvement de la classe (remplace celui de la classe de base). de : classes de base qui y mènent.
 // traitsDefaut : traits gratuits posés à la promotion. promotions : classes d'élite (pas encore écrites).
 // Rang offert dans les types d'arme de la classe : D, comme les classes de base (les rangs C, B, A s'achètent en PM).
 const CM = (pv, f, mag, def, res, tech, vit) => ({ pv, for: f, mag, def, res, tech, vit });
 export const ADVANCED_CLASSES = {
-  "Chevalier":          { mods: CM(8, 2, 0, 5, -1, 0, 0), des: ["def", "def", "for"], armes: ["lance"], mvt: 4, motsCles: ["blinde"], traitsDefaut: ["Carapace"], de: ["Soldat"], promotions: ["Général", "Grand Chevalier", "Hallebardier"] },
-  "Cavalier":           { mods: CM(2, 2, 0, 1, 0, 1, 1), des: ["for", "def", "vit"], armes: ["lance"], mvt: 7, motsCles: ["cavalier"], traitsDefaut: ["Canto"], de: ["Soldat", "Écuyer"], promotions: ["Général", "Grand Chevalier", "Archer monté", "Paladin"] },
-  "Assassin":           { mods: CM(0, 1, 0, 0, 0, 3, 3), des: ["vit", "vit", "tech"], armes: ["epee"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Voleur", "Mercenaire"], promotions: ["Ombre", "Seigneur des serres", "Sorcelâme", "Bretteur"] },
-  "Lancier":            { mods: CM(4, 2, 0, 2, 0, 1, 1), des: ["for", "tech", "def"], armes: ["lance"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Soldat"], promotions: ["Général", "Maître d'arme", "Héraut", "Hallebardier"] },
-  "Archer":             { mods: CM(2, 2, 0, 0, 0, 3, 2), des: ["tech", "vit", "for"], armes: ["arc"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Chasseur", "Voleur"], promotions: ["Archer monté", "Seigneur des serres", "Tireur d'élite", "Maître d'arme"] },
-  "Épéiste":            { mods: CM(2, 1, 0, 0, 1, 2, 3), des: ["vit", "tech", "for"], armes: ["epee"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Mercenaire"], promotions: ["Ombre", "Maître d'arme", "Sorcelâme", "Bretteur"] },
-  "Chevalier Pégase":   { mods: CM(0, 1, 0, 0, 2, 1, 2), des: ["vit", "res", "pv"], armes: ["lance"], mvt: 7, motsCles: ["volant", "cavalier"], traitsDefaut: ["Canto", "Vent arrière"], de: ["Écuyer", "Coursier"], promotions: ["Paladin", "Chevalier faucon", "Monteur de licorne", "Seigneur vouivre"] },
-  "Héros":              { mods: CM(4, 2, 0, 1, 1, 1, 1), des: ["for", "tech", "pv"], armes: ["epee", "hache"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Brute", "Mercenaire"], promotions: ["Grand Chevalier", "Parangon", "Tyran", "Chevalier noir"] },
-  "Monteur de hibou":   { mods: CM(2, 1, 0, 0, 1, 2, 1), des: ["tech", "vit", "for"], armes: ["epee", "arc"], mvt: 7, motsCles: ["volant"], traitsDefaut: ["Canto"], de: ["Coursier", "Chasseur"], promotions: ["Seigneur des serres", "Chevalier faucon", "Augure céleste"] },
-  "Guerrier":           { mods: CM(8, 3, 0, 0, 0, 1, 0), des: ["for", "for", "pv"], armes: ["hache", "arc"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Chasseur", "Brute"], promotions: ["Maître d'arme", "Tireur d'élite", "Général", "Ravageur"] },
-  "Berserker":          { mods: CM(6, 4, 0, 0, 0, 0, 1), des: ["for", "pv", "tech"], armes: ["hache"], mvt: 5, motsCles: [], traitsDefaut: ["Frénésie"], de: ["Brute", "Sauvage"], promotions: ["Tyran", "Ravageur"] },
-  "Prêtre de bataille": { mods: CM(4, 2, 2, 1, 1, 0, 0), des: ["for", "mag", "pv"], armes: ["hache", "lumiere"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Prêtre", "Brute"], promotions: ["Héraut", "Parangon"] },
-  "Chevalier vouivre":  { mods: CM(4, 3, 0, 2, -1, 0, 0), des: ["for", "def", "pv"], armes: ["hache"], mvt: 7, motsCles: ["volant", "dragon"], traitsDefaut: ["Canto", "Écailles"], de: ["Coursier", "Sauvage"], promotions: ["Tyran", "Seigneur vouivre", "Belliciste"] },
-  "Occultiste":         { mods: CM(4, 0, 3, 0, 2, 1, 0), des: ["mag", "res", "pv"], armes: ["tenebres"], mvt: 5, motsCles: [], traitsDefaut: ["Âme liée"], de: ["Shaman"], promotions: ["Belliciste", "Chevalier noir", "Invocateur"] },
-  "Druide":             { mods: CM(2, 0, 3, 1, 1, 1, 1), des: ["mag", "pv", "def"], armes: ["anima", "tenebres"], mvt: 5, motsCles: [], traitsDefaut: ["Communion"], de: ["Sauvage", "Apprentie", "Shaman"], promotions: ["Chevalier noir", "Invocateur", "Sage"] },
-  "Mage":               { mods: CM(2, 0, 3, 0, 1, 2, 1), des: ["mag", "mag", "tech"], armes: ["anima"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Apprentie"], promotions: ["Sorcelâme", "Augure céleste", "Invocateur", "Sage"] },
-  "Évêque":             { mods: CM(2, 0, 2, 0, 4, 0, 1), des: ["mag", "res", "pv"], armes: ["lumiere", "sceptre"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Prêtre", "Moine", "Apprentie"], promotions: ["Parangon", "Sage", "Patriarche"] },
-  "Troubadour":         { mods: CM(0, 0, 2, 0, 3, 0, 1), des: ["res", "mag", "vit"], armes: ["sceptre"], mvt: 7, motsCles: ["cavalier"], traitsDefaut: ["Canto"], de: ["Moine"], promotions: ["Monteur de licorne", "Patriarche", "Augure céleste"] }
+  "Chevalier":          { mods: CM(4, 1, 0, 3, -1, 0, 0), des: ["def", "for"], armes: ["lance"], mvt: 4, motsCles: ["blinde"], traitsDefaut: ["Carapace"], de: ["Soldat"], promotions: ["Général", "Grand Chevalier", "Hallebardier"] },
+  "Cavalier":           { mods: CM(2, 1, 0, 1, 0, 0, 0), des: ["for", "def"], armes: ["lance"], mvt: 7, motsCles: ["cavalier"], traitsDefaut: ["Canto"], de: ["Soldat", "Écuyer"], promotions: ["Général", "Grand Chevalier", "Archer monté", "Paladin"] },
+  "Assassin":           { mods: CM(0, 2, 0, 0, 0, 1, 2), des: ["vit", "for"], armes: ["epee"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Voleur", "Mercenaire"], promotions: ["Ombre", "Seigneur des serres", "Sorcelâme", "Bretteur"] },
+  "Lancier":            { mods: CM(2, 2, 0, 1, 0, 1, 0), des: ["for", "tech"], armes: ["lance"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Soldat"], promotions: ["Général", "Maître d'arme", "Héraut", "Hallebardier"] },
+  "Archer":             { mods: CM(2, 1, 0, 0, 0, 2, 1), des: ["tech", "for"], armes: ["arc"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Chasseur", "Voleur"], promotions: ["Archer monté", "Seigneur des serres", "Tireur d'élite", "Maître d'arme"] },
+  "Épéiste":            { mods: CM(2, 1, 0, 0, 0, 1, 2), des: ["vit", "tech"], armes: ["epee"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Mercenaire"], promotions: ["Ombre", "Maître d'arme", "Sorcelâme", "Bretteur"] },
+  "Chevalier Pégase":   { mods: CM(0, 0, 0, 0, 1, 0, 2), des: ["vit", "res"], armes: ["lance"], mvt: 7, motsCles: ["volant", "cavalier"], traitsDefaut: ["Canto", "Vent arrière"], de: ["Écuyer", "Coursier"], promotions: ["Paladin", "Chevalier faucon", "Monteur de licorne", "Seigneur vouivre"] },
+  "Héros":              { mods: CM(2, 1, 0, 1, 0, 1, 1), des: ["for", "tech"], armes: ["epee", "hache"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Brute", "Mercenaire"], promotions: ["Grand Chevalier", "Parangon", "Tyran", "Chevalier noir"] },
+  "Monteur de hibou":   { mods: CM(0, 0, 0, 0, 0, 2, 1), des: ["tech", "vit"], armes: ["epee", "arc"], mvt: 7, motsCles: ["volant"], traitsDefaut: ["Canto"], de: ["Coursier", "Chasseur"], promotions: ["Seigneur des serres", "Chevalier faucon", "Augure céleste"] },
+  "Guerrier":           { mods: CM(4, 3, 0, 0, 0, 0, 0), des: ["for", "pv"], armes: ["hache", "arc"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Chasseur", "Brute"], promotions: ["Maître d'arme", "Tireur d'élite", "Général", "Ravageur"] },
+  "Berserker":          { mods: CM(2, 3, 0, 0, 0, 0, 1), des: ["for", "vit"], armes: ["hache"], mvt: 5, motsCles: [], traitsDefaut: ["Frénésie"], de: ["Brute", "Sauvage"], promotions: ["Tyran", "Ravageur"] },
+  "Prêtre de bataille": { mods: CM(2, 2, 1, 1, 0, 0, 0), des: ["for", "mag"], armes: ["hache", "lumiere"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Prêtre", "Brute"], promotions: ["Héraut", "Parangon"] },
+  "Chevalier vouivre":  { mods: CM(2, 2, 0, 1, -1, 0, 0), des: ["for", "def"], armes: ["hache"], mvt: 7, motsCles: ["volant", "dragon"], traitsDefaut: ["Canto", "Écailles"], de: ["Coursier", "Sauvage"], promotions: ["Tyran", "Seigneur vouivre", "Belliciste"] },
+  "Occultiste":         { mods: CM(2, 0, 2, 0, 1, 1, 0), des: ["mag", "res"], armes: ["tenebres"], mvt: 5, motsCles: [], traitsDefaut: ["Âme liée"], de: ["Shaman"], promotions: ["Belliciste", "Chevalier noir", "Invocateur"] },
+  "Druide":             { mods: CM(2, 0, 2, 1, 1, 0, 0), des: ["mag", "def"], armes: ["anima", "tenebres"], mvt: 5, motsCles: [], traitsDefaut: ["Communion"], de: ["Sauvage", "Apprentie", "Shaman"], promotions: ["Chevalier noir", "Invocateur", "Sage"] },
+  "Mage":               { mods: CM(0, 0, 2, 0, 0, 2, 1), des: ["mag", "tech"], armes: ["anima"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Apprentie"], promotions: ["Sorcelâme", "Augure céleste", "Invocateur", "Sage"] },
+  "Évêque":             { mods: CM(2, 0, 1, 0, 3, 0, 0), des: ["res", "mag"], armes: ["lumiere", "sceptre"], mvt: 5, motsCles: [], traitsDefaut: [], de: ["Prêtre", "Moine", "Apprentie"], promotions: ["Parangon", "Sage", "Patriarche"] },
+  "Troubadour":         { mods: CM(0, 0, 1, 0, 2, 0, 0), des: ["res", "vit"], armes: ["sceptre"], mvt: 7, motsCles: ["cavalier"], traitsDefaut: ["Canto"], de: ["Moine"], promotions: ["Monteur de licorne", "Patriarche", "Augure céleste"] }
 };
 
 /* ------------------------------------------------------------------ */
@@ -394,30 +395,30 @@ export const ADVANCED_CLASSES = {
 /* ------------------------------------------------------------------ */
 // Même forme que les classes avancées ; de : classes avancées qui y mènent. À partir du niveau 20, avec un Magister supérieur.
 export const ELITE_CLASSES = {
-  "Général": { mods: CM(8, 2, 0, 4, 0, 0, 0), des: ["def", "pv", "pv"], armes: ["lance", "hache"], mvt: 5, motsCles: ["blinde"], traitsDefaut: ["Forteresse"], de: ["Chevalier", "Cavalier", "Lancier", "Guerrier"], promotions: [] },
-  "Grand Chevalier": { mods: CM(6, 2, 0, 3, 0, 0, -1), des: ["def", "for", "pv"], armes: ["epee", "lance", "hache"], mvt: 7, motsCles: ["cavalier", "blinde"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier", "Cavalier", "Héros"], promotions: [] },
-  "Hallebardier": { mods: CM(4, 3, 0, 1, 0, 1, 1), des: ["for", "for", "tech"], armes: ["lance"], mvt: 6, motsCles: [], traitsDefaut: ["Bocle"], de: ["Chevalier", "Lancier"], promotions: [] },
-  "Paladin": { mods: CM(2, 1, 0, 1, 1, 1, 1), des: ["for", "res", "vit"], armes: ["epee", "lance"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Cavalier", "Chevalier Pégase"], promotions: [] },
-  "Archer monté": { mods: CM(2, 1, 0, 0, 0, 3, 1), des: ["tech", "vit", "for"], armes: ["lance", "arc"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Cavalier", "Archer"], promotions: [] },
-  "Bretteur": { mods: CM(2, 1, 0, 0, 0, 3, 3), des: ["vit", "tech", "tech"], armes: ["epee"], mvt: 6, motsCles: [], traitsDefaut: ["Postures"], de: ["Assassin", "Épéiste"], promotions: [] },
-  "Ombre": { mods: CM(0, 1, 2, 0, 0, 2, 3), des: ["vit", "mag", "for"], armes: ["epee", "tenebres"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Assassin", "Épéiste"], promotions: [] },
-  "Sorcelâme": { mods: CM(2, 1, 2, 0, 1, 2, 1), des: ["mag", "tech", "vit"], armes: ["epee", "anima"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Assassin", "Épéiste", "Mage"], promotions: [] },
-  "Maître d'arme": { mods: CM(4, 2, 0, 1, 0, 2, 1), des: ["tech", "for", "def"], armes: ["epee", "lance", "hache", "arc"], mvt: 6, motsCles: [], traitsDefaut: ["Discipline martiale"], de: ["Lancier", "Archer", "Épéiste", "Guerrier"], promotions: [] },
-  "Héraut": { mods: CM(4, 1, 1, 2, 2, 0, 0), des: ["res", "def", "tech"], armes: ["lance", "lumiere"], mvt: 6, motsCles: [], traitsDefaut: ["Étendard"], de: ["Lancier", "Prêtre de bataille"], promotions: [] },
-  "Tireur d'élite": { mods: CM(2, 2, 0, 0, 0, 3, 2), des: ["tech", "for", "for"], armes: ["arc"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Archer", "Guerrier"], promotions: [] },
-  "Seigneur des serres": { mods: CM(2, 1, 0, 0, 1, 2, 1), des: ["tech", "vit", "pv"], armes: ["epee", "arc"], mvt: 8, motsCles: ["volant"], traitsDefaut: ["Canto supérieur"], de: ["Assassin", "Archer", "Monteur de hibou"], promotions: [] },
-  "Chevalier faucon": { mods: CM(2, 1, 0, 0, 1, 1, 2), des: ["vit", "res", "for"], armes: ["epee", "lance"], mvt: 8, motsCles: ["volant", "cavalier"], traitsDefaut: ["Canto supérieur", "Grâce ailée"], de: ["Chevalier Pégase", "Monteur de hibou"], promotions: [] },
-  "Parangon": { mods: CM(6, 2, 1, 2, 2, 0, 0), des: ["res", "def", "pv"], armes: ["epee", "hache", "lumiere"], mvt: 5, motsCles: ["blinde"], traitsDefaut: [], de: ["Héros", "Prêtre de bataille", "Évêque"], promotions: [] },
-  "Tyran": { mods: CM(4, 4, 0, 2, -1, 0, 0), des: ["for", "pv", "def"], armes: ["hache"], mvt: 7, motsCles: ["volant", "dragon", "blinde"], traitsDefaut: ["Canto supérieur"], de: ["Héros", "Berserker", "Chevalier vouivre"], promotions: [] },
-  "Ravageur": { mods: CM(6, 4, 0, 0, 0, 0, 1), des: ["for", "pv", "pv"], armes: ["hache"], mvt: 6, motsCles: [], traitsDefaut: ["Fureur domptée"], de: ["Guerrier", "Berserker"], promotions: [] },
-  "Seigneur vouivre": { mods: CM(4, 2, 0, 1, -1, 1, 1), des: ["for", "def", "vit"], armes: ["lance", "hache"], mvt: 8, motsCles: ["volant", "dragon"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier Pégase", "Chevalier vouivre"], promotions: [] },
-  "Belliciste": { mods: CM(2, 2, 2, 1, 0, 0, 0), des: ["for", "mag", "tech"], armes: ["hache", "tenebres"], mvt: 8, motsCles: ["volant", "dragon"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier vouivre", "Occultiste"], promotions: [] },
-  "Chevalier noir": { mods: CM(4, 1, 2, 1, 0, 0, 0), des: ["mag", "for", "def"], armes: ["epee", "hache", "tenebres"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Héros", "Occultiste", "Druide"], promotions: [] },
-  "Invocateur": { mods: CM(4, 0, 3, 0, 2, 1, 0), des: ["mag", "pv", "res"], armes: ["anima", "tenebres", "sceptre"], mvt: 6, motsCles: [], traitsDefaut: ["Canal des esprits"], de: ["Occultiste", "Druide", "Mage"], promotions: [] },
-  "Sage": { mods: CM(2, 0, 3, 0, 2, 1, 1), des: ["mag", "res", "vit"], armes: ["lumiere", "anima", "tenebres", "sceptre"], mvt: 6, motsCles: [], traitsDefaut: ["Discipline magique"], de: ["Druide", "Mage", "Évêque"], promotions: [] },
-  "Augure céleste": { mods: CM(0, 0, 2, 0, 1, 2, 1), des: ["mag", "tech", "pv"], armes: ["arc", "anima", "sceptre"], mvt: 8, motsCles: ["volant"], traitsDefaut: ["Canto supérieur"], de: ["Monteur de hibou", "Mage", "Troubadour"], promotions: [] },
-  "Monteur de licorne": { mods: CM(2, 0, 2, 0, 3, 0, 0), des: ["mag", "res", "pv"], armes: ["lance", "lumiere", "sceptre"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier Pégase", "Troubadour"], promotions: [] },
-  "Patriarche": { mods: CM(2, 0, 3, 0, 3, 0, 1), des: ["mag", "mag", "res"], armes: ["lumiere", "sceptre"], mvt: 6, motsCles: [], traitsDefaut: ["Main tendue"], de: ["Évêque", "Troubadour"], promotions: [] }
+  "Général": { mods: CM(4, 1, 0, 2, 0, 0, 0), des: ["def", "pv"], armes: ["lance", "hache"], mvt: 5, motsCles: ["blinde"], traitsDefaut: ["Forteresse"], de: ["Chevalier", "Cavalier", "Lancier", "Guerrier"], promotions: [] },
+  "Grand Chevalier": { mods: CM(2, 1, 0, 2, 0, 0, -1), des: ["def", "for"], armes: ["epee", "lance", "hache"], mvt: 7, motsCles: ["cavalier", "blinde"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier", "Cavalier", "Héros"], promotions: [] },
+  "Hallebardier": { mods: CM(2, 3, 0, 0, 0, 1, 0), des: ["for", "for"], armes: ["lance"], mvt: 6, motsCles: [], traitsDefaut: ["Bocle"], de: ["Chevalier", "Lancier"], promotions: [] },
+  "Paladin": { mods: CM(0, 1, 0, 1, 1, 0, 0), des: ["for", "res"], armes: ["epee", "lance"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Cavalier", "Chevalier Pégase"], promotions: [] },
+  "Archer monté": { mods: CM(0, 0, 0, 0, 0, 2, 1), des: ["tech", "vit"], armes: ["lance", "arc"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Cavalier", "Archer"], promotions: [] },
+  "Bretteur": { mods: CM(0, 0, 0, 0, 0, 2, 3), des: ["vit", "tech"], armes: ["epee"], mvt: 6, motsCles: [], traitsDefaut: ["Postures"], de: ["Assassin", "Épéiste"], promotions: [] },
+  "Ombre": { mods: CM(0, 0, 2, 0, 0, 1, 2), des: ["mag", "vit"], armes: ["epee", "tenebres"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Assassin", "Épéiste"], promotions: [] },
+  "Sorcelâme": { mods: CM(2, 1, 1, 0, 0, 1, 1), des: ["mag", "tech"], armes: ["epee", "anima"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Assassin", "Épéiste", "Mage"], promotions: [] },
+  "Maître d'arme": { mods: CM(2, 1, 0, 1, 0, 2, 0), des: ["tech", "for"], armes: ["epee", "lance", "hache", "arc"], mvt: 6, motsCles: [], traitsDefaut: ["Discipline martiale"], de: ["Lancier", "Archer", "Épéiste", "Guerrier"], promotions: [] },
+  "Héraut": { mods: CM(2, 0, 0, 2, 2, 0, 0), des: ["def", "res"], armes: ["lance", "lumiere"], mvt: 6, motsCles: [], traitsDefaut: ["Étendard"], de: ["Lancier", "Prêtre de bataille"], promotions: [] },
+  "Tireur d'élite": { mods: CM(0, 2, 0, 0, 0, 2, 1), des: ["tech", "for"], armes: ["arc"], mvt: 6, motsCles: [], traitsDefaut: [], de: ["Archer", "Guerrier"], promotions: [] },
+  "Seigneur des serres": { mods: CM(2, 1, 0, 0, 0, 1, 0), des: ["tech", "pv"], armes: ["epee", "arc"], mvt: 8, motsCles: ["volant"], traitsDefaut: ["Canto supérieur"], de: ["Assassin", "Archer", "Monteur de hibou"], promotions: [] },
+  "Chevalier faucon": { mods: CM(2, 1, 0, 0, 0, 0, 1), des: ["vit", "for"], armes: ["epee", "lance"], mvt: 8, motsCles: ["volant", "cavalier"], traitsDefaut: ["Canto supérieur", "Grâce ailée"], de: ["Chevalier Pégase", "Monteur de hibou"], promotions: [] },
+  "Parangon": { mods: CM(4, 1, 0, 1, 1, 0, 0), des: ["res", "pv"], armes: ["epee", "hache", "lumiere"], mvt: 5, motsCles: ["blinde"], traitsDefaut: [], de: ["Héros", "Prêtre de bataille", "Évêque"], promotions: [] },
+  "Tyran": { mods: CM(0, 3, 0, 1, -1, 0, 0), des: ["for", "def"], armes: ["hache"], mvt: 7, motsCles: ["volant", "dragon", "blinde"], traitsDefaut: ["Canto supérieur"], de: ["Héros", "Berserker", "Chevalier vouivre"], promotions: [] },
+  "Ravageur": { mods: CM(4, 2, 0, 0, 0, 0, 1), des: ["for", "pv"], armes: ["hache"], mvt: 6, motsCles: [], traitsDefaut: ["Fureur domptée"], de: ["Guerrier", "Berserker"], promotions: [] },
+  "Seigneur vouivre": { mods: CM(0, 1, 0, 1, 0, 0, 1), des: ["for", "vit"], armes: ["lance", "hache"], mvt: 8, motsCles: ["volant", "dragon"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier Pégase", "Chevalier vouivre"], promotions: [] },
+  "Belliciste": { mods: CM(0, 1, 1, 1, 0, 0, 0), des: ["for", "mag"], armes: ["hache", "tenebres"], mvt: 8, motsCles: ["volant", "dragon"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier vouivre", "Occultiste"], promotions: [] },
+  "Chevalier noir": { mods: CM(2, 0, 1, 1, 0, 0, 0), des: ["mag", "def"], armes: ["epee", "hache", "tenebres"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Héros", "Occultiste", "Druide"], promotions: [] },
+  "Invocateur": { mods: CM(4, 0, 2, 0, 1, 0, 0), des: ["mag", "pv"], armes: ["anima", "tenebres", "sceptre"], mvt: 6, motsCles: [], traitsDefaut: ["Canal des esprits"], de: ["Occultiste", "Druide", "Mage"], promotions: [] },
+  "Sage": { mods: CM(0, 0, 2, 0, 1, 1, 1), des: ["mag", "res"], armes: ["lumiere", "anima", "tenebres", "sceptre"], mvt: 6, motsCles: [], traitsDefaut: ["Discipline magique"], de: ["Druide", "Mage", "Évêque"], promotions: [] },
+  "Augure céleste": { mods: CM(0, 0, 1, 0, 0, 2, 0), des: ["mag", "tech"], armes: ["arc", "anima", "sceptre"], mvt: 8, motsCles: ["volant"], traitsDefaut: ["Canto supérieur"], de: ["Monteur de hibou", "Mage", "Troubadour"], promotions: [] },
+  "Monteur de licorne": { mods: CM(2, 0, 1, 0, 1, 0, 0), des: ["mag", "res"], armes: ["lance", "lumiere", "sceptre"], mvt: 8, motsCles: ["cavalier"], traitsDefaut: ["Canto supérieur"], de: ["Chevalier Pégase", "Troubadour"], promotions: [] },
+  "Patriarche": { mods: CM(2, 0, 2, 0, 2, 0, 0), des: ["mag", "res"], armes: ["lumiere", "sceptre"], mvt: 6, motsCles: [], traitsDefaut: ["Main tendue"], de: ["Évêque", "Troubadour"], promotions: [] }
 };
 /** Classes obtenues par promotion (avancées et élites). */
 export const PROMOTED_CLASSES = { ...ADVANCED_CLASSES, ...ELITE_CLASSES };
@@ -1165,9 +1166,11 @@ export const MOVE_COSTS = {
 /*  Progression                                                        */
 /* ------------------------------------------------------------------ */
 export const MAX_LEVEL = 40;
-/** Au niveau 1 : 3 points de stats libres (2 PV = 1 point) et 4 dés libres (réglage du module). */
+/** Au niveau 1 : 3 points de stats libres (2 PV = 1 point) et 6 crans pour réduire ses dés (réglage « freeCrans »). */
 export const FREE_POINTS = 3;
-export const FREE_DICE = 4;
+export const FREE_CRANS = 6;
+/** Prix d'un cran en PM (réglage « cranCost ») : d10→d8 2 PM, d8→d6 4 PM, d6→d4 6 PM. */
+export const CRAN_COST = 2;
 /* ------------------------------------------------------------------ */
 /*  Soutiens (règle du 17/12/2026)                                     */
 /* ------------------------------------------------------------------ */
@@ -1218,12 +1221,6 @@ export function masteryReference(level) {
   if (level <= 29) return 5;
   return 6;
 }
-/** Dés maximum par stat : 4, puis 6 au niveau 10, 8 au niveau 20 et 10 au niveau 30. */
-export function maxDicePerStat(level) {
-  return 4 + 2 * Math.min(3, Math.floor(level / 10));
-}
-/** Ce que donne un 6 sur un dé de stat (0.20.0 : +3 PV au lieu de +2). */
-export const sixGain = (stat) => (stat === "pv" ? 3 : 1);
 /** Emplacements de traits : 4, puis +2 aux niveaux 10, 20, 30, 40. */
 export function traitSlots(level) {
   return 4 + 2 * Math.min(4, Math.floor(level / 10));
@@ -1236,8 +1233,8 @@ export function traitSlots(level) {
 export const WOUND_MALUS = { 1: 3, 2: 5, 3: 7 };
 /** Blessures supportées : la mort survient à la blessure suivante. */
 export const WOUND_LIMIT = { principal: 3, secondaire: 2 };
-/** Personnage principal (lord) : meilleure croissance (dés libres en plus) et PV de départ en plus. */
-export const LORD_BONUS = { des: 2, pv: 3 };
+/** Personnage principal (lord) : meilleure croissance (crans libres en plus) et PV de départ en plus. */
+export const LORD_BONUS = { crans: 3, pv: 3 };
 
 /* ------------------------------------------------------------------ */
 /*  États                                                              */

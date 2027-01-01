@@ -9,7 +9,8 @@
  * Classes avancées et d'élite (0.22.0) : l'ennemi suit un parcours (Soldat › Chevalier › Général) et compte comme promu
  * dès le niveau requis (10, puis 20) : il cumule les bonus et les dés de toutes ses classes.
  */
-import { MODULE_ID, STATS, STAT_LABELS, WEAPONS, TOMES, STAVES, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, maxDicePerStat, sixGain, propsOf, propPath } from "./config.js";
+import { DIE_GAIN, poolProps, spendCrans, meanGains, drawPools, isHit } from "./dice.js";
+import { MODULE_ID, STATS, STAT_LABELS, WEAPONS, TOMES, STAVES, BOOSTERS, RANKS, MAX_LEVEL, WEAPON_TYPES, propsOf, propPath } from "./config.js";
 import { randomGenre, spriteClassOf } from "./sprites.js";
 import { resolvePath, lineClass, pathAtLevel, pathLabel, classMinLevel, mainWeaponType } from "./class-line.js";
 
@@ -92,20 +93,17 @@ export function enemyRanks(armes, rank, mainType) {
 /** Type d'une arme du catalogue. */
 export const weaponTypeOf = (name) => [...WEAPONS, ...TOMES].find(w => w.nom === name)?.type ?? (STAVES.some(s => s.nom === name) ? "sceptre" : null);
 
-/** Les deux premières stats de classe : elles reçoivent les points libres et les dés achetés (0.20.0 : 3 dés par classe). */
+/** Les deux stats de la dernière classe : elles reçoivent les points libres et les crans. */
 const mainStats = (c) => [...new Set(c.desClasse)].slice(0, 2);
+
+/** Crans placés dans les deux stats de classe d'un ennemi tous les 10 niveaux. */
+export const ENEMY_CRANS = 3;
 
 /** Pure : réserves de dés de l'ennemi au niveau donné ; les dés d'une promotion comptent dès son niveau requis. */
 export function enemyDice(className, level, extraDice = 0, parcours = "") {
   const c = lineClass(pathAtLevel(resolvePath(className, parcours), level));
-  const cap = maxDicePerStat(level);
-  const dice = {};
-  for (const s of STATS) dice[s] = 1 + extraDice;
-  for (const d of c.des) dice[d] += 1;
-  const bought = Math.floor(level / 10);           // un dé de plus par palier de 10 niveaux, dans les stats de classe
-  for (const d of mainStats(c)) dice[d] += bought;
-  for (const s of STATS) dice[s] = Math.max(0, Math.min(cap, dice[s]));
-  return dice;
+  const dice = Object.fromEntries(STATS.map(s => [s, Array(1 + extraDice + c.des.filter(d => d === s).length).fill(10)]));
+  return spendCrans(dice, mainStats(c), ENEMY_CRANS * Math.floor(level / 10));
 }
 
 /**
@@ -135,16 +133,16 @@ export function generateEnemyStats({ classe, parcours = "", niveau = 1, difficul
   const rolls = [];
   for (let l = 1; l < level; l++) {
     const dice = enemyDice(classe, l, extra, path);
-    for (const s of STATS) {
-      const per = sixGain(s);
-      if (croissance === "des") {
-        let sixes = 0;
-        for (let i = 0; i < dice[s]; i++) if (Math.floor(rng() * 6) + 1 === 6) sixes++;
-        gains[s] += sixes * per * growth;
-        if (sixes) rolls.push(`${l + 1} : +${sixes * per} ${STAT_LABELS[s]}`);
-      } else {
-        gains[s] += (dice[s] / 6) * per * growth;
+    if (croissance === "des") {
+      const faces = drawPools(dice, rng);
+      for (const s of STATS) {
+        const won = faces[s].filter(isHit).length * DIE_GAIN;
+        gains[s] += won * growth;
+        if (won) rolls.push(`${l + 1} : +${won} ${STAT_LABELS[s]}`);
       }
+    } else {
+      const mean = meanGains(dice);
+      for (const s of STATS) gains[s] += mean[s] * growth;
     }
   }
   const flat = diff.flat + (boss ? BOSS.flat : 0);
@@ -277,7 +275,7 @@ export async function createEnemy({ classe, parcours = "", niveau = 1, nom = "",
   const name = nom || `${classe}${boss ? " (boss)" : ""}`;
 
   const props = { niveau: gen.level, role: "ennemi", totals: gen.totals, pm: 0, genre: genre === "aleatoire" ? randomGenre(spriteClassOf(path)) : genre };
-  for (const s of STATS) props[`des_${s}`] = gen.dice[s];
+  for (const s of STATS) Object.assign(props, poolProps(s, gen.dice[s]));
   for (const [t, r] of Object.entries(enemyRanks(c.armes, gen.rank, weaponTypeOf(weapon)))) props[`rang_${t}`] = r;
   const diffLabel = DIFFICULTIES[difficulte]?.label ?? difficulte;
   props.notes = [

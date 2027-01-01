@@ -5,12 +5,13 @@
  * le journal suit les valeurs du moteur. L'utilisation de Foundry par le MJ est décrite dans GUIDE.md.
  * Pur : aucune dépendance à Foundry, testable hors Foundry.
  */
+import { STEP_CRANS, nextSize } from "./dice.js";
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, POISON,
   WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, ELITE_CLASSES, ELEMENTAIRES, BOSS_IMMUNITIES, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
-  MAX_LEVEL, FREE_POINTS, FREE_DICE, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
+  MAX_LEVEL, FREE_POINTS, FREE_CRANS, CRAN_COST, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
-  masteryReference, maxDicePerStat, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats, sixGain, traitSaleFee
+  masteryReference, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats, traitSaleFee
 } from "./config.js";
 import { EXP_RULES } from "./experience.js";
 import {
@@ -52,7 +53,7 @@ ${ol([
 ${ul([
     "<b>Toucher</b> : <b>2d100</b>, dont on prend la moyenne arrondie à l'inférieur. Le coup touche si elle est inférieure ou égale au taux de toucher. Un taux élevé est donc plus sûr qu'il n'en a l'air, et un taux faible moins fiable. À 100 % le coup touche toujours, à 0 % jamais.",
     "<b>Critique</b> : <b>1d100</b> inférieur ou égal au taux de critique, si le coup touche.",
-    "<b>Montée de niveau</b> : une réserve de <b>d6</b> par stat. Chaque 6 fait gagner la stat (+1, ou +3 PV)."
+    "<b>Montée de niveau</b> : des dés par stat, du <b>d10</b> au <b>d4</b>. Un dé réussit sur sa plus haute face et donne <b>+1</b>, PV compris."
   ])}
 <h2>Vocabulaire</h2>
 ${table(["Terme", "Sens"], [
@@ -60,7 +61,8 @@ ${table(["Terme", "Sens"], [
     ["Phase, tour", "Pendant une phase, un camp joue toutes ses unités. Un tour comprend une phase de chaque camp."],
     ["Case", "Les distances se comptent en cases, sans diagonale."],
     ["EXP", "Expérience. 100 EXP font un niveau."],
-    ["PM", "Points de maîtrise. Ils achètent des traits, des dés de stat et des rangs d'arme."],
+    ["PM", "Points de maîtrise. Ils achètent des traits, de meilleurs dés de stat et des rangs d'arme."],
+    ["Cran", "Ce qui réduit un dé de stat à la taille suivante : d10, d8, d6, d4. Plus le dé est petit, plus il réussit souvent."],
     ["Prévision", "La fenêtre qui montre les chiffres d'un combat avant de le lancer."],
     ["Convoi", "L'inventaire commun de l'armée, avec son or."]
   ])}
@@ -71,17 +73,17 @@ function pageCreation() {
   return `
 <p>Une unité commence au <b>niveau 1</b>, avec 0 EXP et <b>5 PM</b>.</p>
 ${ol([
-    "<b>Choisis une classe de base.</b> Elle modifie les stats de départ, qui sont de <b>15 PV</b> et de <b>5</b> partout ailleurs (voir <i>Classes et promotions</i>).",
+    "<b>Choisis une classe de base.</b> Elle modifie les stats de départ, qui sont de <b>20 PV</b> et de <b>5</b> partout ailleurs (voir <i>Classes et promotions</i>).",
     `<b>Répartis ${FREE_POINTS} points libres.</b> Un point donne +1 dans une stat, ou +2 PV.`,
-    `<b>Place tes dés de stat.</b> Chaque stat a 1 dé et ta classe en ajoute 3. Tu places ensuite <b>${FREE_DICE} dés libres</b> (nombre réglable par le MJ), sans dépasser ${maxDicePerStat(1)} dés par stat.`,
+    `<b>Améliore tes dés de stat.</b> Chaque stat a 1d10 et ta classe ajoute 2d10. Tu places ensuite <b>${FREE_CRANS} crans</b> (nombre réglable par le MJ) pour réduire tes dés : d10 → d8 coûte ${STEP_CRANS[10]} cran, d8 → d6 ${STEP_CRANS[8]} crans, d6 → d4 ${STEP_CRANS[6]} crans.`,
     "<b>Reçois ton équipement.</b> Ta classe donne une arme de départ, le rang D dans ses types d'arme et, pour certaines, un trait par défaut gratuit.",
-    "<b>Dépense tes 5 PM</b> si tu le souhaites, en traits ou en dés.",
+    "<b>Dépense tes 5 PM</b> si tu le souhaites, en traits ou en crans.",
     `<b>Remplis ton profil de soutien.</b> Répartis ${SUPPORT_PROFILE_POINTS} points, ${SUPPORT_LINE_MAX} au plus par ligne, puis valide-le : il est définitif (voir <i>Soutiens</i>).`,
     "<b>Choisis tes goûts</b> dans l'onglet Bio. Ils comptent pour les repas (voir <i>Intermède</i>)."
   ])}
 <h2>Type d'unité</h2>
 ${table(["Type", "Effet"], [
-    ["Principal", `Le héros d'un joueur. <b>+${LORD_BONUS.pv} PV max</b>, <b>${LORD_BONUS.des} dés libres de plus</b>, supporte ${WOUND_LIMIT.principal} blessures.`],
+    ["Principal", `Le héros d'un joueur. <b>+${LORD_BONUS.pv} PV max</b>, <b>${LORD_BONUS.crans} crans de plus</b>, supporte ${WOUND_LIMIT.principal} blessures.`],
     ["Secondaire", `Une autre unité de l'armée. Supporte ${WOUND_LIMIT.secondaire} blessures.`],
     ["Neutre", "Une unité hors de l'armée : villageois, renfort allié."],
     ["Ennemi", "Un adversaire, joué par le MJ."]
@@ -126,15 +128,15 @@ function pageClasses() {
   const profile = (c) => PROFILE_OF[profileFromKeywords(c.motsCles ?? [])];
   const dice = (c) => c.des.map(s => STAT_SHORT[s]).join(" + ");
   const base = Object.entries(CLASSES).map(([nom, c]) => [
-    `<b>${esc(nom)}</b>`, ...STAT_KEYS.map(k => signed(c[k] - (k === "pv" ? 15 : 5))), c.mvt, profile(c), dice(c), esc(weapons(c)), esc(c.traitDefaut || "—")
+    `<b>${esc(nom)}</b>`, ...STAT_KEYS.map(k => signed(c[k] - (k === "pv" ? 20 : 5))), c.mvt, profile(c), dice(c), esc(weapons(c)), esc(c.traitDefaut || "—")
   ]);
   const promoted = (all) => Object.entries(all).map(([nom, c]) => [
     `<b>${esc(nom)}</b>`, esc(c.de.join(", ")), ...STAT_KEYS.map(k => signed(c.mods[k])), c.mvt, profile(c), dice(c), esc(weapons(c)), esc(c.traitsDefaut.join(", ") || "—")
   ]);
   return `
-<p>Une classe fixe le Mouvement, les armes maniables et les mots-clés. Elle modifie aussi les stats, donne 3 dés de stat et parfois un trait par défaut.</p>
+<p>Une classe fixe le Mouvement, les armes maniables et les mots-clés. Elle modifie aussi les stats, donne 2d10 dans les stats indiquées et parfois un trait par défaut.</p>
 <h2>Classes de base</h2>
-<p>Les modificateurs s'ajoutent à 15 PV et à 5 dans les autres stats. Toutes les unités commencent au rang D dans tous les types d'arme, mais ne manient que ceux de leur classe.</p>
+<p>Les modificateurs s'ajoutent à 20 PV et à 5 dans les autres stats. Toutes les unités commencent au rang D dans tous les types d'arme, mais ne manient que ceux de leur classe.</p>
 ${table(["Classe", ...Object.values(STAT_SHORT), "Mvt", "Déplacement", "Dés", "Armes", "Trait par défaut"], base)}
 <h2>Classes avancées</h2>
 <p>La classe avancée s'ajoute à la classe de base : les modificateurs et les dés des deux se cumulent. Le Mouvement, les armes et les mots-clés deviennent ceux de la classe avancée. Ses traits par défaut sont offerts.</p>
@@ -150,7 +152,7 @@ ${table(["Changement", "Condition", "Effet"], [
     ["Équivalence", "Soutien de rang <b>A</b> ou plus avec un allié de la classe visée et un <b>Magister d'équivalence</b>", "La classe actuelle est remplacée par celle du partenaire, avec ses modificateurs et ses dés."]
   ])}
 <p>L'unité garde son niveau, ses stats gagnées, ses dés achetés, ses rangs d'arme et ses traits.</p>
-<p><b>Rattrapage des dés</b> : si l'unité est promue plus tard que le niveau requis, les 3 dés de sa nouvelle classe sont lancés une fois pour chaque niveau déjà passé depuis (niveau 14 : 4 lancers pour une classe avancée). Attendre ne fait donc rien perdre. Ce rattrapage ne donne pas de PM.</p>
+<p><b>Rattrapage des dés</b> : si l'unité est promue plus tard que le niveau requis, les 2d10 de sa nouvelle classe sont lancés une fois pour chaque niveau déjà passé depuis (niveau 14 : 4 lancers pour une classe avancée). Attendre ne fait donc rien perdre. Ce rattrapage ne donne pas de PM.</p>
 <h2>Mots-clés</h2>
 <p>Les mots-clés décrivent la nature d'une unité. Ils déterminent son déplacement et les armes efficaces contre elle. Ils viennent de sa classe et de sa fiche.</p>
 ${table(["Mot-clé", "Effet"], KEYWORDS.map(k => [`<b>${esc(k.nom)}</b>`, esc(k.effet)]))}`;
@@ -467,7 +469,7 @@ ${table(["Classe", "Malus par blessure"], Object.entries(WOUND_MALUS).map(([p, m
 
 function pageExp() {
   const refs = [["1 à 9", 1], ["10 à 19", 10], ["20 à 29", 20], ["30 et plus", 30]].map(([l, a]) => [l, masteryReference(a)]);
-  const dice = [["1 à 9", 1], ["10 à 19", 10], ["20 à 29", 20], ["30 et plus", 30]].map(([l, a]) => [l, maxDicePerStat(a)]);
+  const steps = [10, 8, 6].map(s => [`d${s} → d${nextSize(s)}`, STEP_CRANS[s], `${STEP_CRANS[s] * CRAN_COST} PM`, `1 sur ${s} → 1 sur ${nextSize(s)}`]);
   return `
 <h2>Gagner de l'EXP</h2>
 <p>L'<b>écart</b> est le niveau de l'ennemi moins celui de ton unité. Se défendre rapporte autant qu'attaquer.</p>
@@ -483,20 +485,21 @@ ${table(["Source", "EXP"], [
 <h2>Monter de niveau</h2>
 <p><b>100 EXP</b> font un niveau, jusqu'au niveau ${MAX_LEVEL}. Clique alors sur <b>Monter de niveau</b>.</p>
 ${ol([
-    `Chaque stat lance ses d6. Chaque <b>6</b> donne <b>+1</b>, ou <b>+${sixGain("pv")} PV</b>.`,
-    "Tu gagnes des <b>PM</b> si les dés sont mauvais : la référence de ton niveau moins le nombre de 6 obtenus.",
+    "Chaque stat lance ses dés. Un dé <b>réussit sur sa plus haute face</b> (10 sur un d10, 4 sur un d4) et donne <b>+1</b> à la stat, PV compris.",
+    "Tu gagnes des <b>PM</b> si les dés sont mauvais : la référence de ton niveau moins le nombre de dés réussis.",
     "Tous les <b>5 niveaux</b>, tu gagnes <b>5 PM</b> de plus."
   ])}
 ${table(["Niveau avant la montée", "Référence de PM"], refs)}
-<p>Exemple : au niveau 4, un seul 6 donne ${masteryReference(4)} − 1 = ${masteryReference(4) - 1} PM. L'unité passe au niveau 5 et gagne aussi les 5 PM du palier.</p>
+<p>Exemple : au niveau 4, un seul dé réussi donne ${masteryReference(4)} − 1 = ${masteryReference(4) - 1} PM. L'unité passe au niveau 5 et gagne aussi les 5 PM du palier.</p>
 <h2>Dépenser ses PM</h2>
 ${table(["Achat", "Prix"], [
     ["Un trait", "Voir <i>Traits</i>"],
-    ["Un dé de stat", "3 PM (réglable par le MJ)"],
+    ["Améliorer un dé de stat", "2, 4 ou 6 PM selon le dé (prix du cran réglable par le MJ)"],
     ["Un rang d'arme", rankPrices + " (voir <i>Armes et rangs</i>)"]
   ])}
-<p>Le nombre de dés d'une stat est limité par le niveau :</p>
-${table(["Niveau", "Dés par stat"], dice)}
+<h2>Améliorer un dé</h2>
+<p>Une classe donne des d10, à la création comme à la promotion. Chacun se réduit séparément : plus il est petit, plus il réussit souvent.</p>
+${table(["Dé", "Crans", "Prix", "Chance de réussir"], steps)}
 <h2>Le pool d'EXP</h2>
 <p>Réussir l'objectif principal verse <b>${EXP_RULES.poolPerUnit} EXP par unité de l'armée</b> dans un pool commun. L'équipe le répartit entre deux chapitres. Il aide surtout les unités en retard, car le prix dépend du niveau moyen de l'armée :</p>
 ${table(["Niveau de l'unité", "Prix d'1 EXP"], [["Sous la moyenne", 1], ["Jusqu'à +1", 2], ["+2 ou +3", 4], ["+4 ou +5", 8], ["+6 et plus", 16]])}`;

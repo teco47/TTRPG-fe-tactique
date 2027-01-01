@@ -107,7 +107,7 @@ export function classItemData(nom) {
         cl_palier: "1", cl_mvt: c.mvt,
         cl_mod_pv: c.pv - STAT_BASELINE.pv, cl_mod_for: c.for - 5, cl_mod_mag: c.mag - 5, cl_mod_def: c.def - 5,
         cl_mod_res: c.res - 5, cl_mod_tech: c.tech - 5, cl_mod_vit: c.vit - 5, cl_promos: basePromotions(nom).join(", "),
-        cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun", cl_de3: c.des[2] ?? "aucun",
+        cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun",
         cl_armes: (c.armes ?? []).join(", "), cl_depart: c.depart ?? "", cl_trait: c.traitDefaut ?? "",
         cl_mots: (c.motsCles ?? []).join(", "), cl_rang: START_RANK, effet: ""
       }
@@ -116,7 +116,7 @@ export function classItemData(nom) {
   }, "classe");
 }
 
-/** Classe avancée ou d'élite : bonus de promotion, 3 dés, armes, Mouvement, traits par défaut. */
+/** Classe avancée ou d'élite : bonus de promotion, 2 dés, armes, Mouvement, traits par défaut. */
 export function promotedClassItemData(nom) {
   const c = PROMOTED_CLASSES[nom];
   const elite = !!ELITE_CLASSES[nom];
@@ -128,7 +128,7 @@ export function promotedClassItemData(nom) {
         cl_palier: elite ? "3" : "2", cl_mvt: c.mvt,
         cl_mod_pv: m.pv, cl_mod_for: m.for, cl_mod_mag: m.mag, cl_mod_def: m.def, cl_mod_res: m.res, cl_mod_tech: m.tech, cl_mod_vit: m.vit,
         cl_promos: (c.promotions ?? []).join(", "),
-        cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun", cl_de3: c.des[2] ?? "aucun",
+        cl_de1: c.des[0] ?? "aucun", cl_de2: c.des[1] ?? "aucun",
         cl_armes: c.armes.join(", "), cl_depart: "", cl_trait: c.traitsDefaut.join(", "),
         cl_mots: c.motsCles.join(", "), cl_rang: START_RANK,
         effet: `Classe ${elite ? "d'élite" : "avancée"}, depuis : ${c.de.join(", ")}.`
@@ -353,7 +353,7 @@ export const MACROS = [
   ["FE – Gain d'EXP", "icons/svg/upgrade.svg", `${API}.gainExp();`],
   ["FE – Fin de carte (EXP)", "icons/svg/combat.svg", `${API}.endOfMap();`],
   ["FE – Pool d'EXP", "icons/svg/item-bag.svg", `${API}.expPool();`],
-  ["FE – Acheter un dé de stat", "icons/svg/d20-grey.svg", `${API}.buyDie();`],
+  ["FE – Améliorer un dé de stat", "icons/svg/d20-grey.svg", `${API}.buyDie();`],
   ["FE – Acheter un rang d'arme", "icons/svg/sword.svg", `${API}.buyRank();`],
   ["FE – Soutiens", "icons/svg/regen.svg", `${API}.supports();`],
   ["FE – Fin de phase", "icons/svg/clockwork.svg", `${API}.endPhase();`],
@@ -384,7 +384,7 @@ export const MACROS = [
 /** Dossiers des macros (compendium FE – Macros et dossier « FE Tactique » du monde), dans l'ordre d'affichage. */
 export const MACRO_FOLDERS = [
   ["Combat", ["FE – Attaquer", "FE – Menu d'action", "FE – Utiliser un sceptre", "FE – Bonus temporaire", "FE – Fin de phase", "FE – Comportement"]],
-  ["Unités et progression", ["FE – Gestion de l'armée", "FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Acheter un dé de stat", "FE – Acheter un rang d'arme", "FE – Soutiens"]],
+  ["Unités et progression", ["FE – Gestion de l'armée", "FE – Nouvelle unité", "FE – Classe et promotion", "FE – Montée de niveau", "FE – Cadrer le portrait", "FE – Gain d'EXP", "FE – Fin de carte (EXP)", "FE – Pool d'EXP", "FE – Améliorer un dé de stat", "FE – Acheter un rang d'arme", "FE – Soutiens"]],
   ["Carte et affichage", ["FE – Zone ancrée (on/off)", "FE – Réancrer les zones", "FE – Réinitialiser le mouvement (sélection)", "FE – Filtre de terrain (on/off)", "FE – Zone de danger (on/off)", "FE – Terrain des Régions", "FE – Couleurs des jetons", "FE – Fiche de l'unité (afficher/masquer)", "FE – Cadre de bataille (fenêtre)"]],
   ["Campagne et MJ", ["FE – Règles du jeu", "FE – Préparer l'interlude", "FE – Boutique", "FE – Convoi", "FE – Loot", "FE – Générer un ennemi", "FE – Nouveau chapitre (jetons à zéro)", "FE – Mettre en scène (visual novel)", "FE – Exporter la scène (JSON)", "FE – Régénérer le catalogue"]]
 ];
@@ -405,13 +405,16 @@ export async function installMacros() {
     const label = macroFolder(name);
     sub[label] ??= await ensureFolder(label, "Macro", root);
     const folder = sub[label];
-    const existing = game.macros.find(m => m.name === name);
+    const existing = game.macros.find(m => m.name === name) ?? game.macros.find(m => m.name === RENAMED_MACROS[name]);
     // 0.7.1 : les macros du dossier « FE Tactique » sont rangées dans ses sous-dossiers
     const move = existing && existing.folder?.id === root.id ? { folder: folder.id } : {};
-    if (existing) await existing.update({ command, img, ...move });
+    if (existing) await existing.update({ name, command, img, ...move });
     else await Macro.create({ name, type: "script", img, command, folder: folder.id, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER } });
   }
 }
+
+/** Macros renommées : nouveau nom → ancien. */
+export const RENAMED_MACROS = { "FE – Améliorer un dé de stat": "FE – Acheter un dé de stat" };
 
 /** Données des macros, prêtes à créer (monde ou compendium du système, voir tools/build-packs.mjs). */
 export function macroData() {

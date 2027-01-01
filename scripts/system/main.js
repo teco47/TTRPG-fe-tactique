@@ -14,7 +14,7 @@ import { FeActor, FeItem } from "./documents.js";
 import { registerSheets } from "./sheets.js";
 import { TYPE_LABELS } from "./schema.js";
 import { importCsbDialog, convertExport, importConverted } from "./import-csb.js";
-import { classMigration, unitMigration } from "../migration.js";
+import { classMigration, unitMigration, classDiceMigration, unitDiceMigration } from "../migration.js";
 import { registerClassSprites, applyClassSprite } from "../sprites.js";
 
 Hooks.once("init", () => {
@@ -123,8 +123,40 @@ Hooks.once("ready", async () => {
     for (const actor of game.actors) await applyClassSprite(actor);
     for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await applyClassSprite(t.actor);
   }
+  // 0.23.0 : dés du d10 au d4, base de 20 PV, nouveaux bonus de classe ; après migrateClasses, qui renomme les classes
+  if (foundry.utils.isNewerVersion("0.23.0", done || "0.0.0")) await migrateDice();
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
+
+/**
+ * 0.23.0 : conversion des personnages et des objets Classe. Le drapeau « des10 » évite de convertir deux fois une fiche
+ * si le premier lancement est interrompu. Les ennemis gardent leurs stats et leurs objets Classe.
+ */
+async function migrateDice() {
+  const flat = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`system.${k}`, v]));
+  const world = game.items.filter(i => i.type === "classe").map(i => {
+    const system = classDiceMigration(i.name, i.system);
+    return system ? { _id: i.id, ...flat(system) } : null;
+  }).filter(Boolean);
+  if (world.length) await Item.updateDocuments(world);
+  const report = [];
+  const fix = async (actor) => {
+    if (actor.type !== "unite") return;
+    const m = unitDiceMigration(actor.system, actor.items.filter(i => i.type === "classe").map(i => ({ id: i.id, name: i.name, props: i.system })), actor.flags?.[MODULE_ID] ?? {});
+    if (!m) return;
+    // Fiche déjà convertie : seuls ses objets Classe sont repris, ce qui est sans effet s'ils sont à jour.
+    const done = actor.getFlag(MODULE_ID, "des10");
+    if (!done) await actor.update({ ...flat(m.actor), [`flags.${MODULE_ID}.des10`]: true, [`flags.${MODULE_ID}.diceBought`]: 0 });
+    if (m.items.length) await actor.updateEmbeddedDocuments("Item", m.items.map(i => ({ _id: i._id, ...flat(i.system) })), { feSkipClass: true });
+    if (!done) report.push(`<li><b>${foundry.utils.escapeHTML(actor.name)}</b>${m.refund ? ` : ${m.refund} PM rendus` : ""}</li>`);
+  };
+  for (const actor of game.actors) await fix(actor);
+  for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await fix(t.actor);
+  if (report.length) await ChatMessage.create({
+    whisper: [game.user.id],
+    content: `<div class="fe-chat"><h3>Nouveaux dés : fiches converties</h3><ul>${report.join("")}</ul><p>Chaque personnage a maintenant des d10 et des <b>crans à placer</b> : sur sa fiche, onglet Stats, <i>Modifier les stats</i>, puis un clic sur un dé. Les dés achetés sont remboursés en PM. Les ennemis ne changent pas.</p></div>`
+  });
+}
 
 /** 0.8.0 : met à jour les traits portés par les unités (fiches et jetons non liés) selon la révision des traits. */
 async function migrateTraits() {

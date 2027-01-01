@@ -7,7 +7,7 @@
   "system": {
     "cl_palier": "1",
     "cl_mvt": 6,
-    "cl_mod_pv": 6,
+    "cl_mod_pv": 2,
     "cl_mod_for": 2,
     "cl_mod_mag": -2,
     "cl_mod_def": 1,
@@ -17,7 +17,6 @@
     "cl_promos": "Cavalier, Chevalier Pégase",
     "cl_de1": "for",
     "cl_de2": "vit",
-    "cl_de3": "tech",
     "cl_armes": "lance",
     "cl_depart": "Lance bronze",
     "cl_trait": "Canto inférieur",

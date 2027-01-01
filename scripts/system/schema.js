@@ -30,9 +30,10 @@ const MALUS_CHOIX = [["aucun", "—"], ["prec", "Précision"], ["esq", "Esquive"
 
 const STAT_NOMS = { pv: "PV", for: "Force", mag: "Magie", def: "Défense", res: "Résistance", tech: "Technique", vit: "Vitesse" };
 const statFields = Object.entries(STAT_NOMS).flatMap(([k, nom]) => [
-  [`base_${k}`, "n", k === "pv" ? 15 : 5, `${nom} : base`],
+  [`base_${k}`, "n", k === "pv" ? 20 : 5, `${nom} : base`],
   [`niv_${k}`, "n", 0, `${nom} : niveaux`],
-  [`des_${k}`, "n", 1, `${nom} : dés`]
+  [`des_${k}`, "n", 1, `${nom} : dés`],
+  ...[8, 6, 4].map(s => [`d${s}_${k}`, "n", 0, `${nom} : dés réduits en d${s}`])
 ]);
 const ARMES = { epee: "Épée", lance: "Lance", hache: "Hache", arc: "Arc", lumiere: "Lumière", anima: "Anima", tenebres: "Ténèbres", sceptre: "Sceptre", griffe: "Griffe" };
 
@@ -182,7 +183,6 @@ export const FIELDS = {
     ...Object.entries(STAT_NOMS).map(([k, nom]) => [`cl_mod_${k}`, "n", 0, `Modificateur ${nom}`]),
     ["cl_de1", "c", "aucun", "Dé de classe 1", STATS_CHOIX],
     ["cl_de2", "c", "aucun", "Dé de classe 2", STATS_CHOIX],
-    ["cl_de3", "c", "aucun", "Dé de classe 3", STATS_CHOIX],
     ["cl_rang", "c", "D", "Rang offert", RANG],
     ["cl_armes", "s", "", "Armes (types séparés par des virgules)"],
     ["cl_depart", "s", "", "Équipement de départ"],

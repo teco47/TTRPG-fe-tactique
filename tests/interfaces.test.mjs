@@ -106,9 +106,12 @@ for (const classe of Object.keys(CLASSES)) for (const niveau of [1, 12, 40]) for
 // Croissance aux dés : le tirage affiché est gardé tant qu'on ne relance pas
 const dice = { ...G.defaultState(), niveau: 20, croissance: "des" };
 assert.deepEqual(G.preview(dice).totals, G.preview(dice).totals);
-const pj = G.characterStats({ classe: "Brute", role: "principal", pts: { pv: 1, for: 2 }, des: { vit: 2 } });
+const pj = G.characterStats({ classe: "Brute", role: "principal", pts: { pv: 1, for: 2 }, des: { vit: [10, 8], for: [10] } });
 assert.equal(pj.totals.pv, CLASSES.Brute.pv + 2); assert.equal(pj.totals.for, CLASSES.Brute.for + 2);
-assert.equal(pj.points, 0); assert.equal(pj.libres, 4); assert.equal(pj.dice.vit, 3);
+assert.equal(pj.points, 0); assert.equal(pj.libres, 6 + 3 - 4); assert.deepEqual(pj.dice, { pv: [10, 10], for: [8, 10], mag: [10], def: [10], res: [10], tech: [10], vit: [6] });
+// À la création, un bouton par dé ; un dé trop cher est grisé
+assert.match(G.genHTML({ ...G.defaultState("personnage") }), /data-de="for" data-size="10" aria-label/);
+assert.match(G.genHTML({ ...G.defaultState("personnage"), des: { vit: [10, 8], for: [10, 10, 8] } }), /data-de="vit" data-size="6" disabled/);
 assert.match(G.genHTML({ ...G.defaultState("personnage") }, { isGM: true }), /À répartir/);
 const player = G.genHTML({ ...G.defaultState("personnage") }, { isGM: false });
 assert.doesNotMatch(player, /data-val="ennemi"|name="joueur"/);
