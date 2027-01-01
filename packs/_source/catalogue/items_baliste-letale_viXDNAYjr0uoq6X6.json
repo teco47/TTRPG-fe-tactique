@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "arc",
     "rang_req": "D",
-    "pui": 12,
+    "pui": 14,
     "prec": 65,
     "crit": 10,
     "sans_crit": false,

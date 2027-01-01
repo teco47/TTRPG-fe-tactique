@@ -112,4 +112,14 @@ assert.deepEqual(G.unitDiceMigration({ classe: "À moi", base_pv: 15 }, [{ id: "
   assert.deepEqual([a.system.base_pv, a.system.pm, a.system.des_mag, a.system.des_vit], [20, 4, 2, 2]);
   assert.equal(a.flags["fe-tactique"].des10, true);
 }
+/* 0.24.0 : +2 Puissance sur les armes déjà posées */
+{
+  const pw = G.weaponPowerMigration;
+  assert.deepEqual([pw("Épée bronze", { pui: 2 }), pw("Flamme", { pui: "4" })], [{ pui: 4 }, { pui: 6 }]);
+  assert.deepEqual([pw("Épée bronze", { pui: 4 }), pw("Épée bronze", { pui: 9 }), pw("Lame du MJ", { pui: 2 }), pw("Luna", { pui: 0 }), pw("Épée bronze", {})], [null, null, null, null, null]);
+  for (const w of [...C.WEAPONS, ...C.TOMES]) if (w.pui) { const m = pw(w.nom, { pui: w.pui - 2 }); assert.equal(m.pui, w.pui); assert.equal(pw(w.nom, m), null); } // relancer ne change rien
+  const arme = { _id: "e", name: "Épée bronze", type: "equippableItem", system: { template: C.TEMPLATE_IDS.arme, props: { type_arme: "epee", pui: 2 } } };
+  assert.equal(I.convertActor({ _id: "u", name: "U", type: "character", system: { template: C.TEMPLATE_IDS.unite, props: { classe: "Voleur" } }, items: [arme] }).items[0].system.pui, 4);
+  assert.equal(I.convertExport([arme]).items[0].system.pui, 4);
+}
 console.log("dés OK");

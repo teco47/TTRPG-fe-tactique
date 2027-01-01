@@ -4,14 +4,14 @@ const E = await import(M + "engine.js");
 const C = await import(M + "config.js");
 const P = await import(M + "progression.js").catch(e => ({ err: e }));
 
-// Stats fixes, pour que les combats testés ne dépendent pas de l'équilibrage des classes
+// Stats fixes et Puissances d'avant la 0.24.0 (−2), pour que les combats testés ne dépendent pas de l'équilibrage
 const STATS = { Mercenaire: [19, 7, 3, 6, 3, 7, 7], Apprentie: [19, 3, 8, 3, 6, 7, 6], "Écuyer": [21, 7, 3, 6, 3, 5, 6], Brute: [25, 8, 3, 7, 4, 3, 5], Soldat: [21, 6, 3, 8, 4, 6, 5], Chasseur: [19, 7, 3, 3, 5, 8, 7], Coursier: [21, 5, 3, 4, 4, 7, 7] };
 function unit(name, cls, stats, weaponName, extra = {}) {
   const c = C.CLASSES[cls];
   const [pv, f, m, d, r, t, v] = stats ?? STATS[cls];
   const w = [...C.WEAPONS, ...C.TOMES].find(x => x.nom === weaponName);
   const weapon = { id: "w1", uuid: "w1", name: w.nom, cat: C.WEAPON_TYPES[w.type].magic ? "tome" : "arme", type: w.type, rang: w.rang,
-    pui: w.pui, prec: w.prec, crit: w.crit, poids: w.poids, porMin: w.porMin, porMax: w.porMax, dur: w.dur, durMax: w.dur,
+    pui: Math.max(0, w.pui - 2), prec: w.prec, crit: w.crit, poids: w.poids, porMin: w.porMin, porMax: w.porMax, dur: w.dur, durMax: w.dur,
     efficace: w.efficace ?? "", special: w.special, sansRiposte: w.sansRiposte, bonusEsq: w.bonusEsq ?? 0, bonusRes: w.bonusRes ?? 0, equipped: true };
   const ranks = {}; for (const k of Object.keys(C.WEAPON_TYPES)) ranks[k] = "D";
   return { name, className: cls, classData: c, level: 1, palier: 1, role: "secondaire", profil: C.profileFromKeywords(c.motsCles ?? []), keywords: C.withDefaultKeyword(c.motsCles ?? []), tags: "",

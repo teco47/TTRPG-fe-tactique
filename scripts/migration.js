@@ -1,10 +1,10 @@
 /**
- * FE Tactique – migrations 0.20.0 et 0.23.0 des fiches existantes (partie pure, testable hors Foundry).
+ * FE Tactique – migrations 0.20.0, 0.23.0 et 0.24.0 des fiches existantes (partie pure, testable hors Foundry).
  * 0.20.0 : rang E supprimé (la lecture des fiches le convertit en D), Scribe → Prêtre, Prêtre avancé → Évêque, dés de classe,
  * Mouvement 4 des classes de base à pied, promotions et traits par défaut. Aucun dé n'est relancé pour les niveaux déjà passés.
  */
 import { classItemData } from "./setup.js";
-import { CLASSES, PROMOTED_CLASSES, STATS, propsOf } from "./config.js";
+import { CLASSES, PROMOTED_CLASSES, STATS, TOMES, WEAPONS, propsOf } from "./config.js";
 import { poolProps } from "./dice.js";
 
 /** Champs d'une classe remis à jour depuis le catalogue ; les modificateurs de stats de la fiche ne bougent pas. */
@@ -106,4 +106,20 @@ export function unitDiceMigration(props, classes = [], flags = {}) {
   const refund = Math.max(0, num(flags.diceBought)) * OLD.diePrice;
   if (refund) actor.pm = num(props?.pm) + refund;
   return { items, actor, refund };
+}
+
+/* ------------------------------------------------------------------ */
+/*  0.24.0 : +2 Puissance sur toutes les armes                         */
+/* ------------------------------------------------------------------ */
+
+const PUI_GAIN = 2;
+
+/**
+ * Arme ou tome du catalogue resté à son ancienne Puissance → { pui }, ou null. Sans effet sur une arme déjà à jour, une Puissance
+ * réglée à la main, une arme inventée par le MJ, ni sur Luna, Dôme et Éclipse, qui restent à 0.
+ */
+export function weaponPowerMigration(name, props) {
+  const nom = String(name ?? "").trim();
+  const w = [...WEAPONS, ...TOMES].find(x => x.nom === nom);
+  return w?.pui && num(props?.pui, NaN) === w.pui - PUI_GAIN ? { pui: w.pui } : null;
 }

@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "anima",
     "rang_req": "D",
-    "pui": 6,
+    "pui": 8,
     "prec": 80,
     "crit": 10,
     "sans_crit": false,

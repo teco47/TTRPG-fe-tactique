@@ -153,6 +153,15 @@ assert.equal(convoy.system.or, 0);
   knight.system.pv = 20; game.actors = [knight]; sys.version = "0.23.2";
   for (let i = 0; i < 2; i++) { settings.set("systemVersion", "0.23.1"); await ready(); }
   assert.deepEqual([knight.system.pv, knight.items[1].system.cl_mod_pv], [23, 7]);
+  // 0.24.0 : +2 Puissance sur les armes du monde, du convoi et des jetons non liés, ennemis compris ; jamais deux fois
+  const arme = (pui) => ({ id: "w", name: "Épée bronze", type: "arme", system: { pui } });
+  const holder = (type, pui) => { const a = { type, flags: {}, items: [arme(pui)] }; a.updateEmbeddedDocuments = async (_t, l) => l.forEach(u => put(a.items.find(i => i.id === u._id), u)); return a; };
+  const convoi = holder("convoi", 2), edited = holder("unite", 9), goblin = holder("unite", 2), loose = arme(2);
+  Item.updateDocuments = async (l) => l.forEach(u => put(loose, u));
+  Object.assign(game, { actors: [convoi, edited], items: [loose], scenes: [{ tokens: [{ actorLink: false, actor: goblin }] }] });
+  sys.version = "0.24.0";
+  for (let i = 0; i < 2; i++) { settings.set("systemVersion", "0.23.3"); await ready(); }
+  assert.deepEqual([convoi, edited, goblin].map(a => a.items[0].system.pui), [4, 9, 4]); assert.equal(loose.system.pui, 4);
 }
 
 console.log("system-mode OK");

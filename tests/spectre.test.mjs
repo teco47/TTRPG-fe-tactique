@@ -18,7 +18,7 @@ assert.equal(C.TRAIT_RULES.spectre.jetons, 10);
 // Catalogue : catégorie Griffe hors triangle, Griffe spectrale 4/80/5/1, durabilité infinie, ne se vend pas
 assert.deepEqual([C.WEAPON_TYPES.griffe.magic, C.WEAPON_TYPES.griffe.color, C.WEAPON_TYPES.griffe.invocation], [false, null, true]);
 const griffe = C.WEAPONS.find(w => w.nom === "Griffe spectrale");
-assert.deepEqual([griffe.type, griffe.pui, griffe.prec, griffe.crit, griffe.poids, griffe.rang, griffe.prix, griffe.special], ["griffe", 4, 80, 5, 1, "D", 0, "infinie"]);
+assert.deepEqual([griffe.type, griffe.pui, griffe.prec, griffe.crit, griffe.poids, griffe.rang, griffe.prix, griffe.special], ["griffe", 6, 80, 5, 1, "D", 0, "infinie"]);
 const spectreTrait = C.TRAITS.find(t => t.nom === "Spectre");
 assert.equal(spectreTrait.type, "special");
 assert.ok(spectreTrait.effet.includes("10 jetons Esprit"));
