@@ -109,6 +109,12 @@ assert.deepEqual(G.preview(dice).totals, G.preview(dice).totals);
 const pj = G.characterStats({ classe: "Brute", role: "principal", pts: { pv: 1, for: 2 }, des: { vit: [10, 8], for: [10] } });
 assert.equal(pj.totals.pv, CLASSES.Brute.pv + 2); assert.equal(pj.totals.for, CLASSES.Brute.for + 2);
 assert.equal(pj.points, 0); assert.equal(pj.libres, 6 + 3 - 4); assert.deepEqual(pj.dice, { pv: [10, 10], for: [8, 10], mag: [10], def: [10], res: [10], tech: [10], vit: [6] });
+// D10 libre : dans n'importe quelle stat, y compris une stat de classe, puis réductible
+const libre = G.characterStats({ classe: "Brute", d10: { for: 1 }, des: { for: [10] } });
+assert.deepEqual(libre.dice.for, [8, 10, 10]); assert.equal(libre.d10, 0); assert.equal(libre.libres, 5);
+assert.match(G.genHTML(G.defaultState("personnage")), /data-d10="for" aria-label/);
+assert.match(G.genHTML({ ...G.defaultState("personnage"), d10: { vit: 1 } }), /data-d10="for" disabled/);
+assert.equal(G.characterStats({ classe: "Brute", freeD10: 2 }).d10, 2);
 // À la création, un bouton par dé ; un dé trop cher est grisé
 assert.match(G.genHTML({ ...G.defaultState("personnage") }), /data-de="for" data-size="10" aria-label/);
 assert.match(G.genHTML({ ...G.defaultState("personnage"), des: { vit: [10, 8], for: [10, 10, 8] } }), /data-de="vit" data-size="6" disabled/);

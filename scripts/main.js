@@ -67,6 +67,7 @@ function registerSettings() {
   reg("rangeAnchor", { name: "Zone ancrée au début de la phase", hint: "Coché : la zone bleue et rouge part de la position de l'unité au début de la phase, même après qu'elle a bougé (on garde sa portée de base sous les yeux). Décoché : la zone suit le jeton. Aussi en cours de partie : bouton ancre dans les outils des jetons (MJ) ou macro FE – Zone ancrée (on/off).", type: Boolean, default: true, onChange: onAnchorSettingChange });
   const TerrainApp = makeTerrainListApp();
   if (TerrainApp) game.settings.registerMenu(MODULE_ID, "terrainList", { name: "Terrains reconnus", label: "Voir la liste des terrains", hint: "Noms exacts, mots reconnus, bonus et coûts de déplacement par profil.", icon: "fas fa-mountain", type: TerrainApp, restricted: false });
+  reg("freeD10", { name: "D10 libres au niveau 1", hint: "D10 que le joueur ajoute à la création dans la stat de son choix, en plus d'1d10 par stat et des 2d10 de classe.", type: Number, default: config.FREE_D10 });
   reg("freeCrans", { name: "Crans libres au niveau 1", hint: "Crans que le joueur place à la création pour réduire ses dés : d10→d8 coûte 1 cran, d8→d6 2 crans, d6→d4 3 crans.", type: Number, default: config.FREE_CRANS });
   reg("traitCost", { name: "Déduire le prix des traits", hint: "Ajouter un trait à une unité retire son prix en PM ; le retirer les rembourse.", type: Boolean, default: true });
   reg("cranCost", { name: "Prix d'un cran de dé (PM)", hint: "À 2 PM : d10→d8 coûte 2 PM, d8→d6 4 PM, d6→d4 6 PM.", type: Number, default: config.CRAN_COST });

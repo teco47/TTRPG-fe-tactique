@@ -2,6 +2,20 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.23.3 : un d10 libre à la création (01/01/2027)
+
+Demandé par Teco le 01/01/2027.
+
+- En plus des 6 crans, le joueur ajoute **1d10 dans la stat de son choix**, même dans une stat où sa classe donne déjà un dé.
+- Fenêtre de création : un bouton **+ d10** par stat. Sur la fiche : *Modifier les stats*, puis **+**.
+- Les personnages existants ont aussi ce d10 à placer : leur fiche l'indique dans *À attribuer*. Les ennemis n'en ont pas.
+- Réglage *D10 libres au niveau 1*.
+
+### Checklist 0.23.3
+
+- [ ] Créer un Mercenaire et mettre le d10 libre en Force : 3d10 en Force, puis le réduire avec des crans.
+- [ ] Ouvrir une fiche existante : « 1d10 libre » à attribuer ; + en Vitesse le place et le rappel disparaît.
+
 ## 0.23.2 : +3 PV par promotion (01/01/2027)
 
 Demandé par Teco le 01/01/2027.

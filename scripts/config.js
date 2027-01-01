@@ -1173,6 +1173,8 @@ export const MAX_LEVEL = 40;
 /** Au niveau 1 : 3 points de stats libres (2 PV = 1 point) et 6 crans pour réduire ses dés (réglage « freeCrans »). */
 export const FREE_POINTS = 3;
 export const FREE_CRANS = 6;
+/** Au niveau 1 : d10 à ajouter dans la stat de son choix, même une stat de classe (réglage « freeD10 »). */
+export const FREE_D10 = 1;
 /** Prix d'un cran en PM (réglage « cranCost ») : d10→d8 2 PM, d8→d6 4 PM, d6→d4 6 PM. */
 export const CRAN_COST = 2;
 /* ------------------------------------------------------------------ */

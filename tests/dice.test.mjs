@@ -97,7 +97,7 @@ choice = "tech:10"; await P.buyDie(hero); assert.match(infos.at(-1), /Pas assez/
   assert.equal(m.refund, 6); assert.equal(m.actor.pm, 10); assert.equal(m.actor.niv_for, undefined);
   const u = E.readUnit({ name: "x", type: "unite", effects: [], flags: {}, items: [{ id: "s", name: "Soldat", type: "classe", system: { ...soldat, ...m.items[0].system } }], system: { ...old, ...m.actor } });
   const a = E.allocation(u);
-  assert.deepEqual([a.points, a.crans, a.extraDice, a.alerts.length], [2, 6, 0, 0]);
+  assert.deepEqual([a.points, a.crans, a.des, a.alerts.length], [2, 6, 1, 0]);
   assert.equal(u.hp, u.base.pv - 4); // même écart au maximum qu'avant (34 PV max, 30 PV)
 }
 assert.equal(G.unitDiceMigration({ role: "ennemi", classe: "Brute" }, []), null);

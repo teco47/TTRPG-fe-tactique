@@ -7,7 +7,7 @@ import { readPool, cransOf } from "./dice.js";
 import { applyForge, BROKEN_HEAL } from "./forge-rules.js";
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, COMBAT_ACTIVATIONS, TRIANGLE_BEATS, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP,
-  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, ARTS, ART_DUR_COST, TRAIT_RULES, STATUS, MODULE_ID, KEYWORDS, traitSlots, FREE_POINTS, FREE_CRANS, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE, REQUIEM, ALTERATIONS,
+  TERRAINS, WOUND_MALUS, WOUND_LIMIT, CLASSES, TEMPLATE_IDS, TOKEN_MAX, ARTS, ART_DUR_COST, TRAIT_RULES, STATUS, MODULE_ID, KEYWORDS, traitSlots, FREE_POINTS, FREE_CRANS, FREE_D10, BRONZE_CRIT_MALUS, LORD_BONUS, HACHE_NOIRE_CHANCE, REQUIEM, ALTERATIONS,
   SUPPORT_LINES, UNIT_TYPES, SUPPORT_RANKS, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_THRESHOLDS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE, parseSupportThresholds,
   BOSS_IMMUNITIES, ELEMENTAIRES, normRank,
   PROFILE_KEYWORDS, PROFILES, profileFromKeywords, withDefaultKeyword, propsOf, isSystemDoc, parsePrixClasses, traitPriceFor
@@ -1313,16 +1313,17 @@ export function sheetSummary(unit) {
     mots_cles: unit.keywords.length ? unit.keywords.map(k => KEYWORDS.find(x => x.cle === k)?.nom ?? (k[0].toUpperCase() + k.slice(1))).join(" · ") : "—",
     ...(() => {
       // Les ennemis ont des stats fixées par le scénario : rien à attribuer, pas d'alerte.
-      if (unit.role === "ennemi") return { pts_libres: "—", crans_libres: "—", pm_restants: unit.pm, alerte: "<span class=\"fe-ok\">Ennemi : stats du scénario</span>", a_attribuer: "" };
+      if (unit.role === "ennemi") return { pts_libres: "—", des_libres: "—", crans_libres: "—", pm_restants: unit.pm, alerte: "<span class=\"fe-ok\">Ennemi : stats du scénario</span>", a_attribuer: "" };
       const a = allocation(unit);
       const parts = [];
       if (a.points > 0) parts.push(`${a.pointsText} pt${a.points > 1 ? "s" : ""} de stats`);
+      if (a.des > 0) parts.push(`${a.des}d10 libre${a.des > 1 ? "s" : ""}`);
       if (a.crans > 0) parts.push(`${a.crans} cran${a.crans > 1 ? "s" : ""} de dés`);
       if (a.pm > 0) parts.push(`${a.pm} PM`);
       if (a.soutien > 0) parts.push(`${a.soutien} pt${a.soutien > 1 ? "s" : ""} de profil de soutien`);
       const alert = a.alerts.length ? `<span class="fe-alert">⚠ ${a.alerts.join(" · ")}</span>` : "";
       return {
-        pts_libres: a.pointsText, crans_libres: a.crans, pm_restants: a.pm,
+        pts_libres: a.pointsText, des_libres: a.des, crans_libres: a.crans, pm_restants: a.pm,
         alerte: a.alerts.length ? alert : "<span class=\"fe-ok\">✓ rien à signaler</span>",
         a_attribuer: (parts.length ? `À attribuer : <b>${parts.join(" · ")}</b>` : "") + (alert ? ` ${alert}` : "")
       };
@@ -1338,12 +1339,17 @@ function freeCransSetting() {
   return FREE_CRANS;
 }
 
+function freeD10Setting() {
+  try { const v = globalThis.game?.settings?.get?.(MODULE_ID, "freeD10"); if (Number.isFinite(Number(v)) && v !== undefined && v !== null) return Number(v); } catch (e) { /* réglage absent */ }
+  return FREE_D10;
+}
+
 const signedNum = (v) => (v > 0 ? `+${v}` : (v < 0 ? `−${-v}` : "0"));
 
 /**
  * Ce qu'il reste à attribuer : points de stats libres, crans de dés libres, PM.
  * Points dépensés = stats de base − (20 PV / 5 + modificateurs des classes + gains de niveau et boosters) ; 2 PV = 1 point.
- * Crans dépensés = crans de tous les dés − crans achetés en PM. Nombre de dés attendu : 1 par stat + ceux des classes.
+ * Crans dépensés = crans de tous les dés − crans achetés en PM. Nombre de dés attendu : 1 par stat + ceux des classes + les d10 libres.
  */
 export function allocation(unit) {
   const classes = unit.classList ?? [];
@@ -1358,14 +1364,17 @@ export function allocation(unit) {
   const classDice = classes.reduce((a, c) => a + (c.des?.length ?? 0), 0);
   const totalDice = stats.reduce((a, k) => a + (unit.dice?.[k]?.length ?? 1), 0);
   const spentCrans = stats.reduce((a, k) => a + cransOf(unit.dice?.[k]), 0) - num(unit.cransBought);
+  // D10 libres placés : les dés en plus de 1 par stat et de ceux des classes ; négatif s'il manque un dé de classe
+  const free = freeD10Setting(), placed = totalDice - stats.length - classDice;
   const out = {
     points: FREE_POINTS - spent, crans: freeCransSetting() + (unit.role === "principal" ? LORD_BONUS.crans : 0) - spentCrans, pm: unit.pm, perStat,
-    extraDice: totalDice - stats.length - classDice, alerts: []
+    des: free - placed, alerts: []
   };
   const fmt = (v) => Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ",");
   if (out.points < 0) out.alerts.push(`${fmt(-out.points)} point(s) de stats en trop`);
   if (out.crans < 0) out.alerts.push(`${-out.crans} cran(s) de dés en trop`);
-  if (out.extraDice) out.alerts.push(`${Math.abs(out.extraDice)} dé(s) ${out.extraDice > 0 ? "en trop" : "manquant(s)"}`);
+  if (out.des < 0) out.alerts.push(`${-out.des} dé(s) en trop`);
+  if (placed < 0) out.alerts.push(`${-placed} dé(s) de classe manquant(s)`);
   if (out.pm < 0) out.alerts.push(`PM négatifs (${out.pm})`);
   const sp = supportPoints(unit);
   out.soutien = sp.left;

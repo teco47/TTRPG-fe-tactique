@@ -120,11 +120,14 @@ console.log("setup OK");
 {
   const fresh = (props = {}, items = [S.catalogItemData("Soldat")], flags = {}) => E.readUnit({ name: "x", items, effects: [], flags: { "fe-tactique": flags }, system: { props: { ...P.unitPropsFromClass("Soldat"), ...props } } });
   let a = E.allocation(fresh());
-  assert.equal(a.points, 3); assert.equal(a.crans, 6); assert.equal(a.pm, 5); assert.deepEqual(a.alerts, []);
+  assert.equal(a.points, 3); assert.equal(a.crans, 6); assert.equal(a.des, 1); assert.equal(a.pm, 5); assert.deepEqual(a.alerts, []);
   a = E.allocation(fresh({ base_for: 7, base_pv: 22, d8_for: 1, d6_vit: 1, d8_pv: 2 }));
   assert.equal(a.points, 0); assert.equal(a.crans, 0); assert.deepEqual(a.alerts, []);
-  a = E.allocation(fresh({ base_for: 9, des_for: 2, d4_for: 1, d8_pv: 1 }));
+  a = E.allocation(fresh({ base_for: 9, des_for: 3, d4_for: 1, d8_pv: 1 }));
   assert.equal(a.points, -1); assert.ok(a.alerts.some(x => x.includes("en trop"))); assert.equal(a.crans, -1); assert.ok(a.alerts.some(x => x.includes("1 cran"))); assert.ok(a.alerts.some(x => x.includes("1 dé(s) en trop")));
+  // d10 libre placé dans une stat de classe (Soldat : Déf) ; dé de classe manquant signalé
+  a = E.allocation(fresh({ des_def: 3 })); assert.equal(a.des, 0); assert.deepEqual(a.alerts, []);
+  a = E.allocation(fresh({ des_def: 1 })); assert.ok(a.alerts.some(x => x.includes("1 dé(s) de classe manquant(s)")));
   // gains de niveau et crans achetés ne comptent pas
   a = E.allocation(fresh({ niveau: 2, niv_for: 1, base_pv: 22, d8_tech: 1 }, undefined, { boosts: { pv: 2 } }));
   assert.equal(a.points, 3); assert.equal(a.crans, 5);
@@ -134,7 +137,7 @@ console.log("setup OK");
   a = E.allocation(fresh({}, []));
   assert.equal(a.points, 3);
   const sum = E.sheetSummary(fresh());
-  assert.ok(sum.a_attribuer.includes("3 pts de stats") && sum.a_attribuer.includes("6 crans de dés") && sum.a_attribuer.includes("5 PM"));
+  assert.ok(sum.a_attribuer.includes("3 pts de stats") && sum.a_attribuer.includes("6 crans de dés") && sum.a_attribuer.includes("1d10 libre") && sum.a_attribuer.includes("5 PM"));
 }
 // Colonnes de la fiche et totaux
 {

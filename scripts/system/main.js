@@ -160,7 +160,7 @@ async function migrateDice({ classesOnly = false } = {}) {
   for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await fix(t.actor);
   if (report.length) await ChatMessage.create({
     whisper: [game.user.id],
-    content: `<div class="fe-chat"><h3>Nouveaux dés : fiches converties</h3><ul>${report.join("")}</ul><p>Chaque personnage a maintenant des d10 et des <b>crans à placer</b> : sur sa fiche, onglet Stats, <i>Modifier les stats</i>, puis un clic sur un dé. Les dés achetés sont remboursés en PM. Les ennemis ne changent pas.</p></div>`
+    content: `<div class="fe-chat"><h3>Nouveaux dés : fiches converties</h3><ul>${report.join("")}</ul><p>Chaque personnage a maintenant des d10, <b>un d10 libre et des crans à placer</b> : sur sa fiche, onglet Stats, <i>Modifier les stats</i>, puis + pour le d10 et un clic sur un dé pour les crans. Les dés achetés sont remboursés en PM. Les ennemis ne changent pas.</p></div>`
   });
 }
 

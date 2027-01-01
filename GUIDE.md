@@ -28,7 +28,7 @@ Le catalogue, les macros et les règles sont dans l'onglet *Compendiums*, dossie
 
 ### Personnages
 
-*FE – Nouvelle unité* ouvre la fenêtre de création : classe, type, points, crans de dés et joueur. L'unité créée est celle de l'aperçu. Le joueur complète ensuite sa fiche avec ses PM, son profil de soutien et ses goûts.
+*FE – Nouvelle unité* ouvre la fenêtre de création : classe, type, points, d10 libre, crans de dés et joueur. L'unité créée est celle de l'aperçu. Le joueur complète ensuite sa fiche avec ses PM, son profil de soutien et ses goûts.
 
 *FE – Gestion de l'armée* montre toutes les unités dans un tableau. Tu peux y changer le joueur d'une unité et poser les unités choisies sur la carte.
 
@@ -160,6 +160,7 @@ Les réglages sont dans *Configurer les réglages*, section du système. Voici c
 
 | Réglage | Par défaut |
 |---|---|
+| D10 libres au niveau 1 | 1 |
 | Crans libres au niveau 1 | 6 |
 | Prix d'un cran de dé | 2 PM : d10 → d8 coûte 2 PM, d8 → d6 4 PM, d6 → d4 6 PM |
 | Déduire le prix des traits | Oui. Retirer un trait rembourse ses PM. |

@@ -9,7 +9,7 @@ import { STEP_CRANS, nextSize } from "./dice.js";
 import {
   RANKS, RANK_BONUS, WEAPON_TYPES, TRIANGLE_BY_RANK, DOUBLE_THRESHOLD, STAT_CAP, BRONZE_CRIT_MALUS, POISON,
   WEAPONS, TOMES, STAVES, OBJECTS, CLASSES, ADVANCED_CLASSES, ELITE_CLASSES, ELEMENTAIRES, BOSS_IMMUNITIES, WEAPON_RANK_COST, KEYWORDS, PROMOTION, TRAITS, COMBAT_ACTIVATIONS, ART_DUR_COST, TRAIT_RULES, TERRAINS, PROFILES, MOVE_COSTS, profileFromKeywords,
-  MAX_LEVEL, FREE_POINTS, FREE_CRANS, CRAN_COST, PROMOTION_HP, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
+  MAX_LEVEL, FREE_POINTS, FREE_CRANS, FREE_D10, CRAN_COST, PROMOTION_HP, SUPPORT_RANKS, SUPPORT_LINES, SUPPORT_MULTIPLIERS, SUPPORT_PROFILE_POINTS, SUPPORT_LINE_MAX, SUPPORT_RANGE,
   SUPPORT_THRESHOLDS, SUPPORT_GAINS, SUPPORT_CAPS, TRAIT_REQUIRED_SURCHARGE,
   masteryReference, traitSlots, WOUND_MALUS, WOUND_LIMIT, LORD_BONUS, TOKEN_MAX, spectreStats, traitSaleFee
 } from "./config.js";
@@ -75,7 +75,7 @@ function pageCreation() {
 ${ol([
     "<b>Choisis une classe de base.</b> Elle modifie les stats de départ, qui sont de <b>20 PV</b> et de <b>5</b> partout ailleurs (voir <i>Classes et promotions</i>).",
     `<b>Répartis ${FREE_POINTS} points libres.</b> Un point donne +1 dans une stat, ou +2 PV.`,
-    `<b>Améliore tes dés de stat.</b> Chaque stat a 1d10 et ta classe ajoute 2d10. Tu places ensuite <b>${FREE_CRANS} crans</b> (nombre réglable par le MJ) pour réduire tes dés : d10 → d8 coûte ${STEP_CRANS[10]} cran, d8 → d6 ${STEP_CRANS[8]} crans, d6 → d4 ${STEP_CRANS[6]} crans.`,
+    `<b>Améliore tes dés de stat.</b> Chaque stat a 1d10 et ta classe ajoute 2d10. Ajoute ensuite <b>${FREE_D10}d10 libre</b> dans la stat de ton choix, même une stat de ta classe. Place enfin <b>${FREE_CRANS} crans</b> pour réduire tes dés : d10 → d8 coûte ${STEP_CRANS[10]} cran, d8 → d6 ${STEP_CRANS[8]} crans, d6 → d4 ${STEP_CRANS[6]} crans. Le MJ peut régler ces nombres.`,
     "<b>Reçois ton équipement.</b> Ta classe donne une arme de départ, le rang D dans ses types d'arme et, pour certaines, un trait par défaut gratuit.",
     "<b>Dépense tes 5 PM</b> si tu le souhaites, en traits ou en crans.",
     `<b>Remplis ton profil de soutien.</b> Répartis ${SUPPORT_PROFILE_POINTS} points, ${SUPPORT_LINE_MAX} au plus par ligne, puis valide-le : il est définitif (voir <i>Soutiens</i>).`,
