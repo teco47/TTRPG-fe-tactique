@@ -2,6 +2,20 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.24.2 : sprites des invocations (01/01/2027)
+
+Demandé par Teco le 01/01/2027.
+
+- **Spectre** : son propre sprite, à la place de l'image du Shaman teintée en bleu et transparente. Il dépasse un peu sur la case du dessus.
+- **Élémentaires** (Dryade, Sylphe, Ondine, Gnome, Salamandre) et **drapeau du Héraut** : leurs sprites remplacent les icônes de Foundry. Le Gnome changé en obstacle garde le sien.
+- Les invocations déjà posées sont mises à jour au premier lancement par le MJ.
+
+### Checklist 0.24.2
+
+- [ ] Shaman : invoquer un Spectre, il apparaît avec son sprite animé, opaque.
+- [ ] Invocateur : Conjuration sur des terrains variés, chaque Élémentaire a le sien.
+- [ ] Héraut : planter le drapeau, il a son sprite.
+
 ## 0.24.1 : sprites du Maître d'arme (01/01/2027)
 
 Demandé par Teco le 01/01/2027.

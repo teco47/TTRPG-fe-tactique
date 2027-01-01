@@ -78,6 +78,18 @@ export const CLASS_SPRITES = {
   "Patriarche":          { m: "patriarche-m", f: "patriarche-f" }
 };
 
+/** Invocations → fichier : clé vide pour le Spectre du Shaman, sinon « drapeau » (Héraut) ou l'Élémentaire (config.js). */
+export const SUMMON_SPRITES = {
+  "": "spectre", drapeau: "drapeau", dryade: "esprit-dryade", sylphe: "esprit-sylphe", ondine: "esprit-ondine",
+  gnome: "esprit-gnome", salamandre: "esprit-salamandre"
+};
+
+/** Sprite d'une invocation : { token, portrait } ou null. */
+export function summonSprite(kind) {
+  const file = SUMMON_SPRITES[kind || ""];
+  return file ? { token: `${MODULE_PATH}/${SPRITE_DIR}/${file}.webm`, portrait: `${MODULE_PATH}/${SPRITE_DIR}/${file}.png` } : null;
+}
+
 /** Ordre de recherche selon le genre. */
 const ORDER = { defaut: ["n", "m", "f"], m: ["m", "n", "f"], f: ["f", "n", "m"] };
 
@@ -115,7 +127,8 @@ export const TALL_SPRITES = Object.fromEntries([
   "pretre-de-bataille-f", "troubadour-m", "troubadour-f",
   "general", "grand-chevalier-m", "grand-chevalier-f", "hallebardier-m", "hallebardier-f", "paladin-m", "paladin-f",
   "archer-monte", "heraut", "seigneur-des-serres", "chevalier-faucon", "tyran", "ravageur", "seigneur-vouivre", "belliciste",
-  "chevalier-noir", "augure-celeste", "monteur-de-licorne-m", "monteur-de-licorne-f", "patriarche-m", "patriarche-f"
+  "chevalier-noir", "augure-celeste", "monteur-de-licorne-m", "monteur-de-licorne-f", "patriarche-m", "patriarche-f",
+  "spectre"
 ].map(f => [f, 4 / 3]));
 
 /** Rapport hauteur / largeur du sprite d'un chemin (1 si carré ou inconnu). */

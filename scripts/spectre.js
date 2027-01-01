@@ -13,6 +13,7 @@ import { MODULE_ID, TRAITS, TRAIT_RULES, WEAPON_TYPES, ELEMENTAIRES, spectreStat
 import { readUnit, effectiveStats, hasTrait } from "./engine.js";
 import { terrainAtPoint } from "./terrain.js";
 import { applyOperations } from "./socket.js";
+import { summonSprite, tokenTexture, textureUpdate } from "./sprites.js";
 
 const esc = (s) => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
 const FOLDER = "Spectres";
@@ -129,16 +130,32 @@ async function spectreFolder() {
     ?? await Folder.create({ name: FOLDER, type: "Actor", color: "#4a6a8a" });
 }
 
-/** Crée l'acteur et le jeton d'une invocation, qui a déjà agi. */
-async function createInvocation({ owner, name, props, kind = "", look = {}, flags = {}, items = [], x, y }) {
+/** 0.24.2 : les invocations déjà présentes dans le monde prennent leur sprite (fiche et jetons), sans teinte ni transparence. */
+export async function migrateSummonSprites() {
+  for (const actor of game.actors) {
+    const flag = spectreFlag(actor);
+    const sprite = flag && summonSprite(flag.kind);
+    if (!sprite) continue;
+    const look = (prefix, old) => ({ ...textureUpdate(`${prefix}texture.`, sprite.token, old), [`${prefix}texture.tint`]: null, [`${prefix}alpha`]: 1 });
+    await actor.update({ img: sprite.portrait, ...look("prototypeToken.", actor.prototypeToken?.texture) });
+    for (const scene of game.scenes) {
+      const updates = scene.tokens.filter(t => t.actorId === actor.id).map(t => ({ _id: t.id, ...look("", t.texture) }));
+      if (updates.length) await scene.updateEmbeddedDocuments("Token", updates);
+    }
+  }
+}
+
+/** Crée l'acteur et le jeton d'une invocation, qui a déjà agi. Son image est le sprite de son genre (sprites.js). */
+async function createInvocation({ owner, name, props, kind = "", flags = {}, items = [], x, y }) {
   const shaman = owner.actor;
+  const sprite = summonSprite(kind);
   const actor = await Actor.create({
-    name, type: "unite", img: look.img ?? shaman.img, folder: (await spectreFolder())?.id ?? null,
+    name, type: "unite", img: sprite.portrait, folder: (await spectreFolder())?.id ?? null,
     ownership: foundry.utils.deepClone(shaman.ownership ?? {}),
     system: props,
     prototypeToken: {
-      name, actorLink: true, disposition: owner.disposition, alpha: look.alpha ?? 1,
-      texture: { src: look.src ?? owner.texture?.src ?? shaman.img, tint: look.tint ?? null, scaleX: look.scaleX ?? 1, scaleY: look.scaleY ?? 1 },
+      name, actorLink: true, disposition: owner.disposition,
+      texture: tokenTexture(sprite.token),
       displayBars: CONST.TOKEN_DISPLAY_MODES.HOVER, displayName: CONST.TOKEN_DISPLAY_MODES.HOVER, bar1: { attribute: "barre_pv" }
     },
     flags: { [MODULE_ID]: { unit: true, statModel: 2, ...flags, spectre: { shaman: shaman.uuid, ...(kind ? { kind } : {}) } } }
@@ -151,11 +168,6 @@ async function createInvocation({ owner, name, props, kind = "", look = {}, flag
   return actor;
 }
 
-const ELEMENT_LOOKS = {
-  dryade: { img: "icons/svg/oak.svg", tint: "#7ed08a" }, sylphe: { img: "icons/svg/wing.svg", tint: "#d8f5ff" }, ondine: { img: "icons/svg/waterfall.svg", tint: "#6fb6ff" },
-  gnome: { img: "icons/svg/stone-pile.svg", tint: "#c9a878" }, salamandre: { img: "icons/svg/fire.svg", tint: "#ff9a5a" }
-};
-
 /** Planter le drapeau (Héraut) : unité de 15 PV avec le mot-clé Décor ; un seul à la fois, compte comme l'action. */
 async function runFlag(o) {
   const owner = await fromUuid(o.shaman);
@@ -163,9 +175,8 @@ async function runFlag(o) {
   const u = readUnit(owner.actor, { token: owner });
   if (!hasTrait(u, "Planter le drapeau")) return;
   await runDismiss({ actors: invocationsOf(owner.actor, "drapeau").map(a => a.id) });
-  const img = "icons/svg/combat.svg";
   await createInvocation({
-    owner, name: `Drapeau de ${owner.name}`, kind: "drapeau", x: o.x, y: o.y, flags: { decor: true }, look: { img, src: img, tint: "#ffd86a" },
+    owner, name: `Drapeau de ${owner.name}`, kind: "drapeau", x: o.x, y: o.y, flags: { decor: true },
     props: propPuppet("Drapeau", { hp: TRAIT_RULES.etendard.pv, level: u.level })
   });
   await owner.update({ [`flags.${MODULE_ID}.acted`]: true });
@@ -181,8 +192,8 @@ async function runConjure(o) {
   const { elementaireOf } = await import("./elite.js");
   const size = owner.parent.dimensions?.size ?? canvas.grid.size;
   for (const c of freeAdjacentCells(owner.object ?? { document: owner })) {
-    const kind = elementaireOf(terrainAtPoint({ x: c.x + size / 2, y: c.y + size / 2 }, owner.parent)), el = ELEMENTAIRES[kind], look = ELEMENT_LOOKS[kind];
-    await createInvocation({ owner, name: el.nom, kind, x: c.x, y: c.y, look: { ...look, src: look.img }, props: propPuppet(el.nom, { mvt: el.mvt, mots: el.mots, level: u.level }) });
+    const kind = elementaireOf(terrainAtPoint({ x: c.x + size / 2, y: c.y + size / 2 }, owner.parent)), el = ELEMENTAIRES[kind];
+    await createInvocation({ owner, name: el.nom, kind, x: c.x, y: c.y, props: propPuppet(el.nom, { mvt: el.mvt, mots: el.mots, level: u.level }) });
   }
   await owner.actor.update({ [propPath("jet_esprit")]: u.jetons.esprit - cost });
   await owner.update({ [`flags.${MODULE_ID}.acted`]: true });
@@ -215,8 +226,7 @@ async function runSummon(o) {
   if (t) items.push(traitItemData(t, { equipped: true }));
   for (const d of items) delete d.flags?.[MODULE_ID]?.catalog;
   const actor = await createInvocation({
-    owner: shamanTok, name, props: spectreProps(stats, u.level), items, x: o.x, y: o.y,
-    look: { alpha: 0.7, tint: "#a8d8ff", scaleX: shamanTok.texture?.scaleX ?? 1, scaleY: shamanTok.texture?.scaleY ?? 1 }
+    owner: shamanTok, name, props: spectreProps(stats, u.level), items, x: o.x, y: o.y
   });
   if (!actor) return;
   await shaman.update({ [propPath("jet_esprit")]: Math.max(0, u.jetons.esprit - TRAIT_RULES.spectre.jetons) });
