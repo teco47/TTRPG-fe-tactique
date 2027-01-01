@@ -9,7 +9,7 @@
  * Les identifiants sont conservés : les soutiens (rangés par identifiant d'acteur) restent valides.
  */
 import { TEMPLATE_IDS, MODULE_ID } from "../config.js";
-import { classMigration, unitMigration, classDiceMigration, unitDiceMigration } from "../migration.js";
+import { classMigration, unitMigration, classDiceMigration, unitDiceMigration, weaponPowerMigration } from "../migration.js";
 import { FIELDS, ACTOR_TYPES, ITEM_TYPES } from "./schema.js";
 
 const BY_TEMPLATE = Object.fromEntries(Object.entries(TEMPLATE_IDS).map(([type, id]) => [id, type]));
@@ -69,6 +69,7 @@ export function convertActor(data) {
     prototypeToken: token, effects: data.effects ?? [],
     system: pickProps(type, data.system?.props), items
   };
+  for (const i of items) if (i.type !== "classe") upgradeItem(i); // les classes d'une fiche suivent upgradeUnit
   return type === "unite" ? upgradeUnit(actor) : actor;
 }
 
@@ -89,8 +90,9 @@ function upgradeUnit(actor) {
   return actor;
 }
 
-/** Objet Classe posé dans le monde CSB : mêmes mises à jour. */
+/** Arme (0.24.0) ou objet Classe posé dans le monde CSB : mêmes mises à jour. */
 function upgradeItem(item) {
+  if (item?.type === "arme" || item?.type === "tome") Object.assign(item.system, weaponPowerMigration(item.name, item.system));
   if (item?.type !== "classe") return item;
   const m = classMigration(item.name, item.system);
   if (m) { item.name = m.name; Object.assign(item.system, m.system); }

@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "lance",
     "rang_req": "B",
-    "pui": 9,
+    "pui": 11,
     "prec": 70,
     "crit": 35,
     "sans_crit": false,

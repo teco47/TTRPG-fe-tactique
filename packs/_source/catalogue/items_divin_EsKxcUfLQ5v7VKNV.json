@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "lumiere",
     "rang_req": "A",
-    "pui": 12,
+    "pui": 14,
     "prec": 85,
     "crit": 0,
     "sans_crit": false,

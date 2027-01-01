@@ -2,6 +2,21 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.24.0 : +2 Puissance sur toutes les armes (01/01/2027)
+
+Demandé par Teco le 01/01/2027 : les combats de niveau 1 duraient trop longtemps.
+
+- Toutes les armes et tous les tomes gagnent **+2 Puissance**, balistes et Griffe spectrale comprises. Luna, Dôme et Éclipse restent à 0.
+- Simulation contre des ennemis générés de même niveau : il faut environ 4 coups touchés pour tuer au niveau 1 au lieu de 6, et 2,5 au lieu de 2,7 au niveau 20.
+- Les armes **efficaces** triplent leur Puissance : elles font donc 6 dégâts de plus contre leur cible.
+- Les armes déjà présentes dans le monde sont mises à jour au premier lancement : objets, fiches, convoi et jetons, **ennemis compris**. Une arme dont la Puissance a été réglée à la main, ou inventée par le MJ, ne change pas.
+
+### Checklist 0.24.0
+
+- [ ] Ouvrir un monde 0.23 sauvegardé : une Épée bronze passe de 2 à 4 de Puissance sur une fiche, dans le convoi et sur un jeton ennemi.
+- [ ] Une arme à la Puissance modifiée à la main garde sa valeur.
+- [ ] Catalogue et boutique : Épée fer à 7, Flamme à 6, Luna à 0.
+
 ## 0.23.3 : un d10 libre à la création (01/01/2027)
 
 Demandé par Teco le 01/01/2027.

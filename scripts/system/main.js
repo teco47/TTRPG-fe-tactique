@@ -14,7 +14,7 @@ import { FeActor, FeItem } from "./documents.js";
 import { registerSheets } from "./sheets.js";
 import { TYPE_LABELS } from "./schema.js";
 import { importCsbDialog, convertExport, importConverted } from "./import-csb.js";
-import { classMigration, unitMigration, classDiceMigration, unitDiceMigration } from "../migration.js";
+import { classMigration, unitMigration, classDiceMigration, unitDiceMigration, weaponPowerMigration } from "../migration.js";
 import { registerClassSprites, applyClassSprite } from "../sprites.js";
 
 Hooks.once("init", () => {
@@ -127,8 +127,26 @@ Hooks.once("ready", async () => {
   if (foundry.utils.isNewerVersion("0.23.0", done || "0.0.0")) await migrateDice();
   // 0.23.1 : bonus ajustés (Sauvage, Chevalier, Général) ; 0.23.2 : +3 PV par promotion ; les fiches sont déjà aux nouveaux dés, seuls leurs objets Classe suivent
   else if (foundry.utils.isNewerVersion("0.23.2", done)) await migrateDice({ classesOnly: true });
+  // 0.24.0 : +2 Puissance sur toutes les armes, celles des ennemis et du convoi comprises
+  if (foundry.utils.isNewerVersion("0.24.0", done || "0.0.0")) await migrateWeapons();
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
+
+/** 0.24.0 : les armes et tomes du catalogue (monde, fiches, convoi, jetons non liés) prennent leur nouvelle Puissance. */
+async function migrateWeapons() {
+  const fix = (items) => items.filter(i => i.type === "arme" || i.type === "tome").map(i => {
+    const m = weaponPowerMigration(i.name, i.system);
+    return m ? { _id: i.id, "system.pui": m.pui } : null;
+  }).filter(Boolean);
+  const world = fix(game.items);
+  if (world.length) await Item.updateDocuments(world);
+  const owned = async (actor) => {
+    const items = fix(actor.items);
+    if (items.length) await actor.updateEmbeddedDocuments("Item", items);
+  };
+  for (const actor of game.actors) await owned(actor);
+  for (const scene of game.scenes) for (const t of scene.tokens) if (!t.actorLink && t.actor) await owned(t.actor);
+}
 
 /**
  * 0.23.0 : conversion des personnages et des objets Classe. Le drapeau « des10 » évite de convertir deux fois une fiche

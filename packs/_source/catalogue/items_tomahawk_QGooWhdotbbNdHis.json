@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "hache",
     "rang_req": "A",
-    "pui": 12,
+    "pui": 14,
     "prec": 55,
     "crit": 0,
     "sans_crit": false,

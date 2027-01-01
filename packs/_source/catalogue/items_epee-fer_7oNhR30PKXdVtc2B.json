@@ -7,7 +7,7 @@
   "system": {
     "type_arme": "epee",
     "rang_req": "D",
-    "pui": 5,
+    "pui": 7,
     "prec": 90,
     "crit": 0,
     "sans_crit": false,

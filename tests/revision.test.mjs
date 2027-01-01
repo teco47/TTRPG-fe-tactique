@@ -25,7 +25,8 @@ const seq = (arr) => { let i = 0; return () => arr[i++ % arr.length]; };
 
 // Catalogue : valeurs clés de la révision
 const byName = (n) => [...C.WEAPONS, ...C.TOMES].find(w => w.nom === n);
-assert.deepEqual(["pui", "prec", "crit", "poids", "dur", "prix", "rang"].map(k => byName("Épée fer")[k]), [5, 90, 0, 1, 40, 350, "D"]);
+assert.deepEqual(["pui", "prec", "crit", "poids", "dur", "prix", "rang"].map(k => byName("Épée fer")[k]), [7, 90, 0, 1, 40, 350, "D"]); // 0.24.0 : +2 Pui partout
+assert.deepEqual(["Épée bronze", "Flamme", "Baliste", "Luna", "Dôme", "Éclipse"].map(n => byName(n).pui), [4, 6, 10, 0, 0, 0]);
 assert.equal(byName("Épée bronze").crit, null); // bronze : −5 au critique
 assert.deepEqual([byName("Arc court").porMin, byName("Arc court").porMax], [1, 2]);
 assert.deepEqual([byName("Thoron").porMin, byName("Thoron").porMax], [1, 3]);
