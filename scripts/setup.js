@@ -7,7 +7,7 @@ import {
 } from "./config.js";
 import { SPRITE_DIR, tokenTexture } from "./sprites.js";
 import { ensureConvoy } from "./convoi.js";
-import { STAT_BASELINE } from "./engine.js";
+import { STAT_BASELINE, readUnit, effectiveStats } from "./engine.js";
 import { unitPropsFromClass } from "./progression.js";
 import { resolvePath, lineClass } from "./class-line.js";
 import { timedEffectData } from "./status.js";
@@ -313,7 +313,7 @@ export async function createUnit({ name, classe, parcours = "", props = {}, item
       ...tokenBars()
     },
     flags: { [MODULE_ID]: { unit: true, statModel: 2, ...(allProps.role === "principal" ? { lordHp: true } : {}) } }
-  });
+  }, { feNoDefaults: true }); // sans ses objets Classe, le maximum est trop bas : ensureDefaults couperait les PV
   const itemNames = items ?? [c.depart];
   const itemData = [];
   for (const n of itemNames) {
@@ -334,6 +334,11 @@ export async function createUnit({ name, classe, parcours = "", props = {}, item
   for (const d of itemData) delete d.flags?.[MODULE_ID]?.catalog;
   // La classe est déjà appliquée par unitPropsFromClass : on ne la réapplique pas.
   if (itemData.length) await actor.createEmbeddedDocuments("Item", itemData, { feSkipClass: true });
+  // Une unité neuve est à ses PV maximum, traits compris, sauf PV demandés
+  if (props.pv === undefined) {
+    const max = effectiveStats(readUnit(actor)).pvMax;
+    if (Number(propsOf(actor)?.pv) !== max) await actor.update({ [propPath("pv")]: max });
+  }
   return actor;
 }
 

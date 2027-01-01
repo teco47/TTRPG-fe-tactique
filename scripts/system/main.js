@@ -14,7 +14,7 @@ import { FeActor, FeItem } from "./documents.js";
 import { registerSheets } from "./sheets.js";
 import { TYPE_LABELS } from "./schema.js";
 import { importCsbDialog, convertExport, importConverted } from "./import-csb.js";
-import { classMigration, unitMigration, classDiceMigration, unitDiceMigration, weaponPowerMigration } from "../migration.js";
+import { generatedHpFix, classMigration, unitMigration, classDiceMigration, unitDiceMigration, weaponPowerMigration } from "../migration.js";
 import { registerClassSprites, applyClassSprite } from "../sprites.js";
 import { migrateSummonSprites } from "../spectre.js";
 
@@ -137,8 +137,23 @@ Hooks.once("ready", async () => {
   }
   // 0.24.2 : sprites du Spectre, des Élémentaires et du drapeau
   if (foundry.utils.isNewerVersion("0.24.2", done || "0.0.0")) await migrateSummonSprites();
+  // 0.24.3 : ennemis générés créés avec des PV amputés des bonus de leurs classes
+  if (foundry.utils.isNewerVersion("0.24.3", done || "0.0.0")) await migrateGeneratedHp();
   await game.settings.set(MODULE_ID, "systemVersion", game.system.version);
 });
+
+/** 0.24.3 : remet à leurs PV maximum les ennemis générés coupés à la création. Un ennemi blessé en combat ne change pas. */
+async function migrateGeneratedHp() {
+  for (const actor of game.actors) {
+    const pv = actor.type === "unite" ? generatedHpFix(actor) : null;
+    if (pv) await actor.update({ "system.pv": pv });
+  }
+  // Un jeton non lié suit sa fiche, sauf s'il a ses propres PV
+  for (const scene of game.scenes) for (const t of scene.tokens) {
+    const pv = !t.actorLink && t.actor?.type === "unite" ? generatedHpFix(t.actor) : null;
+    if (pv) await t.actor.update({ "system.pv": pv });
+  }
+}
 
 /** 0.24.0 : les armes et tomes du catalogue (monde, fiches, convoi, jetons non liés) prennent leur nouvelle Puissance. */
 async function migrateWeapons() {

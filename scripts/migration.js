@@ -1,11 +1,12 @@
 /**
- * FE Tactique – migrations 0.20.0, 0.23.0 et 0.24.0 des fiches existantes (partie pure, testable hors Foundry).
+ * FE Tactique – migrations 0.20.0, 0.23.0, 0.24.0 et 0.24.3 des fiches existantes (partie pure, testable hors Foundry).
  * 0.20.0 : rang E supprimé (la lecture des fiches le convertit en D), Scribe → Prêtre, Prêtre avancé → Évêque, dés de classe,
  * Mouvement 4 des classes de base à pied, promotions et traits par défaut. Aucun dé n'est relancé pour les niveaux déjà passés.
  */
 import { classItemData } from "./setup.js";
-import { CLASSES, PROMOTED_CLASSES, STATS, TOMES, WEAPONS, propsOf } from "./config.js";
+import { MODULE_ID, CLASSES, PROMOTED_CLASSES, STATS, TOMES, WEAPONS, propsOf } from "./config.js";
 import { poolProps } from "./dice.js";
+import { readUnit, effectiveStats } from "./engine.js";
 
 /** Champs d'une classe remis à jour depuis le catalogue ; les modificateurs de stats de la fiche ne bougent pas. */
 const CLASS_FIELDS = ["cl_mvt", "cl_promos", "cl_de1", "cl_de2", "cl_trait", "cl_mots", "cl_armes", "cl_rang"];
@@ -122,4 +123,15 @@ export function weaponPowerMigration(name, props) {
   const nom = String(name ?? "").trim();
   const w = [...WEAPONS, ...TOMES].find(x => x.nom === nom);
   return w?.pui && num(props?.pui, NaN) === w.pui - PUI_GAIN ? { pui: w.pui } : null;
+}
+
+/**
+ * 0.24.3 : PV d'un ennemi généré resté à la valeur coupée à sa création (le maximum qu'il avait sans ses objets), ou null.
+ * Comparer à cette valeur exacte évite de soigner un ennemi blessé.
+ */
+export function generatedHpFix(actor) {
+  if (!actor?.flags?.[MODULE_ID]?.generated) return null;
+  const pv = Number(propsOf(actor)?.pv), max = effectiveStats(readUnit(actor)).pvMax;
+  const cut = effectiveStats(readUnit({ type: actor.type, system: actor.system, flags: actor.flags, items: [] })).pvMax;
+  return pv < max && pv === cut ? max : null;
 }

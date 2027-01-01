@@ -2,6 +2,18 @@
 
 Ce fichier note les changements de chaque version et les points à tester dans Foundry. Pour jouer, lis le journal des règles du système. Pour préparer une partie, lis [GUIDE.md](GUIDE.md).
 
+## 0.24.3 : ennemis générés à leurs PV maximum (01/01/2027)
+
+Signalé par Teco le 01/01/2027.
+
+- **PV à la création** : une unité de classe avancée ou d'élite perdait les PV de ses classes, parce que la fiche était vérifiée avant de recevoir ses objets Classe. Toute unité créée par le générateur commence maintenant à ses PV maximum, traits compris.
+- Les ennemis générés déjà présents sont remis à leurs PV maximum au premier lancement par le MJ. Ceux qui ont été blessés en combat gardent leurs PV.
+
+### Checklist 0.24.3
+
+- [ ] Générer un Général niveau 24 et un Paladin niveau 12 : leurs PV actuels égalent leurs PV maximum, sur la fiche et sur le jeton.
+- [ ] Un ennemi d'élite généré avant la mise à jour et jamais blessé est à ses PV maximum ; un ennemi blessé n'a pas changé.
+
 ## 0.24.2 : sprites des invocations (01/01/2027)
 
 Demandé par Teco le 01/01/2027.
